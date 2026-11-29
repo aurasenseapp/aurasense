@@ -7,6 +7,9 @@
    of love for them is a real moment, taken to Aurasense with the chance to see themselves
    absorbing that love." "An acknowledgement of acceptance from the recipient, and a further notice
    of their own share of their Aura." "As it's not measured it's not performance."
+   Karl, 29 November 2026: "The gift of my light, as opposed to just light, as it's a personal
+   connection." "The sharing of auras shouldn't appear to end them by dissolving. It's an ongoing
+   life energy." So a gift is shared, never spent: its light flows into theirs and keeps shining.
 
    How this page keeps those promises:
    · A gift lives only inside its own link, after the "#". Browsers never send that part of a link
@@ -20,8 +23,9 @@
    · Nothing counts, ranks or measures. Nothing moves on unless the person moves it.
    · The camera is asked for only when someone chooses to see themselves, said plainly first.
      Nothing is recorded, kept or sent, and it turns itself off.
-   · Nothing snaps: every change falls into the light and the next emerges from it. "Hold still"
-     stops all motion, and a phone set to reduce motion starts still.
+   · Nothing snaps: every change falls into the light and the next emerges from it. A phone set
+     to reduce motion is given a still, calm version.
+   · Every gift is theirs to keep. Letting go of one is the receiver's own choice ("Forget").
    ═══════════════════════════════════════════════════════════════════════════════════════════ */
 (function () {
 'use strict';
@@ -147,7 +151,7 @@ function parseFragment(h) {
   if (!k || !id) return null;
   var g = {
     k: k, id: id, to: line(o.to, 40), fr: line(o.fr, 40), m: block(o.m, k === 'a' ? 600 : 1500), sg: line(o.sg, 80),
-    kp: o.kp === 0 ? 0 : 1, d: (typeof o.d === 'string' && DATERE.test(o.d) && niceDate(o.d)) ? o.d : '',
+    kp: 1, d: (typeof o.d === 'string' && DATERE.test(o.d) && niceDate(o.d)) ? o.d : '',
     re: (typeof o.re === 'string' && IDRE.test(o.re)) ? o.re : '', s: [], photo: null, photoBroken: false, link: h
   };
   if (Array.isArray(o.s)) for (var i = 0; i < o.s.length && g.s.length < 3; i++) if (isSense(o.s[i]) && g.s.indexOf(o.s[i]) < 0) g.s.push(o.s[i]);
@@ -197,14 +201,13 @@ function store(list) {
 }
 function remember(e) { var list = load().filter(function (x) { return !(x.id === e.id && x.role === e.role); }); list.push(e); return store(list); }
 function forget(e) { store(load().filter(function (x) { return !(x.id === e.id && x.role === e.role); })); }
-function isDissolved(id) { return load().some(function (x) { return x.id === id && x.role === 'got' && x.dissolved; }); }
 function loadName() { return line(lsGet(NAMEKEY) || '', 40); }
 function saveName(n) { if (n) lsSet(NAMEKEY, n); }
 
 /* ── 5 · The light itself: one sky behind every screen ─────────────────────────────────────── */
 var Scene = (function () {
   var cv = $('sky'), ctx = cv.getContext('2d', { alpha: false });
-  var W = 1, H = 1, dpr = 1, bg = null, stars = [], auras = {}, parts = [], ab = null, t = 0, last = 0;
+  var W = 1, H = 1, dpr = 1, bg = null, stars = [], auras = {}, parts = [], ab = null, t = 0, last = 0, bond = 0;
   var still = false, calm = false, screen = null;
   var DRAW = ['home', 'draft', 'answer', 'sent', 'gift', 'mine'];
 
@@ -316,39 +319,41 @@ var Scene = (function () {
     if (v < .01) return;
     var rb = Rw * .56, soft = 1 + (S.soft - 1) * .65, T = t, n = cols.length;
     var outer = rb * 1.62 * soft, og = ctx.createRadialGradient(x, y, rb * .55, x, y, outer);
-    og.addColorStop(0, rgba(cols[0], (.14 + br * .08) * v));
-    og.addColorStop(.45, rgba(cols[n > 1 ? 1 : 0], (.06 + br * .04) * v));
+    og.addColorStop(0, rgba(cols[0], (.13 + br * .13) * v));
+    og.addColorStop(.45, rgba(cols[n > 1 ? 1 : 0], (.07 + br * .05) * v));
     og.addColorStop(1, rgba(cols[n - 1], 0));
     ctx.fillStyle = og; ctx.beginPath(); ctx.arc(x, y, outer, 0, TAU); ctx.fill();
-    var N = 44, sh = S.shimmer * .8, ps = Math.max(.7 * dpr, rb * .018);
+    var N = 44, sh = S.shimmer * .8, ps = Math.max(.7 * dpr, rb * .02);
     for (var i = 0; i < N; i++) {
       var an = i / N * TAU;
       var f = Math.sin(T * 4.3 * sh + i * 2.13) * .5 + Math.sin(T * 6.8 * sh + i * .77) * .3 + Math.sin(T * 2.2 * sh + i * 4.9) * .2;
-      var al = Math.max(0, f) * .34 * (.4 + br * .6) * v;
+      var al = Math.max(0, f) * .42 * (.4 + br * .6) * v;
       if (al < .012) continue;
-      var rr = rb * (1.30 + .06 * f) * soft;
+      var rr = rb * (1.30 + .075 * f) * soft;
       ctx.fillStyle = rgba(c2s[i % c2s.length], al); ctx.beginPath(); ctx.arc(x + Math.cos(an) * rr, y + Math.sin(an) * rr, ps, 0, TAU); ctx.fill();
     }
     if (emit && !still && (a.lastRip == null || t - a.lastRip > S.mental * 1.2 / 1000)) { a.lastRip = t; a.ripN++; a.rips.push({ age: 0, ci: a.ripN }); }
     for (var q = 0; q < a.rips.length; q++) {
       var k = a.rips[q].age, ra = rb * (.72 + k * .95), rw = Math.max(1.5 * dpr, rb * .05 * (1 - k * .4));
-      ring(x, y, Math.max(0, ra - rw), ra, ra + rw, c2s[a.rips[q].ci % c2s.length], (1 - k) * (1 - k) * .30 * v);
+      ring(x, y, Math.max(0, ra - rw), ra, ra + rw, c2s[a.rips[q].ci % c2s.length], (1 - k) * (1 - k) * .40 * v);
     }
     if (S.particle) {
       var gr = 60, ga = .5 + .7 * v, gs = Math.max(.8 * dpr, rb * .022);
       for (var j = 0; j < gr; j++) {
         var ang = j / gr * TAU + T * .22 * S.dir, wv = Math.sin(ang * 3 - T * 1.4) * .5 + Math.sin(ang * 5 + T * .9) * .3;
-        var rad = rb * (.66 + .30 * (.5 + .5 * wv)), gv = Math.max(0, wv) * ga * (.4 + br * .6) * v;
+        var rad = rb * (.66 + .34 * (.5 + .5 * wv)), gv = Math.max(0, wv) * ga * (.4 + br * .6) * v;
         if (gv < .02) continue;
-        ctx.fillStyle = rgba(j % 3 ? c2s[j % c2s.length] : cols[j % n], gv * .5);
+        ctx.fillStyle = rgba(j % 3 ? c2s[j % c2s.length] : cols[j % n], gv * .66);
         ctx.beginPath(); ctx.arc(x + Math.cos(ang) * rad, y + Math.sin(ang) * rad, gs, 0, TAU); ctx.fill();
       }
     } else {
       for (var b = 0; b < a.blobs.length; b++) {
-        var B = a.blobs[b], brad = rb * (B.r * (.72 + .28 * Math.sin(T * B.vr + B.ph)));
+        var B = a.blobs[b], brad = rb * (B.r * (.70 + .32 * Math.sin(T * B.vr + B.ph)));
         var bx = x + Math.cos(B.a + T * .28 * S.dir) * brad, by = y + Math.sin(B.a + T * .28 * S.dir) * brad;
-        var size = rb * (.30 + .12 * Math.sin(T * .7 + B.ph * 1.7)) * 1.1, bg2 = ctx.createRadialGradient(bx, by, 0, bx, by, size);
-        bg2.addColorStop(0, rgba(b % 2 ? c2s[b % c2s.length] : cols[b % n], (.15 + br * .11) * v));
+        var size = rb * (.30 + .12 * Math.sin(T * .7 + B.ph * 1.7)) * 1.22, bg2 = ctx.createRadialGradient(bx, by, 0, bx, by, size);
+        var near = .5 + .5 * smooth(.3, .62, brad / rb), bc = b % 2 ? c2s[b % c2s.length] : cols[b % n];
+        bg2.addColorStop(0, rgba(bc, (.14 + br * .17) * v * near));
+        bg2.addColorStop(.5, rgba(bc, (.07 + br * .05) * v * near));
         bg2.addColorStop(1, rgba(cols[b % n], 0));
         ctx.fillStyle = bg2; ctx.beginPath(); ctx.arc(bx, by, size, 0, TAU); ctx.fill();
       }
@@ -356,9 +361,9 @@ var Scene = (function () {
     if (S.vortex) {
       var per = 96, spin = T * .5 * (S.vortex < 0 ? -1 : 1);
       for (var u = 0; u < per; u++) {
-        var tt = u / per, va = tt * TAU * 2 + spin, vr = rb * (.14 + tt * 1.05), val = Math.abs(S.vortex) * (1 - tt) * .5 * (.4 + br * .6) * v;
+        var tt = u / per, va = tt * TAU * 2 + spin, vr = rb * (.14 + tt * 1.05), val = Math.abs(S.vortex) * (1 - tt) * .5 * (.4 + br * .6) * v * (.35 + .65 * smooth(0, .3, tt));
         if (val < .02) continue;
-        ctx.fillStyle = rgba(c2s[0], val * .6);
+        ctx.fillStyle = rgba(c2s[0], val * .78);
         ctx.beginPath(); ctx.arc(x + Math.cos(va) * vr, y + Math.sin(va) * vr, Math.max(.7 * dpr, rb * .026 * (1 - tt * .5)), 0, TAU); ctx.fill();
       }
     }
@@ -368,7 +373,7 @@ var Scene = (function () {
     if (v < .01) return;
     var th = still ? .5 : .5 - .5 * Math.cos(TAU * t / (S.ether * 2.2)), base = faceK > .3 ? rF * 1.04 : R * .56 * .44;
     var er = base * (1 + .055 * th) * sc, ew = Math.max(2 * dpr, R * .56 * .07 * (.6 + th * .6));
-    ring(x, y, Math.max(0, er - ew), er, er + ew * 1.3, c2, (.16 + th * .32) * (.45 + br * .55) * v);
+    ring(x, y, Math.max(0, er - ew), er, er + ew * 1.3, c2, (.08 + th * .44) * (.45 + br * .55) * v);
   }
   /* An aura: hard identity at the heart, soft bleed at the rim, no edge anywhere. Each added sense
      widens it a touch and lends a little more glow (Karl, 29 Nov: "slightly wider ... more on the
@@ -378,7 +383,7 @@ var Scene = (function () {
     if (A < .004 || a.R < 2) return;
     var R = a.R * (1 + a.fade * .22), x = a.x, y = a.y, V = a.veil, S = sigOf(a);
     var br = still ? .5 : .5 - .5 * Math.cos(TAU * t / (S.breath * 1.2));
-    var sc = 1 + .05 * br + .07 * a.pulse, glow = (.8 + .2 * br) * (1 + .4 * a.pulse);
+    var sc = 1 + .065 * br + .07 * a.pulse, glow = (.8 + .2 * br) * (1 + .3 * a.pulse);
     var rF = R * .36, L = a.layers, n = L.length, heart = n ? L[0] : PEARL, widen = 1 + .07 * Math.max(0, n - 1);
     if (!still) for (var q = a.rips.length - 1; q >= 0; q--) { a.rips[q].age += dt / 2.6; if (a.rips[q].age >= 1) a.rips.splice(q, 1); }
     if (a.video && a.video.readyState >= 2) feather(a);
@@ -392,15 +397,16 @@ var Scene = (function () {
       var w = a.weights[i]; if (w == null) w = 1;
       if (w <= .001) continue;
       var c = L[i], outer = rF * (1.75 + .56 * i) * sc * widen * (1 + V * .38), inner = rF * .5 * faceK;
-      var al = (i === 0 ? .46 : i === 1 ? .44 : .38) * w * A * glow * soft;
+      /* a person's own light carries what it received a little more softly than the giver's own light */
+      var al = (i === 0 ? .46 : i === 1 ? .44 : .38) * w * A * glow * soft * (a.pearl ? .8 : 1);
       var g = ctx.createRadialGradient(x, y, inner, x, y, outer);
-      g.addColorStop(0, rgba(c, al * .72 * coreK)); g.addColorStop(.16, rgba(c, al)); g.addColorStop(.52, rgba(c, al * .5)); g.addColorStop(1, rgba(c, 0));
+      g.addColorStop(0, rgba(c, al * .3 * coreK)); g.addColorStop(.16, rgba(c, al * .68)); g.addColorStop(.34, rgba(c, al * .7)); g.addColorStop(.52, rgba(c, al * .5)); g.addColorStop(1, rgba(c, 0));
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, outer, 0, TAU); ctx.fill();
       /* each sense keeps its own band, so the light can be read: the breakdown, softly, with no edge */
       var pk = rF * (1.16 + .54 * i) * sc * widen * (1 + V * .38);
-      ring(x, y, Math.max(0, pk - rF * .36), pk, pk + rF * .5, c, al * .55 * (1 - V * .6));
+      ring(x, y, Math.max(0, pk - rF * .36), pk, pk + rF * .5, c, al * .5 * (1 - V * .6) * (i === 0 ? 1 - .65 * faceK : 1));
     }
-    if (a.pearl) haze(x, y, rF * 1.55 * sc, PEARL, .36 * A * glow * soft);
+    if (a.pearl) haze(x, y, rF * 1.55 * sc, PEARL, .32 * (1 - .45 * weight0(a)) * A * glow * soft);
     var fv = A * (1 - V * .7), Rf = R * sc * widen, w0 = weight0(a);
     if (a.pearl) {
       /* a person's own light, and what they receive coming into it: the two motions cross-fade, never swap */
@@ -409,9 +415,9 @@ var Scene = (function () {
     } else if (n) field(a, x, y, Rf, fv * w0, S, L, a.c2s, br, true);
     drawMotes(a, x, y, R, A, dt);
     if (coreK > .01) {
-      var cr = rF * (1.02 + V * .5) * sc, cg = ctx.createRadialGradient(x, y, 0, x, y, cr);
-      cg.addColorStop(0, 'rgba(255,255,255,' + (.4 * A * coreK * soft).toFixed(3) + ')');
-      cg.addColorStop(.4, rgba(mix(heart, WHITE, .5), .34 * A * coreK * soft));
+      var cr = rF * (1.02 + V * .5) * sc, cg = ctx.createRadialGradient(x, y, 0, x, y, cr), ck = a.pearl ? .7 : 1;
+      cg.addColorStop(0, 'rgba(255,255,255,' + (.22 * A * coreK * soft * ck).toFixed(3) + ')');
+      cg.addColorStop(.4, rgba(mix(heart, WHITE, .5), .2 * A * coreK * soft * ck));
       cg.addColorStop(1, rgba(heart, 0));
       ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(x, y, cr, 0, TAU); ctx.fill();
     }
@@ -419,43 +425,67 @@ var Scene = (function () {
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, fa * 1.04);
       var fr = rF * 1.16 * sc; ctx.drawImage(fs, x - fr, y - fr, fr * 2, fr * 2); ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'lighter';
-      ring(x, y, rF * .84 * sc, rF * 1.0 * sc, rF * 1.32 * sc, heart, .30 * fa * glow);
+      ring(x, y, rF * .84 * sc, rF * 1.0 * sc, rF * 1.32 * sc, heart, .14 * fa * glow);
     }
     var eS = (a.pearl && w0 < .5) ? PEARLSIG : S, eC = (a.pearl && w0 < .5) || !n ? PEARL2 : a.c2s[0];
     etheric(x, y, rF, R, fv * (a.pearl ? 1 : w0), eS, eC, br, faceK, sc);
     ctx.globalCompositeOperation = 'source-over';
   }
-  /* Two fields meet (the living motion study's "they swirl and thread, they do not merge"): before the
-     gift dissolves into the person, their own light reaches up to it too. Acceptance is a moment of its own. */
+  /* Two fields meet (the living motion study: "they swirl and thread, they do not merge"). Threads of
+     light run between the two the way a field runs between two magnets: leaving each light across its
+     whole facing side and arcing gently to the other, never meeting in a point. They carry light both
+     ways: the gift's toward the person, and their own light up to the gift. After receiving, they stay,
+     softly: what was shared keeps flowing. */
+  var ANG = [-1.0, -.6, -.22, .22, .6, 1.0];
   function drawMeeting(g, m, k) {
     if (k < .01 || !g || !m || g.R < 2 || m.R < 2) return;
+    var A = k * Math.min(g.alpha, m.alpha);
+    if (A < .01) return;
     ctx.globalCompositeOperation = 'lighter';
-    var ax = g.x, ay = g.y, bx = m.x, by = m.y, r = Math.min(g.R, m.R) * .5;
-    var gc = g.c2s.length ? g.c2s[0] : PEARL2, gc1 = g.layers.length ? g.layers[0] : PEARL;
-    for (var i = 0; i < 10; i++) {
-      var kk = (t * .22 + i / 10) % 1, up = i % 2 === 1;
-      var sx = up ? bx : ax, sy = up ? by : ay, ex = up ? ax : bx, ey = up ? ay : by;
-      var mx = (ax + bx) / 2 + Math.sin(kk * Math.PI) * r * 1.1 * (up ? 1 : -1), my = (ay + by) / 2;
-      var px = (1 - kk) * (1 - kk) * sx + 2 * (1 - kk) * kk * mx + kk * kk * ex, py = (1 - kk) * (1 - kk) * sy + 2 * (1 - kk) * kk * my + kk * kk * ey;
-      var size = r * .42 * Math.sin(kk * Math.PI);
-      if (size <= 0) continue;
-      var c = up ? PEARL2 : gc, c1 = up ? PEARL : gc1, mg = ctx.createRadialGradient(px, py, 0, px, py, size);
-      mg.addColorStop(0, rgba(c, .22 * Math.sin(kk * Math.PI) * k)); mg.addColorStop(1, rgba(c1, 0));
-      ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(px, py, size, 0, TAU); ctx.fill();
+    ctx.lineCap = 'round';
+    var dx = m.x - g.x, dy = m.y - g.y, len = Math.sqrt(dx * dx + dy * dy) || 1, dir = Math.atan2(dy, dx);
+    var gc = g.c2s.length ? g.c2s[0] : PEARL2, mc = (m.layers.length && weight0(m) > .5 && m.c2s.length) ? m.c2s[0] : PEARL2;
+    for (var i = 0; i < ANG.length; i++) {
+      var up = i % 2 === 1, a0 = ANG[i] + (still ? 0 : Math.sin(t * .5 + i * 1.7) * .08), c = up ? mc : gc;
+      var ea = dir + a0, eb = dir + Math.PI - a0, reach = len * .34 * (.55 + Math.abs(a0) * .6);
+      var ax = g.x + Math.cos(ea) * g.R * .62, ay = g.y + Math.sin(ea) * g.R * .62;
+      var bx = m.x + Math.cos(eb) * m.R * .62, by = m.y + Math.sin(eb) * m.R * .62;
+      var c1x = ax + Math.cos(ea) * reach, c1y = ay + Math.sin(ea) * reach, c2x = bx + Math.cos(eb) * reach, c2y = by + Math.sin(eb) * reach;
+      /* brightest in the middle, fading into both lights, so a thread never ends in a point */
+      var lw = ctx.createLinearGradient(ax, ay, bx, by), lg = ctx.createLinearGradient(ax, ay, bx, by), cw = mix(c, WHITE, .3);
+      lw.addColorStop(0, rgba(c, 0)); lw.addColorStop(.5, rgba(c, .05 * A)); lw.addColorStop(1, rgba(c, 0));
+      lg.addColorStop(0, rgba(cw, 0)); lg.addColorStop(.3, rgba(cw, .11 * A)); lg.addColorStop(.7, rgba(cw, .11 * A)); lg.addColorStop(1, rgba(cw, 0));
+      ctx.strokeStyle = lw; ctx.lineWidth = 5 * dpr;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.bezierCurveTo(c1x, c1y, c2x, c2y, bx, by); ctx.stroke();
+      ctx.strokeStyle = lg; ctx.lineWidth = 1.1 * dpr;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.bezierCurveTo(c1x, c1y, c2x, c2y, bx, by); ctx.stroke();
+      /* a soft brightness travels along each thread, the way its light is going */
+      var kk = (t * .2 + i / ANG.length) % 1, s1 = up ? 1 - kk : kk, u = 1 - s1;
+      var px = u * u * u * ax + 3 * u * u * s1 * c1x + 3 * u * s1 * s1 * c2x + s1 * s1 * s1 * bx;
+      var py = u * u * u * ay + 3 * u * u * s1 * c1y + 3 * u * s1 * s1 * c2y + s1 * s1 * s1 * by;
+      var pa = Math.sin(Math.PI * kk) * .5 * A, pr = 4.5 * dpr;
+      if (pa > .01) {
+        var pg = ctx.createRadialGradient(px, py, 0, px, py, pr);
+        pg.addColorStop(0, rgba(mix(c, WHITE, .5), pa)); pg.addColorStop(1, rgba(c, 0));
+        ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(px, py, pr, 0, TAU); ctx.fill();
+      }
     }
     ctx.globalCompositeOperation = 'source-over';
   }
 
-  /* Receiving: the gift's light streams into the person's own, tumbling as it comes; the gift
-     dissolves as it gives itself away. The person started it; nothing else does. */
+  /* Receiving: the gift's light flows into the person's own as fine light, along five loose
+     currents, the way the threads first met. Nothing is spent: like one candle lighting another,
+     the gift keeps all of its light, and even glows a little as it gives. The person started it. */
   function spawn(g, m) {
     var n = g.layers.length || 1, r = Math.random(), li = n === 1 ? 0 : n === 2 ? (r < .62 ? 0 : 1) : (r < .5 ? 0 : r < .8 ? 1 : 2);
-    var c = g.layers[li] || PEARL, a1 = Math.random() * TAU, r1 = (.22 + Math.random() * .72) * g.R;
-    var x0 = g.x + Math.cos(a1) * r1, y0 = g.y + Math.sin(a1) * r1, a2 = Math.random() * TAU, r2 = Math.random() * .26 * m.R;
-    var x1 = m.x + Math.cos(a2) * r2, y1 = m.y + Math.sin(a2) * r2, dx = x1 - x0, dy = y1 - y0, len = Math.sqrt(dx * dx + dy * dy) || 1, bend = (Math.random() - .5) * len * .95;
+    var c = g.layers[li] || PEARL, a1 = Math.random() * TAU, r1 = (.18 + Math.random() * .55) * g.R;
+    var x0 = g.x + Math.cos(a1) * r1, y0 = g.y + Math.sin(a1) * r1, a2 = Math.random() * TAU, r2 = Math.random() * .3 * m.R;
+    var x1 = m.x + Math.cos(a2) * r2, y1 = m.y + Math.sin(a2) * r2, dx = x1 - x0, dy = y1 - y0, len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var bend = ((Math.floor(Math.random() * 5) - 2) * .26 + (Math.random() - .5) * .16) * len;
     parts.push({ x0: x0, y0: y0, x1: x1, y1: y1, cx: (x0 + x1) / 2 - dy / len * bend, cy: (y0 + y1) / 2 + dx / len * bend, p: 0,
-      dur: 1.5 + Math.random() * 1.3, c: c, sz: (1.2 + Math.random() * 2.0) * dpr, spin: 1 + Math.random() * 2.4, ph: Math.random() * TAU });
+      dur: 1.8 + Math.random() * 1.4, c: c, sz: (.45 + Math.random() * .75) * dpr, tw: 1 + Math.random() * .9, ph: Math.random() * TAU });
   }
+  /* each is a point of light with a small soft halo: round, no tail, twinkling under twice a second */
   function drawParts(dt) {
     if (!parts.length) return;
     var m = auras.mine;
@@ -463,19 +493,12 @@ var Scene = (function () {
     for (var i = parts.length - 1; i >= 0; i--) {
       var q = parts[i];
       q.p += dt / q.dur;
-      if (q.p >= 1) { parts.splice(i, 1); if (ab) ab.arrived++; if (m) m.pulse = Math.min(1, m.pulse + .045); continue; }
-      for (var j = 2; j >= 0; j--) {
-        var p = q.p - j * .035;
-        if (p <= 0) continue;
-        var e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, u = 1 - e;
-        var px = u * u * q.x0 + 2 * u * e * q.cx + e * e * q.x1, py = u * u * q.y0 + 2 * u * e * q.cy + e * e * q.y1;
-        var tx = 2 * u * (q.cx - q.x0) + 2 * e * (q.x1 - q.cx), ty = 2 * u * (q.cy - q.y0) + 2 * e * (q.y1 - q.cy);
-        var al = Math.sin(Math.PI * Math.min(1, p * 1.12)) * (j ? .2 / j : .85), flip = Math.abs(Math.cos(q.ph + p * q.spin * TAU));
-        ctx.save(); ctx.translate(px, py); ctx.rotate(Math.atan2(ty, tx)); ctx.scale(.35 + 1.6 * flip, .9);
-        if (!j) { ctx.fillStyle = rgba(q.c, al * .26); ctx.beginPath(); ctx.arc(0, 0, q.sz * 2.8, 0, TAU); ctx.fill(); }
-        ctx.fillStyle = rgba(mix(q.c, WHITE, .25), al); ctx.beginPath(); ctx.arc(0, 0, q.sz * (j ? .55 : .9), 0, TAU); ctx.fill();
-        ctx.restore();
-      }
+      if (q.p >= 1) { parts.splice(i, 1); if (ab) ab.arrived++; if (m) m.pulse = Math.min(.5, m.pulse + .012); continue; }
+      var e = q.p < .5 ? 2 * q.p * q.p : 1 - Math.pow(-2 * q.p + 2, 2) / 2, u = 1 - e;
+      var px = u * u * q.x0 + 2 * u * e * q.cx + e * e * q.x1, py = u * u * q.y0 + 2 * u * e * q.cy + e * e * q.y1;
+      var al = Math.sin(Math.PI * Math.min(1, q.p * 1.08)) * (.72 + .28 * Math.sin(t * TAU * q.tw + q.ph));
+      ctx.fillStyle = rgba(q.c, al * .16); ctx.beginPath(); ctx.arc(px, py, q.sz * 3.4, 0, TAU); ctx.fill();
+      ctx.fillStyle = rgba(mix(q.c, WHITE, .45), al * .9); ctx.beginPath(); ctx.arc(px, py, q.sz, 0, TAU); ctx.fill();
     }
     ctx.globalCompositeOperation = 'source-over';
   }
@@ -484,7 +507,7 @@ var Scene = (function () {
     if (!ab || ab.fin) return;
     ab.fin = true;
     var g = auras.gift, m = auras.mine, cb = ab.done;
-    g.fade = 1; setW(m, 1); m.pulse = 1;
+    g.fade = 0; g.pulse = Math.max(g.pulse, .5); setW(m, 1); m.pulse = Math.max(m.pulse, .65);
     setTimeout(function () { if (cb) cb(); }, 900);
   }
   function stepAbsorb(dt) {
@@ -493,20 +516,20 @@ var Scene = (function () {
     if (!g || !m) return;
     ab.t += dt;
     var T = ab.t;
-    if (still && ab.total > 0) { ab.total = 0; ab.t = T = 0; parts.length = 0; ab.w0 = m.weights.length ? m.weights[0] : 0; ab.f0 = g.fade; }
+    if (still && ab.total > 0) { ab.total = 0; ab.t = T = 0; parts.length = 0; ab.w0 = m.weights.length ? m.weights[0] : 0; }
     if (ab.total === 0) {
       ab.meet = 0;
-      var p = smooth(.2, 2.4, T), w0 = ab.w0 || 0, f0 = ab.f0 || 0;
-      g.fade = f0 + (1 - f0) * p; setW(m, w0 + (1 - w0) * p);
+      var p = smooth(.2, 2.4, T), w0 = ab.w0 || 0;
+      setW(m, w0 + (1 - w0) * p);
       if (T > 2.7) finish();
       return;
     }
-    ab.meet = smooth(0, .7, T) * (1 - smooth(2.6, 3.6, T));
+    ab.meet = smooth(0, .8, T) * (1 - .45 * smooth(5.4, 7.4, T));
     var want = Math.round(smooth(1.0, 5.8, T) * ab.total);
     while (ab.spawned < want) { spawn(g, m); ab.spawned++; }
-    g.fade = smooth(1.8, 7.6, T);
+    g.pulse = Math.max(g.pulse, .35 * smooth(1.0, 2.0, T) * (1 - smooth(5.8, 7.0, T)));
     setW(m, Math.min(1, ab.arrived / (ab.total * .85)));
-    if ((ab.spawned >= ab.total && !parts.length && T > 7.8) || T > 15) finish();
+    if ((ab.spawned >= ab.total && !parts.length && T > 7.6) || T > 15) finish();
   }
   function drawStars() {
     ctx.globalCompositeOperation = 'lighter';
@@ -527,7 +550,9 @@ var Scene = (function () {
     drawStars();
     stepAbsorb(dt);
     for (var i = 0; i < DRAW.length; i++) { var a = auras[DRAW[i]]; if (a) drawAura(a, dt); }
-    if (ab && !ab.fin && ab.meet > .01) drawMeeting(auras.gift, auras.mine, ab.meet);
+    var sid = screen ? screen.id : '', bt = (sid === 's-absorb' && ab && !ab.fin) ? ab.meet : (sid === 's-received' || (sid === 's-absorb' && ab && ab.fin)) ? .55 : 0;
+    bond += (bt - bond) * (1 - Math.exp(-dt * 2.2));
+    if (bond > .01) drawMeeting(auras.gift, auras.mine, bond);
     drawParts(dt);
   }
   return {
@@ -539,7 +564,7 @@ var Scene = (function () {
       var g = aura('gift'), m = aura('mine');
       m.ids = g.ids.slice(); m.layers = g.layers.slice(); m.c2s = g.c2s.slice(); m.weights = m.layers.map(function () { return 0; }); m.pearl = true;
       g.fade = 0; parts.length = 0;
-      ab = { t: 0, done: done, spawned: 0, arrived: 0, total: still ? 0 : Math.round(140 * (calm ? .6 : 1)), fin: false };
+      ab = { t: 0, done: done, spawned: 0, arrived: 0, total: still ? 0 : Math.round(220 * (calm ? .6 : 1)), fin: false };
     },
     cancelAbsorb: function () { ab = null; parts.length = 0; },
     start: function () { resize(); window.addEventListener('resize', resize); requestAnimationFrame(frame); }
@@ -576,7 +601,7 @@ function symImg(k, size) {
 }
 
 /* ── 7 · Moving between screens: one thing at a time ───────────────────────────────────────── */
-var cur = null, lastGo = 0, MAKING = /^s-(who|senses|words|face|after|ready)$/, D = null, G = null, previewing = false, booted = false;
+var cur = null, lastGo = 0, MAKING = /^s-(who|senses|words|face|ready)$/, D = null, G = null, previewing = false, booted = false;
 function go(id) {
   var next = $(id);
   if (!next) return;
@@ -658,9 +683,10 @@ function copyLink(url, done) {
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { done('copied'); }, function () { fallbackCopy(url, done); });
   else fallbackCopy(url, done);
 }
+/* The words and the link travel as one message, words first, so they arrive together. */
 function shareLink(url, title, text, done) {
   if (navigator.share) {
-    navigator.share({ title: title, text: text, url: url }).then(function () { done('shared'); }, function (err) {
+    navigator.share({ title: title, text: text + '\n\n' + url }).then(function () { done('shared'); }, function (err) {
       if (err && err.name === 'AbortError') done('cancelled'); else copyLink(url, done);
     });
   } else copyLink(url, done);
@@ -763,7 +789,8 @@ function readDraft() {
   try { o = JSON.parse(sessionStorage.getItem(DRAFTKEY) || 'null'); } catch (e) { o = null; }
   if (!o || typeof o !== 'object' || !(Date.now() - (+o.at || 0) < 2 * 3600e3)) return null;
   var d = { id: (typeof o.id === 'string' && IDRE.test(o.id)) ? o.id : newId(), to: line(o.to, 40), fr: line(o.fr, 40), s: [], m: block(o.m, 1500),
-    sg: line(o.sg, 80), kp: o.kp === 0 ? 0 : 1, photo: null, bytes: null, face: null, step: (typeof o.step === 'string' && MAKING.test(o.step)) ? o.step : 's-who' };
+    sg: line(o.sg, 80), kp: 1, photo: null, bytes: null, face: null,
+    step: o.step === 's-after' ? 's-ready' : (typeof o.step === 'string' && MAKING.test(o.step)) ? o.step : 's-who' };
   if (Array.isArray(o.s)) o.s.forEach(function (k) { if (isSense(k) && d.s.indexOf(k) < 0 && d.s.length < 3) d.s.push(k); });
   if (!d.s.length) d.s = ['love'];
   if (typeof o.photo === 'string') {
@@ -806,12 +833,11 @@ function buildGrid(box, arr, max, hintEl, onChange) {
   refresh();
 }
 function count() { var n = Array.from($('msg').value).length; $('msgCount').textContent = n > 1100 ? (n + ' of 1500') : ''; }
-function setKeep(v) { D.kp = v ? 1 : 0; $('keepYes').setAttribute('aria-pressed', v ? 'true' : 'false'); $('keepNo').setAttribute('aria-pressed', v ? 'false' : 'true'); saveDraft(); }
-function draftGift() { return { k: 'g', id: D.id, to: D.to, fr: D.fr, s: D.s.slice(), m: D.m, sg: D.sg, kp: D.kp, d: today(), re: '' }; }
+function draftGift() { return { k: 'g', id: D.id, to: D.to, fr: D.fr, s: D.s.slice(), m: D.m, sg: D.sg, kp: 1, d: today(), re: '' }; }
 function draftFragment() { return makeFragment(draftGift(), D.photo, D.bytes); }
 function fillReady() {
   var bits = ['For ' + (D.to || 'someone close'), D.s.map(function (k) { return SENSES[k].label; }).join(', '),
-    D.bytes ? 'shining around you' : 'shining on its own', D.kp ? 'theirs to keep' : 'dissolves once received'];
+    D.bytes ? 'shining around your image' : 'shining by itself', 'theirs to keep'];
   $('readySum').textContent = bits.join(' · ');
   $('readyStatus').textContent = '';
   $('readyLink').hidden = true; $('readyLinkLabel').hidden = true;
@@ -823,9 +849,11 @@ function enter(id) {
     buildGrid($('grid1'), D.s, 3, $('sensesHint'), function () { applyDraftAura(); $('sensesNext').disabled = !D.s.length; saveDraft(); });
     $('sensesNext').disabled = !D.s.length;
   }
-  if (id === 's-words') { $('msg').value = D.m; $('sg').value = D.sg; $('fr').value = D.fr; $('wordsNote').textContent = ''; count(); }
+  if (id === 's-words') {
+    $('msg').value = D.m; $('sg').value = D.sg; $('fr').value = D.fr; $('wordsNote').textContent = ''; count();
+    $('wordsInvite').textContent = 'Share something real of you, for ' + (D.to || 'them') + ' to feel.';
+  }
   if (id === 's-face') showFacePart(D.bytes ? 'have' : 'choose', true);
-  if (id === 's-after') setKeep(D.kp);
   if (id === 's-ready') fillReady();
   go(id);
 }
@@ -912,17 +940,15 @@ $('usePhoto').addEventListener('click', function () {
   crop.img = null;
   showFacePart('have');
 });
-function noFace() { D.photo = null; D.bytes = null; D.face = null; crop.img = null; applyDraftAura(); saveDraft(); enter('s-after'); }
+function noFace() { D.photo = null; D.bytes = null; D.face = null; crop.img = null; applyDraftAura(); saveDraft(); enter('s-ready'); }
 $('noFace').addEventListener('click', noFace);
-$('noFace2').addEventListener('click', noFace);
-$('keepPhoto').addEventListener('click', function () { enter('s-after'); });
+$('keepPhoto').addEventListener('click', function () { enter('s-ready'); });
 $('removePhoto').addEventListener('click', function () { D.photo = null; D.bytes = null; D.face = null; applyDraftAura(); saveDraft(); showFacePart('choose'); });
-$('faceBack').addEventListener('click', function () { crop.img = null; enter('s-words'); });
-$('keepYes').addEventListener('click', function () { setKeep(1); });
-$('keepNo').addEventListener('click', function () { setKeep(0); });
-$('afterNext').addEventListener('click', function () { enter('s-ready'); });
-$('afterBack').addEventListener('click', function () { enter('s-face'); });
-$('readyBack').addEventListener('click', function () { enter('s-after'); });
+$('faceBack').addEventListener('click', function () {
+  if (!$('faceCrop').hidden) { crop.img = null; showFacePart(D.bytes ? 'have' : 'choose'); return; }
+  crop.img = null; enter('s-words');
+});
+$('readyBack').addEventListener('click', function () { enter('s-face'); });
 
 function giftShared(r, frag, url) {
   if (r === 'cancelled') { $('readyStatus').textContent = ''; return; }
@@ -942,8 +968,8 @@ function giftShared(r, frag, url) {
 }
 $('send').addEventListener('click', function () {
   var frag = draftFragment(), url = base() + '#' + frag;
-  var text = (D.to ? D.to + ', a' : 'A') + ' gift of light from ' + D.fr + '. It opens in Aurasense, with nothing to sign up for.';
-  shareLink(url, 'A gift of light', text, function (r) { giftShared(r, frag, url); });
+  var text = (D.to ? D.to + ', I' : 'I') + '’m sending you the gift of my light, for you to feel. Open it in a quiet moment. (Nothing to sign up or pay for.)';
+  shareLink(url, 'The gift of my light', text, function (r) { giftShared(r, frag, url); });
 });
 $('copy').addEventListener('click', function () {
   var frag = draftFragment(), url = base() + '#' + frag;
@@ -970,16 +996,17 @@ function isPoem(m) {
 }
 function fillReveal(g) {
   var ans = g.k === 'a', fr = g.fr, to = g.to, heart = SENSES[g.s[0]];
-  $('veilKicker').textContent = ans ? 'An answer of light' : 'A gift of light';
+  setText('veilKicker', ans ? 'An answer of light' : '');
   $('veilFor').textContent = ans ? ('From ' + (fr || 'someone close')) : ('For ' + (to || 'you'));
-  setText('veilFrom', ans ? (to ? 'for ' + to : '') : (fr ? 'from ' + fr : ''));
+  setText('veilFrom', ans ? (to ? 'for ' + to : '') : (fr ? 'The gift of ' + poss(fr) + ' light' : 'A gift of light'));
   $('revFor').textContent = ans ? ((fr || 'Someone') + ' received your light') : ('For ' + (to || 'you'));
   setText('revLead', ans ? (fr ? 'This is the light ' + fr + ' sends back.' : 'This is the light sent back.') : '');
   var msg = $('revMsg'); msg.textContent = g.m; msg.hidden = !g.m; msg.classList.toggle('poem', isPoem(g.m));
   setText('revSign', g.sg); setText('revName', fr);
   setText('revWhen', lightOf(fr) + (g.d ? ', as it was on ' + niceDate(g.d) : ''));
-  setText('revNote', g.photoBroken ? 'The photo did not arrive whole, so this light shines on its own.' : '');
-  $('revFelt').textContent = 'Like every aura, it will dissolve as senses change, even with ' + heart.label.toLowerCase() + ' at its heart.';
+  setText('revNote', g.photoBroken ? 'The photo did not arrive whole, so this light shines by itself.' : '');
+  /* Karl, 25 Nov: it changes as senses change; 29 Nov: "temporary in sight but enduring and timeless in sentiment and feeling" */
+  $('revFelt').textContent = 'Like every aura, it will change as senses change. Its ' + heart.label.toLowerCase() + ' is yours to keep.';
   var ul = $('chips'); empty(ul);
   g.s.forEach(function (k, i) {
     var li = el('li', i === 0 && g.s.length > 1 ? 'chip heart' : 'chip'); li.style.setProperty('--c', SENSES[k].color);
@@ -989,16 +1016,12 @@ function fillReveal(g) {
   });
   $('revAnchor').setAttribute('aria-label', lightOf(fr) + ': ' + g.s.map(function (k) { return SENSES[k].label; }).join(', ')
     + (g.photo ? ', shining around ' + (fr ? poss(fr) + ' image' : 'an image') : ''));
-  $('absorbLine').textContent = 'Receiving ' + (fr ? poss(fr) + ' light' : 'this light') + '…';
-  $('recLine').textContent = (fr ? poss(fr) + ' light' : 'This light') + ' has dissolved into yours.';
-  $('recKeep').textContent = previewing ? 'In a preview, nothing is kept.'
-    : g.kp ? 'It stays in your Aurasense on this device. Open it again any time at aurasense.app/gift.'
-    : 'As ' + (fr || 'its sender') + ' wished, it was for this moment only.';
-  var back = 'Send your light back' + (fr ? ' to ' + fr : '');
-  $('sendBack').textContent = back; $('disBack').textContent = back;
-  $('again').hidden = !g.kp;
+  $('absorbLine').textContent = (fr ? poss(fr) + ' light' : 'This light') + ', shared with you…';
+  $('recLine').textContent = (fr ? poss(fr) + ' light' : 'This light') + ' now shines with yours.';
+  $('recKeep').textContent = previewing ? 'In a preview, nothing is kept.' : 'It stays in your Aurasense on this device. Open it again any time at aurasense.app/gift.';
+  $('pairAnchor').setAttribute('aria-label', lightOf(fr) + ' and yours, shining together');
+  $('sendBack').textContent = 'Send your light back' + (fr ? ' to ' + fr : '');
   $('asend').textContent = 'Send it' + (fr ? ' to ' + fr : '');
-  setText('disLine', 'As ' + (fr || 'its sender') + ' wished, it was for one moment, and it was received.');
 }
 function openGift(g, preview) {
   stopCamera(); Scene.cancelAbsorb();
@@ -1008,12 +1031,11 @@ function openGift(g, preview) {
   var M = Scene.aura('mine'); setLayers(M, []); M.pearl = true; M.face = null; M.video = null; M.rips = [];
   if (g.photo) faceFromBytes(g.photo, function (c) { if (G === g && c) A.face = c; });
   fillReveal(g);
-  if (!previewing && g.kp === 0 && isDissolved(g.id)) { go('s-dissolved'); return; }
   go('s-veil');
 }
 function markReceived() {
   if (previewing || !G) return;
-  var e = { id: G.id, role: 'got', k: G.k, link: G.kp ? G.link : null, dissolved: G.kp ? 0 : 1, to: G.to, fr: G.fr, core: G.s[0], d: G.d, at: Date.now() };
+  var e = { id: G.id, role: 'got', k: G.k, link: G.link, to: G.to, fr: G.fr, core: G.s[0], d: G.d, at: Date.now() };
   remember(e);
 }
 
@@ -1079,18 +1101,17 @@ $('hear').addEventListener('click', function () { if (!G || !wakeSound()) return
 $('again').addEventListener('click', function () { var A = Scene.aura('gift'); A.fade = 0; A.veil = 0; A.veilTarget = 0; go('s-reveal'); });
 
 /* ── 14 · Answering with your own light ────────────────────────────────────────────────────── */
-var AN = { s: [], from: 's-received' };
+var AN = { s: [] };
 function openAnswer() {
   if (!G) return;
-  AN.s = []; AN.from = cur ? cur.id : 's-received';
+  AN.s = [];
   var a = Scene.aura('answer'); setLayers(a, []); a.pearl = true; a.face = null;
   buildGrid($('grid2'), AN.s, 2, $('answerHint'), function () { setLayers(a, AN.s); a.pearl = true; $('asend').disabled = !AN.s.length; });
   $('asend').disabled = true; $('amsg').value = ''; $('aname').value = loadName() || G.to || ''; $('aStatus').textContent = '';
   go('s-answer');
 }
 $('sendBack').addEventListener('click', openAnswer);
-$('disBack').addEventListener('click', openAnswer);
-$('anot').addEventListener('click', function () { go(AN.from === 's-dissolved' ? 's-dissolved' : 's-received'); });
+$('anot').addEventListener('click', function () { go('s-received'); });
 $('asend').addEventListener('click', function () {
   if (!G) return;
   if (!AN.s.length) { $('aStatus').textContent = 'Choose how it feels first.'; return; }
@@ -1098,8 +1119,8 @@ $('asend').addEventListener('click', function () {
   var name = line($('aname').value, 40); saveName(name);
   var a = { k: 'a', id: newId(), to: G.fr, fr: name, s: AN.s.slice(), m: block($('amsg').value, 600), sg: '', kp: 1, d: today(), re: G.id };
   var frag = makeFragment(a, null, null), url = base() + '#' + frag;
-  var text = (G.fr ? G.fr + ', an' : 'An') + ' answer of light' + (name ? ' from ' + name : '') + '. It opens in Aurasense.';
-  shareLink(url, 'An answer of light', text, function (r) {
+  var text = (G.fr ? G.fr + ', I' : 'I') + '’m sending my light back to you, for you to feel. (Nothing to sign up or pay for.)';
+  shareLink(url, 'My light, sent back', text, function (r) {
     if (r === 'cancelled') return;
     if (r === 'failed') { sentScreen(a, url, true, false); return; }
     remember({ id: a.id, role: 'sent', k: 'a', link: frag, to: a.to, fr: a.fr, core: a.s[0], d: a.d, at: Date.now() });
@@ -1113,7 +1134,7 @@ function sentScreen(o, url, showLink, copied) {
   $('sentLine').textContent = showLink ? 'Copy this link by hand and paste it into a message' + who + '.'
     : copied ? 'Paste it into a message' + who + '.'
     : o.k === 'a' ? 'Your light is on its way' + who + '.'
-    : 'Your light is on its way' + who + '. When it is received, it dissolves into their light.';
+    : 'Your light is on its way' + who + '. When it is received, it will shine with theirs.';
   $('sentLink').value = url || ''; $('sentLink').hidden = !showLink; $('sentLinkLabel').hidden = !showLink;
   $('sentMake').textContent = o.k === 'a' ? 'Make a gift of your own' : 'Make another gift';
   go('s-sent');
@@ -1133,7 +1154,7 @@ function showHome() {
     dot.style.setProperty('--c', SENSES[x.core].color);
     var title = x.role === 'sent' ? ('To ' + (x.to || 'someone close')) : x.k === 'a' ? ('An answer from ' + (x.fr || 'someone close')) : ('From ' + (x.fr || 'someone close'));
     txt.appendChild(el('b', null, title));
-    txt.appendChild(el('span', null, (niceDate(x.d) || '') + (x.dissolved ? (x.d ? ' · ' : '') + 'dissolved, as was wished' : '')));
+    txt.appendChild(el('span', null, (niceDate(x.d) || '') + (x.dissolved ? (x.d ? ' · ' : '') + 'received' : '')));
     b.appendChild(dot); b.appendChild(txt);
     if (x.link) b.addEventListener('click', function () { location.hash = x.link; });
     else b.disabled = true;
