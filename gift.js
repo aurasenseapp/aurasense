@@ -1,0 +1,1010 @@
+/* ═══════════════════════════════════════════════════════════════════════════════════════════
+   THE AURA GIFT · Build 214 · 28 November 2026 · Karl with Claude
+   ───────────────────────────────────────────────────────────────────────────────────────────
+   Karl, 25 November 2026: "I thought of a visual share of my aura with their face (or not, by
+   choice) to most trusted people, clickable, and states it will dissolve as senses change even if
+   the sense of the moment is love being expressed by that person." "The acceptance of their sense
+   of love for them is a real moment, taken to Aurasense with the chance to see themselves
+   absorbing that love." "An acknowledgement of acceptance from the recipient, and a further notice
+   of their own share of their Aura." "As it's not measured it's not performance."
+
+   How this page keeps those promises:
+   · A gift lives only inside its own link, after the "#". Browsers never send that part of a link
+     to any server, so Aurasense never receives the words or the face. This page fetches nothing
+     and sends nothing: its own rules forbid it (connect-src 'none').
+   · Everything that arrives in a link is treated as a stranger's: checked, trimmed, and only ever
+     placed on the page as plain text. This page never writes HTML at all, and the browser is told
+     to refuse if anything ever tries (Trusted Types).
+   · The photo is redrawn before it leaves the sender's phone, which strips where and when it was
+     taken. A fingerprint travels with it, so a link cut short is noticed instead of shown broken.
+   · Nothing counts, ranks or measures. Nothing moves on unless the person moves it.
+   · The camera is asked for only when someone chooses to see themselves, said plainly first.
+     Nothing is recorded, kept or sent, and it turns itself off.
+   · Nothing snaps: every change falls into the light and the next emerges from it. "Hold still"
+     stops all motion, and a phone set to reduce motion starts still.
+   ═══════════════════════════════════════════════════════════════════════════════════════════ */
+(function () {
+'use strict';
+
+/* ── 1 · THE SENSES A GIFT CAN CARRY · colours, notes and symbols are the map's own ─────────── */
+var SENSES = {
+  love:      { label: 'Love',      color: '#ff9db4', freqs: [[528, 0, .17, .07, 2.4], [639, .15, .12, .07, 2.0]] },
+  gratitude: { label: 'Gratitude', color: '#f2ce8e', freqs: [[528, 0, .15, .08, 2.6], [660, .20, .10, .07, 2.0]] },
+  joy:       { label: 'Joy',       color: '#ffcf6e', freqs: [[528, 0, .16, .06, 2.0], [660, .10, .12, .06, 1.8], [792, .22, .09, .06, 1.6]] },
+  hope:      { label: 'Hope',      color: '#ffe0a0', freqs: [[396, 0, .14, .08, 2.6], [528, .22, .11, .07, 2.2], [660, .45, .08, .06, 1.8]] },
+  peace:     { label: 'Peace',     color: '#aee0d8', freqs: [[174, 0, .16, .12, 3.4], [261, .25, .10, .10, 2.8]] },
+  wonder:    { label: 'Wonder',    color: '#d8b8ff', freqs: [[741, 0, .13, .09, 3.0], [988, .25, .08, .08, 2.4]] },
+  belonging: { label: 'Belonging', color: '#f6b26b', freqs: [[528, 0, .17, .06, 2.0], [660, .12, .13, .06, 1.8], [792, .24, .10, .06, 1.6]] },
+  memory:    { label: 'Memory',    color: '#e8b76b', freqs: [[432, 0, .16, .08, 2.6], [540, .3, .08, .08, 1.4]] },
+  rest:      { label: 'Rest',      color: '#8fd8b0', freqs: [[174, 0, .15, .14, 3.6], [220, .30, .09, .12, 3.0]] }
+};
+var ORDER = ['love', 'gratitude', 'joy', 'hope', 'peace', 'wonder', 'belonging', 'memory', 'rest'];
+var SYM = {
+  love: "<svg width=\"22\" height=\"22\" viewBox=\"0 0 96 96\" style=\"vertical-align:middle;display:inline-block;filter:drop-shadow(0 0 4px rgba(255,157,180,0.55))\"><defs><radialGradient id=\"as-loveHalo\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#ff9db4\" stop-opacity=\"0.30\"/><stop offset=\"100%\" stop-color=\"#ff9db4\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"48\" cy=\"48\" r=\"45\" fill=\"url(#as-loveHalo)\"/><g transform=\"translate(48,48) scale(2.692) translate(-24.00,-24.00)\"><g fill=\"none\" stroke=\"#ff9db4\" stroke-width=\"1.56\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"as-breathe\"><circle cx=\"19\" cy=\"24\" r=\"8\"/><circle cx=\"29\" cy=\"24\" r=\"8\"/><circle cx=\"24\" cy=\"24\" r=\"2.6\" fill=\"#ff9db4\" stroke=\"none\"/></g></g></svg>",
+  gratitude: "<svg width=\"22\" height=\"22\" viewBox=\"0 0 96 96\" style=\"vertical-align:middle;display:inline-block;filter:drop-shadow(0 0 4px rgba(242,206,142,0.55))\"><defs><radialGradient id=\"as-gratitudeHalo\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#f2ce8e\" stop-opacity=\"0.30\"/><stop offset=\"100%\" stop-color=\"#f2ce8e\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"48\" cy=\"48\" r=\"45\" fill=\"url(#as-gratitudeHalo)\"/><g transform=\"translate(48,48) scale(3.000) translate(-24.00,-24.50)\"><g fill=\"none\" stroke=\"#f2ce8e\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"as-breathe\"><path d=\"M14 26a10 10 0 0 0 20 0\"/><circle cx=\"24\" cy=\"16\" r=\"3\" fill=\"#f2ce8e\" stroke=\"none\"/></g></g></svg>",
+  joy: "<svg width=\"22\" height=\"22\" viewBox=\"0 0 96 96\" style=\"vertical-align:middle;display:inline-block;filter:drop-shadow(0 0 4px rgba(255,207,110,0.55))\"><defs><radialGradient id=\"as-joyHalo\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#ffcf6e\" stop-opacity=\"0.30\"/><stop offset=\"100%\" stop-color=\"#ffcf6e\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"48\" cy=\"48\" r=\"45\" fill=\"url(#as-joyHalo)\"/><g transform=\"translate(48,48) scale(2.800) translate(-24.00,-20.50)\"><g fill=\"none\" stroke=\"#ffcf6e\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"as-breathe\"><circle cx=\"24\" cy=\"30\" r=\"3\" fill=\"#ffcf6e\" stroke=\"none\"/><path d=\"M24 26 C 23 20, 20 16, 15 11\"/><path d=\"M24 26 C 24 19, 24 14, 24 8\"/><path d=\"M24 26 C 25 20, 28 16, 33 11\"/></g></g></svg>",
+  hope: "<svg width=\"22\" height=\"22\" viewBox=\"0 0 96 96\" style=\"vertical-align:middle;display:inline-block;filter:drop-shadow(0 0 4px rgba(255,224,160,0.55))\"><defs><radialGradient id=\"as-hopeHalo\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#ffe0a0\" stop-opacity=\"0.30\"/><stop offset=\"100%\" stop-color=\"#ffe0a0\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"48\" cy=\"48\" r=\"45\" fill=\"url(#as-hopeHalo)\"/><g transform=\"translate(48,48) scale(2.500) translate(-24.00,-22.50)\"><g fill=\"none\" stroke=\"#ffe0a0\" stroke-width=\"1.68\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"as-breathe\"><path d=\"M10 32h28\"/><circle cx=\"24\" cy=\"24\" r=\"3.4\" fill=\"#ffe0a0\" stroke=\"none\"/><path d=\"M24 17v-4M17 19l-3-3M31 19l3-3\" opacity=\"0.8\"/></g></g></svg>",
+  peace: "<svg width=\"22\" height=\"22\" viewBox=\"0 0 96 96\" style=\"vertical-align:middle;display:inline-block;filter:drop-shadow(0 0 4px rgba(174,224,216,0.55))\"><defs><radialGradient id=\"as-peaceHalo\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#aee0d8\" stop-opacity=\"0.30\"/><stop offset=\"100%\" stop-color=\"#aee0d8\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"48\" cy=\"48\" r=\"45\" fill=\"url(#as-peaceHalo)\"/><g transform=\"translate(48,48) scale(3.000) translate(-24.00,-24.00)\"><g fill=\"none\" stroke=\"#aee0d8\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"as-breathe\"><circle cx=\"24\" cy=\"24\" r=\"11\"/><path d=\"M17 24h14\"/></g></g></svg>",
+  wonder: "<svg width=\"22\" height=\"22\" viewBox=\"0 0 96 96\" style=\"vertical-align:middle;display:inline-block;filter:drop-shadow(0 0 4px rgba(216,184,255,0.55))\"><defs><radialGradient id=\"as-wonderHalo\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#d8b8ff\" stop-opacity=\"0.30\"/><stop offset=\"100%\" stop-color=\"#d8b8ff\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"48\" cy=\"48\" r=\"45\" fill=\"url(#as-wonderHalo)\"/><g transform=\"translate(48,48) scale(3.000) translate(-26.00,-22.00)\"><g fill=\"none\" stroke=\"#d8b8ff\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"as-breathe\"><circle cx=\"22\" cy=\"26\" r=\"3\" fill=\"#d8b8ff\" stroke=\"none\"/><ellipse cx=\"26\" cy=\"22\" rx=\"12\" ry=\"7\" transform=\"rotate(-24 26 22)\"/></g></g></svg>",
+  belonging: "<svg width=\"22\" height=\"22\" viewBox=\"0 0 96 96\" style=\"vertical-align:middle;display:inline-block;filter:drop-shadow(0 0 4px rgba(250,195,140,0.5))\"><defs><radialGradient id=\"as-belCore\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#ffffff\" stop-opacity=\"1\"/><stop offset=\"100%\" stop-color=\"#f6b26b\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"as-belHalo\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#facb96\" stop-opacity=\"0.3\"/><stop offset=\"100%\" stop-color=\"#f6b26b\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"48\" cy=\"53\" r=\"45\" fill=\"url(#as-belHalo)\"/><g class=\"as-breathe\"><path d=\"M24 30 C 8 46, 8 60, 24 76\" fill=\"none\" stroke=\"#facb96\" stroke-width=\"4\" stroke-linecap=\"round\" opacity=\"1\"/><path d=\"M72 30 C 88 46, 88 60, 72 76\" fill=\"none\" stroke=\"#facb96\" stroke-width=\"4\" stroke-linecap=\"round\" opacity=\"1\"/></g><circle cx=\"48\" cy=\"53\" r=\"15\" fill=\"url(#as-belCore)\" class=\"as-shimmer\"/></svg>",
+  memory: "<svg width=\"22\" height=\"22\" viewBox=\"0 0 96 96\" style=\"vertical-align:middle;display:inline-block;filter:drop-shadow(0 0 4px rgba(232,183,107,0.55))\"><defs><radialGradient id=\"as-memHalo\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#ffe6b0\" stop-opacity=\"0.34\"/><stop offset=\"100%\" stop-color=\"#e8b76b\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"as-memCore\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#fffaf0\" stop-opacity=\"1\"/><stop offset=\"100%\" stop-color=\"#e8b76b\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"48\" cy=\"48\" r=\"45\" fill=\"url(#as-memHalo)\"/><path d=\"M48 54 a6 6 0 1 1 6 -6 a12 12 0 1 0 -12 12 a18 18 0 1 1 18 -18 a24 24 0 1 0 -24 24\" fill=\"none\" stroke=\"#f0cd8a\" stroke-width=\"2.4\" stroke-linecap=\"round\" opacity=\"0.9\" class=\"as-slowShimmer\"/><circle cx=\"48\" cy=\"48\" r=\"7\" fill=\"url(#as-memCore)\" class=\"as-breathe\"/></svg>",
+  rest: "<svg width=\"22\" height=\"22\" viewBox=\"0 0 96 96\" style=\"vertical-align:middle;display:inline-block;filter:drop-shadow(0 0 4px rgba(143,216,176,0.55))\"><defs><radialGradient id=\"as-restHalo\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#8fd8b0\" stop-opacity=\"0.30\"/><stop offset=\"100%\" stop-color=\"#8fd8b0\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"48\" cy=\"48\" r=\"45\" fill=\"url(#as-restHalo)\"/><g transform=\"translate(48,48) scale(2.917) translate(-24.00,-26.30)\"><g fill=\"none\" stroke=\"#8fd8b0\" stroke-width=\"1.44\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"as-breathe\"><path d=\"M12 26q12 12 24 0\"/><circle cx=\"24\" cy=\"24\" r=\"3.4\" fill=\"#8fd8b0\" stroke=\"none\"/></g></g></svg>"
+};
+var PEARL = [255, 244, 230], WHITE = [255, 255, 255];
+var TAU = Math.PI * 2;
+
+function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+function isSense(k) { return typeof k === 'string' && own(SENSES, k); }
+function hexRgb(h) { var n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+ORDER.forEach(function (k) { SENSES[k].rgb = hexRgb(SENSES[k].color); });
+
+/* ── 2 · Small helpers ─────────────────────────────────────────────────────────────────────── */
+function $(id) { return document.getElementById(id); }
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function empty(e) { while (e.firstChild) e.removeChild(e.firstChild); }
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function smooth(e0, e1, x) { var t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); }
+function rgba(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + clamp(a, 0, 1).toFixed(3) + ')'; }
+function mix(a, b, k) { return [Math.round(a[0] + (b[0] - a[0]) * k), Math.round(a[1] + (b[1] - a[1]) * k), Math.round(a[2] + (b[2] - a[2]) * k)]; }
+function setText(id, s) { var e = $(id); e.textContent = s || ''; e.hidden = !s; }
+function say(msg) { var l = $('live'); l.textContent = ''; setTimeout(function () { l.textContent = msg; }, 40); }
+
+/* Words from a link are a stranger's words: control characters and the invisible marks that can
+   reverse or disguise text are removed, lines are kept only where lines belong, lengths are capped. */
+var STRIP = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u200b\u202a-\u202e\u2066-\u2069\ufeff]/g;
+function cut(s, max) { var a = Array.from(s); return a.length > max ? a.slice(0, max).join('') : s; }
+function line(v, max) {
+  if (typeof v !== 'string') return '';
+  return cut(v.replace(/[\r\n\t\u2028\u2029]+/g, ' ').replace(STRIP, '').replace(/ {2,}/g, ' ').trim(), max);
+}
+function block(v, max) {
+  if (typeof v !== 'string') return '';
+  return cut(v.replace(/\r\n?|[\u2028\u2029]/g, '\n').replace(/\t/g, ' ').replace(STRIP, '')
+    .replace(/ +\n/g, '\n').replace(/\n{4,}/g, '\n\n\n').trim(), max);
+}
+
+/* ── 3 · The link itself ───────────────────────────────────────────────────────────────────── */
+function b64uFromBytes(u8) {
+  var s = '', CH = 0x8000;
+  for (var i = 0; i < u8.length; i += CH) s += String.fromCharCode.apply(null, u8.subarray(i, i + CH));
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function bytesFromB64u(str) {
+  if (typeof str !== 'string' || !/^[A-Za-z0-9_-]*$/.test(str) || str.length % 4 === 1) throw new Error('b64');
+  var b = str.replace(/-/g, '+').replace(/_/g, '/');
+  while (b.length % 4) b += '=';
+  var bin = atob(b), u8 = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return u8;
+}
+function bytesFromB64(b64) { var bin = atob(b64), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; }
+function b64ToB64u(b64) { return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function utf8(s) { return new TextEncoder().encode(s); }
+function unutf8(u8) { return new TextDecoder('utf-8', { fatal: true }).decode(u8); }
+function fnv(u8) { var h = 0x811c9dc5; for (var i = 0; i < u8.length; i++) { h ^= u8[i]; h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + (h >>> 0).toString(16)).slice(-8); }
+function newId() { var u = new Uint8Array(9); (window.crypto || window.msCrypto).getRandomValues(u); return b64uFromBytes(u); }
+var IDRE = /^[A-Za-z0-9_-]{8,24}$/, DATERE = /^\d{4}-\d{2}-\d{2}$/, MAXLINK = 60000;
+
+function makeFragment(g, photoB64u, photoBytes) {
+  var o = { v: 1, k: g.k, id: g.id, to: g.to, fr: g.fr, s: g.s, m: g.m, sg: g.sg, kp: g.kp, d: g.d };
+  if (g.re) o.re = g.re;
+  if (photoBytes && photoB64u) { o.pl = photoBytes.length; o.ph = fnv(photoBytes); }
+  var f = '1.' + b64uFromBytes(utf8(JSON.stringify(o)));
+  if (photoBytes && photoB64u) f += '.' + photoB64u;
+  return f;
+}
+function parseFragment(h) {
+  if (typeof h !== 'string') return null;
+  if (h.charAt(0) === '#') h = h.slice(1);
+  if (h.length < 4 || h.length > MAXLINK) return null;
+  var parts = h.split('.');
+  if (parts[0] !== '1' || parts.length < 2 || parts.length > 3) return null;
+  var o;
+  try { o = JSON.parse(unutf8(bytesFromB64u(parts[1]))); } catch (e) { return null; }
+  if (!o || typeof o !== 'object' || Array.isArray(o) || o.v !== 1) return null;
+  var k = o.k === 'a' ? 'a' : o.k === 'g' ? 'g' : null;
+  var id = (typeof o.id === 'string' && IDRE.test(o.id)) ? o.id : null;
+  if (!k || !id) return null;
+  var g = {
+    k: k, id: id, to: line(o.to, 40), fr: line(o.fr, 40), m: block(o.m, k === 'a' ? 600 : 1500), sg: line(o.sg, 80),
+    kp: o.kp === 0 ? 0 : 1, d: (typeof o.d === 'string' && DATERE.test(o.d) && niceDate(o.d)) ? o.d : '',
+    re: (typeof o.re === 'string' && IDRE.test(o.re)) ? o.re : '', s: [], photo: null, photoBroken: false, link: h
+  };
+  if (Array.isArray(o.s)) for (var i = 0; i < o.s.length && g.s.length < 3; i++) if (isSense(o.s[i]) && g.s.indexOf(o.s[i]) < 0) g.s.push(o.s[i]);
+  if (!g.s.length) return null;
+  var pl = (typeof o.pl === 'number' && o.pl > 3 && o.pl <= 40000 && Math.floor(o.pl) === o.pl) ? o.pl : 0;
+  var ph = (typeof o.ph === 'string' && /^[0-9a-f]{8}$/.test(o.ph)) ? o.ph : '';
+  if (k === 'g' && pl) {
+    var ok = false;
+    if (parts.length === 3 && ph) {
+      try { var b = bytesFromB64u(parts[2]); ok = b.length === pl && fnv(b) === ph && b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF; if (ok) g.photo = b; } catch (e) { ok = false; }
+    }
+    g.photoBroken = !ok;
+  }
+  return g;
+}
+function base() { return (/(^|\.)aurasense\.app$/.test(location.hostname) ? 'https://aurasense.app' : location.origin) + '/gift'; }
+function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function niceDate(s) {
+  if (!s || !DATERE.test(s)) return '';
+  var p = s.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
+  if (isNaN(d.getTime()) || d.getFullYear() !== +p[0] || d.getMonth() !== +p[1] - 1 || d.getDate() !== +p[2]) return '';
+  try { return d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return s; }
+}
+function poss(n) { return n + '’s'; }
+function lightOf(n) { return n ? poss(n) + ' light' : 'This light'; }
+
+/* ── 4 · Kept on this device, and nowhere else ─────────────────────────────────────────────── */
+var KEY = 'as_gifts', NAMEKEY = 'as_gift_name', DRAFTKEY = 'as_gift_draft', LINKRE = /^1\.[A-Za-z0-9_-]{8,}(\.[A-Za-z0-9_-]+)?$/;
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+function load() {
+  var a; try { a = JSON.parse(lsGet(KEY) || '[]'); } catch (e) { a = []; }
+  if (!Array.isArray(a)) return [];
+  var out = [];
+  a.forEach(function (x) {
+    if (!x || typeof x !== 'object' || typeof x.id !== 'string' || !IDRE.test(x.id) || (x.role !== 'got' && x.role !== 'sent')) return;
+    var link = (typeof x.link === 'string' && x.link.length <= MAXLINK && LINKRE.test(x.link)) ? x.link : null;
+    out.push({ id: x.id, role: x.role, k: x.k === 'a' ? 'a' : 'g', link: link, to: line(x.to, 40), fr: line(x.fr, 40),
+      core: isSense(x.core) ? x.core : 'love', d: (typeof x.d === 'string' && DATERE.test(x.d)) ? x.d : '', at: +x.at || 0, dissolved: !!x.dissolved });
+  });
+  return out;
+}
+function store(list) {
+  list = list.slice(-40);
+  while (list.length) { if (lsSet(KEY, JSON.stringify(list))) return true; list = list.slice(1); }
+  return lsSet(KEY, '[]');
+}
+function remember(e) { var list = load().filter(function (x) { return !(x.id === e.id && x.role === e.role); }); list.push(e); return store(list); }
+function forget(e) { store(load().filter(function (x) { return !(x.id === e.id && x.role === e.role); })); }
+function isDissolved(id) { return load().some(function (x) { return x.id === id && x.role === 'got' && x.dissolved; }); }
+function loadName() { return line(lsGet(NAMEKEY) || '', 40); }
+function saveName(n) { if (n) lsSet(NAMEKEY, n); }
+
+/* ── 5 · The light itself: one sky behind every screen ─────────────────────────────────────── */
+var Scene = (function () {
+  var cv = $('sky'), ctx = cv.getContext('2d', { alpha: false });
+  var W = 1, H = 1, dpr = 1, bg = null, stars = [], auras = {}, parts = [], ab = null, t = 0, last = 0;
+  var still = false, calm = false, screen = null;
+  var DRAW = ['home', 'draft', 'answer', 'sent', 'gift', 'mine'];
+
+  function seeded(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+  (function () { var r = seeded(20261128); for (var i = 0; i < 90; i++) stars.push({ x: r(), y: r(), s: .35 + r() * 1.05, p: r() * TAU, f: .04 + r() * .16, a: .16 + r() * .42 }); })();
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(1, Math.round(window.innerWidth * dpr)); H = Math.max(1, Math.round(window.innerHeight * dpr));
+    cv.width = W; cv.height = H;
+    bg = document.createElement('canvas'); bg.width = W; bg.height = H;
+    var b = bg.getContext('2d'), g = b.createRadialGradient(W * .5, H * .26, 0, W * .5, H * .26, Math.max(W, H) * .9);
+    g.addColorStop(0, '#1d1736'); g.addColorStop(.42, '#110e1f'); g.addColorStop(1, '#07060c');
+    b.fillStyle = g; b.fillRect(0, 0, W, H);
+  }
+  function makeMotes() {
+    var m = [];
+    for (var i = 0; i < 34; i++) m.push({ ang: Math.random() * TAU, r0: .4 + Math.random() * .56, life: Math.random(), sp: .07 + Math.random() * .07, sz: .7 + Math.random() * 1.3, li: i % 3, dir: Math.random() < .5 ? -1 : 1 });
+    return m;
+  }
+  function aura(k) {
+    if (!auras[k]) auras[k] = { layers: [], weights: [], face: null, video: null, vc: null, vctx: null, vA: 0, veil: 0, veilTarget: 0, fade: 0,
+      pearl: false, alpha: 0, x: 0, y: 0, R: 0, el: null, glide: 0, pulse: 0, motes: makeMotes() };
+    return auras[k];
+  }
+
+  /* where each light belongs: the screen marks a place for it, and the light follows that place */
+  function layout(dt) {
+    var seen = {};
+    if (screen) {
+      var as = screen.querySelectorAll('[data-aura]');
+      for (var i = 0; i < as.length; i++) {
+        var e = as[i], r = e.getBoundingClientRect();
+        if (!r.width) continue;
+        var k = e.getAttribute('data-aura'), a = aura(k), tx = (r.left + r.width / 2) * dpr, ty = (r.top + r.height / 2) * dpr, tR = r.width / 2 * dpr;
+        if (a.el !== e) { a.el = e; a.glide = (a.alpha > .02 && !still) ? 1.1 : 0; }
+        if (a.glide > 0 && a.R > 0) { var f = 1 - Math.exp(-dt * 4.2); a.x += (tx - a.x) * f; a.y += (ty - a.y) * f; a.R += (tR - a.R) * f; a.glide -= dt; }
+        else { a.x = tx; a.y = ty; a.R = tR; }
+        seen[k] = 1;
+      }
+    }
+    for (var k2 in auras) {
+      if (!own(auras, k2)) continue;
+      var b = auras[k2], tg = seen[k2] ? 1 : 0;
+      b.alpha += (tg - b.alpha) * (1 - Math.exp(-dt * (tg ? 2.0 : 3.0)));
+      if (!tg && b.alpha < .004) { b.alpha = 0; b.el = null; }
+      b.veil += (b.veilTarget - b.veil) * (1 - Math.exp(-dt * 1.05));
+      b.pulse *= Math.exp(-dt * 1.5);
+      var vt = (b.video && b.video.readyState >= 2) ? 1 : 0;
+      b.vA += (vt - b.vA) * (1 - Math.exp(-dt * 2.4));
+      if (!b.video && b.vc && b.vA < .01) { b.vctx.clearRect(0, 0, b.vc.width, b.vc.height); b.vc = null; b.vctx = null; b.vA = 0; }
+    }
+  }
+
+  function haze(x, y, r, c, a) {
+    if (a <= .002 || r <= 0) return;
+    var g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rgba(c, a)); g.addColorStop(1, rgba(c, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  }
+  function ring(x, y, r0, r1, r2, c, a) {
+    if (a <= .002) return;
+    var g = ctx.createRadialGradient(x, y, r0, x, y, r2), m = clamp((r1 - r0) / (r2 - r0), .01, .99);
+    g.addColorStop(0, rgba(c, 0)); g.addColorStop(m, rgba(c, a)); g.addColorStop(1, rgba(c, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r2, 0, TAU); ctx.fill();
+  }
+  function mask(c, S) { var g = c.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.72, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); return g; }
+  /* the person's own face, live, mirrored and softened at the edge; never kept */
+  function feather(a) {
+    var v = a.video, S = 256, vw = v.videoWidth, vh = v.videoHeight;
+    if (!vw || !vh) return;
+    if (!a.vc) { a.vc = document.createElement('canvas'); a.vc.width = a.vc.height = S; a.vctx = a.vc.getContext('2d'); }
+    var c = a.vctx, side = Math.min(vw, vh);
+    c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, S, S);
+    c.save(); c.translate(S, 0); c.scale(-1, 1); c.drawImage(v, (vw - side) / 2, (vh - side) / 2, side, side, 0, 0, S, S); c.restore();
+    c.globalCompositeOperation = 'destination-in'; c.fillStyle = mask(c, S); c.fillRect(0, 0, S, S); c.globalCompositeOperation = 'source-over';
+  }
+  function drawMotes(a, x, y, R, A, dt) {
+    var L = a.layers, n = L.length;
+    if (!n && !a.pearl) return;
+    var k = clamp(R / (150 * dpr), .6, 1.5) * dpr, disp = 1 + a.fade * 3;
+    for (var i = 0; i < a.motes.length; i++) {
+      var m = a.motes[i];
+      if (!still) { m.life += dt * m.sp * disp; if (m.life > 1) { m.life -= 1; m.ang = Math.random() * TAU; m.r0 = .4 + Math.random() * .56; } m.ang += dt * .03 * m.dir; }
+      var li = n ? Math.min(m.li, n - 1) : 0, c = n ? L[li] : PEARL, w = n ? (a.weights[li] == null ? 1 : a.weights[li]) : 1;
+      var al = Math.sin(Math.PI * m.life) * .7 * A * w * (1 - a.veil * .6);
+      if (al < .01) continue;
+      var rr = (m.r0 + m.life * .34) * R, mx = x + Math.cos(m.ang) * rr, my = y + Math.sin(m.ang) * rr, s = m.sz * k;
+      ctx.fillStyle = rgba(c, al * .2); ctx.beginPath(); ctx.arc(mx, my, s * 3, 0, TAU); ctx.fill();
+      ctx.fillStyle = rgba(mix(c, WHITE, .35), al); ctx.beginPath(); ctx.arc(mx, my, s, 0, TAU); ctx.fill();
+    }
+  }
+  /* An aura: hard identity at the heart, soft bleed at the rim, no edge anywhere. The six-second
+     breath is the clock. A face sits inside it, with its heart's colour around it. */
+  function drawAura(a, dt) {
+    var A = a.alpha * (1 - a.fade);
+    if (A < .004 || a.R < 2) return;
+    var R = a.R * (1 + a.fade * .22), x = a.x, y = a.y, V = a.veil;
+    var br = still ? .5 : .5 - .5 * Math.cos(TAU * t / 6);
+    var sc = 1 + .05 * br + .07 * a.pulse, glow = (.8 + .2 * br) * (1 + .4 * a.pulse);
+    var rF = R * .36, L = a.layers, n = L.length, heart = n ? L[0] : PEARL;
+    if (a.video && a.video.readyState >= 2) feather(a);
+    var fs = null, fa = 0;
+    if (a.face) { fs = a.face; fa = A * (1 - V); }
+    else if (a.vc && a.vA > .01) { fs = a.vc; fa = A * a.vA; }
+    var faceK = fs ? clamp(fa / Math.max(A, .001), 0, 1) : 0, coreK = 1 - faceK, soft = 1 - V * .42;
+    ctx.globalCompositeOperation = 'lighter';
+    haze(x, y, R * 1.42 * sc * (1 + V * .22), heart, .11 * A * glow);
+    for (var i = n - 1; i >= 0; i--) {
+      var w = a.weights[i]; if (w == null) w = 1;
+      if (w <= .001) continue;
+      var c = L[i], outer = rF * (1.62 + .52 * i) * sc * (1 + V * .38), inner = rF * .5 * faceK;
+      var al = (i === 0 ? .5 : i === 1 ? .4 : .32) * w * A * glow * soft;
+      var g = ctx.createRadialGradient(x, y, inner, x, y, outer);
+      g.addColorStop(0, rgba(c, al * .85 * coreK)); g.addColorStop(.16, rgba(c, al)); g.addColorStop(.52, rgba(c, al * .5)); g.addColorStop(1, rgba(c, 0));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, outer, 0, TAU); ctx.fill();
+      /* each sense keeps its own band, so the light can be read: the breakdown, softly, with no edge */
+      var pk = rF * (1.12 + .5 * i) * sc * (1 + V * .38);
+      ring(x, y, Math.max(0, pk - rF * .34), pk, pk + rF * .46, c, al * .5 * (1 - V * .6));
+    }
+    if (a.pearl) haze(x, y, rF * 1.55 * sc, PEARL, .36 * A * glow * soft);
+    drawMotes(a, x, y, R, A, dt);
+    if (coreK > .01) {
+      var cr = rF * (1.02 + V * .5) * sc, cg = ctx.createRadialGradient(x, y, 0, x, y, cr);
+      cg.addColorStop(0, 'rgba(255,255,255,' + (.5 * A * coreK * soft).toFixed(3) + ')');
+      cg.addColorStop(.4, rgba(mix(heart, WHITE, .5), .4 * A * coreK * soft));
+      cg.addColorStop(1, rgba(heart, 0));
+      ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(x, y, cr, 0, TAU); ctx.fill();
+    }
+    if (fs && fa > .01) {
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, fa * 1.04);
+      var fr = rF * 1.16 * sc; ctx.drawImage(fs, x - fr, y - fr, fr * 2, fr * 2); ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'lighter';
+      ring(x, y, rF * .84 * sc, rF * 1.0 * sc, rF * 1.32 * sc, heart, .34 * fa * glow);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  /* Receiving: the gift's light streams into the person's own, tumbling as it comes; the gift
+     dissolves as it gives itself away. The person started it; nothing else does. */
+  function spawn(g, m) {
+    var n = g.layers.length || 1, r = Math.random(), li = n === 1 ? 0 : n === 2 ? (r < .62 ? 0 : 1) : (r < .5 ? 0 : r < .8 ? 1 : 2);
+    var c = g.layers[li] || PEARL, a1 = Math.random() * TAU, r1 = (.22 + Math.random() * .72) * g.R;
+    var x0 = g.x + Math.cos(a1) * r1, y0 = g.y + Math.sin(a1) * r1, a2 = Math.random() * TAU, r2 = Math.random() * .26 * m.R;
+    var x1 = m.x + Math.cos(a2) * r2, y1 = m.y + Math.sin(a2) * r2, dx = x1 - x0, dy = y1 - y0, len = Math.sqrt(dx * dx + dy * dy) || 1, bend = (Math.random() - .5) * len * .95;
+    parts.push({ x0: x0, y0: y0, x1: x1, y1: y1, cx: (x0 + x1) / 2 - dy / len * bend, cy: (y0 + y1) / 2 + dx / len * bend, p: 0,
+      dur: 1.5 + Math.random() * 1.3, c: c, sz: (1.2 + Math.random() * 2.0) * dpr, spin: 1 + Math.random() * 2.4, ph: Math.random() * TAU });
+  }
+  function drawParts(dt) {
+    if (!parts.length) return;
+    var m = auras.mine;
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = parts.length - 1; i >= 0; i--) {
+      var q = parts[i];
+      q.p += dt / q.dur;
+      if (q.p >= 1) { parts.splice(i, 1); if (ab) ab.arrived++; if (m) m.pulse = Math.min(1, m.pulse + .045); continue; }
+      for (var j = 2; j >= 0; j--) {
+        var p = q.p - j * .035;
+        if (p <= 0) continue;
+        var e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, u = 1 - e;
+        var px = u * u * q.x0 + 2 * u * e * q.cx + e * e * q.x1, py = u * u * q.y0 + 2 * u * e * q.cy + e * e * q.y1;
+        var tx = 2 * u * (q.cx - q.x0) + 2 * e * (q.x1 - q.cx), ty = 2 * u * (q.cy - q.y0) + 2 * e * (q.y1 - q.cy);
+        var al = Math.sin(Math.PI * Math.min(1, p * 1.12)) * (j ? .2 / j : .85), flip = Math.abs(Math.cos(q.ph + p * q.spin * TAU));
+        ctx.save(); ctx.translate(px, py); ctx.rotate(Math.atan2(ty, tx)); ctx.scale(.35 + 1.6 * flip, .9);
+        if (!j) { ctx.fillStyle = rgba(q.c, al * .26); ctx.beginPath(); ctx.arc(0, 0, q.sz * 2.8, 0, TAU); ctx.fill(); }
+        ctx.fillStyle = rgba(mix(q.c, WHITE, .25), al); ctx.beginPath(); ctx.arc(0, 0, q.sz * (j ? .55 : .9), 0, TAU); ctx.fill();
+        ctx.restore();
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  function setW(m, v) { for (var i = 0; i < m.layers.length; i++) m.weights[i] = v; }
+  function finish() {
+    if (!ab || ab.fin) return;
+    ab.fin = true;
+    var g = auras.gift, m = auras.mine, cb = ab.done;
+    g.fade = 1; setW(m, 1); m.pulse = 1;
+    setTimeout(function () { if (cb) cb(); }, 900);
+  }
+  function stepAbsorb(dt) {
+    if (!ab || ab.fin) return;
+    var g = auras.gift, m = auras.mine;
+    if (!g || !m) return;
+    ab.t += dt;
+    var T = ab.t;
+    if (still && ab.total > 0) { ab.total = 0; ab.t = T = 0; parts.length = 0; ab.w0 = m.weights.length ? m.weights[0] : 0; ab.f0 = g.fade; }
+    if (ab.total === 0) {
+      var p = smooth(.2, 2.4, T), w0 = ab.w0 || 0, f0 = ab.f0 || 0;
+      g.fade = f0 + (1 - f0) * p; setW(m, w0 + (1 - w0) * p);
+      if (T > 2.7) finish();
+      return;
+    }
+    var want = Math.round(smooth(.5, 5.4, T) * ab.total);
+    while (ab.spawned < want) { spawn(g, m); ab.spawned++; }
+    g.fade = smooth(1.4, 7.2, T);
+    setW(m, Math.min(1, ab.arrived / (ab.total * .85)));
+    if ((ab.spawned >= ab.total && !parts.length && T > 7.3) || T > 14) finish();
+  }
+  function drawStars() {
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i], al = s.a * (.62 + .38 * Math.sin(t * s.f * TAU + s.p));
+      ctx.fillStyle = 'rgba(236,230,255,' + al.toFixed(3) + ')'; ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.s * dpr, 0, TAU); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  function frame(now) {
+    requestAnimationFrame(frame);
+    var dt = last ? Math.min(.05, Math.max(0, (now - last) / 1000)) : .016;
+    last = now;
+    if (!still) t += dt * (calm ? .8 : 1);
+    layout(dt);
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    ctx.drawImage(bg, 0, 0);
+    drawStars();
+    stepAbsorb(dt);
+    for (var i = 0; i < DRAW.length; i++) { var a = auras[DRAW[i]]; if (a) drawAura(a, dt); }
+    drawParts(dt);
+  }
+  return {
+    aura: aura,
+    setScreen: function (s) { screen = s; },
+    setStill: function (v) { still = !!v; },
+    setCalm: function (v) { calm = !!v; },
+    absorb: function (done) {
+      var g = aura('gift'), m = aura('mine');
+      m.layers = g.layers.slice(); m.weights = m.layers.map(function () { return 0; }); m.pearl = true;
+      g.fade = 0; parts.length = 0;
+      ab = { t: 0, done: done, spawned: 0, arrived: 0, total: still ? 0 : Math.round(140 * (calm ? .6 : 1)), fin: false };
+    },
+    cancelAbsorb: function () { ab = null; parts.length = 0; },
+    start: function () { resize(); window.addEventListener('resize', resize); requestAnimationFrame(frame); }
+  };
+})();
+
+function setLayers(a, ids) { a.layers = ids.map(function (k) { return SENSES[k].rgb; }); a.weights = ids.map(function () { return 1; }); }
+
+/* ── 6 · Symbols, as pictures: nothing is ever written into the page as HTML ───────────────── */
+var SYMCSS = '<style>.as-breathe{transform-box:fill-box;transform-origin:center;animation:as-br 6s ease-in-out infinite}'
+  + '@keyframes as-br{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.07);opacity:1}}'
+  + '.as-slowShimmer{animation:as-ssh 13s ease-in-out infinite}@keyframes as-ssh{0%,100%{opacity:.55}50%{opacity:.97}}</style>';
+var symCache = {}, stillOn = false;
+function symURL(k, moving) {
+  var key = k + (moving ? '1' : '0');
+  if (symCache[key]) return symCache[key];
+  var s = SYM && SYM[k];
+  if (!s) return '';
+  s = s.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(' width="22" height="22"', ' width="96" height="96"');
+  if (moving) s = s.replace(/^(<svg[^>]*>)/, '$1' + SYMCSS);
+  symCache[key] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+  return symCache[key];
+}
+function symImg(k, size) {
+  var im = document.createElement('img');
+  im.alt = ''; im.width = size; im.height = size; im.decoding = 'async';
+  im.setAttribute('data-sym', k); im.src = symURL(k, !stillOn);
+  return im;
+}
+
+/* ── 7 · Moving between screens: one thing at a time ───────────────────────────────────────── */
+var cur = null, lastGo = 0, MAKING = /^s-(who|senses|words|face|after|ready)$/, D = null, G = null, previewing = false, booted = false;
+function go(id) {
+  var next = $(id);
+  if (!next) return;
+  lastGo = Date.now();
+  if (stream && !/^s-(absorb|received)$/.test(id)) stopCamera();
+  var prev = cur; cur = next;
+  Scene.setScreen(next);
+  Scene.aura('gift').veilTarget = (id === 's-veil') ? 1 : 0;
+  if (prev && prev !== next) {
+    prev.classList.remove('shown'); prev.classList.add('leaving');
+    (function (p) { setTimeout(function () { if (p !== cur) p.hidden = true; p.classList.remove('leaving'); }, stillOn ? 320 : 720); })(prev);
+  }
+  next.classList.remove('leaving'); next.hidden = false;
+  void next.offsetWidth;
+  next.classList.add('shown');
+  try { window.scrollTo(0, 0); } catch (e) {}
+  var h = next.querySelector('h1');
+  if (h) { h.setAttribute('tabindex', '-1'); try { h.focus({ preventScroll: true }); } catch (e) { try { h.focus(); } catch (_) {} } }
+  if (D && MAKING.test(id)) { D.step = id; saveDraft(); }
+}
+/* a second tap that lands just after a screen changes is a double tap, not a choice */
+document.addEventListener('click', function (e) {
+  if (Date.now() - lastGo < 450 && e.target && e.target.closest && e.target.closest('button,a')) { e.preventDefault(); e.stopPropagation(); }
+}, true);
+
+/* ── 8 · Still, or breathing ───────────────────────────────────────────────────────────────── */
+function setStill(on, quiet) {
+  stillOn = !!on;
+  document.body.classList.toggle('still', stillOn);
+  var b = $('still');
+  b.setAttribute('aria-pressed', stillOn ? 'true' : 'false');
+  b.textContent = stillOn ? 'Let it move' : 'Hold still';
+  Scene.setStill(stillOn);
+  var ims = document.querySelectorAll('img[data-sym]');
+  for (var i = 0; i < ims.length; i++) ims[i].src = symURL(ims[i].getAttribute('data-sym'), !stillOn);
+  if (!quiet) { try { sessionStorage.setItem('as_gift_still', stillOn ? '1' : '0'); } catch (e) {} }
+}
+$('still').addEventListener('click', function () { setStill(!stillOn); });
+
+/* ── 9 · Its note, only when asked for (the map's own bell) ────────────────────────────────── */
+var actx = null, soundAwake = false;
+function wakeSound() {
+  try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); soundAwake = true; return true; }
+  catch (e) { return false; }
+}
+function asLoud(f, v) { var lift = f < 200 ? 2.0 : f < 300 ? 1.7 : f < 420 ? 1.3 : 1.0; return Math.min(.46, (v || .12) * 2.6 * lift); }
+function bell(freq, delay, vol, dur, att) {
+  if (!actx || !freq) return;
+  var t0 = actx.currentTime + (delay || 0), Dd = Math.max(.6, dur || 2.4), At = Math.max(.06, Math.min(.25, att || .08));
+  [[1, 1, 1, 0], [1, .35, 1, .35], [2, .12, .55, 0], [3, .035, .32, 0]].forEach(function (p) {
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'sine'; o.frequency.value = freq * p[0] + p[3];
+    var pk = Math.max(.0002, vol * p[1]), end = Math.max(t0 + At + .08, t0 + Dd * p[2]);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(pk, t0 + At); g.gain.exponentialRampToValueAtTime(.0001, end);
+    o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(end + .05);
+  });
+}
+function chime(k, at) { var s = SENSES[k]; if (!s || !actx) return; s.freqs.forEach(function (f) { bell(f[0], at + f[1], asLoud(f[0], f[2]) * .62, f[4] * 1.25, f[3]); }); }
+
+/* ── 10 · Sending: the phone's own share sheet, or a copied link ───────────────────────────── */
+function fallbackCopy(url, done) {
+  var ta = document.createElement('textarea');
+  ta.value = url; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select(); try { ta.setSelectionRange(0, url.length); } catch (e) {}
+  var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  done(ok ? 'copied' : 'failed');
+}
+function copyLink(url, done) {
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { done('copied'); }, function () { fallbackCopy(url, done); });
+  else fallbackCopy(url, done);
+}
+function shareLink(url, title, text, done) {
+  if (navigator.share) {
+    navigator.share({ title: title, text: text, url: url }).then(function () { done('shared'); }, function (err) {
+      if (err && err.name === 'AbortError') done('cancelled'); else copyLink(url, done);
+    });
+  } else copyLink(url, done);
+}
+
+/* ── 11 · The face: chosen, framed by hand, redrawn small ──────────────────────────────────── */
+function featherImage(img) {
+  var S = 320, c = document.createElement('canvas'); c.width = c.height = S;
+  var x = c.getContext('2d'); x.drawImage(img, 0, 0, S, S);
+  x.globalCompositeOperation = 'destination-in';
+  var g = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.72, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, S, S);
+  return c;
+}
+function faceFromBytes(bytes, cb) {
+  var url;
+  try { url = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' })); } catch (e) { cb(null); return; }
+  var img = new Image();
+  img.onload = function () { URL.revokeObjectURL(url); try { cb(img.naturalWidth ? featherImage(img) : null); } catch (e) { cb(null); } };
+  img.onerror = function () { URL.revokeObjectURL(url); cb(null); };
+  img.src = url;
+}
+var crop = { img: null, cx: 0, cy: 0, zoom: 1, drag: null };
+function cropSide() { return Math.min(crop.img.naturalWidth, crop.img.naturalHeight) / crop.zoom; }
+function clampCrop() { var s = cropSide(), h = s / 2; crop.cx = clamp(crop.cx, h, crop.img.naturalWidth - h); crop.cy = clamp(crop.cy, h, crop.img.naturalHeight - h); }
+function drawCrop() {
+  if (!crop.img) return;
+  var c = $('crop'), r = c.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1), Wc = Math.round(r.width * d);
+  if (!Wc) return;
+  if (c.width !== Wc) { c.width = c.height = Wc; }
+  var x = c.getContext('2d'); clampCrop();
+  var s = cropSide();
+  x.fillStyle = '#0a0a10'; x.fillRect(0, 0, Wc, Wc);
+  x.drawImage(crop.img, crop.cx - s / 2, crop.cy - s / 2, s, s, 0, 0, Wc, Wc);
+  x.fillStyle = 'rgba(10,10,16,.62)'; x.beginPath(); x.rect(0, 0, Wc, Wc); x.arc(Wc / 2, Wc / 2, Wc * .42, 0, TAU, true); x.fill('evenodd');
+  x.strokeStyle = 'rgba(255,217,160,.85)'; x.lineWidth = 2 * d; x.beginPath(); x.arc(Wc / 2, Wc / 2, Wc * .42, 0, TAU); x.stroke();
+}
+function encodeFace() {
+  if (!crop.img) return null;
+  clampCrop();
+  var s = cropSide(), c = document.createElement('canvas'), x = c.getContext('2d'), sizes = [256, 224, 192, 160], best = null;
+  for (var i = 0; i < sizes.length; i++) {
+    var S = sizes[i]; c.width = c.height = S;
+    x.fillStyle = '#0a0a10'; x.fillRect(0, 0, S, S);
+    x.drawImage(crop.img, crop.cx - s / 2, crop.cy - s / 2, s, s, 0, 0, S, S);
+    for (var q = .82; q >= .4; q -= .07) {
+      var u = c.toDataURL('image/jpeg', q);
+      if (u.indexOf('data:image/jpeg;base64,') !== 0) return null;
+      var b64 = u.slice(23), bytes = bytesFromB64(b64), out = { bytes: bytes, b64u: b64ToB64u(b64) };
+      if (bytes.length <= 14500) return out;
+      if (!best || bytes.length < best.bytes.length) best = out;
+    }
+  }
+  return (best && best.bytes.length <= 30000) ? best : null;
+}
+function showFacePart(which) {
+  $('faceChoose').hidden = which !== 'choose';
+  $('faceCrop').hidden = which !== 'crop';
+  $('faceHave').hidden = which !== 'have';
+  if (which === 'crop') requestAnimationFrame(drawCrop);
+}
+function pickPhoto() { var f = $('file'); f.value = ''; f.click(); }
+
+/* ── 12 · Making a gift ────────────────────────────────────────────────────────────────────── */
+function newDraft() {
+  D = { id: newId(), to: '', fr: loadName(), s: ['love'], m: '', sg: 'With love from all that I am.', kp: 1, photo: null, bytes: null, face: null, step: 's-who' };
+  applyDraftAura();
+}
+function applyDraftAura() { var a = Scene.aura('draft'); setLayers(a, D.s); a.face = D.face || null; a.pearl = false; }
+function saveDraft() {
+  if (!D) return;
+  var o = { id: D.id, to: D.to, fr: D.fr, s: D.s, m: D.m, sg: D.sg, kp: D.kp, photo: D.photo, step: D.step, at: Date.now() };
+  try { sessionStorage.setItem(DRAFTKEY, JSON.stringify(o)); } catch (e) {}
+}
+function readDraft() {
+  var o = null;
+  try { o = JSON.parse(sessionStorage.getItem(DRAFTKEY) || 'null'); } catch (e) { o = null; }
+  if (!o || typeof o !== 'object' || !(Date.now() - (+o.at || 0) < 2 * 3600e3)) return null;
+  var d = { id: (typeof o.id === 'string' && IDRE.test(o.id)) ? o.id : newId(), to: line(o.to, 40), fr: line(o.fr, 40), s: [], m: block(o.m, 1500),
+    sg: line(o.sg, 80), kp: o.kp === 0 ? 0 : 1, photo: null, bytes: null, face: null, step: (typeof o.step === 'string' && MAKING.test(o.step)) ? o.step : 's-who' };
+  if (Array.isArray(o.s)) o.s.forEach(function (k) { if (isSense(k) && d.s.indexOf(k) < 0 && d.s.length < 3) d.s.push(k); });
+  if (!d.s.length) d.s = ['love'];
+  if (typeof o.photo === 'string') {
+    try { var b = bytesFromB64u(o.photo); if (b.length > 3 && b.length <= 30000 && b[0] === 0xFF && b[1] === 0xD8) { d.photo = o.photo; d.bytes = b; } } catch (e) {}
+  }
+  return d;
+}
+function clearDraft() { try { sessionStorage.removeItem(DRAFTKEY); } catch (e) {} }
+function clearHash() { if (location.hash) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } }
+
+function buildGrid(box, arr, max, hintEl, onChange) {
+  empty(box);
+  var restHint = hintEl.textContent;
+  ORDER.forEach(function (k) {
+    var s = SENSES[k], b = el('button', 'sense');
+    b.type = 'button';
+    b.style.setProperty('--c', s.color); b.style.setProperty('--g', rgba(s.rgb, .35));
+    b.appendChild(symImg(k, 44)); b.appendChild(el('span', null, s.label)); b.appendChild(el('span', 'heart', ''));
+    b.addEventListener('click', function () {
+      var i = arr.indexOf(k);
+      if (i >= 0) arr.splice(i, 1);
+      else {
+        if (arr.length >= max) { hintEl.textContent = 'Up to ' + (max === 3 ? 'three' : 'two') + '. Tap one to let it go.'; say(hintEl.textContent); return; }
+        arr.push(k);
+      }
+      hintEl.textContent = restHint;
+      refresh(); onChange();
+    });
+    box.appendChild(b);
+  });
+  function refresh() {
+    var bs = box.querySelectorAll('.sense');
+    for (var i = 0; i < bs.length; i++) {
+      var k = ORDER[i], at = arr.indexOf(k), heart = at === 0 && max === 3;
+      bs[i].setAttribute('aria-pressed', at >= 0 ? 'true' : 'false');
+      bs[i].lastChild.textContent = heart ? 'its heart' : '';
+      bs[i].setAttribute('aria-label', SENSES[k].label + (heart ? ', its heart' : ''));
+    }
+  }
+  refresh();
+}
+function count() { var n = Array.from($('msg').value).length; $('msgCount').textContent = n > 1100 ? (n + ' of 1500') : ''; }
+function setKeep(v) { D.kp = v ? 1 : 0; $('keepYes').setAttribute('aria-pressed', v ? 'true' : 'false'); $('keepNo').setAttribute('aria-pressed', v ? 'false' : 'true'); saveDraft(); }
+function draftGift() { return { k: 'g', id: D.id, to: D.to, fr: D.fr, s: D.s.slice(), m: D.m, sg: D.sg, kp: D.kp, d: today(), re: '' }; }
+function draftFragment() { return makeFragment(draftGift(), D.photo, D.bytes); }
+function fillReady() {
+  var bits = ['For ' + (D.to || 'someone close'), D.s.map(function (k) { return SENSES[k].label; }).join(', '),
+    D.bytes ? 'with your face' : 'shining on its own', D.kp ? 'theirs to keep' : 'dissolves once received'];
+  $('readySum').textContent = bits.join(' · ');
+  $('readyStatus').textContent = '';
+  $('readyLink').hidden = true; $('readyLinkLabel').hidden = true;
+  applyDraftAura();
+}
+function enter(id) {
+  if (id === 's-who') $('to').value = D.to;
+  if (id === 's-senses') {
+    buildGrid($('grid1'), D.s, 3, $('sensesHint'), function () { applyDraftAura(); $('sensesNext').disabled = !D.s.length; saveDraft(); });
+    $('sensesNext').disabled = !D.s.length;
+  }
+  if (id === 's-words') { $('msg').value = D.m; $('sg').value = D.sg; $('fr').value = D.fr; $('wordsNote').textContent = ''; count(); }
+  if (id === 's-face') showFacePart(D.bytes ? 'have' : 'choose');
+  if (id === 's-after') setKeep(D.kp);
+  if (id === 's-ready') fillReady();
+  go(id);
+}
+function keepWords() { D.m = block($('msg').value, 1500); D.sg = line($('sg').value, 80); D.fr = line($('fr').value, 40); }
+
+$('make').addEventListener('click', function () { newDraft(); clearHash(); enter('s-who'); });
+$('whoNext').addEventListener('click', function () { D.to = line($('to').value, 40); enter('s-senses'); });
+$('whoBack').addEventListener('click', function () { D.to = line($('to').value, 40); saveDraft(); goHome(); });
+$('to').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('whoNext').click(); } });
+$('sensesNext').addEventListener('click', function () { if (D.s.length) enter('s-words'); });
+$('sensesBack').addEventListener('click', function () { enter('s-who'); });
+$('msg').addEventListener('input', count);
+$('wordsNext').addEventListener('click', function () {
+  keepWords();
+  if (!D.fr) { $('wordsNote').textContent = 'Add your name, so they know who it is from.'; say($('wordsNote').textContent); $('fr').focus(); return; }
+  saveName(D.fr); enter('s-face');
+});
+$('wordsBack').addEventListener('click', function () { keepWords(); enter('s-senses'); });
+$('addPhoto').addEventListener('click', pickPhoto);
+$('otherPhoto').addEventListener('click', pickPhoto);
+$('changePhoto').addEventListener('click', pickPhoto);
+$('file').addEventListener('change', function () {
+  var f = this.files && this.files[0];
+  if (!f) return;
+  if (f.size > 40 * 1024 * 1024) { say('That photo is too large. Please choose another.'); return; }
+  var url = URL.createObjectURL(f), img = new Image();
+  img.onload = function () {
+    URL.revokeObjectURL(url);
+    if (!img.naturalWidth) { say('That photo could not be opened. Please choose another.'); return; }
+    crop.img = img; crop.zoom = 1; crop.cx = img.naturalWidth / 2; crop.cy = img.naturalHeight / 2; $('zoom').value = '1';
+    showFacePart('crop');
+  };
+  img.onerror = function () { URL.revokeObjectURL(url); say('That photo could not be opened. Please choose another.'); };
+  img.src = url;
+});
+(function () {
+  var cv = $('crop');
+  cv.addEventListener('pointerdown', function (e) {
+    if (!crop.img) return;
+    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    crop.drag = { x: e.clientX, y: e.clientY, cx: crop.cx, cy: crop.cy, moved: false };
+    e.preventDefault();
+  });
+  cv.addEventListener('pointermove', function (e) {
+    var d = crop.drag; if (!d) return;
+    var r = cv.getBoundingClientRect(), k = cropSide() / r.width, dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (Math.abs(dx) + Math.abs(dy) > 6) d.moved = true;
+    crop.cx = d.cx - dx * k; crop.cy = d.cy - dy * k; drawCrop();
+  });
+  function end(e) {
+    var d = crop.drag; crop.drag = null;
+    if (!d || !crop.img) return;
+    if (!d.moved && e.type === 'pointerup') {
+      var r = cv.getBoundingClientRect(), s = cropSide(), k = s / r.width;
+      crop.cx = (d.cx - s / 2) + (e.clientX - r.left) * k; crop.cy = (d.cy - s / 2) + (e.clientY - r.top) * k; drawCrop();
+    }
+  }
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('keydown', function (e) {
+    if (!crop.img) return;
+    var st = cropSide() * .05, m = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key];
+    if (m) { crop.cx += m[0]; crop.cy += m[1]; drawCrop(); e.preventDefault(); }
+  });
+  $('zoom').addEventListener('input', function () { if (!crop.img) return; crop.zoom = clamp(parseFloat(this.value) || 1, 1, 3); drawCrop(); });
+  window.addEventListener('resize', function () { if (!$('faceCrop').hidden) drawCrop(); });
+})();
+$('usePhoto').addEventListener('click', function () {
+  var out = encodeFace();
+  if (!out) { say('That photo could not be prepared. Please try another.'); return; }
+  D.photo = out.b64u; D.bytes = out.bytes; saveDraft();
+  var mine = D;
+  faceFromBytes(out.bytes, function (c) { if (D === mine) { D.face = c; applyDraftAura(); } });
+  crop.img = null;
+  showFacePart('have');
+});
+function noFace() { D.photo = null; D.bytes = null; D.face = null; crop.img = null; applyDraftAura(); saveDraft(); enter('s-after'); }
+$('noFace').addEventListener('click', noFace);
+$('noFace2').addEventListener('click', noFace);
+$('keepPhoto').addEventListener('click', function () { enter('s-after'); });
+$('removePhoto').addEventListener('click', function () { D.photo = null; D.bytes = null; D.face = null; applyDraftAura(); saveDraft(); showFacePart('choose'); });
+$('faceBack').addEventListener('click', function () { crop.img = null; enter('s-words'); });
+$('keepYes').addEventListener('click', function () { setKeep(1); });
+$('keepNo').addEventListener('click', function () { setKeep(0); });
+$('afterNext').addEventListener('click', function () { enter('s-ready'); });
+$('afterBack').addEventListener('click', function () { enter('s-face'); });
+$('readyBack').addEventListener('click', function () { enter('s-after'); });
+
+function giftShared(r, frag, url) {
+  if (r === 'cancelled') { $('readyStatus').textContent = ''; return; }
+  if (r === 'failed') {
+    $('readyLink').value = url; $('readyLink').hidden = false; $('readyLinkLabel').hidden = false;
+    $('readyStatus').textContent = 'Your phone would not copy it. The link is below.';
+    return;
+  }
+  remember({ id: D.id, role: 'sent', k: 'g', link: frag, to: D.to, fr: D.fr, core: D.s[0], d: today(), at: Date.now() });
+  clearDraft();
+  if (r === 'copied') {
+    $('readyStatus').textContent = 'Copied. Paste it into a message' + (D.to ? ' to ' + D.to : '') + '.';
+    say($('readyStatus').textContent);
+    return;
+  }
+  sentScreen({ k: 'g', to: D.to, s: D.s, face: D.face }, '', false, false);
+}
+$('send').addEventListener('click', function () {
+  var frag = draftFragment(), url = base() + '#' + frag;
+  var text = (D.to ? D.to + ', a' : 'A') + ' gift of light from ' + D.fr + '. It opens in Aurasense, with nothing to sign up for.';
+  shareLink(url, 'A gift of light', text, function (r) { giftShared(r, frag, url); });
+});
+$('copy').addEventListener('click', function () {
+  var frag = draftFragment(), url = base() + '#' + frag;
+  copyLink(url, function (r) { giftShared(r === 'copied' ? 'copied' : 'failed', frag, url); });
+});
+$('preview').addEventListener('click', function () {
+  /* the preview is the real thing: the gift is packed into its link and read back out of it */
+  var g = parseFragment(draftFragment());
+  if (!g) { $('readyStatus').textContent = 'The gift could not be read back. Please try once more.'; return; }
+  openGift(g, true);
+});
+$('endPreview').addEventListener('click', function () {
+  stopCamera(); Scene.cancelAbsorb(); previewing = false; G = null;
+  $('previewBar').hidden = true; document.body.classList.remove('previewing');
+  if (D) enter('s-ready'); else goHome();
+});
+
+/* ── 13 · Receiving a gift ─────────────────────────────────────────────────────────────────── */
+function isPoem(m) {
+  if (!m) return false;
+  var ls = m.split('\n');
+  for (var i = 0; i < ls.length; i++) if (Array.from(ls[i]).length > 46) return false;
+  return true;
+}
+function fillReveal(g) {
+  var ans = g.k === 'a', fr = g.fr, to = g.to, heart = SENSES[g.s[0]];
+  $('veilKicker').textContent = ans ? 'An answer of light' : 'A gift of light';
+  $('veilFor').textContent = ans ? ('From ' + (fr || 'someone close')) : ('For ' + (to || 'you'));
+  setText('veilFrom', ans ? (to ? 'for ' + to : '') : (fr ? 'from ' + fr : ''));
+  $('revFor').textContent = ans ? ((fr || 'Someone') + ' received your light') : ('For ' + (to || 'you'));
+  setText('revLead', ans ? (fr ? 'This is the light ' + fr + ' sends back.' : 'This is the light sent back.') : '');
+  var msg = $('revMsg'); msg.textContent = g.m; msg.hidden = !g.m; msg.classList.toggle('poem', isPoem(g.m));
+  setText('revSign', g.sg); setText('revName', fr);
+  setText('revWhen', lightOf(fr) + (g.d ? ', as it was on ' + niceDate(g.d) : ''));
+  setText('revNote', g.photoBroken ? 'The photo did not arrive whole, so this light shines on its own.' : '');
+  $('revFelt').textContent = 'Auras move as senses change, so this one will dissolve, even with ' + heart.label.toLowerCase()
+    + ' at its heart. Receive it, and it dissolves into you.';
+  var ul = $('chips'); empty(ul);
+  g.s.forEach(function (k, i) {
+    var li = el('li', 'chip'); li.style.setProperty('--c', SENSES[k].color);
+    li.appendChild(symImg(k, 32)); li.appendChild(el('span', null, SENSES[k].label));
+    if (i === 0 && g.s.length > 1) li.appendChild(el('small', null, 'its heart'));
+    ul.appendChild(li);
+  });
+  $('revAnchor').setAttribute('aria-label', lightOf(fr) + ': ' + g.s.map(function (k) { return SENSES[k].label; }).join(', ')
+    + (g.photo ? ', around ' + (fr ? poss(fr) + ' face' : 'a face') : ''));
+  $('absorbLine').textContent = 'Receiving ' + (fr ? poss(fr) + ' light' : 'this light') + '…';
+  $('recLine').textContent = (fr ? poss(fr) + ' light' : 'This light') + ' has dissolved into yours.';
+  $('recKeep').textContent = previewing ? 'In a preview, nothing is kept.'
+    : g.kp ? 'It stays in your Aurasense on this device. Open it again any time at aurasense.app/gift.'
+    : 'As ' + (fr || 'its sender') + ' wished, it was for this moment only.';
+  var back = 'Send your light back' + (fr ? ' to ' + fr : '');
+  $('sendBack').textContent = back; $('disBack').textContent = back;
+  $('again').hidden = !g.kp;
+  $('asend').textContent = 'Send it' + (fr ? ' to ' + fr : '');
+  setText('disLine', 'As ' + (fr || 'its sender') + ' wished, it was for one moment, and it was received.');
+}
+function openGift(g, preview) {
+  stopCamera(); Scene.cancelAbsorb();
+  G = g; previewing = !!preview;
+  $('previewBar').hidden = !previewing; document.body.classList.toggle('previewing', previewing);
+  var A = Scene.aura('gift'); setLayers(A, g.s); A.face = null; A.veil = 1; A.veilTarget = 1; A.fade = 0; A.pearl = false;
+  var M = Scene.aura('mine'); M.layers = []; M.weights = []; M.pearl = true; M.face = null; M.video = null;
+  if (g.photo) faceFromBytes(g.photo, function (c) { if (G === g && c) A.face = c; });
+  fillReveal(g);
+  if (!previewing && g.kp === 0 && isDissolved(g.id)) { go('s-dissolved'); return; }
+  go('s-veil');
+}
+function markReceived() {
+  if (previewing || !G) return;
+  var e = { id: G.id, role: 'got', k: G.k, link: G.kp ? G.link : null, dissolved: G.kp ? 0 : 1, to: G.to, fr: G.fr, core: G.s[0], d: G.d, at: Date.now() };
+  remember(e);
+}
+
+/* the camera, only if chosen: never recorded, never sent, off by itself */
+var stream = null, video = null, camTimer = null;
+function canCamera() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
+function stopCamera() {
+  clearTimeout(camTimer);
+  if (stream) { try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} }
+  stream = null;
+  if (video) { try { video.pause(); video.srcObject = null; } catch (e) {} }
+  video = null;
+  Scene.aura('mine').video = null;
+  $('camOff').hidden = true;
+}
+function startCamera(cb) {
+  var done = false;
+  function fin(ok) { if (done) return; done = true; cb(ok); }
+  var safety = setTimeout(function () { fin(false); }, 25000);
+  try {
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 640 } }, audio: false }).then(function (s) {
+      clearTimeout(safety);
+      if (!cur || !/^s-(see|absorb|received)$/.test(cur.id)) { s.getTracks().forEach(function (t) { t.stop(); }); fin(false); return; }
+      stopCamera();
+      stream = s;
+      video = document.createElement('video');
+      video.setAttribute('playsinline', ''); video.setAttribute('muted', ''); video.muted = true; video.autoplay = true;
+      video.srcObject = s;
+      var p = video.play(); if (p && p.catch) p.catch(function () {});
+      Scene.aura('mine').video = video;
+      $('camOff').hidden = false;
+      fin(true);
+    }, function () { clearTimeout(safety); fin(false); });
+  } catch (e) { clearTimeout(safety); fin(false); }
+}
+function armCamOff() { clearTimeout(camTimer); if (stream) camTimer = setTimeout(function () { stopCamera(); say('The camera has turned itself off.'); }, 45000); }
+document.addEventListener('visibilitychange', function () { if (document.hidden) stopCamera(); });
+window.addEventListener('pagehide', stopCamera);
+
+function beginAbsorb() {
+  var g = G;
+  go('s-absorb');
+  setTimeout(function () {
+    if (G !== g || cur !== $('s-absorb')) return;
+    Scene.absorb(function () {
+      if (G !== g) return;
+      markReceived();
+      go('s-received');
+      if (soundAwake) chime(g.s[0], 0);
+      armCamOff();
+    });
+  }, stillOn ? 350 : 800);
+}
+$('open').addEventListener('click', function () { go('s-reveal'); });
+$('receive').addEventListener('click', function () { if (canCamera()) go('s-see'); else beginAbsorb(); });
+$('camYes').addEventListener('click', function () {
+  var b = this; b.disabled = true;
+  startCamera(function (ok) { b.disabled = false; if (!ok) say('The camera did not open, so here is your light.'); beginAbsorb(); });
+});
+$('camNo').addEventListener('click', beginAbsorb);
+$('camOff').addEventListener('click', function () { stopCamera(); say('The camera is off.'); });
+$('hear').addEventListener('click', function () { if (!G || !wakeSound()) return; G.s.forEach(function (k, i) { chime(k, i * 1.3); }); });
+$('again').addEventListener('click', function () { var A = Scene.aura('gift'); A.fade = 0; A.veil = 0; A.veilTarget = 0; go('s-reveal'); });
+
+/* ── 14 · Answering with your own light ────────────────────────────────────────────────────── */
+var AN = { s: [], from: 's-received' };
+function openAnswer() {
+  if (!G) return;
+  AN.s = []; AN.from = cur ? cur.id : 's-received';
+  var a = Scene.aura('answer'); a.layers = []; a.weights = []; a.pearl = true; a.face = null;
+  buildGrid($('grid2'), AN.s, 2, $('answerHint'), function () { setLayers(a, AN.s); a.pearl = true; $('asend').disabled = !AN.s.length; });
+  $('asend').disabled = true; $('amsg').value = ''; $('aname').value = loadName() || G.to || ''; $('aStatus').textContent = '';
+  go('s-answer');
+}
+$('sendBack').addEventListener('click', openAnswer);
+$('disBack').addEventListener('click', openAnswer);
+$('anot').addEventListener('click', function () { go(AN.from === 's-dissolved' ? 's-dissolved' : 's-received'); });
+$('asend').addEventListener('click', function () {
+  if (!G) return;
+  if (!AN.s.length) { $('aStatus').textContent = 'Choose how it feels first.'; return; }
+  if (previewing) { $('aStatus').textContent = 'In a preview, nothing is sent.'; return; }
+  var name = line($('aname').value, 40); saveName(name);
+  var a = { k: 'a', id: newId(), to: G.fr, fr: name, s: AN.s.slice(), m: block($('amsg').value, 600), sg: '', kp: 1, d: today(), re: G.id };
+  var frag = makeFragment(a, null, null), url = base() + '#' + frag;
+  var text = (G.fr ? G.fr + ', an' : 'An') + ' answer of light' + (name ? ' from ' + name : '') + '. It opens in Aurasense.';
+  shareLink(url, 'An answer of light', text, function (r) {
+    if (r === 'cancelled') return;
+    if (r === 'failed') { sentScreen(a, url, true, false); return; }
+    remember({ id: a.id, role: 'sent', k: 'a', link: frag, to: a.to, fr: a.fr, core: a.s[0], d: a.d, at: Date.now() });
+    sentScreen(a, url, false, r === 'copied');
+  });
+});
+function sentScreen(o, url, showLink, copied) {
+  var s = Scene.aura('sent'); setLayers(s, o.s); s.face = o.face || null; s.pearl = o.k === 'a';
+  var who = o.to ? ' to ' + o.to : '';
+  $('sentTitle').textContent = showLink ? 'Almost there' : copied ? 'Copied.' : (o.k === 'a' ? 'Sent.' : 'Sent with love.');
+  $('sentLine').textContent = showLink ? 'Copy this link by hand and paste it into a message' + who + '.'
+    : copied ? 'Paste it into a message' + who + '.'
+    : o.k === 'a' ? 'Your light is on its way' + who + '.'
+    : 'Your light is on its way' + who + '. When it is received, it dissolves into their light.';
+  $('sentLink').value = url || ''; $('sentLink').hidden = !showLink; $('sentLinkLabel').hidden = !showLink;
+  $('sentMake').textContent = o.k === 'a' ? 'Make a gift of your own' : 'Make another gift';
+  go('s-sent');
+}
+$('sentMake').addEventListener('click', function () { newDraft(); clearHash(); enter('s-who'); });
+$('sentHome').addEventListener('click', goHome);
+$('brokenHome').addEventListener('click', goHome);
+
+/* ── 15 · Home, and what this device keeps ─────────────────────────────────────────────────── */
+function showHome() {
+  G = null; previewing = false; $('previewBar').hidden = true; document.body.classList.remove('previewing');
+  var ul = $('keptList'); empty(ul);
+  var list = load().slice().reverse();
+  list.forEach(function (x) {
+    var li = el('li'), b = el('button', 'choice'), dot = el('span', 'dot'), txt = el('span');
+    b.type = 'button';
+    dot.style.setProperty('--c', SENSES[x.core].color);
+    var title = x.role === 'sent' ? ('To ' + (x.to || 'someone close')) : x.k === 'a' ? ('An answer from ' + (x.fr || 'someone close')) : ('From ' + (x.fr || 'someone close'));
+    txt.appendChild(el('b', null, title));
+    txt.appendChild(el('span', null, (niceDate(x.d) || '') + (x.dissolved ? (x.d ? ' · ' : '') + 'dissolved, as was wished' : '')));
+    b.appendChild(dot); b.appendChild(txt);
+    if (x.link) b.addEventListener('click', function () { location.hash = x.link; });
+    else b.disabled = true;
+    var f = el('button', 'btn third', 'Forget');
+    f.type = 'button'; f.setAttribute('aria-label', 'Forget ' + title + ' on this device');
+    f.addEventListener('click', function () { forget(x); showHome(); say('Forgotten on this device.'); });
+    li.appendChild(b); li.appendChild(f); ul.appendChild(li);
+  });
+  $('kept').hidden = !list.length;
+  go('s-home');
+}
+function goHome() { stopCamera(); Scene.cancelAbsorb(); clearHash(); showHome(); }
+function route() {
+  var h = location.hash;
+  if (h && h.length > 1) {
+    var g = parseFragment(h);
+    if (!g) { stopCamera(); Scene.cancelAbsorb(); G = null; go('s-broken'); return; }
+    openGift(g, false);
+    return;
+  }
+  if (!booted) {
+    var d = readDraft();
+    if (d) {
+      D = d;
+      if (D.bytes) faceFromBytes(D.bytes, function (c) { if (D === d) { D.face = c; applyDraftAura(); } });
+      applyDraftAura(); enter(D.step);
+      return;
+    }
+  }
+  showHome();
+}
+
+/* ── 16 · Begin ────────────────────────────────────────────────────────────────────────────── */
+(function () {
+  var pref = null, rm = false, calm = false;
+  try { pref = sessionStorage.getItem('as_gift_still'); } catch (e) {}
+  try { rm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+  try { calm = localStorage.getItem('aurasense_calm') === '1'; } catch (e) {}
+  Scene.setCalm(calm);
+  setStill(pref === '1' || (pref !== '0' && rm), true);
+  setLayers(Scene.aura('home'), ['love', 'wonder', 'gratitude']);
+  Scene.start();
+  window.addEventListener('hashchange', route);
+  route();
+  booted = true;
+})();
+})();
