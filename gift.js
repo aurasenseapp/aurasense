@@ -58,6 +58,26 @@ function isSense(k) { return typeof k === 'string' && own(SENSES, k); }
 function hexRgb(h) { var n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
 ORDER.forEach(function (k) { SENSES[k].rgb = hexRgb(SENSES[k].color); });
 
+/* Each sense's own motion, exactly as the Seeking carries it (seeking.html, its rows of numbers).
+   Karl, 29 November 2026: "Auras need to reflect the motion in the seeking ... the connection to the
+   seeking motion needs to be more consistent across Aurasense." Memory had no motion of its own yet:
+   its row is new here, slow, and turning back the way memory does. */
+var SIG = {
+  love:      { breath: 5.4, ether: 1.30, dir: 1,  mental: 2400, shimmer: 1.40, soft: 1.45, particle: false, vortex: 0.70,  c2: '#ffd0da' },
+  gratitude: { breath: 6.0, ether: 1.60, dir: 1,  mental: 3000, shimmer: 1.10, soft: 1.30, particle: false, vortex: 0.50,  c2: '#fbe6c2' },
+  joy:       { breath: 4.4, ether: 0.80, dir: 1,  mental: 1400, shimmer: 1.80, soft: 1.35, particle: true,  vortex: 1.00,  c2: '#ffe9b8' },
+  hope:      { breath: 5.6, ether: 1.40, dir: 1,  mental: 2200, shimmer: 1.30, soft: 1.35, particle: true,  vortex: 0.60,  c2: '#fff0cf' },
+  peace:     { breath: 6.6, ether: 2.00, dir: 1,  mental: 4200, shimmer: 0.90, soft: 1.40, particle: false, vortex: 0.30,  c2: '#d8f3ee' },
+  wonder:    { breath: 6.0, ether: 1.60, dir: 1,  mental: 2600, shimmer: 1.60, soft: 1.30, particle: false, vortex: 0.80,  c2: '#efe4ff' },
+  belonging: { breath: 6.2, ether: 1.50, dir: 1,  mental: 3400, shimmer: 1.00, soft: 1.25, particle: false, vortex: 0,     c2: '#fbd8ae' },
+  memory:    { breath: 6.8, ether: 2.10, dir: -1, mental: 4600, shimmer: 0.80, soft: 1.40, particle: false, vortex: -0.30, c2: '#f6dcae' },
+  rest:      { breath: 7.0, ether: 2.20, dir: 1,  mental: 5000, shimmer: 0.60, soft: 1.35, particle: false, vortex: 0,     c2: '#c9f0dc' }
+};
+/* a person's own light, before anything is given to it: quiet, slow, gently turning */
+var PEARLSIG = { breath: 6.6, ether: 2.0, dir: 1, mental: 4600, shimmer: 0.8, soft: 1.3, particle: false, vortex: 0.25 };
+var PEARL2 = [255, 250, 242];
+ORDER.forEach(function (k) { SENSES[k].sig = SIG[k]; SENSES[k].c2rgb = hexRgb(SIG[k].c2); });
+
 /* ── 2 · Small helpers ─────────────────────────────────────────────────────────────────────── */
 function $(id) { return document.getElementById(id); }
 function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -202,12 +222,18 @@ var Scene = (function () {
   }
   function makeMotes() {
     var m = [];
-    for (var i = 0; i < 34; i++) m.push({ ang: Math.random() * TAU, r0: .4 + Math.random() * .56, life: Math.random(), sp: .07 + Math.random() * .07, sz: .7 + Math.random() * 1.3, li: i % 3, dir: Math.random() < .5 ? -1 : 1 });
+    for (var i = 0; i < 22; i++) m.push({ ang: Math.random() * TAU, r0: .4 + Math.random() * .56, life: Math.random(), sp: .07 + Math.random() * .07, sz: .7 + Math.random() * 1.3, li: i % 3, dir: Math.random() < .5 ? -1 : 1 });
     return m;
   }
+  function makeBlobs() {
+    var b = [];
+    for (var i = 0; i < 6; i++) b.push({ a: Math.random() * TAU, r: .5 + Math.random() * .33, vr: .25 + Math.random() * .5, ph: Math.random() * TAU });
+    return b;
+  }
   function aura(k) {
-    if (!auras[k]) auras[k] = { layers: [], weights: [], face: null, video: null, vc: null, vctx: null, vA: 0, veil: 0, veilTarget: 0, fade: 0,
-      pearl: false, alpha: 0, x: 0, y: 0, R: 0, el: null, glide: 0, pulse: 0, motes: makeMotes() };
+    if (!auras[k]) auras[k] = { ids: [], layers: [], c2s: [], weights: [], face: null, video: null, vc: null, vctx: null, vA: 0, veil: 0, veilTarget: 0,
+      fade: 0, pearl: false, alpha: 0, x: 0, y: 0, R: 0, el: null, glide: 0, pulse: 0, motes: makeMotes(), blobs: makeBlobs(),
+      rips: [], lastRip: null, ripN: 0 };
     return auras[k];
   }
 
@@ -278,38 +304,114 @@ var Scene = (function () {
   }
   /* An aura: hard identity at the heart, soft bleed at the rim, no edge anywhere. The six-second
      breath is the clock. A face sits inside it, with its heart's colour around it. */
+  function sigOf(a) { var k = a.ids && a.ids[0]; return (k && SENSES[k]) ? SENSES[k].sig : PEARLSIG; }
+  function weight0(a) { return a.layers.length ? (a.weights[0] == null ? 1 : a.weights[0]) : 0; }
+
+  /* THE LIVING FIELD · the Seeking's four bodies riding one breath (the living motion study, July 2026):
+     the spiritual cocoon and its fine edge, the mental ripples leaving it, the emotional smoke or grains,
+     and the vortex for the senses that turn. The heart sense sets the motion; every chosen sense lends
+     its colour, so the breakdown can be seen moving, not only read. On a dark sky the edge can be finer
+     than the Seeking's daytime one, and still never shimmers faster than three times a second. */
+  function field(a, x, y, Rw, v, S, cols, c2s, br, emit) {
+    if (v < .01) return;
+    var rb = Rw * .56, soft = 1 + (S.soft - 1) * .65, T = t, n = cols.length;
+    var outer = rb * 1.62 * soft, og = ctx.createRadialGradient(x, y, rb * .55, x, y, outer);
+    og.addColorStop(0, rgba(cols[0], (.14 + br * .08) * v));
+    og.addColorStop(.45, rgba(cols[n > 1 ? 1 : 0], (.06 + br * .04) * v));
+    og.addColorStop(1, rgba(cols[n - 1], 0));
+    ctx.fillStyle = og; ctx.beginPath(); ctx.arc(x, y, outer, 0, TAU); ctx.fill();
+    var N = 44, sh = S.shimmer * .8, ps = Math.max(.7 * dpr, rb * .018);
+    for (var i = 0; i < N; i++) {
+      var an = i / N * TAU;
+      var f = Math.sin(T * 4.3 * sh + i * 2.13) * .5 + Math.sin(T * 6.8 * sh + i * .77) * .3 + Math.sin(T * 2.2 * sh + i * 4.9) * .2;
+      var al = Math.max(0, f) * .34 * (.4 + br * .6) * v;
+      if (al < .012) continue;
+      var rr = rb * (1.30 + .06 * f) * soft;
+      ctx.fillStyle = rgba(c2s[i % c2s.length], al); ctx.beginPath(); ctx.arc(x + Math.cos(an) * rr, y + Math.sin(an) * rr, ps, 0, TAU); ctx.fill();
+    }
+    if (emit && !still && (a.lastRip == null || t - a.lastRip > S.mental * 1.2 / 1000)) { a.lastRip = t; a.ripN++; a.rips.push({ age: 0, ci: a.ripN }); }
+    for (var q = 0; q < a.rips.length; q++) {
+      var k = a.rips[q].age, ra = rb * (.72 + k * .95), rw = Math.max(1.5 * dpr, rb * .05 * (1 - k * .4));
+      ring(x, y, Math.max(0, ra - rw), ra, ra + rw, c2s[a.rips[q].ci % c2s.length], (1 - k) * (1 - k) * .30 * v);
+    }
+    if (S.particle) {
+      var gr = 60, ga = .5 + .7 * v, gs = Math.max(.8 * dpr, rb * .022);
+      for (var j = 0; j < gr; j++) {
+        var ang = j / gr * TAU + T * .22 * S.dir, wv = Math.sin(ang * 3 - T * 1.4) * .5 + Math.sin(ang * 5 + T * .9) * .3;
+        var rad = rb * (.66 + .30 * (.5 + .5 * wv)), gv = Math.max(0, wv) * ga * (.4 + br * .6) * v;
+        if (gv < .02) continue;
+        ctx.fillStyle = rgba(j % 3 ? c2s[j % c2s.length] : cols[j % n], gv * .5);
+        ctx.beginPath(); ctx.arc(x + Math.cos(ang) * rad, y + Math.sin(ang) * rad, gs, 0, TAU); ctx.fill();
+      }
+    } else {
+      for (var b = 0; b < a.blobs.length; b++) {
+        var B = a.blobs[b], brad = rb * (B.r * (.72 + .28 * Math.sin(T * B.vr + B.ph)));
+        var bx = x + Math.cos(B.a + T * .28 * S.dir) * brad, by = y + Math.sin(B.a + T * .28 * S.dir) * brad;
+        var size = rb * (.30 + .12 * Math.sin(T * .7 + B.ph * 1.7)) * 1.1, bg2 = ctx.createRadialGradient(bx, by, 0, bx, by, size);
+        bg2.addColorStop(0, rgba(b % 2 ? c2s[b % c2s.length] : cols[b % n], (.15 + br * .11) * v));
+        bg2.addColorStop(1, rgba(cols[b % n], 0));
+        ctx.fillStyle = bg2; ctx.beginPath(); ctx.arc(bx, by, size, 0, TAU); ctx.fill();
+      }
+    }
+    if (S.vortex) {
+      var per = 96, spin = T * .5 * (S.vortex < 0 ? -1 : 1);
+      for (var u = 0; u < per; u++) {
+        var tt = u / per, va = tt * TAU * 2 + spin, vr = rb * (.14 + tt * 1.05), val = Math.abs(S.vortex) * (1 - tt) * .5 * (.4 + br * .6) * v;
+        if (val < .02) continue;
+        ctx.fillStyle = rgba(c2s[0], val * .6);
+        ctx.beginPath(); ctx.arc(x + Math.cos(va) * vr, y + Math.sin(va) * vr, Math.max(.7 * dpr, rb * .026 * (1 - tt * .5)), 0, TAU); ctx.fill();
+      }
+    }
+  }
+  /* the etheric body: the fast throb held close, here a ring of the heart's own light around the face */
+  function etheric(x, y, rF, R, v, S, c2, br, faceK, sc) {
+    if (v < .01) return;
+    var th = still ? .5 : .5 - .5 * Math.cos(TAU * t / (S.ether * 2.2)), base = faceK > .3 ? rF * 1.04 : R * .56 * .44;
+    var er = base * (1 + .055 * th) * sc, ew = Math.max(2 * dpr, R * .56 * .07 * (.6 + th * .6));
+    ring(x, y, Math.max(0, er - ew), er, er + ew * 1.3, c2, (.16 + th * .32) * (.45 + br * .55) * v);
+  }
+  /* An aura: hard identity at the heart, soft bleed at the rim, no edge anywhere. Each added sense
+     widens it a touch and lends a little more glow (Karl, 29 Nov: "slightly wider ... more on the
+     glowing too, impressive and living"). Its breath is its heart sense's own. */
   function drawAura(a, dt) {
     var A = a.alpha * (1 - a.fade);
     if (A < .004 || a.R < 2) return;
-    var R = a.R * (1 + a.fade * .22), x = a.x, y = a.y, V = a.veil;
-    var br = still ? .5 : .5 - .5 * Math.cos(TAU * t / 6);
+    var R = a.R * (1 + a.fade * .22), x = a.x, y = a.y, V = a.veil, S = sigOf(a);
+    var br = still ? .5 : .5 - .5 * Math.cos(TAU * t / (S.breath * 1.2));
     var sc = 1 + .05 * br + .07 * a.pulse, glow = (.8 + .2 * br) * (1 + .4 * a.pulse);
-    var rF = R * .36, L = a.layers, n = L.length, heart = n ? L[0] : PEARL;
+    var rF = R * .36, L = a.layers, n = L.length, heart = n ? L[0] : PEARL, widen = 1 + .07 * Math.max(0, n - 1);
+    if (!still) for (var q = a.rips.length - 1; q >= 0; q--) { a.rips[q].age += dt / 2.6; if (a.rips[q].age >= 1) a.rips.splice(q, 1); }
     if (a.video && a.video.readyState >= 2) feather(a);
     var fs = null, fa = 0;
     if (a.face) { fs = a.face; fa = A * (1 - V); }
     else if (a.vc && a.vA > .01) { fs = a.vc; fa = A * a.vA; }
     var faceK = fs ? clamp(fa / Math.max(A, .001), 0, 1) : 0, coreK = 1 - faceK, soft = 1 - V * .42;
     ctx.globalCompositeOperation = 'lighter';
-    haze(x, y, R * 1.42 * sc * (1 + V * .22), heart, .11 * A * glow);
+    haze(x, y, R * 1.5 * sc * widen * (1 + V * .22), heart, .13 * A * glow);
     for (var i = n - 1; i >= 0; i--) {
       var w = a.weights[i]; if (w == null) w = 1;
       if (w <= .001) continue;
-      var c = L[i], outer = rF * (1.62 + .52 * i) * sc * (1 + V * .38), inner = rF * .5 * faceK;
-      var al = (i === 0 ? .5 : i === 1 ? .4 : .32) * w * A * glow * soft;
+      var c = L[i], outer = rF * (1.75 + .56 * i) * sc * widen * (1 + V * .38), inner = rF * .5 * faceK;
+      var al = (i === 0 ? .46 : i === 1 ? .44 : .38) * w * A * glow * soft;
       var g = ctx.createRadialGradient(x, y, inner, x, y, outer);
-      g.addColorStop(0, rgba(c, al * .85 * coreK)); g.addColorStop(.16, rgba(c, al)); g.addColorStop(.52, rgba(c, al * .5)); g.addColorStop(1, rgba(c, 0));
+      g.addColorStop(0, rgba(c, al * .72 * coreK)); g.addColorStop(.16, rgba(c, al)); g.addColorStop(.52, rgba(c, al * .5)); g.addColorStop(1, rgba(c, 0));
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, outer, 0, TAU); ctx.fill();
       /* each sense keeps its own band, so the light can be read: the breakdown, softly, with no edge */
-      var pk = rF * (1.12 + .5 * i) * sc * (1 + V * .38);
-      ring(x, y, Math.max(0, pk - rF * .34), pk, pk + rF * .46, c, al * .5 * (1 - V * .6));
+      var pk = rF * (1.16 + .54 * i) * sc * widen * (1 + V * .38);
+      ring(x, y, Math.max(0, pk - rF * .36), pk, pk + rF * .5, c, al * .55 * (1 - V * .6));
     }
     if (a.pearl) haze(x, y, rF * 1.55 * sc, PEARL, .36 * A * glow * soft);
+    var fv = A * (1 - V * .7), Rf = R * sc * widen, w0 = weight0(a);
+    if (a.pearl) {
+      /* a person's own light, and what they receive coming into it: the two motions cross-fade, never swap */
+      if (1 - w0 > .01) field(a, x, y, Rf, fv * (1 - w0) * .8, PEARLSIG, [PEARL], [PEARL2], br, w0 < .5);
+      if (n && w0 > .01) field(a, x, y, Rf, fv * w0, S, L, a.c2s, br, w0 >= .5);
+    } else if (n) field(a, x, y, Rf, fv * w0, S, L, a.c2s, br, true);
     drawMotes(a, x, y, R, A, dt);
     if (coreK > .01) {
       var cr = rF * (1.02 + V * .5) * sc, cg = ctx.createRadialGradient(x, y, 0, x, y, cr);
-      cg.addColorStop(0, 'rgba(255,255,255,' + (.5 * A * coreK * soft).toFixed(3) + ')');
-      cg.addColorStop(.4, rgba(mix(heart, WHITE, .5), .4 * A * coreK * soft));
+      cg.addColorStop(0, 'rgba(255,255,255,' + (.4 * A * coreK * soft).toFixed(3) + ')');
+      cg.addColorStop(.4, rgba(mix(heart, WHITE, .5), .34 * A * coreK * soft));
       cg.addColorStop(1, rgba(heart, 0));
       ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(x, y, cr, 0, TAU); ctx.fill();
     }
@@ -317,7 +419,29 @@ var Scene = (function () {
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, fa * 1.04);
       var fr = rF * 1.16 * sc; ctx.drawImage(fs, x - fr, y - fr, fr * 2, fr * 2); ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'lighter';
-      ring(x, y, rF * .84 * sc, rF * 1.0 * sc, rF * 1.32 * sc, heart, .34 * fa * glow);
+      ring(x, y, rF * .84 * sc, rF * 1.0 * sc, rF * 1.32 * sc, heart, .30 * fa * glow);
+    }
+    var eS = (a.pearl && w0 < .5) ? PEARLSIG : S, eC = (a.pearl && w0 < .5) || !n ? PEARL2 : a.c2s[0];
+    etheric(x, y, rF, R, fv * (a.pearl ? 1 : w0), eS, eC, br, faceK, sc);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  /* Two fields meet (the living motion study's "they swirl and thread, they do not merge"): before the
+     gift dissolves into the person, their own light reaches up to it too. Acceptance is a moment of its own. */
+  function drawMeeting(g, m, k) {
+    if (k < .01 || !g || !m || g.R < 2 || m.R < 2) return;
+    ctx.globalCompositeOperation = 'lighter';
+    var ax = g.x, ay = g.y, bx = m.x, by = m.y, r = Math.min(g.R, m.R) * .5;
+    var gc = g.c2s.length ? g.c2s[0] : PEARL2, gc1 = g.layers.length ? g.layers[0] : PEARL;
+    for (var i = 0; i < 10; i++) {
+      var kk = (t * .22 + i / 10) % 1, up = i % 2 === 1;
+      var sx = up ? bx : ax, sy = up ? by : ay, ex = up ? ax : bx, ey = up ? ay : by;
+      var mx = (ax + bx) / 2 + Math.sin(kk * Math.PI) * r * 1.1 * (up ? 1 : -1), my = (ay + by) / 2;
+      var px = (1 - kk) * (1 - kk) * sx + 2 * (1 - kk) * kk * mx + kk * kk * ex, py = (1 - kk) * (1 - kk) * sy + 2 * (1 - kk) * kk * my + kk * kk * ey;
+      var size = r * .42 * Math.sin(kk * Math.PI);
+      if (size <= 0) continue;
+      var c = up ? PEARL2 : gc, c1 = up ? PEARL : gc1, mg = ctx.createRadialGradient(px, py, 0, px, py, size);
+      mg.addColorStop(0, rgba(c, .22 * Math.sin(kk * Math.PI) * k)); mg.addColorStop(1, rgba(c1, 0));
+      ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(px, py, size, 0, TAU); ctx.fill();
     }
     ctx.globalCompositeOperation = 'source-over';
   }
@@ -371,16 +495,18 @@ var Scene = (function () {
     var T = ab.t;
     if (still && ab.total > 0) { ab.total = 0; ab.t = T = 0; parts.length = 0; ab.w0 = m.weights.length ? m.weights[0] : 0; ab.f0 = g.fade; }
     if (ab.total === 0) {
+      ab.meet = 0;
       var p = smooth(.2, 2.4, T), w0 = ab.w0 || 0, f0 = ab.f0 || 0;
       g.fade = f0 + (1 - f0) * p; setW(m, w0 + (1 - w0) * p);
       if (T > 2.7) finish();
       return;
     }
-    var want = Math.round(smooth(.5, 5.4, T) * ab.total);
+    ab.meet = smooth(0, .7, T) * (1 - smooth(2.6, 3.6, T));
+    var want = Math.round(smooth(1.0, 5.8, T) * ab.total);
     while (ab.spawned < want) { spawn(g, m); ab.spawned++; }
-    g.fade = smooth(1.4, 7.2, T);
+    g.fade = smooth(1.8, 7.6, T);
     setW(m, Math.min(1, ab.arrived / (ab.total * .85)));
-    if ((ab.spawned >= ab.total && !parts.length && T > 7.3) || T > 14) finish();
+    if ((ab.spawned >= ab.total && !parts.length && T > 7.8) || T > 15) finish();
   }
   function drawStars() {
     ctx.globalCompositeOperation = 'lighter';
@@ -401,6 +527,7 @@ var Scene = (function () {
     drawStars();
     stepAbsorb(dt);
     for (var i = 0; i < DRAW.length; i++) { var a = auras[DRAW[i]]; if (a) drawAura(a, dt); }
+    if (ab && !ab.fin && ab.meet > .01) drawMeeting(auras.gift, auras.mine, ab.meet);
     drawParts(dt);
   }
   return {
@@ -410,7 +537,7 @@ var Scene = (function () {
     setCalm: function (v) { calm = !!v; },
     absorb: function (done) {
       var g = aura('gift'), m = aura('mine');
-      m.layers = g.layers.slice(); m.weights = m.layers.map(function () { return 0; }); m.pearl = true;
+      m.ids = g.ids.slice(); m.layers = g.layers.slice(); m.c2s = g.c2s.slice(); m.weights = m.layers.map(function () { return 0; }); m.pearl = true;
       g.fade = 0; parts.length = 0;
       ab = { t: 0, done: done, spawned: 0, arrived: 0, total: still ? 0 : Math.round(140 * (calm ? .6 : 1)), fin: false };
     },
@@ -419,7 +546,12 @@ var Scene = (function () {
   };
 })();
 
-function setLayers(a, ids) { a.layers = ids.map(function (k) { return SENSES[k].rgb; }); a.weights = ids.map(function () { return 1; }); }
+function setLayers(a, ids) {
+  a.ids = ids.slice();
+  a.layers = ids.map(function (k) { return SENSES[k].rgb; });
+  a.c2s = ids.map(function (k) { return SENSES[k].c2rgb; });
+  a.weights = ids.map(function () { return 1; });
+}
 
 /* ── 6 · Symbols, as pictures: nothing is ever written into the page as HTML ───────────────── */
 var SYMCSS = '<style>.as-breathe{transform-box:fill-box;transform-origin:center;animation:as-br 6s ease-in-out infinite}'
@@ -451,19 +583,26 @@ function go(id) {
   lastGo = Date.now();
   if (stream && !/^s-(absorb|received)$/.test(id)) stopCamera();
   var prev = cur; cur = next;
+  var sy = window.pageYOffset || document.documentElement.scrollTop || 0;
+  try { var ae = document.activeElement; if (ae && ae !== document.body && ae.blur) ae.blur(); } catch (e) {}   /* the keyboard closes first */
   Scene.setScreen(next);
   Scene.aura('gift').veilTarget = (id === 's-veil') ? 1 : 0;
   if (prev && prev !== next) {
+    prev.style.top = (-sy) + 'px';   /* it fades where the eye left it, instead of jumping to the top */
     prev.classList.remove('shown'); prev.classList.add('leaving');
-    (function (p) { setTimeout(function () { if (p !== cur) p.hidden = true; p.classList.remove('leaving'); }, stillOn ? 320 : 720); })(prev);
+    (function (p) { setTimeout(function () { if (p !== cur) p.hidden = true; p.classList.remove('leaving'); p.style.top = ''; }, stillOn ? 320 : 720); })(prev);
   }
   next.classList.remove('leaving'); next.hidden = false;
   void next.offsetWidth;
   next.classList.add('shown');
   try { window.scrollTo(0, 0); } catch (e) {}
-  var h = next.querySelector('h1');
-  if (h) { h.setAttribute('tabindex', '-1'); try { h.focus({ preventScroll: true }); } catch (e) { try { h.focus(); } catch (_) {} } }
+  focusHeading(next);
   if (D && MAKING.test(id)) { D.step = id; saveDraft(); }
+}
+function focusHeading(box) {
+  var hs = box.querySelectorAll('h1'), h = null;
+  for (var i = 0; i < hs.length && !h; i++) if (hs[i].getClientRects().length) h = hs[i];
+  if (h) { h.setAttribute('tabindex', '-1'); try { h.focus({ preventScroll: true }); } catch (e) { try { h.focus(); } catch (_) {} } }
 }
 /* a second tap that lands just after a screen changes is a double tap, not a choice */
 document.addEventListener('click', function (e) {
@@ -474,15 +613,11 @@ document.addEventListener('click', function (e) {
 function setStill(on, quiet) {
   stillOn = !!on;
   document.body.classList.toggle('still', stillOn);
-  var b = $('still');
-  b.setAttribute('aria-pressed', stillOn ? 'true' : 'false');
-  b.textContent = stillOn ? 'Let it move' : 'Hold still';
   Scene.setStill(stillOn);
   var ims = document.querySelectorAll('img[data-sym]');
   for (var i = 0; i < ims.length; i++) ims[i].src = symURL(ims[i].getAttribute('data-sym'), !stillOn);
   if (!quiet) { try { sessionStorage.setItem('as_gift_still', stillOn ? '1' : '0'); } catch (e) {} }
 }
-$('still').addEventListener('click', function () { setStill(!stillOn); });
 
 /* ── 9 · Its note, only when asked for (the map's own bell) ────────────────────────────────── */
 var actx = null, soundAwake = false;
@@ -502,7 +637,13 @@ function bell(freq, delay, vol, dur, att) {
     o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(end + .05);
   });
 }
-function chime(k, at) { var s = SENSES[k]; if (!s || !actx) return; s.freqs.forEach(function (f) { bell(f[0], at + f[1], asLoud(f[0], f[2]) * .62, f[4] * 1.25, f[3]); }); }
+function chime(ks) {
+  if (!actx || !ks || !ks.length) return;
+  var fs = [];
+  ks.forEach(function (k) { var s = SENSES[k]; if (s) s.freqs.forEach(function (f) { if (fs.indexOf(f[0]) < 0) fs.push(f[0]); }); });
+  if (typeof window.asBloom === 'function' && window.asBloom(actx, fs.slice(0, 4))) return;
+  ks.forEach(function (k, i) { var s = SENSES[k]; if (s) s.freqs.forEach(function (f) { bell(f[0], i * 1.3 + f[1], asLoud(f[0], f[2]) * .62, f[4] * 1.25, f[3]); }); });
+}
 
 /* ── 10 · Sending: the phone's own share sheet, or a copied link ───────────────────────────── */
 function fallbackCopy(url, done) {
@@ -543,7 +684,7 @@ function faceFromBytes(bytes, cb) {
   img.onerror = function () { URL.revokeObjectURL(url); cb(null); };
   img.src = url;
 }
-var crop = { img: null, cx: 0, cy: 0, zoom: 1, drag: null };
+var crop = { img: null, cx: 0, cy: 0, zoom: 1, drag: null, pinch: null };
 function cropSide() { return Math.min(crop.img.naturalWidth, crop.img.naturalHeight) / crop.zoom; }
 function clampCrop() { var s = cropSide(), h = s / 2; crop.cx = clamp(crop.cx, h, crop.img.naturalWidth - h); crop.cy = clamp(crop.cy, h, crop.img.naturalHeight - h); }
 function drawCrop() {
@@ -576,11 +717,33 @@ function encodeFace() {
   }
   return (best && best.bytes.length <= 30000) ? best : null;
 }
-function showFacePart(which) {
-  $('faceChoose').hidden = which !== 'choose';
-  $('faceCrop').hidden = which !== 'crop';
-  $('faceHave').hidden = which !== 'have';
-  if (which === 'crop') requestAnimationFrame(drawCrop);
+function showFacePart(which, quietly) {
+  var ids = { choose: 'faceChoose', crop: 'faceCrop', have: 'faceHave' };
+  Object.keys(ids).forEach(function (k) {
+    var e = $(ids[k]), on = k === which;
+    e.classList.remove('fadein');
+    if (on && e.hidden && !quietly) { void e.offsetWidth; e.classList.add('fadein'); }
+    e.hidden = !on;
+  });
+  if (!quietly) {
+    try { window.scrollTo({ top: 0, behavior: stillOn ? 'auto' : 'smooth' }); } catch (e) { try { window.scrollTo(0, 0); } catch (_) {} }
+    focusHeading($(ids[which]));
+  }
+  if (which === 'crop') requestAnimationFrame(function () { drawCrop(); sway(); });
+}
+/* the image drifts a little, once, and settles: it shows it can be moved before anyone has to be told */
+function sway() {
+  if (stillOn || !crop.img) return;
+  var t0 = null, cx0 = crop.cx, img = crop.img;
+  function step(ts) {
+    if (crop.img !== img || crop.drag || crop.pinch) return;
+    if (t0 == null) t0 = ts;
+    var p = (ts - t0) / 1400;
+    if (p >= 1) { crop.cx = cx0; drawCrop(); return; }
+    crop.cx = cx0 + cropSide() * .05 * Math.sin(p * TAU) * (1 - p);
+    drawCrop(); requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
 }
 function pickPhoto() { var f = $('file'); f.value = ''; f.click(); }
 
@@ -648,7 +811,7 @@ function draftGift() { return { k: 'g', id: D.id, to: D.to, fr: D.fr, s: D.s.sli
 function draftFragment() { return makeFragment(draftGift(), D.photo, D.bytes); }
 function fillReady() {
   var bits = ['For ' + (D.to || 'someone close'), D.s.map(function (k) { return SENSES[k].label; }).join(', '),
-    D.bytes ? 'with your face' : 'shining on its own', D.kp ? 'theirs to keep' : 'dissolves once received'];
+    D.bytes ? 'shining around you' : 'shining on its own', D.kp ? 'theirs to keep' : 'dissolves once received'];
   $('readySum').textContent = bits.join(' · ');
   $('readyStatus').textContent = '';
   $('readyLink').hidden = true; $('readyLinkLabel').hidden = true;
@@ -661,7 +824,7 @@ function enter(id) {
     $('sensesNext').disabled = !D.s.length;
   }
   if (id === 's-words') { $('msg').value = D.m; $('sg').value = D.sg; $('fr').value = D.fr; $('wordsNote').textContent = ''; count(); }
-  if (id === 's-face') showFacePart(D.bytes ? 'have' : 'choose');
+  if (id === 's-face') showFacePart(D.bytes ? 'have' : 'choose', true);
   if (id === 's-after') setKeep(D.kp);
   if (id === 's-ready') fillReady();
   go(id);
@@ -687,32 +850,43 @@ $('changePhoto').addEventListener('click', pickPhoto);
 $('file').addEventListener('change', function () {
   var f = this.files && this.files[0];
   if (!f) return;
-  if (f.size > 40 * 1024 * 1024) { say('That photo is too large. Please choose another.'); return; }
+  if (f.size > 40 * 1024 * 1024) { say('That image is too large. Please choose another.'); return; }
   var url = URL.createObjectURL(f), img = new Image();
   img.onload = function () {
     URL.revokeObjectURL(url);
-    if (!img.naturalWidth) { say('That photo could not be opened. Please choose another.'); return; }
+    if (!img.naturalWidth) { say('That image could not be opened. Please choose another.'); return; }
     crop.img = img; crop.zoom = 1; crop.cx = img.naturalWidth / 2; crop.cy = img.naturalHeight / 2; $('zoom').value = '1';
     showFacePart('crop');
   };
-  img.onerror = function () { URL.revokeObjectURL(url); say('That photo could not be opened. Please choose another.'); };
+  img.onerror = function () { URL.revokeObjectURL(url); say('That image could not be opened. Please choose another.'); };
   img.src = url;
 });
 (function () {
-  var cv = $('crop');
+  var cv = $('crop'), pts = {};
+  function count() { return Object.keys(pts).length; }
+  function spread() { var k = Object.keys(pts), a = pts[k[0]], b = pts[k[1]]; return Math.max(1, Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y))); }
   cv.addEventListener('pointerdown', function (e) {
     if (!crop.img) return;
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-    crop.drag = { x: e.clientX, y: e.clientY, cx: crop.cx, cy: crop.cy, moved: false };
+    pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (count() === 2) { crop.drag = null; crop.pinch = { d0: spread(), z0: crop.zoom }; }
+    else if (count() === 1) crop.drag = { x: e.clientX, y: e.clientY, cx: crop.cx, cy: crop.cy, moved: false };
     e.preventDefault();
   });
   cv.addEventListener('pointermove', function (e) {
+    if (!pts[e.pointerId]) return;
+    pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (crop.pinch && count() >= 2) {
+      crop.zoom = clamp(crop.pinch.z0 * spread() / crop.pinch.d0, 1, 3); $('zoom').value = String(crop.zoom); drawCrop(); return;
+    }
     var d = crop.drag; if (!d) return;
     var r = cv.getBoundingClientRect(), k = cropSide() / r.width, dx = e.clientX - d.x, dy = e.clientY - d.y;
     if (Math.abs(dx) + Math.abs(dy) > 6) d.moved = true;
     crop.cx = d.cx - dx * k; crop.cy = d.cy - dy * k; drawCrop();
   });
   function end(e) {
+    delete pts[e.pointerId];
+    if (crop.pinch) { if (count() < 2) crop.pinch = null; crop.drag = null; return; }
     var d = crop.drag; crop.drag = null;
     if (!d || !crop.img) return;
     if (!d.moved && e.type === 'pointerup') {
@@ -731,7 +905,7 @@ $('file').addEventListener('change', function () {
 })();
 $('usePhoto').addEventListener('click', function () {
   var out = encodeFace();
-  if (!out) { say('That photo could not be prepared. Please try another.'); return; }
+  if (!out) { say('That image could not be prepared. Please try another.'); return; }
   D.photo = out.b64u; D.bytes = out.bytes; saveDraft();
   var mine = D;
   faceFromBytes(out.bytes, function (c) { if (D === mine) { D.face = c; applyDraftAura(); } });
@@ -805,17 +979,16 @@ function fillReveal(g) {
   setText('revSign', g.sg); setText('revName', fr);
   setText('revWhen', lightOf(fr) + (g.d ? ', as it was on ' + niceDate(g.d) : ''));
   setText('revNote', g.photoBroken ? 'The photo did not arrive whole, so this light shines on its own.' : '');
-  $('revFelt').textContent = 'Auras move as senses change, so this one will dissolve, even with ' + heart.label.toLowerCase()
-    + ' at its heart. Receive it, and it dissolves into you.';
+  $('revFelt').textContent = 'Like every aura, it will dissolve as senses change, even with ' + heart.label.toLowerCase() + ' at its heart.';
   var ul = $('chips'); empty(ul);
   g.s.forEach(function (k, i) {
-    var li = el('li', 'chip'); li.style.setProperty('--c', SENSES[k].color);
-    li.appendChild(symImg(k, 32)); li.appendChild(el('span', null, SENSES[k].label));
-    if (i === 0 && g.s.length > 1) li.appendChild(el('small', null, 'its heart'));
+    var li = el('li', i === 0 && g.s.length > 1 ? 'chip heart' : 'chip'); li.style.setProperty('--c', SENSES[k].color);
+    li.appendChild(symImg(k, 28)); li.appendChild(el('span', null, SENSES[k].label));
+    if (i === 0 && g.s.length > 1) li.setAttribute('aria-label', SENSES[k].label + ', at its heart');
     ul.appendChild(li);
   });
   $('revAnchor').setAttribute('aria-label', lightOf(fr) + ': ' + g.s.map(function (k) { return SENSES[k].label; }).join(', ')
-    + (g.photo ? ', around ' + (fr ? poss(fr) + ' face' : 'a face') : ''));
+    + (g.photo ? ', shining around ' + (fr ? poss(fr) + ' image' : 'an image') : ''));
   $('absorbLine').textContent = 'Receiving ' + (fr ? poss(fr) + ' light' : 'this light') + '…';
   $('recLine').textContent = (fr ? poss(fr) + ' light' : 'This light') + ' has dissolved into yours.';
   $('recKeep').textContent = previewing ? 'In a preview, nothing is kept.'
@@ -832,7 +1005,7 @@ function openGift(g, preview) {
   G = g; previewing = !!preview;
   $('previewBar').hidden = !previewing; document.body.classList.toggle('previewing', previewing);
   var A = Scene.aura('gift'); setLayers(A, g.s); A.face = null; A.veil = 1; A.veilTarget = 1; A.fade = 0; A.pearl = false;
-  var M = Scene.aura('mine'); M.layers = []; M.weights = []; M.pearl = true; M.face = null; M.video = null;
+  var M = Scene.aura('mine'); setLayers(M, []); M.pearl = true; M.face = null; M.video = null; M.rips = [];
   if (g.photo) faceFromBytes(g.photo, function (c) { if (G === g && c) A.face = c; });
   fillReveal(g);
   if (!previewing && g.kp === 0 && isDissolved(g.id)) { go('s-dissolved'); return; }
@@ -889,7 +1062,7 @@ function beginAbsorb() {
       if (G !== g) return;
       markReceived();
       go('s-received');
-      if (soundAwake) chime(g.s[0], 0);
+      if (soundAwake) chime([g.s[0]]);
       armCamOff();
     });
   }, stillOn ? 350 : 800);
@@ -902,7 +1075,7 @@ $('camYes').addEventListener('click', function () {
 });
 $('camNo').addEventListener('click', beginAbsorb);
 $('camOff').addEventListener('click', function () { stopCamera(); say('The camera is off.'); });
-$('hear').addEventListener('click', function () { if (!G || !wakeSound()) return; G.s.forEach(function (k, i) { chime(k, i * 1.3); }); });
+$('hear').addEventListener('click', function () { if (!G || !wakeSound()) return; chime(G.s); });
 $('again').addEventListener('click', function () { var A = Scene.aura('gift'); A.fade = 0; A.veil = 0; A.veilTarget = 0; go('s-reveal'); });
 
 /* ── 14 · Answering with your own light ────────────────────────────────────────────────────── */
@@ -910,7 +1083,7 @@ var AN = { s: [], from: 's-received' };
 function openAnswer() {
   if (!G) return;
   AN.s = []; AN.from = cur ? cur.id : 's-received';
-  var a = Scene.aura('answer'); a.layers = []; a.weights = []; a.pearl = true; a.face = null;
+  var a = Scene.aura('answer'); setLayers(a, []); a.pearl = true; a.face = null;
   buildGrid($('grid2'), AN.s, 2, $('answerHint'), function () { setLayers(a, AN.s); a.pearl = true; $('asend').disabled = !AN.s.length; });
   $('asend').disabled = true; $('amsg').value = ''; $('aname').value = loadName() || G.to || ''; $('aStatus').textContent = '';
   go('s-answer');

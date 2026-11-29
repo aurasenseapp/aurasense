@@ -656,6 +656,15 @@ body{position:fixed!important;top:0!important;left:0!important;right:0!important
       return sang>0;
     }catch(e){ return false; }
   };
+  /* Build 214 · 29 Nov 2026 · the landing bloom (as-bloom.js), sung here when the map's own sound is still asleep.
+     It says no honestly, exactly as asPlayChime does: true only if a sound was really begun. */
+  window.asPlayBloom=function(fs){
+    try{
+      wake();
+      if(!ctx||ctx.state!=='running'||!fs||!fs.length||typeof window.asBloom!=='function') return false;
+      return !!window.asBloom(ctx,fs);
+    }catch(e){ return false; }
+  };
   /* Build 202 · 23 Nov 2026 · Karl: "I'd still like some nice gentle sounds upon offering an Aurasense. From the
      seeking moment to the landing. I find it so satisfying and sensorily speaking its makes sense, even if it's just
      singular gentle confirmation sounds."
@@ -711,6 +720,7 @@ body{position:fixed!important;top:0!important;left:0!important;right:0!important
     try{if(!pend||!ctx)return;var pr=ctx.resume&&ctx.resume();if(pr&&pr.then)pr.then(flushPend,function(){});else flushPend();}catch(e){}},true);});
 })();
 </script>
+<script src="/as-bloom.js"></script>
 </head>
 <body>
 <div id="stage"></div>
