@@ -7447,8 +7447,38 @@ function macRipple(st,ts,every,dt,nC,live){
    · Calm Mode and reduced motion: the same short pause, then every name together, with no points of light.     */
 var macNameT0=0, macNameRank={};
 var MAC_NAME_WAIT=900, MAC_NAME_STEP=300, MAC_NAME_DUR=520;
+/* ═══ Build 219 · 30 Nov 2026 · EACH SENSE, UP CLOSE ═══════════════════════════════════════════════════════════
+   Karl, on Build 218: "The labels appear too fast and the reverse dissolve is undetectable to the human eye. Can we
+   please see each sense and alphasense as they are up close to the screen then settle in place? Each are too small
+   and unclear to be seen on the phone. The symbol and aura for a few second then the aura label arrives, then both
+   settle together in place." And: "Touching any light brings every name at once … I like that yes. Still."
+   · When the lights have parted, a soft veil draws over them, and each sense in turn, clockwise from the top, comes
+     up close: its own light large in the middle of the screen, moving its own Seeking way, with its symbol large in
+     it, clear enough to see on a phone.
+   · Its symbol and light are seen alone for a breath (about two seconds). Then its name arrives beneath: fine points
+     of light drift in from around it and gather, slowly enough to be watched, and the word appears out of them.
+   · Then light, symbol and name settle together into the light's own place in the circle, and the next sense rises
+     as this one settles. Once every sense has come and settled, the veil lifts.
+   · Any touch anywhere, or any key, ends the showing at once: every symbol and every name in its place. While the
+     showing runs, a quiet line says so ("Touch anywhere to see them all").
+   · Calm Mode and reduced motion skip the showing: the names and symbols come together after a short pause.     */
+var macShow={t0:0,done:{},end:false,prev:0};
+var MSH={rise:700,sym:1900,name:1600,hold:700,settle:1100};
+MSH.step=MSH.rise+MSH.sym+MSH.name+MSH.hold;   /* the next sense rises as this one settles */
+function macShowOn(){return !!(macShow.t0&&!macShow.end);}
+function macShowEnd(){
+  if(!macShowOn())return;
+  macShow.end=true;
+  var now=(window.performance&&performance.now)?performance.now():Date.now();
+  macNameT0=macNameT0?Math.min(macNameT0,now-60000):now-60000;
+}
+try{
+  document.addEventListener('pointerdown',function(){macShowEnd();},true);
+  document.addEventListener('keydown',function(){macShowEnd();},true);
+}catch(e){}
 function macNameReveal(li,ts,still){
   if(!macNameT0)return 0;
+  if(macShowOn())return macShow.done[li]?1:0;   /* Build 219 · a name settles with its own sense */
   var at=macNameT0+MAC_NAME_WAIT+(still?0:(macNameRank[li]||0)*MAC_NAME_STEP);
   var d=(ts-at)/(still?260:MAC_NAME_DUR);
   return d<=0?0:(d>=1?1:d);
@@ -7474,7 +7504,7 @@ function macSymFor(lay){
     var open=(svg.match(/^<svg[^>]*>/i)||[''])[0];
     if(!open)return null;
     var tag=open.replace(/\s(width|height|style)="[^"]*"/gi,'');
-    tag=tag.replace(/^<svg/i,'<svg width="192" height="192"'+(/\sxmlns=/i.test(tag)?'':' xmlns="http://www.w3.org/2000/svg"'));
+    tag=tag.replace(/^<svg/i,'<svg width="512" height="512"'+(/\sxmlns=/i.test(tag)?'':' xmlns="http://www.w3.org/2000/svg"'));   /* Build 219 · sharp up close too */
     c.img.onload=function(){c.ok=true;};
     c.img.onerror=function(){c.ok=false;};
     c.img.decoding='async';
@@ -7494,6 +7524,7 @@ function macSymbols(ts,still,geo,L,n){
     if(_w){var _r=_w.getBoundingClientRect(),_o=parseFloat(getComputedStyle(_w).opacity);
       if(_r.height>0&&_o>0.08){top=_r.bottom-_cv.top+4;topK=1;}}}catch(e){}
   geo.forEach(function(G){
+    if(macShowOn()&&!macShow.done[G.li])return;   /* Build 219 · it comes up close first, then settles here */
     var lay=L[G.li], im=macSymFor(lay);
     if(!im)return;
     var S=G.sig||macSigOf(lay), a=k*dim*((opened&&macHover!==G.li)?0.45:1);
@@ -7505,7 +7536,7 @@ function macSymbols(ts,still,geo,L,n){
        at once, and grows back gently once the sentence has withdrawn, never in a jump. */
     var want=Math.max(22,Math.min(60,G.spread*0.62))*(macHover===G.li?1.12:1), wantA=1;
     if(topK>0){var room=(G.py-13)-top; if(room<want){ if(room<18)wantA=0; else want=room; }}
-    var E=macSymEase[G.li+':'+(lay&&lay.sid)]||(macSymEase[G.li+':'+(lay&&lay.sid)]={s:want,a:0,t:ts});
+    var E=macSymEase[G.li+':'+(lay&&lay.sid)]||(macSymEase[G.li+':'+(lay&&lay.sid)]={s:want,a:(macShow.t0?1:0),t:ts});
     var edt=Math.min(0.2,Math.max(0,(ts-E.t)/1000)); E.t=ts;
     if(still||want<E.s)E.s=want; else E.s+=(want-E.s)*Math.min(1,edt*3.5);
     if(still||wantA<E.a)E.a=wantA; else E.a+=(wantA-E.a)*Math.min(1,edt*3.5);
@@ -7960,18 +7991,121 @@ function macDrawAura(ts){
     macBlob(macAx,cx,cy,shR,ts*1.9,4.7,1); macAx.fill();
   }
   try{HEARTQ.forEach(function(f){try{f();}catch(e){}});}catch(e){}
+  try{ if(macShowOn())geo.forEach(function(G){if(ts-(macShow.t0+(macNameRank[G.li]||0)*MSH.step)>=MSH.step+MSH.settle)macShow.done[G.li]=true;}); }catch(e){}   /* Build 219 · a sense that has settled is in its place this very frame */
   try{ macSymbols(ts,still,geo,L,n); }catch(e){}   /* Build 217 · each light carries its own symbol */
   try{   /* Build 218 · the names arrive after the lights */
-    if(macSpread>=0.5){
-      /* anyone who touches a light or opens a door is ready: every name, at once */
-      if((typeof macHover==='number'&&macHover>=0)||window._macListOpen||window._macCardOpen)macNameT0=macNameT0?Math.min(macNameT0,ts-60000):ts-60000;
-      else if(!macNameT0&&macSpread>0.85)macNameT0=ts;   /* the lights have all but settled: their pause begins */
-    }else macNameT0=0;
     macNameRank={};
     geo.map(function(G){var a=Math.atan2(G.px-cx,-(G.py-cy));if(a<0)a+=Math.PI*2;return {li:G.li,a:a};})
        .sort(function(p,q){return p.a-q.a;}).forEach(function(o,i){macNameRank[o.li]=i;});
+    if(macSpread>=0.5){
+      /* anyone who touches a light or opens a door is ready: every name, at once */
+      if((typeof macHover==='number'&&macHover>=0)||window._macListOpen||window._macCardOpen){
+        macNameT0=macNameT0?Math.min(macNameT0,ts-60000):ts-60000;
+        if(macShowOn())macShow.end=true;
+      }
+      else if(!macNameT0&&macSpread>0.85){
+        macNameT0=ts;   /* the lights have all but settled: their pause begins */
+        macShow={t0:(!still&&n>1)?ts+300:0,done:{},end:false,prev:0};   /* Build 219 · each sense, up close */
+      }
+    }else{macNameT0=0;macShow.t0=0;}
   }catch(e){}
   try{NAMEQ.forEach(function(f){try{f();}catch(e){}});}catch(e){}
+  try{ macShowDraw(ts,geo,L,W,H,cx,cy); }catch(e){}   /* Build 219 · each sense, up close */
+}
+function macShowDraw(ts,geo,L,W,H,cx,cy){
+  if(!macShowOn()||!macAx)return;
+  var dt=macShow.prev?Math.min(0.2,Math.max(0,(ts-macShow.prev)/1000)):0; macShow.prev=ts;
+  function cl(v){return v<0?0:(v>1?1:v);}
+  function ez(v){v=cl(v);return v*v*(3-2*v);}
+  function lp(a,b,t){return a+(b-a)*t;}
+  var per=MSH.step, tot=per+MSH.settle, t0=macShow.t0, n=geo.length;
+  var m=Math.min(W,H), Sb=Math.min(250,m*0.40), Rb=Math.min(300,m*0.42);
+  var sx=cx, sy=Math.max(Sb*0.62+70,cy);
+  var last=t0+(n-1)*per+tot;
+  /* the veil: the circle steps back while each sense is up close, and returns as the last one settles */
+  var veil=0.46*cl((ts-t0)/600)*cl((last-ts)/MSH.settle);
+  var x=macAx;
+  if(veil>0.003){x.save();x.fillStyle='rgba(252,246,240,'+veil.toFixed(3)+')';x.fillRect(0,0,W,H);x.restore();}
+  var allDone=true;
+  geo.forEach(function(G){
+    var li=G.li, u=ts-(t0+(macNameRank[li]||0)*per);
+    if(u>=tot){macShow.done[li]=true;return;}
+    allDone=false;
+    if(u<0)return;
+    var lay=L[li], c=(G.rgb||[200,170,220]).join(','), S=G.sig||macSigOf(lay), im=macSymFor(lay);
+    var eR=ez(u/MSH.rise), pS=ez((u-per)/MSH.settle), qN=cl((u-MSH.rise-MSH.sym)/MSH.name);
+    /* where it will rest: the same places the circle's own symbol and name use */
+    var sSmall=Math.max(22,Math.min(60,G.spread*0.62)), symY=G.py-13-sSmall/2, ny=G.py;
+    for(var ni=0;ni<macNamed.length;ni++)if(macNamed[ni].i===li){ny=macNamed[ni].y;break;}
+    var bx=lp(sx,G.px,pS), by=lp(sy,symY,pS), ss=lp(Sb*(0.6+0.4*eR),sSmall,pS);
+    var ar=lp(Rb*(0.55+0.45*eR),G.spread*0.9,pS)*(1+0.04*(G.lb||0));
+    var a=eR, fade=1-pS;
+    /* its light, up close, moving its own Seeking way */
+    x.save();
+    var g=x.createRadialGradient(bx,by,0,bx,by,ar);
+    g.addColorStop(0,'rgba(255,252,246,'+(0.9*a*fade).toFixed(3)+')');
+    g.addColorStop(0.24,'rgba('+c+','+(0.80*a*(1-0.6*pS)).toFixed(3)+')');
+    g.addColorStop(0.62,'rgba('+c+','+(0.36*a*(1-0.6*pS)).toFixed(3)+')');
+    g.addColorStop(1,'rgba('+c+',0)');
+    x.fillStyle=g;x.beginPath();x.arc(bx,by,ar,0,Math.PI*2);x.fill();
+    x.restore();
+    try{var st=macMoState('show:'+li+':'+(lay&&lay.sid));macRipple(st,ts,(S.mental||3000)*1.1,dt,1,true);
+      macField(bx,by,ar*0.7,S,[macMoCols(lay,S)],1.5*a*fade,ts/1000,0.5+0.5*(G.lb||0),st,true,0);}catch(e){}
+    /* its symbol, large and clear */
+    if(im){
+      x.save();
+      var bed=x.createRadialGradient(bx,by,0,bx,by,ss*0.72);
+      bed.addColorStop(0,'rgba(255,252,247,'+(0.5*a).toFixed(3)+')');bed.addColorStop(0.55,'rgba(255,252,247,'+(0.22*a).toFixed(3)+')');bed.addColorStop(1,'rgba(255,252,247,0)');
+      x.fillStyle=bed;x.beginPath();x.arc(bx,by,ss*0.72,0,Math.PI*2);x.fill();
+      var dc=(G.rgb||[200,170,220]).map(function(v){return Math.round(v*0.46);}).join(',');
+      x.globalAlpha=a*0.6;x.shadowColor='rgba('+c+',0.95)';x.shadowBlur=ss*0.3;x.drawImage(im,bx-ss/2,by-ss/2,ss,ss);
+      x.globalAlpha=a;x.shadowColor='rgba('+dc+',0.9)';x.shadowBlur=Math.max(1.5,ss*0.05);x.drawImage(im,bx-ss/2,by-ss/2,ss,ss);
+      x.globalAlpha=a*0.55;x.drawImage(im,bx-ss/2,by-ss/2,ss,ss);
+      x.restore();
+    }
+    /* its name arrives beneath, gathering out of fine points of light; then it settles with the rest */
+    if(qN>0&&lay&&lay.label){
+      var nm=String(lay.label).split(' \u2014 ')[0]; if(nm.length>22)nm=nm.slice(0,21)+'\u2026';
+      var fs=lp(24,12,pS), nx=lp(sx,G.px,pS), nyy=lp(sy+Sb*0.5+38,ny,pS);
+      x.save();
+      x.font=fs.toFixed(2)+'px Georgia, "Times New Roman", serif';x.textAlign='center';x.textBaseline='middle';
+      var tw=x.measureText(nm).width, pw=tw+26*fs/12, ph=21*fs/12, tA=pS>0?1:ez((qN-0.42)/0.58);
+      if(qN<1){
+        x.save();x.shadowColor='rgba('+c+',0.95)';x.shadowBlur=9;x.fillStyle='rgba(255,252,246,1)';
+        for(var k=0;k<42;k++){
+          var e=ez((qN-(k%7)*0.045)/0.62), ang=k*2.39996+li;
+          var r0=Sb*0.30+(k%5)*Sb*0.07;
+          var x0=nx+Math.cos(ang)*r0*1.5, y0=nyy+Math.sin(ang)*r0*0.75;
+          var x1=nx+(((k*7)%13)/12-0.5)*tw, y1=nyy+(((k*5)%5)/4-0.5)*fs*0.7;
+          var sw=Math.sin(e*Math.PI)*Sb*0.09*((k%2)?1:-1);
+          var pa=Math.sin(Math.PI*e)*0.95*a*(e>=1?0:1);
+          if(pa<0.01)continue;
+          x.globalAlpha=pa;x.beginPath();
+          x.arc(x0+(x1-x0)*e+Math.cos(ang+1.5708)*sw,y0+(y1-y0)*e+Math.sin(ang+1.5708)*sw*0.5,2.0+1.0*((k*3)%3)/2,0,Math.PI*2);x.fill();
+        }
+        x.restore();
+      }
+      if(tA>0.003){
+        x.globalAlpha=tA*a;
+        macPill(x,nx-pw/2,nyy-ph/2,pw,ph);x.fillStyle='rgba(255,250,244,0.72)';x.fill();
+        x.lineWidth=1;x.strokeStyle='rgba(120,74,50,0.45)';x.stroke();
+        var tx=nx-5*fs/12;
+        x.lineJoin='round';x.lineWidth=3.4*fs/12;x.strokeStyle='rgba(255,250,244,0.92)';x.strokeText(nm,tx,nyy);
+        x.fillStyle='rgba(74,42,26,0.94)';x.fillText(nm,tx,nyy);
+        x.textAlign='left';x.fillStyle='rgba(120,74,50,0.88)';x.font=(fs*14/12).toFixed(2)+'px Georgia, "Times New Roman", serif';
+        x.fillText('\u203a',nx+tw/2+2*fs/12,nyy-fs/12);
+      }
+      x.restore();
+    }
+  });
+  /* the quiet line that says a touch shows them all */
+  if(veil>0.05){
+    x.save();x.globalAlpha=Math.min(1,veil/0.46)*0.8;x.font='italic 13px Georgia, "Times New Roman", serif';
+    x.textAlign='center';x.textBaseline='middle';x.shadowColor='rgba(255,251,246,0.95)';x.shadowBlur=6;
+    x.fillStyle='rgba(90,58,40,0.86)';x.fillText('Touch anywhere to see them all',sx,Math.min(H-24,sy+Sb*0.5+82));
+    x.restore();
+  }
+  if(allDone)macShow.end=true;
 }
 /* ── naming a sense, where it sits ────────────────────────────────────── */
 /* Build 202 · a soft pill, round at both ends, drawn without relying on roundRect (older Safari has none) */
@@ -14486,7 +14620,7 @@ try{
   font-size:11.5px;color:#8a80b4;background:transparent;border:none;cursor:pointer;padding:5px 0 3px}
 #as-pick .ap-x:hover{color:#c4b5fd}
 </style>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">30 Nov 2026 · </span>218<span class="bs-l"> · tap to refresh</span></div>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">30 Nov 2026 · </span>219<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no
