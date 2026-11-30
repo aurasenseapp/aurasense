@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- This page fetches nothing and sends nothing, and it never writes HTML: the browser itself is told to refuse. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'none'; font-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0a10">
+<title>The gift of my light · Aurasense</title>
+<meta name="description" content="The Aura Gift: send the gift of your light to someone close, shining around your image or by itself. Nothing to sign up or pay for, and Aurasense never receives what you send.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Aurasense">
+<meta property="og:title" content="The gift of my light">
+<meta property="og:description" content="Sent with care by someone close. It opens in Aurasense (nothing to sign up or pay for).">
+<meta property="og:url" content="https://aurasense.app/gift">
+<meta property="og:image" content="https://aurasense.app/gift-veil.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A soft light, still veiled, waiting to be opened.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The gift of my light">
+<meta name="twitter:description" content="Sent with care by someone close. It opens in Aurasense (nothing to sign up or pay for).">
+<meta name="twitter:image" content="https://aurasense.app/gift-veil.jpg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/aurasense-icon-192.png">
+<!--
+  THE AURA GIFT · Build 214 · 28 November 2026 · Karl with Claude
+  Karl, 25 November 2026: "a visual share of my aura with their face (or not, by choice) to most trusted
+  people, clickable, and states it will dissolve as senses change even if the sense of the moment is love."
+  "The acceptance of their sense of love for them is a real moment, taken to Aurasense with the chance to
+  see themselves absorbing that love."   "As it's not measured it's not performance."
+  Karl, 29 November 2026: "The gift of my light, as opposed to just light, as it's a personal connection."
+  "The sharing of auras shouldn't appear to end them by dissolving. It's an ongoing life energy."
+  The working parts are in gift.js. Hidden notes are public: first name only, no keys, no one's details.
+-->
+<style>
+:root{--bg:#0a0a10;--ink:#f4eefb;--soft:#d6cde4;--quiet:#bdb2cf;--pearl:#f7f0ff;--deep:#1b1226;--warm:#ffd9a0;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-height:100vh;font-family:var(--serif);font-size:19px;line-height:1.6;color:var(--ink);background:var(--bg);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+#sky{position:fixed;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+.bar{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;max-width:36rem;margin:0 auto;
+  padding:calc(env(safe-area-inset-top,0px) + 6px) 14px 0}
+.mark{color:var(--soft);text-decoration:none;letter-spacing:.3em;font-size:.82rem;min-height:44px;display:inline-flex;align-items:center;padding:0 4px}
+.mark:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+#app{position:relative;z-index:1;max-width:34rem;margin:0 auto;padding:2px 20px calc(env(safe-area-inset-bottom,0px) + 44px)}
+body.previewing #app{padding-top:60px}
+
+/* One thing at a time. A screen does not snap: it falls into the light, and the next emerges from it. */
+.screen{opacity:0;transform:scale(1.025);filter:blur(5px);
+  transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1),filter .7s ease}
+.screen.shown{opacity:1;transform:none;filter:none}
+.screen.leaving{position:absolute;top:0;left:20px;right:20px;opacity:0;transform:scale(.97);filter:blur(6px);pointer-events:none}
+body.still .screen{transition:opacity .3s ease;transform:none;filter:none}
+@media (prefers-reduced-motion:reduce){.screen{transition:opacity .3s ease;transform:none;filter:none}}
+
+.anchor{display:block;margin:0 auto}
+.a-xl{width:min(84vw,44vh,400px);height:min(84vw,44vh,400px);width:min(84vw,44svh,400px);height:min(84vw,44svh,400px)}
+.a-rv{width:min(70vw,30vh,330px);height:min(70vw,30vh,330px);width:min(70vw,30svh,330px);height:min(70vw,30svh,330px)}
+.when{text-align:center;color:var(--quiet);font-size:.95rem;margin:.1rem 0 .3rem}
+.a-lg{width:min(72vw,34vh,340px);height:min(72vw,34vh,340px);width:min(72vw,34svh,340px);height:min(72vw,34svh,340px)}
+.a-md{width:min(58vw,29vh,270px);height:min(58vw,29vh,270px);width:min(58vw,29svh,270px);height:min(58vw,29svh,270px)}
+.a-sm{width:min(46vw,23vh,200px);height:min(46vw,23vh,200px);width:min(46vw,23svh,200px);height:min(46vw,23svh,200px)}
+.pair{display:flex;justify-content:center;align-items:center;margin:0 auto}
+.pair .anchor{margin:0}
+.a-pair{width:min(42vw,26vh,210px);height:min(42vw,26vh,210px);width:min(42vw,26svh,210px);height:min(42vw,26svh,210px)}
+.gap{height:6vh;height:6svh}
+
+h1{font-weight:400;font-size:1.72rem;line-height:1.25;margin:.35rem 0 .45rem;text-align:center;letter-spacing:.01em;overflow-wrap:anywhere}
+h1:focus,h2:focus{outline:none}
+h2{font-weight:400;font-size:1.25rem;margin:1.8rem 0 .4rem;text-align:center}
+p{margin:.5rem 0}
+.kicker,.step{font-family:var(--sans);font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:var(--soft);text-align:center;margin:.7rem 0 0}
+.step{color:var(--quiet)}
+.lead{text-align:center;font-size:1.1rem;color:var(--soft)}
+.quiet{text-align:center;color:var(--quiet);font-size:1rem}
+.small{text-align:center;color:var(--quiet);font-size:.92rem;line-height:1.5}
+.felt{text-align:center;font-style:italic;color:var(--soft);font-size:1.06rem}
+.msg{white-space:pre-line;font-size:1.2rem;line-height:1.66;margin:.7rem 0 .3rem;overflow-wrap:anywhere;text-align:start}
+.msg.poem{text-align:center}
+.sign{font-style:italic;text-align:center;color:var(--soft);margin:.8rem 0 0}
+.name{text-align:center;font-size:1.3rem;margin:.1rem 0 .6rem;letter-spacing:.04em}
+.note{text-align:center;color:var(--warm);font-size:1rem}
+
+.btn{display:block;width:100%;min-height:56px;margin:.7rem 0;padding:.8rem 1.2rem;border-radius:999px;font:inherit;font-size:1.08rem;
+  line-height:1.3;text-align:center;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent;
+  transition:box-shadow .5s ease,background .5s ease,opacity .3s ease}
+.btn.primary{background:var(--pearl);color:var(--deep);border:0;box-shadow:0 0 26px rgba(255,157,180,.30),0 0 60px rgba(216,184,255,.20)}
+.btn.second{background:rgba(10,10,16,.55);color:var(--ink);border:1.5px solid rgba(244,238,251,.5)}
+.btn.third{background:none;border:0;color:var(--soft);text-decoration:underline;text-underline-offset:4px;min-height:48px;width:auto;margin:.4rem auto;padding:.6rem 1rem}
+.btn .sub{display:block;font-size:.9rem;margin-top:.2rem;opacity:.85}
+.btn[disabled]{opacity:.42;cursor:default;box-shadow:none}
+.btn:focus-visible,.sense:focus-visible,.choice:focus-visible,#crop:focus-visible{outline:3px solid var(--warm);outline-offset:3px}
+.row{display:flex;gap:.7rem}.row .btn{flex:1}
+
+label.f{display:block;margin:1.1rem 0 .35rem;color:var(--soft);font-size:1.02rem}
+.t{display:block;width:100%;font:inherit;font-size:1.1rem;color:var(--ink);background:rgba(20,16,34,.8);border:1.5px solid rgba(244,238,251,.38);
+  border-radius:16px;padding:.8rem 1rem;-webkit-appearance:none;appearance:none}
+textarea.t{line-height:1.6;resize:vertical;min-height:9.5em}
+.t:focus{outline:none;border-color:var(--warm);box-shadow:0 0 0 3px rgba(255,217,160,.28)}
+.count{text-align:right;color:var(--quiet);font-size:.88rem;margin:.25rem .2rem 0;min-height:1.2em}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:1rem 0 .4rem}
+.sense{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;min-height:104px;padding:.55rem .25rem;
+  border-radius:22px;background:rgba(20,16,34,.66);border:1.5px solid rgba(244,238,251,.22);color:var(--ink);font:inherit;font-size:1rem;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;transition:box-shadow .5s ease,border-color .5s ease}
+.sense img{width:44px;height:44px}
+.sense[aria-pressed="true"]{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset,0 0 24px var(--g)}
+.sense .heart{font-family:var(--sans);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);min-height:1em}
+
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem;margin:.4rem 0 .5rem;padding:0;list-style:none}
+.chip{display:inline-flex;align-items:center;gap:.35rem;padding:.18rem .8rem .18rem .35rem;border-radius:999px;border:1px solid var(--c);
+  background:rgba(10,10,16,.55);font-size:1.02rem}
+.chip img{width:28px;height:28px}
+.chip.heart{box-shadow:0 0 14px -3px var(--c),inset 0 0 10px -4px var(--c)}
+.chip small{font-family:var(--sans);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+
+.choice{display:block;width:100%;text-align:left;padding:1rem 1.15rem;margin:.65rem 0;border-radius:22px;background:rgba(20,16,34,.66);
+  border:1.5px solid rgba(244,238,251,.25);color:var(--ink);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.choice b{display:block;font-weight:400;font-size:1.12rem}
+.choice span{display:block;color:var(--soft);font-size:.98rem;margin-top:.15rem}
+.choice[aria-pressed="true"]{border-color:var(--warm);box-shadow:0 0 0 1px var(--warm) inset,0 0 26px rgba(255,217,160,.22)}
+.choice[aria-pressed="true"] b::before{content:"\2713\00a0"}
+
+#crop{display:block;margin:.6rem auto .3rem;width:min(84vw,46vh,330px);height:min(84vw,46vh,330px);
+  width:min(84vw,46svh,330px);height:min(84vw,46svh,330px);border-radius:24px;touch-action:none;background:#120f1c;cursor:grab}
+.hint{text-align:center;color:var(--soft);font-size:1rem;line-height:1.45;margin:.3rem 0 .2rem}
+.zoomrow{display:flex;align-items:center;gap:.8rem;margin:.2rem 0}
+.zoomrow label{color:var(--soft);font-size:1rem;flex:none}
+.part.fadein{animation:partIn .6s ease}
+@keyframes partIn{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:none}}
+body.still .part.fadein{animation:none}
+@media (prefers-reduced-motion:reduce){.part.fadein{animation:none}}
+.range{display:block;width:100%;height:44px;accent-color:#ff9db4}
+
+.kept{list-style:none;margin:.4rem 0 0;padding:0}
+.kept li{display:flex;align-items:center;gap:.3rem}
+.kept .choice{flex:1;display:flex;align-items:center;gap:.8rem;margin:.4rem 0}
+.kept .choice > span:last-child{margin:0}
+.dot{flex:none;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,#fff 0%,var(--c) 42%,rgba(0,0,0,0) 74%)}
+.kept .btn.third{margin:0;padding:.6rem .5rem;font-size:.95rem}
+
+#previewBar{position:fixed;left:0;right:0;top:0;z-index:6;display:flex;gap:.7rem;align-items:center;justify-content:center;flex-wrap:nowrap;
+  padding:calc(env(safe-area-inset-top,0px) + 5px) 12px 5px;background:rgba(27,18,38,.94);border-bottom:1px solid rgba(255,217,160,.45);
+  font-family:var(--sans);font-size:.95rem;color:var(--ink)}
+#previewBar .btn{width:auto;min-height:44px;margin:0;padding:.3rem 1rem;font-size:.95rem;flex:none}
+body.previewing .bar{display:none}
+.linkbox{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;min-height:6em}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+[hidden]{display:none!important}
+noscript p{position:relative;z-index:2;max-width:30rem;margin:30vh auto 0;padding:0 24px;text-align:center}
+noscript a{color:var(--warm)}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<div id="previewBar" hidden>
+  <span>Preview: what they will see</span>
+  <button type="button" class="btn second" id="endPreview">Back</button>
+</div>
+
+<header class="bar">
+  <a class="mark" href="/m">aurasense</a>
+</header>
+
+<main id="app">
+  <p id="live" class="sr" role="status" aria-live="polite"></p>
+
+  <!-- HOME -->
+  <section class="screen" id="s-home" hidden>
+    <div class="anchor a-sm" data-aura="home" aria-hidden="true"></div>
+    <p class="kicker">Aurasense</p>
+    <h1>The Aura Gift</h1>
+    <p class="lead">Send the gift of your light to someone close: a living message of how you feel, shining around your image or by itself.</p>
+    <p class="felt">A greeting card says it. A post shows it. Your light lets them feel it, and answer with their own.</p>
+    <button type="button" class="btn primary" id="make">Make a gift</button>
+    <div id="kept" hidden>
+      <h2>Kept on this device</h2>
+      <ul class="kept" id="keptList"></ul>
+    </div>
+    <p class="small">A gift lives inside its own link. Aurasense keeps no copy, and this page sends nothing anywhere.</p>
+    <a class="btn third" href="/m">Visit Aurasense</a>
+  </section>
+
+  <!-- MAKING · 1 -->
+  <section class="screen" id="s-who" hidden>
+    <p class="step">1 of 5</p>
+    <h1>Who is this light for?</h1>
+    <label class="f" for="to">Their name, or what you call them</label>
+    <input class="t" id="to" type="text" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="next" spellcheck="false">
+    <button type="button" class="btn primary" id="whoNext">Next</button>
+    <button type="button" class="btn third" id="whoBack">Back</button>
+  </section>
+
+  <!-- MAKING · 2 -->
+  <section class="screen" id="s-senses" hidden>
+    <p class="step">2 of 5</p>
+    <div class="anchor a-sm" data-aura="draft" role="img" aria-label="Your light as it is now"></div>
+    <h1>What does your light carry?</h1>
+    <p class="quiet" id="sensesHint">Choose up to three. The first is its heart.</p>
+    <div class="grid" id="grid1" role="group" aria-label="Senses"></div>
+    <button type="button" class="btn primary" id="sensesNext">Next</button>
+    <button type="button" class="btn third" id="sensesBack">Back</button>
+  </section>
+
+  <!-- MAKING · 3 -->
+  <section class="screen" id="s-words" hidden>
+    <p class="step">3 of 5</p>
+    <h1>Your words</h1>
+    <p class="quiet" id="wordsInvite">Share something real of you, for them to feel.</p>
+    <label class="f" for="msg">A wish, a memory, a poem: whatever you mean</label>
+    <textarea class="t" id="msg" maxlength="1500" rows="8" autocapitalize="sentences"></textarea>
+    <p class="count" id="msgCount" aria-hidden="true"></p>
+    <label class="f" for="sg">How you sign it</label>
+    <input class="t" id="sg" type="text" maxlength="80" autocomplete="off" autocapitalize="sentences">
+    <label class="f" for="fr">Your name</label>
+    <input class="t" id="fr" type="text" maxlength="40" autocomplete="given-name" autocapitalize="words" spellcheck="false">
+    <p class="note" id="wordsNote" role="status"></p>
+    <button type="button" class="btn primary" id="wordsNext">Next</button>
+    <button type="button" class="btn third" id="wordsBack">Back</button>
+  </section>
+
+  <!-- MAKING · 4 -->
+  <section class="screen" id="s-face" hidden>
+    <p class="step">4 of 5</p>
+    <div id="faceChoose" class="part">
+      <div class="anchor a-md" data-aura="draft" role="img" aria-label="Your light as it is now"></div>
+      <h1>Your light</h1>
+      <p class="quiet">Shining around your image, or shining by itself.</p>
+      <button type="button" class="btn primary" id="addPhoto">Add your image</button>
+      <button type="button" class="btn second" id="noFace">Let it shine by itself</button>
+    </div>
+    <div id="faceCrop" class="part" hidden>
+      <h1 class="sr">Place your image</h1>
+      <canvas id="crop" tabindex="0" aria-label="Your image. Drag it, or tap where you are in it, to place yourself in the circle. Arrow keys move it too."></canvas>
+      <p class="hint">Drag to place yourself in the circle. Pinch, or slide below, to come closer.</p>
+      <div class="zoomrow"><label for="zoom">Closer</label><input class="range" id="zoom" type="range" min="1" max="3" step="0.01" value="1"></div>
+      <button type="button" class="btn primary" id="usePhoto">Use this image</button>
+      <button type="button" class="btn second" id="otherPhoto">Choose another</button>
+    </div>
+    <div id="faceHave" class="part" hidden>
+      <div class="anchor a-md" data-aura="draft" role="img" aria-label="Your light, shining around your image"></div>
+      <h1>Your light</h1>
+      <p class="quiet">This is how your light will shine around your image.</p>
+      <button type="button" class="btn primary" id="keepPhoto">Keep this image</button>
+      <div class="row">
+        <button type="button" class="btn second" id="changePhoto">Change image</button>
+        <button type="button" class="btn second" id="removePhoto">Remove it</button>
+      </div>
+    </div>
+    <input type="file" id="file" accept="image/*" hidden>
+    <p class="small">Your image travels only inside the link. Aurasense keeps no copy.</p>
+    <button type="button" class="btn third" id="faceBack">Back</button>
+  </section>
+
+  <!-- MAKING · 5 -->
+  <section class="screen" id="s-ready" hidden>
+    <p class="step">5 of 5</p>
+    <div class="anchor a-lg" data-aura="draft" role="img" aria-label="Your light" id="readyAnchor"></div>
+    <h1>Ready to send</h1>
+    <p class="quiet" id="readySum"></p>
+    <button type="button" class="btn primary" id="send">Send it</button>
+    <button type="button" class="btn second" id="preview">See it as they will</button>
+    <button type="button" class="btn second" id="copy">Copy the link</button>
+    <p class="note" id="readyStatus" role="status"></p>
+    <label class="f" for="readyLink" id="readyLinkLabel" hidden>Your gift's link. Copy it by hand if you need to:</label>
+    <textarea class="t linkbox" id="readyLink" readonly hidden></textarea>
+    <p class="small">Best sent by text message, WhatsApp or email.</p>
+    <button type="button" class="btn third" id="readyBack">Back</button>
+  </section>
+
+  <!-- RECEIVING · the veil -->
+  <section class="screen" id="s-veil" hidden>
+    <div class="anchor a-xl" data-aura="gift" role="img" aria-label="A veiled light, waiting to be opened"></div>
+    <p class="kicker" id="veilKicker" hidden></p>
+    <h1 id="veilFor">For you</h1>
+    <p class="lead" id="veilFrom"></p>
+    <button type="button" class="btn primary" id="open">Open it</button>
+    <p class="small">Aurasense is a way of sharing how things feel.</p>
+  </section>
+
+  <!-- RECEIVING · the light -->
+  <section class="screen" id="s-reveal" hidden>
+    <div class="anchor a-rv" data-aura="gift" role="img" id="revAnchor" aria-label="A light"></div>
+    <ul class="chips" id="chips" aria-label="What this light carries"></ul>
+    <h1 id="revFor">For you</h1>
+    <p class="lead" id="revLead" hidden></p>
+    <p class="msg" id="revMsg" dir="auto"></p>
+    <p class="sign" id="revSign" dir="auto"></p>
+    <p class="name" id="revName" dir="auto"></p>
+    <p class="when" id="revWhen"></p>
+    <p class="note" id="revNote" hidden></p>
+    <p class="felt" id="revFelt"></p>
+    <button type="button" class="btn primary" id="receive">Receive it<span class="sub">and its light is shared with yours</span></button>
+    <button type="button" class="btn third" id="hear">&#9834; Hear its note</button>
+    <p class="small">A gift carries only light and words. It will never ask you for money or passwords.</p>
+  </section>
+
+  <!-- RECEIVING · seeing yourself -->
+  <section class="screen" id="s-see" hidden>
+    <div class="anchor a-md" data-aura="gift" aria-hidden="true"></div>
+    <h1>Would you like to see yourself receive it?</h1>
+    <button type="button" class="btn primary" id="camYes">Yes, show me<span class="sub">Uses your camera, only on this screen. Nothing is recorded or sent.</span></button>
+    <button type="button" class="btn second" id="camNo">Just my light</button>
+  </section>
+
+  <!-- RECEIVING · its light is shared with yours -->
+  <section class="screen" id="s-absorb" hidden>
+    <div class="anchor a-md" data-aura="gift" aria-hidden="true"></div>
+    <div class="gap" aria-hidden="true"></div>
+    <div class="anchor a-md" data-aura="mine" aria-hidden="true"></div>
+    <h1 class="sr" id="absorbHead">Receiving</h1>
+    <p class="felt" id="absorbLine" aria-live="polite"></p>
+  </section>
+
+  <!-- RECEIVED -->
+  <section class="screen" id="s-received" hidden>
+    <div class="pair" role="img" id="pairAnchor" aria-label="Two lights, shining together">
+      <div class="anchor a-pair" data-aura="gift"></div>
+      <div class="anchor a-pair" data-aura="mine"></div>
+    </div>
+    <h1>You received it.</h1>
+    <p class="lead" id="recLine"></p>
+    <p class="quiet" id="recKeep"></p>
+    <button type="button" class="btn third" id="camOff" hidden>Turn the camera off</button>
+    <button type="button" class="btn primary" id="sendBack">Send your light back</button>
+    <button type="button" class="btn second" id="again">See the gift again</button>
+    <a class="btn third" href="/m" id="visit1">Visit Aurasense</a>
+  </section>
+
+  <!-- ANSWERING -->
+  <section class="screen" id="s-answer" hidden>
+    <div class="anchor a-sm" data-aura="answer" aria-hidden="true"></div>
+    <h1>How does it feel, receiving this?</h1>
+    <p class="quiet" id="answerHint">Choose one or two.</p>
+    <div class="grid" id="grid2" role="group" aria-label="Senses"></div>
+    <label class="f" for="amsg">Your words, if you would like</label>
+    <textarea class="t" id="amsg" maxlength="600" rows="4" autocapitalize="sentences"></textarea>
+    <label class="f" for="aname">Your name</label>
+    <input class="t" id="aname" type="text" maxlength="40" autocomplete="given-name" autocapitalize="words" spellcheck="false">
+    <button type="button" class="btn primary" id="asend">Send it</button>
+    <p class="note" id="aStatus" role="status"></p>
+    <button type="button" class="btn third" id="anot">Not now</button>
+  </section>
+
+  <!-- SENT -->
+  <section class="screen" id="s-sent" hidden>
+    <div class="anchor a-md" data-aura="sent" aria-hidden="true"></div>
+    <h1 id="sentTitle">Sent with love.</h1>
+    <p class="lead" id="sentLine"></p>
+    <label class="f" for="sentLink" id="sentLinkLabel" hidden>The link. Copy it by hand and paste it into a message:</label>
+    <textarea class="t linkbox" id="sentLink" readonly hidden></textarea>
+    <button type="button" class="btn primary" id="sentMake">Make a gift of your own</button>
+    <a class="btn second" href="/m">Visit Aurasense</a>
+    <button type="button" class="btn third" id="sentHome">The Aura Gift</button>
+  </section>
+
+  <!-- A LINK THAT DID NOT ARRIVE WHOLE -->
+  <section class="screen" id="s-broken" hidden>
+    <div class="anchor a-sm" data-aura="home" aria-hidden="true"></div>
+    <h1>This gift didn't arrive whole</h1>
+    <p class="lead">Its link may have been cut short on the way. Ask the person who sent it to send it again, perhaps by email.</p>
+    <a class="btn second" href="/m">Visit Aurasense</a>
+    <button type="button" class="btn third" id="brokenHome">The Aura Gift</button>
+  </section>
+
+</main>
+
+<noscript><p>The Aura Gift needs JavaScript to open its light. <a href="/m">Visit Aurasense</a></p></noscript>
+<script src="/as-bloom.js"></script>
+<script src="/gift.js"></script>
+</body>
+</html>

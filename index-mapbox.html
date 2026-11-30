@@ -2253,6 +2253,7 @@ html.as-arriving,html.as-arriving body{touch-action:none!important;
 }
 </style>
 <script src="gate-config.js"></script>
+<script src="/as-bloom.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* ═══ THE HEIGHT A PHONE CAN ACTUALLY SEE ═══ 29 Aug 2026 ═══
@@ -3189,10 +3190,18 @@ function playSound(id){
        seeking moment to the landing." The same honest hand-over playChime already makes: when this page's sound is
        still asleep (an iPhone, straight after the Seeking), the Seeking, which was touched and is awake, sings the
        light's own note. Only if it cannot does this page try for itself. */
+    /* Build 214 · 29 Nov 2026 · Karl: "I'm not keen on the three ding sound when the first aura's sense lands on the map just
+       before it asks to hold your light ... something more ethereal sounding ... subtle but powerful way, they are holding
+       something new here, something life changing, reality altering." The light's own notes now arrive together as one
+       bloom (as-bloom.js): a slow swell, a warm ground beneath, one far voice rising like song across water, a little
+       stardust, all in a wide soft space. Asked of the Seeking first when this page's sound is still asleep, exactly as
+       before. The old bells remain only as the fallback if the bloom cannot sing. */
     var mineAwake=false;try{mineAwake=!!(actx&&actx.state==='running');}catch(_){}
-    if(!mineAwake){try{var _sf=document.getElementById('seekFrame');
-      if(_sf&&_sf.contentWindow&&typeof _sf.contentWindow.asPlayChime==='function'&&_sf.contentWindow.asPlayChime(_fr))return;}catch(_){}}
+    if(!mineAwake){try{var _sf=document.getElementById('seekFrame'),_sw=_sf&&_sf.contentWindow;
+      if(_sw&&typeof _sw.asPlayBloom==='function'&&_sw.asPlayBloom(_fr))return;
+      if(_sw&&typeof _sw.asPlayChime==='function'&&_sw.asPlayChime(_fr))return;}catch(_){}}
     if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();try{if(actx.state==='suspended')actx.resume();}catch(_){}
+    try{if(typeof window.asBloom==='function'&&window.asBloom(actx,_fr))return;}catch(_){}
     _fr.forEach(([freq,delay,vol,at,dur])=>{ asBell(freq,delay,asLoudG(freq,vol)*.62,dur*1.25,null,at); });
   }catch(e){}
 }
