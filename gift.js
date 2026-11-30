@@ -683,10 +683,13 @@ function copyLink(url, done) {
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { done('copied'); }, function () { fallbackCopy(url, done); });
   else fallbackCopy(url, done);
 }
-/* The words and the link travel as one message, words first, so they arrive together. */
+/* The link travels as ITS OWN PIECE, beside the words, never inside them.
+   29 Nov 2026 (night): with the link written inside the words, Messages cut it short and the gift arrived broken
+   (Karl's first gift to Amy). A gift's link is long because the whole gift lives inside it; handed over as a link
+   of its own, the phone keeps every character of it. Working comes before tidy. */
 function shareLink(url, title, text, done) {
   if (navigator.share) {
-    navigator.share({ title: title, text: text + '\n\n' + url }).then(function () { done('shared'); }, function (err) {
+    navigator.share({ title: title, text: text, url: url }).then(function () { done('shared'); }, function (err) {
       if (err && err.name === 'AbortError') done('cancelled'); else copyLink(url, done);
     });
   } else copyLink(url, done);
