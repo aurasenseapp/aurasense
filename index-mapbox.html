@@ -1348,6 +1348,14 @@ body.ma-incloud .as-rail{display:none!important}
 #ma-cloud-doors{position:absolute;left:0;right:0;bottom:6%;z-index:5;display:none;
   justify-content:center;flex-wrap:wrap;gap:11px;padding:0 18px}
 #ma-cloud-doors.on{display:flex}
+/* Build 215 · the privacy promise and the terms, quietly under the doors */
+.mac-legal{flex:0 0 100%;display:flex;justify-content:center;align-items:center;gap:8px;margin-top:2px;
+  font-family:var(--serif);font-size:12.5px;color:#55331f;
+  text-shadow:0 1px 9px rgba(255,249,240,.99),0 0 17px rgba(255,249,240,.96),0 0 30px rgba(255,249,240,.82)}
+.mac-legal a{color:#55331f;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(85,51,31,.45);
+  display:inline-flex;align-items:center;min-height:32px;padding:0 4px}
+.mac-legal a:hover{text-decoration-color:rgba(85,51,31,.85)}
+.mac-legal span{opacity:.6}
 .macd{padding:9px 15px;border-radius:15px;cursor:pointer;font-family:inherit;text-align:left;
   border:1px solid rgba(120,74,50,.36);background:rgba(255,247,235,.88);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
@@ -7242,6 +7250,207 @@ function macHex(h){
   return [ch(r),ch(g),ch(b)];
 }
 var macSpread=0, macWantSpread=0, macPts=[], macHover=-1, macWhole=false, macNamed=[];
+/* ═══ Build 215 · 29 Nov 2026 · THE SEEKING'S MOTION, IN MY AURA ═══════════════════════════════════════════
+   Karl: "the point was motion in the seeking added to each separate aura (the 'each light, on its own' state) in
+   my aura then when in This is your aura state so the seeking motions are then also blended without looking
+   chaotically so. But mesmerizing no doubt."
+   EACH LIGHT, ON ITS OWN: every sense moves exactly the way it moves in the Seeking, from the same row of numbers
+   (copied whole from seeking.html, so the two can never disagree): its own breath, its own throb held close, the
+   ripples it sends out, its smoke or its grains, its spiral, and its shimmering edge.
+   THIS IS YOUR AURA: the motions are blended into ONE field, never laid on top of each other. One breath (the
+   resonant six seconds the whole aura already breathes), one turning, ripples leaving one at a time and taking
+   turns in each colour; each sense's character is weighed in, the heart's the most. So it reads as one living
+   light carrying every colour, never a crowd.
+   On the pale cloud, light that moves within a colour is drawn as light; what reaches past the colour into the
+   cloud (the edge, the ripples) carries the sense's own deep colour, so it can be seen on a pale ground.
+   The two states cross-fade as the lights part and gather: nothing snaps. Calm Mode holds every mark still,
+   frozen rather than flattened. A list or a story being read lets the motion settle back, so words stay clear.
+   Nothing here repeats faster than three times a second.                                                    */
+var MAC_SIG={
+  /* ── held close, slowed, drawn in ── */
+  'Pain':               {breath:7.6,ether:2.6,dir:-1,mental:6000,shimmer:0.40,soft:0.85,particle:false,vortex:-0.20,c2:'#f0a0a0'},
+  'Emotional Overwhelm':{breath:4.6,ether:0.90,dir:1,mental:900, shimmer:1.50,soft:1.50,particle:true, vortex:0.90, c2:'#e6c6ff'},
+  'Anxiety':            {breath:4.2,ether:0.70,dir:1,mental:1000,shimmer:1.70,soft:0.90,particle:true, vortex:0,     c2:'#ffd0d8'},
+  'Stress':             {breath:4.8,ether:0.85,dir:-1,mental:1300,shimmer:1.40,soft:0.90,particle:true, vortex:-0.30,c2:'#f5b4b4'},
+  'Social Anxiety':     {breath:5.0,ether:0.95,dir:-1,mental:1200,shimmer:1.50,soft:0.80,particle:true, vortex:0,     c2:'#f2c4e2'},
+  'Heaviness':          {breath:8.6,ether:3.20,dir:-1,mental:7200,shimmer:0.35,soft:1.50,particle:false,vortex:-0.20,c2:'#c3bcdf'},
+  'Weariness':          {breath:8.0,ether:2.80,dir:-1,mental:6400,shimmer:0.45,soft:1.40,particle:false,vortex:0,     c2:'#d6cdea'},
+  'Loneliness':         {breath:7.4,ether:2.40,dir:-1,mental:5400,shimmer:0.55,soft:1.55,particle:false,vortex:-0.25,c2:'#c3cdea'},
+  'Numbness':           {breath:9.2,ether:3.60,dir:1,mental:9000,shimmer:0.20,soft:1.20,particle:false,vortex:0,     c2:'#ccd2d8'},
+  /* ── the centre ── */
+  'Rest':               {breath:7.0,ether:2.20,dir:1,mental:5000,shimmer:0.60,soft:1.35,particle:false,vortex:0,     c2:'#c9f0dc'},
+  /* ── opening, widening, quickening ── */
+  'Peace':              {breath:6.6,ether:2.00,dir:1,mental:4200,shimmer:0.90,soft:1.40,particle:false,vortex:0.30, c2:'#d8f3ee'},
+  'Relief':             {breath:5.8,ether:1.50,dir:1,mental:2600,shimmer:1.00,soft:1.30,particle:false,vortex:0.40, c2:'#ffecc9'},
+  'Safety':             {breath:6.4,ether:1.80,dir:1,mental:4600,shimmer:0.70,soft:1.20,particle:false,vortex:0,     c2:'#f5c48a'},
+  'Hope':               {breath:5.6,ether:1.40,dir:1,mental:2200,shimmer:1.30,soft:1.35,particle:true, vortex:0.60, c2:'#fff0cf'},
+  'Gratitude':          {breath:6.0,ether:1.60,dir:1,mental:3000,shimmer:1.10,soft:1.30,particle:false,vortex:0.50, c2:'#fbe6c2'},
+  'Belonging':          {breath:6.2,ether:1.50,dir:1,mental:3400,shimmer:1.00,soft:1.25,particle:false,vortex:0,     c2:'#fbd8ae'},
+  'Wonder':             {breath:6.0,ether:1.60,dir:1,mental:2600,shimmer:1.60,soft:1.30,particle:false,vortex:0.80, c2:'#efe4ff'},
+  'Love':               {breath:5.4,ether:1.30,dir:1,mental:2400,shimmer:1.40,soft:1.45,particle:false,vortex:0.70, c2:'#ffd0da'},
+  'Joy':                {breath:4.4,ether:0.80,dir:1,mental:1400,shimmer:1.80,soft:1.35,particle:true, vortex:1.00, c2:'#ffe9b8'},
+  /* ── inside Weariness: the exhaustion family. All of the same colour, so the
+       motion is the only thing that tells them apart — which is the point. ── */
+  /* 6 Oct 2026: each shade now has its own colour and mark from the larger Alphasense, so the
+     second colour of each follows its own. The motion of each is exactly as it was. */
+  'Burnout':            {breath:7.2,ether:2.20,dir:-1,mental:4800,shimmer:0.75,soft:1.10,particle:true, vortex:-0.15,c2:'#ebc0ce'},
+  'Exhaustion':         {breath:9.0,ether:3.40,dir:-1,mental:8000,shimmer:0.30,soft:1.35,particle:false,vortex:0,     c2:'#cdc2ec'},
+  'Jadedness':          {breath:7.8,ether:2.60,dir:-1,mental:5600,shimmer:0.50,soft:1.00,particle:false,vortex:-0.30,c2:'#bed3e8'},
+  'World-weariness':    {breath:8.8,ether:3.00,dir:-1,mental:6800,shimmer:0.40,soft:1.65,particle:false,vortex:-0.20,c2:'#bebee9'},
+  'Ennui':              {breath:8.2,ether:2.90,dir:1,mental:7400,shimmer:0.35,soft:1.45,particle:true, vortex:0,     c2:'#d6cdea'},
+  'Listlessness':       {breath:8.6,ether:3.10,dir:1,mental:7800,shimmer:0.25,soft:1.50,particle:true, vortex:0,     c2:'#d0c6f1'},
+  /* ── ANOMALY AND ITS TWELVE ──────────────────────────────────────────────
+     The signature is the one from the living motion study, unchanged:
+     irregular, quick, grainy, and turning the other way. VISIT marks the ones
+     that carry a visitation — a thing that crosses the field while it wakes,
+     never the same twice. The behaviours are Karl's own sightings, written
+     down in July, not invented here. */
+  'Anomaly':                     {breath:5.2,ether:0.75,dir:-1,mental:1100,shimmer:1.90,soft:0.80,particle:true,vortex:0,c2:'#fff0c9',visit:true},
+  'UFO':                         {breath:5.0,ether:0.70,dir:-1,mental:1000,shimmer:1.95,soft:0.78,particle:true,vortex:0,c2:'#f4ebc5',visit:true},
+  'Apparition':                  {breath:6.4,ether:1.30,dir:-1,mental:2400,shimmer:1.40,soft:1.10,particle:true,vortex:0,c2:'#c7d6f2',visit:true},
+  'Manifested something here':   {breath:5.6,ether:0.95,dir:1, mental:1600,shimmer:1.60,soft:0.95,particle:true,vortex:0.35,c2:'#f4dfc5',visit:true},
+  'Dream connection':            {breath:7.0,ether:1.70,dir:-1,mental:3200,shimmer:1.20,soft:1.30,particle:false,vortex:0.45,c2:'#cfc8f2',visit:true},
+  'Discovery of something new':  {breath:5.4,ether:0.90,dir:1, mental:1400,shimmer:1.70,soft:1.05,particle:true,vortex:0.55,c2:'#f2e9c8',visit:true},
+  'Synchronicity':               {breath:6.0,ether:1.10,dir:1, mental:1900,shimmer:1.55,soft:1.00,particle:true,vortex:0.70,c2:'#f2e7c4',visit:true},
+  'Clairaudience':               {breath:5.8,ether:1.00,dir:-1,mental:1500,shimmer:1.75,soft:0.90,particle:true,vortex:0,c2:'#c7d5f2',visit:true},
+  'Clairvoyance':                {breath:6.2,ether:1.20,dir:-1,mental:2000,shimmer:1.65,soft:0.95,particle:true,vortex:0,c2:'#d3c2f7',visit:true},
+  'D\u00e9j\u00e0 Vu':                {breath:6.6,ether:1.45,dir:-1,mental:2800,shimmer:1.30,soft:1.15,particle:true,vortex:-0.40,c2:'#d9c7f2',visit:true},
+  'Remote-viewed':               {breath:7.2,ether:1.85,dir:-1,mental:3600,shimmer:1.10,soft:1.35,particle:false,vortex:0,c2:'#c8d9f2',visit:true},
+  'Prediction Dream':            {breath:7.4,ether:1.95,dir:-1,mental:3800,shimmer:1.05,soft:1.40,particle:false,vortex:0.30,c2:'#d6c8f2',visit:true},
+  'Premonition':                 {breath:5.2,ether:0.80,dir:-1,mental:1200,shimmer:1.85,soft:0.85,particle:true,vortex:0,c2:'#f2dec7',visit:true}
+};
+MAC_SIG['Memory']={breath:6.8,ether:2.10,dir:-1,mental:4600,shimmer:0.80,soft:1.40,particle:false,vortex:-0.30,c2:'#f6dcae'};   /* the gift's row */
+var MAC_SIG_DEF={breath:6.4,ether:1.80,dir:1,mental:3600,shimmer:1.00,soft:1.25,particle:false,vortex:0,c2:''};
+function macSigOf(lay){
+  var k=lay?String(lay.label||'').split(' — ')[0]:'', S=k?MAC_SIG[k]:null;
+  if(!S&&lay&&lay.sid){ var c=String(lay.sid); S=MAC_SIG[c.charAt(0).toUpperCase()+c.slice(1)]||null; }
+  return S||MAC_SIG_DEF;
+}
+var macMo={st:{},prev:0,pres:1};
+function macMoState(key){
+  var s=macMo.st[key];
+  if(!s){
+    s=macMo.st[key]={rips:[],last:0,ci:0,blobs:[]};
+    for(var b=0;b<5;b++)s.blobs.push({a:Math.random()*Math.PI*2,r:0.5+Math.random()*0.33,vr:0.3+Math.random()*0.5,ph:Math.random()*Math.PI*2});
+  }
+  return s;
+}
+function macMoA(c,a){ a=a<0?0:(a>1?1:a); return 'rgba('+c[0]+','+c[1]+','+c[2]+','+a.toFixed(3)+')'; }
+/* a soft band of light, brightest at r1 and gone at both edges: never a drawn line, never a target ring */
+function macMoRing(px,py,r0,r1,r2,c,a){
+  if(a<0.005||r2<=0)return;
+  r0=Math.max(0,r0); var m=Math.max(0.02,Math.min(0.98,(r1-r0)/Math.max(0.001,r2-r0)));
+  var g=macAx.createRadialGradient(px,py,r0,px,py,r2);
+  g.addColorStop(0,macMoA(c,0)); g.addColorStop(m,macMoA(c,a)); g.addColorStop(1,macMoA(c,0));
+  macAx.fillStyle=g; macAx.beginPath(); macAx.arc(px,py,r2,0,7); macAx.fill();
+}
+function macMoRaw(h){
+  h=String(h||'').replace('#','');
+  if(!/^[0-9a-fA-F]{6}$/.test(h))return null;
+  var v=parseInt(h,16); return [(v>>16)&255,(v>>8)&255,v&255];
+}
+/* each colour twice: deep for the pale ground, light for within the colour */
+function macMoCols(lay,S){
+  var deep=macHex(lay&&lay.color), lt=macMoRaw(S&&S.c2);
+  if(!lt)lt=[Math.round(deep[0]+(255-deep[0])*0.62),Math.round(deep[1]+(255-deep[1])*0.62),Math.round(deep[2]+(255-deep[2])*0.62)];
+  return {deep:deep,light:lt};
+}
+/* one living field. r is the body of the light; v how present it is; br its breath, 0 to 1 */
+function macField(px,py,r,S,cols,v,T,br,st,fine,ethR,edgeK){
+  var x=macAx, nC=cols.length, i;
+  if(v<0.01||r<2||!nC)return;
+  /* SPIRITUAL: the shimmering edge, past the colour, in the colour's own deep shade */
+  var N=fine?22:34, sh=S.shimmer*0.9;
+  for(i=0;i<N;i++){
+    var a=i/N*Math.PI*2;
+    var f=Math.sin(T*0.95*sh+i*2.13)*0.5+Math.sin(T*1.5*sh+i*0.77)*0.3+Math.sin(T*0.55*sh+i*4.9)*0.2;
+    var al=Math.max(0,f)*0.40*(0.4+br*0.6)*v*(edgeK||1);
+    if(al<0.015)continue;
+    var rr=r*(1.30+0.075*f)*Math.min(S.soft,edgeK?1.15:9);
+    x.fillStyle=macMoA(cols[i%nC].deep,al);
+    x.beginPath();x.arc(px+Math.cos(a)*rr,py+Math.sin(a)*rr*0.94,Math.max(1.2,r*0.034),0,7);x.fill();
+  }
+  /* MENTAL: ripples leaving the light, out into the cloud */
+  for(i=0;i<st.rips.length;i++){
+    var k=st.rips[i].age, ra=r*(0.72+k*0.95), rw=r*0.11*(1-k*0.4);
+    macMoRing(px,py,ra-rw,ra,ra+rw,cols[st.rips[i].ci%nC].deep,(1-k)*(1-k)*0.30*v);
+  }
+  /* EMOTIONAL: fine grains on a wave, or smoke in water */
+  if(S.particle){
+    var gr=fine?34:52;
+    for(i=0;i<gr;i++){
+      var ang=i/gr*Math.PI*2+T*0.22*S.dir;
+      var wv=Math.sin(ang*3-T*1.4)*0.5+Math.sin(ang*5+T*0.9)*0.3;
+      var rad=r*(0.66+0.34*(0.5+0.5*wv)), gv=Math.max(0,wv)*(0.4+br*0.6)*v;
+      if(gv<0.02)continue;
+      x.fillStyle=macMoA(i%3?cols[i%nC].light:cols[i%nC].deep,gv*0.62);
+      x.beginPath();x.arc(px+Math.cos(ang)*rad,py+Math.sin(ang)*rad*0.94,Math.max(1.1,r*0.032),0,7);x.fill();
+    }
+  }else{
+    for(i=0;i<st.blobs.length;i++){
+      var B=st.blobs[i], brad=r*(B.r*(0.70+0.32*Math.sin(T*B.vr+B.ph)));
+      var bx=px+Math.cos(B.a+T*0.28*S.dir)*brad, by=py+Math.sin(B.a+T*0.28*S.dir)*brad*0.94;
+      var size=r*(0.30+0.12*Math.sin(T*0.7+B.ph*1.7))*1.2, lc=cols[i%nC].light;
+      var g=x.createRadialGradient(bx,by,0,bx,by,size);
+      g.addColorStop(0,macMoA(lc,(0.16+br*0.16)*v));
+      g.addColorStop(1,macMoA(lc,0));
+      x.fillStyle=g;x.beginPath();x.arc(bx,by,size,0,7);x.fill();
+    }
+  }
+  /* VORTEX: a spiral for the senses that carry one, light within the colour, deep beyond it */
+  if(S.vortex){
+    var per=fine?60:96, spin=T*0.55*(S.vortex<0?-1:1);
+    for(i=0;i<per;i++){
+      var tt=i/per, va=tt*Math.PI*4+spin, vr=r*(0.14+tt*1.05);
+      var val=Math.abs(S.vortex)*(1-tt)*0.5*(0.4+br*0.6)*v*(0.35+0.65*Math.min(1,tt/0.3));
+      if(val<0.02)continue;
+      x.fillStyle=macMoA(vr<r*0.85?cols[i%nC].light:cols[i%nC].deep,val*0.85);
+      x.beginPath();x.arc(px+Math.cos(va)*vr,py+Math.sin(va)*vr*0.94,Math.max(1.0,r*0.036*(1-tt*0.5)),0,7);x.fill();
+    }
+  }
+  /* ETHERIC: the quick throb held close (around the face, when there is one) */
+  var th=0.5-0.5*Math.cos(2*Math.PI*T/(S.ether*2.2)), er=(ethR||r*0.44)*(1+0.055*th), ew=r*0.10*(0.6+th*0.6);
+  macMoRing(px,py,er-ew,er,er+ew*1.3,cols[0].light,(0.14+th*0.36)*(0.45+br*0.55)*v);
+}
+function macRipple(st,ts,every,dt,nC,live){
+  if(live&&ts-st.last>every){ st.last=ts; st.rips.push({age:0,ci:st.ci++}); if(st.rips.length>4)st.rips.shift(); }
+  for(var i=st.rips.length-1;i>=0;i--){ st.rips[i].age+=dt/2.2; if(st.rips[i].age>=1)st.rips.splice(i,1); }
+}
+function macMotion(ts,still,geo,cx,cy,base,swell,L,n){
+  var dt=macMo.prev?Math.min(0.2,Math.max(0,(ts-macMo.prev)/1000)):0; macMo.prev=ts;
+  var reading=!!(window._macListOpen||window._macCardOpen);
+  macMo.pres+=((reading?0.35:1)-macMo.pres)*Math.min(1,dt*3);
+  var T=still?12.345:ts/1000, live=!still;
+  /* THIS IS YOUR AURA: one blended field */
+  var vB=(1-macSpread)*macMo.pres;
+  if(vB>0.01){
+    var Sw=0,acc={ether:0,mental:0,shimmer:0,soft:0,vortex:0,dir:0,part:0},cols=[];
+    for(var i=0;i<n;i++){
+      var S=macSigOf(L[i]), w=1/(1+i*0.6);
+      Sw+=w; acc.ether+=S.ether*w; acc.mental+=S.mental*w; acc.shimmer+=S.shimmer*w; acc.soft+=S.soft*w;
+      acc.vortex+=S.vortex*w; acc.dir+=S.dir*w; if(S.particle)acc.part+=w;
+      cols.push(macMoCols(L[i],S));
+    }
+    var vx=acc.vortex/Sw;
+    var SB={breath:6,ether:acc.ether/Sw,mental:acc.mental/Sw,shimmer:acc.shimmer/Sw,soft:acc.soft/Sw,
+            vortex:Math.abs(vx)<0.12?0:vx,dir:acc.dir<0?-1:1,particle:acc.part>Sw/2};
+    var stB=macMoState('whole'), brB=still?0.5:0.5+0.5*Math.sin(ts/6000*Math.PI*2);
+    macRipple(stB,ts,SB.mental*1.2,dt,cols.length,live&&vB>0.2);
+    var rB=base*0.78*swell, fk=Math.max(0,Math.min(1,macFaceA||0));
+    macField(cx,cy,rB,SB,cols,Math.min(1.8,vB*1.8),T,brB,stB,false,rB*0.44*(1-fk)+base*0.45*swell*1.06*fk,0.5);   /* the whole: its edge kept close and quiet, never stray specks */
+  }
+  /* EACH LIGHT, ON ITS OWN: every sense its own motion */
+  var vL=(n>1?Math.max(0,Math.min(1,(macSpread-0.35)/0.6)):0)*macMo.pres;
+  if(vL>0.01){
+    geo.forEach(function(G){
+      var lay=L[G.li], S=G.sig||macSigOf(lay), st=macMoState(G.li+':'+(lay&&lay.label));
+      var col=[macMoCols(lay,S)], br=0.5+0.5*(G.lb||0);
+      macRipple(st,ts,S.mental*1.1,dt,1,live);
+      macField(G.px,G.py,G.spread*0.7,S,col,Math.min(1.6,vL*1.45*(macHover===G.li?1.2:1)),T,br,st,true,0);
+    });
+  }
+}
+
 /* ═══ 4 Sep 2026 · THE LIVING RIM ════════════════════════════════════════════
    Karl has seen this three times and not once did it have an edge. Everything
    built so far has been a circle - and a circle drawn softly is still a circle,
@@ -7393,7 +7602,9 @@ function macDrawAura(ts){
   var geo=[];
   for(var li=n-1;li>=0;li--){
     var ang=-Math.PI/2+li*(Math.PI*2/Math.max(1,n));
-    geo.push({li:li,
+    /* Build 215 · opened, each light breathes at its own pace, from its Seeking row */
+    var _sg=macSigOf(L[li]), _lb=still?0:Math.sin(ts/(_sg.breath*1450)*Math.PI*2), _sw=swell+((1+_lb*0.088)-swell)*macSpread;
+    geo.push({li:li,sig:_sg,lb:_lb,
       px:cx+Math.cos(ang)*ring,
       py:cy+Math.sin(ang)*ring*(0.88-((W>H)?0.07*macSpread:0)),
       /* with a single sense there is nothing to move apart from, so it must
@@ -7405,7 +7616,7 @@ function macDrawAura(ts){
          takes the same share of the circle, sized so neighbours meet only at
          the faint rim. Closed, nothing changes. */
       spread:(n>1)?(base*(0.52+li*0.15+macLift(li,n))*swell*(1-macSpread*0.66)*(1-macSpread)
-                    +Math.min(base*0.50,2*ring*Math.sin(Math.PI/n)*0.56)*swell*macSpread)   /* Build 204 · Karl: "make the individual auras larger" */
+                    +Math.min(base*0.50,2*ring*Math.sin(Math.PI/n)*0.56)*_sw*macSpread)   /* Build 204 · Karl: "make the individual auras larger" */
                   :base*(0.52+li*0.15+macLift(li,n))*swell,
       lift:(macHover===li)?1.8:(macWhole?1.55:1),
       rgb:macHex(L[li].color)});
@@ -7470,7 +7681,7 @@ function macDrawAura(ts){
        half was missed. One gradient now. No steps anywhere. */
     /* and they widen as they close, so they meet rather than merely crowd */
     var R=spread*(n>1?(1.46-0.34*macSpread):1.46)*(1+0.34*(window._asPull||0));
-    var A=0.92*glow*lift; if(li>0&&macSpread<0.5)A*=0.82;
+    var A=0.92*(glow+((1+(G.lb||0)*0.24)-glow)*macSpread)*lift; if(li>0&&macSpread<0.5)A*=0.82;   /* Build 215 · its own breath, opened */
     var cs=rgb[0]+','+rgb[1]+','+rgb[2];
     var g2=macAx.createRadialGradient(px,py,0,px,py,R);
     g2.addColorStop(0,   'rgba('+cs+','+Math.min(0.96,A       ).toFixed(3)+')');
@@ -7564,6 +7775,7 @@ function macDrawAura(ts){
       macAx.restore();
     });
   });
+  try{ macMotion(ts,still,geo,cx,cy,base,swell,L,n); }catch(e){}   /* Build 215 · the Seeking's motion */
   /* HARD COLOUR AT THE CORE - 3 Sep 2026. The guiding principle obeyed at last:
      a sense is unmistakably itself at its centre, and has no edge anywhere.
      One gradient rather than nine stacked discs, because stacked discs each
@@ -7742,18 +7954,20 @@ var MAC_DOORS=[
  /* 17 Sep - the Mirror was behind this door and no word on the outside said so,
     which is why its own founder could not find it. Five doors, still five: only
     the scent changes, and it now names the biggest thing behind it. */
- {t:'Read your aura',s:'the Mirror, and how to read it',items:[
+ /* Build 215 · Karl, 29 Nov 2026: "Save your aura and chose what Aurasense tells you should probably go under
+    Read Your aura." The scent underneath now names the keeping too, so nothing is hidden behind a door. */
+ {t:'Read your aura',s:'the Mirror, how to read it, and keep it',items:[
    {l:'The Mirror',p:'Bring it something, and it answers',sel:'#mr-open'},
    {l:'Learn to read it',p:'How to read My Aura',sel:'#ra-open'},
-   {l:'See where this path leads',p:'Conscious Trajectory',sel:'.mj-i[data-mj="traj"]'}]},
- {t:'Send from your aura',s:'what leaves, and what may arrive',items:[
-   {l:'Send someone a card',p:'SenseShare',sel:'#ss-open'},
-   {l:'Read what a message carries',p:'The Felt-Context Lantern',sel:'#fc-open'},
-   {l:'Choose what Aurasense tells you',p:'Turn any of it off, any time',sel:'.mj-i[data-mj="notify"]'},
+   {l:'See where this path leads',p:'Conscious Trajectory',sel:'.mj-i[data-mj="traj"]'},
    {l:'Save your aura',p:'Download a copy to keep',sel:'#gp-open'},
-   /* 24 Sep 2026 - reachable from the doors people actually use, not only at joining */
-   {l:'Read the privacy promise',p:'What leaves this device, and what never does',sel:'#mj-privacy'},
-   {l:'Read the terms',p:'Short, plain, and binding on us too',sel:'#mj-terms'}]},
+   {l:'Choose what Aurasense tells you',p:'Turn any of it off, any time',sel:'.mj-i[data-mj="notify"]'}]},
+ /* Build 215 · Karl: "The Gift will belong under send from your aura", and "it makes much more sense to offer one's
+    aura from there too. As the gift and postcard as options." What leaves a person is now all this door holds.
+    The privacy promise and the terms moved to a quiet line under the doors, where people look for them. */
+ {t:'Send from your aura',s:'a card, or the gift of your light',items:[
+   {l:'Send the gift of your light',p:'The Aura Gift',sel:'',href:'/gift'},
+   {l:'Send someone a card',p:'SenseShare',sel:'#ss-open'}]},
  {t:'Learn the symbols',s:'words made of light',items:[
    {l:'Meet the symbols',p:'Alphasense',sel:'.mj-i[data-mj="alpha"]'},
    {l:'Join two symbols',p:'Alphabonds',sel:'.mj-i[data-mj="bonds"]'},
@@ -7761,6 +7975,9 @@ var MAC_DOORS=[
  {t:'Practise noticing',s:'attention, as a skill',items:[
    {l:'Notice what repeats',p:'Synchronicity Weave',sel:'.mj-i[data-mj="sync"]'},
    {l:'Take an open question',p:'The Openings',sel:'.mj-i[data-mj="openings"]'},
+   /* Build 215 · Karl: "'Read what a message carries' doesn't belong under Send from your Aura. It also needs
+      rewording. 'Sense a text context'." Sensing what a message carries is attention used as a skill. */
+   {l:'Sense a text context',p:'The Felt-Context Lantern',sel:'#fc-open'},
    {l:'Still the motion',p:'Calm mode',sel:'#calm-toggle'}]}
 ];
 var macDoorOpen=-1, macFaceHome=null;
@@ -7776,6 +7993,14 @@ function macBuildDoors(){
     b.addEventListener('click',function(){ macOpenDoor(i===macDoorOpen?-1:i); });
     d.appendChild(b);
   });
+  /* Build 215 · Karl: "The privacy and terms belong somewhere else too." A quiet line under the five doors, where
+     people expect to find them. It is not a sixth door: it opens no list, and it is never marked as chosen. */
+  var lg=document.createElement('div'); lg.className='mac-legal';
+  [['The privacy promise','/privacy.html'],['The terms','/terms.html']].forEach(function(x,k){
+    if(k){ var dot=document.createElement('span'); dot.setAttribute('aria-hidden','true'); dot.textContent='\u00b7'; lg.appendChild(dot); }
+    var a=document.createElement('a'); a.href=x[1]; a.target='_blank'; a.rel='noopener'; a.textContent=x[0]; lg.appendChild(a);
+  });
+  d.appendChild(lg);
 }
 /* ═══ 4 Sep 2026 · THE DOORS AND THE LIST STOP GUESSING AT EACH OTHER ══════
    Karl's photographs: the five doors sitting on top of the list, both readable
@@ -7895,6 +8120,7 @@ function macOpenDoor(i){
         if(w){ w.textContent=reason; b.classList.add('saywhy'); }
         return;
       }
+      if(it.href){ macOpenDoor(-1); try{ location.href=it.href; }catch(e){} return; }   /* Build 215 · the gift has its own page */
       var t=document.querySelector(it.sel);
       macOpenDoor(-1);
       if(it.face){
@@ -14114,7 +14340,7 @@ try{
   font-size:11.5px;color:#8a80b4;background:transparent;border:none;cursor:pointer;padding:5px 0 3px}
 #as-pick .ap-x:hover{color:#c4b5fd}
 </style>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">26 Nov 2026 · </span>213<span class="bs-l"> · tap to refresh</span></div>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">29 Nov 2026 · </span>215<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no
