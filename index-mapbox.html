@@ -7463,7 +7463,7 @@ var MAC_NAME_WAIT=900, MAC_NAME_STEP=300, MAC_NAME_DUR=520;
      showing runs, a quiet line says so ("Touch anywhere to see them all").
    · Calm Mode and reduced motion skip the showing: the names and symbols come together after a short pause.     */
 var macShow={t0:0,done:{},end:false,prev:0};
-var MSH={rise:700,sym:1900,name:1600,hold:700,settle:1100};
+var MSH={rise:700,sym:1900,name:1600,hold:200,settle:1100};   /* Build 220 · Karl: "Just half a second reduction in the linger before setting down." */
 MSH.step=MSH.rise+MSH.sym+MSH.name+MSH.hold;   /* the next sense rises as this one settles */
 function macShowOn(){return !!(macShow.t0&&!macShow.end);}
 function macShowEnd(){
@@ -8023,7 +8023,7 @@ function macShowDraw(ts,geo,L,W,H,cx,cy){
   var sx=cx, sy=Math.max(Sb*0.62+70,cy);
   var last=t0+(n-1)*per+tot;
   /* the veil: the circle steps back while each sense is up close, and returns as the last one settles */
-  var veil=0.46*cl((ts-t0)/600)*cl((last-ts)/MSH.settle);
+  var veil=0.64*cl((ts-t0)/600)*cl((last-ts)/MSH.settle);   /* Build 220 · deeper, so what lies beneath doesn't take away */
   var x=macAx;
   if(veil>0.003){x.save();x.fillStyle='rgba(252,246,240,'+veil.toFixed(3)+')';x.fillRect(0,0,W,H);x.restore();}
   var allDone=true;
@@ -8040,12 +8040,22 @@ function macShowDraw(ts,geo,L,W,H,cx,cy){
     var bx=lp(sx,G.px,pS), by=lp(sy,symY,pS), ss=lp(Sb*(0.6+0.4*eR),sSmall,pS);
     var ar=lp(Rb*(0.55+0.45*eR),G.spread*0.9,pS)*(1+0.04*(G.lb||0));
     var a=eR, fade=1-pS;
+    /* Build 220 · Karl: "the individual aurasense and Alphasense symbols need greater opacity. What below can be
+       seen too much to the point that it takes away." A clearing opens beneath the sense up close, so nothing behind
+       shows through it; it closes again as the sense settles into its place. */
+    x.save();
+    var clr=x.createRadialGradient(bx,by,0,bx,by,ar*1.18);
+    clr.addColorStop(0,'rgba(251,245,239,'+(0.95*a*fade).toFixed(3)+')');
+    clr.addColorStop(0.72,'rgba(251,245,239,'+(0.82*a*fade).toFixed(3)+')');
+    clr.addColorStop(1,'rgba(251,245,239,0)');
+    x.fillStyle=clr;x.beginPath();x.arc(bx,by,ar*1.18,0,Math.PI*2);x.fill();
+    x.restore();
     /* its light, up close, moving its own Seeking way */
     x.save();
     var g=x.createRadialGradient(bx,by,0,bx,by,ar);
-    g.addColorStop(0,'rgba(255,252,246,'+(0.9*a*fade).toFixed(3)+')');
-    g.addColorStop(0.24,'rgba('+c+','+(0.80*a*(1-0.6*pS)).toFixed(3)+')');
-    g.addColorStop(0.62,'rgba('+c+','+(0.36*a*(1-0.6*pS)).toFixed(3)+')');
+    g.addColorStop(0,'rgba(255,252,246,'+(0.96*a*fade).toFixed(3)+')');
+    g.addColorStop(0.24,'rgba('+c+','+(0.92*a*(1-0.6*pS)).toFixed(3)+')');
+    g.addColorStop(0.62,'rgba('+c+','+(0.58*a*(1-0.6*pS)).toFixed(3)+')');
     g.addColorStop(1,'rgba('+c+',0)');
     x.fillStyle=g;x.beginPath();x.arc(bx,by,ar,0,Math.PI*2);x.fill();
     x.restore();
@@ -8055,12 +8065,12 @@ function macShowDraw(ts,geo,L,W,H,cx,cy){
     if(im){
       x.save();
       var bed=x.createRadialGradient(bx,by,0,bx,by,ss*0.72);
-      bed.addColorStop(0,'rgba(255,252,247,'+(0.5*a).toFixed(3)+')');bed.addColorStop(0.55,'rgba(255,252,247,'+(0.22*a).toFixed(3)+')');bed.addColorStop(1,'rgba(255,252,247,0)');
+      bed.addColorStop(0,'rgba(255,252,247,'+(0.62*a).toFixed(3)+')');bed.addColorStop(0.55,'rgba(255,252,247,'+(0.28*a).toFixed(3)+')');bed.addColorStop(1,'rgba(255,252,247,0)');
       x.fillStyle=bed;x.beginPath();x.arc(bx,by,ss*0.72,0,Math.PI*2);x.fill();
       var dc=(G.rgb||[200,170,220]).map(function(v){return Math.round(v*0.46);}).join(',');
-      x.globalAlpha=a*0.6;x.shadowColor='rgba('+c+',0.95)';x.shadowBlur=ss*0.3;x.drawImage(im,bx-ss/2,by-ss/2,ss,ss);
+      x.globalAlpha=a*0.75;x.shadowColor='rgba('+c+',0.95)';x.shadowBlur=ss*0.3;x.drawImage(im,bx-ss/2,by-ss/2,ss,ss);
       x.globalAlpha=a;x.shadowColor='rgba('+dc+',0.9)';x.shadowBlur=Math.max(1.5,ss*0.05);x.drawImage(im,bx-ss/2,by-ss/2,ss,ss);
-      x.globalAlpha=a*0.55;x.drawImage(im,bx-ss/2,by-ss/2,ss,ss);
+      x.globalAlpha=a*0.95;x.drawImage(im,bx-ss/2,by-ss/2,ss,ss);   /* Build 220 · fuller */
       x.restore();
     }
     /* its name arrives beneath, gathering out of fine points of light; then it settles with the rest */
@@ -8087,7 +8097,7 @@ function macShowDraw(ts,geo,L,W,H,cx,cy){
       }
       if(tA>0.003){
         x.globalAlpha=tA*a;
-        macPill(x,nx-pw/2,nyy-ph/2,pw,ph);x.fillStyle='rgba(255,250,244,0.72)';x.fill();
+        macPill(x,nx-pw/2,nyy-ph/2,pw,ph);x.fillStyle='rgba(255,250,244,0.9)';x.fill();
         x.lineWidth=1;x.strokeStyle='rgba(120,74,50,0.45)';x.stroke();
         var tx=nx-5*fs/12;
         x.lineJoin='round';x.lineWidth=3.4*fs/12;x.strokeStyle='rgba(255,250,244,0.92)';x.strokeText(nm,tx,nyy);
@@ -8100,7 +8110,7 @@ function macShowDraw(ts,geo,L,W,H,cx,cy){
   });
   /* the quiet line that says a touch shows them all */
   if(veil>0.05){
-    x.save();x.globalAlpha=Math.min(1,veil/0.46)*0.8;x.font='italic 13px Georgia, "Times New Roman", serif';
+    x.save();x.globalAlpha=Math.min(1,veil/0.64)*0.8;x.font='italic 13px Georgia, "Times New Roman", serif';
     x.textAlign='center';x.textBaseline='middle';x.shadowColor='rgba(255,251,246,0.95)';x.shadowBlur=6;
     x.fillStyle='rgba(90,58,40,0.86)';x.fillText('Touch anywhere to see them all',sx,Math.min(H-24,sy+Sb*0.5+82));
     x.restore();
@@ -14620,7 +14630,7 @@ try{
   font-size:11.5px;color:#8a80b4;background:transparent;border:none;cursor:pointer;padding:5px 0 3px}
 #as-pick .ap-x:hover{color:#c4b5fd}
 </style>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">30 Nov 2026 · </span>219<span class="bs-l"> · tap to refresh</span></div>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">30 Nov 2026 · </span>220<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no
