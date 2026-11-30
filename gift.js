@@ -12,9 +12,10 @@
    life energy." So a gift is shared, never spent: its light flows into theirs and keeps shining.
 
    How this page keeps those promises:
-   · A gift lives only inside its own link, after the "#". Browsers never send that part of a link
-     to any server, so Aurasense never receives the words or the face. This page fetches nothing
-     and sends nothing: its own rules forbid it (connect-src 'none').
+   · A gift is locked on the sender's own phone before it leaves (Build 216). Aurasense keeps only
+     the locked gift and can never open it: the key travels only in the link, after the "#", which
+     browsers never send to any server. This page may talk to one place only, Aurasense's own gift
+     keeper, and only through two narrow doors (see 3b). Old long links still open with nothing fetched.
    · Everything that arrives in a link is treated as a stranger's: checked, trimmed, and only ever
      placed on the page as plain text. This page never writes HTML at all, and the browser is told
      to refuse if anything ever tries (Trusted Types).
@@ -168,6 +169,68 @@ function parseFragment(h) {
   return g;
 }
 function base() { return (/(^|\.)aurasense\.app$/.test(location.hostname) ? 'https://aurasense.app' : location.origin) + '/gift'; }
+
+/* ── 3b · The locked link · Build 216 · 29 November 2026 ──────────────────────────────────────
+   Karl's first gift, to Amy, could not travel by text message: a link that carries the whole gift
+   is too long for Messages. Karl: "Why can't a link shortener be used?" … "Yeh let's do that then."
+   A public shortener would keep the whole gift, words and face, on a stranger's computers. So:
+   · The gift is LOCKED on the sender's own phone (AES-GCM, a fresh 128-bit key for every gift).
+   · Only the locked box goes to Aurasense's gift keeper. Aurasense can never open it.
+   · The key travels only in the link, after the "#", which browsers never send anywhere.
+     https://aurasense.app/gift#2.<box name>.<key>  : about 70 characters, like any ordinary link.
+   · The keeper has two narrow doors only: put a locked box in (it names it), get a box by its name.
+     No browser can list, change or remove what it keeps.
+   · A box that comes back is a stranger's until it unlocks, and is then read by the same careful
+     reader as every other link (parseFragment). A box that was tampered with will not unlock.   */
+var GATE = window.AURASENSE_GATE || {};
+var KEEPER = (typeof GATE.url === 'string' && /^https:\/\/[a-z0-9]+\.supabase\.co$/.test(GATE.url) &&
+  typeof GATE.key === 'string' && /^sb_publishable_[A-Za-z0-9_-]+$/.test(GATE.key)) ? { url: GATE.url, key: GATE.key } : null;
+var BOXRE = /^[A-Za-z0-9_-]{16}$/, LOCKRE = /^#?2\.([A-Za-z0-9_-]{16})\.([A-Za-z0-9_-]{22})$/, AAD = 'aurasense-gift-2';
+function canUnlock() { return !!(window.fetch && window.crypto && window.crypto.subtle && window.crypto.getRandomValues && window.TextEncoder); }
+function canLock() { return !!(KEEPER && canUnlock()); }
+function keeper(door, body) {
+  var ctl = window.AbortController ? new AbortController() : null;
+  var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 20000);
+  return fetch(KEEPER.url + '/rest/v1/rpc/' + door, {
+    method: 'POST',
+    headers: { 'apikey': KEEPER.key, 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify(body), credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', redirect: 'error', mode: 'cors',
+    signal: ctl ? ctl.signal : undefined
+  }).then(function (r) {
+    clearTimeout(timer);
+    if (!r.ok) { var e = new Error('keeper'); e.away = r.status === 404 || r.status === 408 || r.status === 429 || r.status >= 500; throw e; }
+    return r.json();
+  }, function () { clearTimeout(timer); var e = new Error('keeper'); e.away = true; throw e; });   /* no connection, or too slow */
+}
+function lockGift(frag) {
+  if (!canLock()) return Promise.reject(new Error('cannot lock'));
+  var raw = new Uint8Array(16), iv = new Uint8Array(12), sub = window.crypto.subtle;
+  window.crypto.getRandomValues(raw); window.crypto.getRandomValues(iv);
+  return sub.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt']).then(function (k) {
+    return sub.encrypt({ name: 'AES-GCM', iv: iv, additionalData: utf8(AAD), tagLength: 128 }, k, utf8(frag));
+  }).then(function (ct) {
+    var c = new Uint8Array(ct), box = new Uint8Array(13 + c.length);
+    box[0] = 2; box.set(iv, 1); box.set(c, 13);
+    return keeper('gift_put', { p_box: b64uFromBytes(box) });
+  }).then(function (name) {
+    if (typeof name !== 'string' || !BOXRE.test(name)) throw new Error('keeper name');
+    return { name: name, hash: '2.' + name + '.' + b64uFromBytes(raw) };
+  });
+}
+function unlockGift(name, keyStr) {
+  var raw, sub = window.crypto.subtle;
+  try { raw = bytesFromB64u(keyStr); } catch (e) { return Promise.reject(new Error('key')); }
+  if (raw.length !== 16 || !BOXRE.test(name)) return Promise.reject(new Error('key'));
+  return keeper('gift_get', { p_id: name }).then(function (box) {
+    if (box == null) { var e = new Error('gone'); e.gone = true; throw e; }
+    if (typeof box !== 'string' || box.length > 100000) throw new Error('box');
+    var b = bytesFromB64u(box);
+    if (b.length < 13 + 16 + 4 || b[0] !== 2) throw new Error('box');
+    return sub.importKey('raw', raw, { name: 'AES-GCM' }, false, ['decrypt']).then(function (k) {
+      return sub.decrypt({ name: 'AES-GCM', iv: b.subarray(1, 13), additionalData: utf8(AAD), tagLength: 128 }, k, b.subarray(13));
+    });
+  }).then(function (pt) { return unutf8(new Uint8Array(pt)); });
+}
 function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function niceDate(s) {
   if (!s || !DATERE.test(s)) return '';
@@ -189,7 +252,7 @@ function load() {
   a.forEach(function (x) {
     if (!x || typeof x !== 'object' || typeof x.id !== 'string' || !IDRE.test(x.id) || (x.role !== 'got' && x.role !== 'sent')) return;
     var link = (typeof x.link === 'string' && x.link.length <= MAXLINK && LINKRE.test(x.link)) ? x.link : null;
-    out.push({ id: x.id, role: x.role, k: x.k === 'a' ? 'a' : 'g', link: link, to: line(x.to, 40), fr: line(x.fr, 40),
+    out.push({ id: x.id, role: x.role, k: x.k === 'a' ? 'a' : 'g', link: link, lk: (typeof x.lk === 'string' && BOXRE.test(x.lk)) ? x.lk : '', to: line(x.to, 40), fr: line(x.fr, 40),
       core: isSense(x.core) ? x.core : 'love', d: (typeof x.d === 'string' && DATERE.test(x.d)) ? x.d : '', at: +x.at || 0, dissolved: !!x.dissolved });
   });
   return out;
@@ -838,6 +901,35 @@ function buildGrid(box, arr, max, hintEl, onChange) {
 function count() { var n = Array.from($('msg').value).length; $('msgCount').textContent = n > 1100 ? (n + ' of 1500') : ''; }
 function draftGift() { return { k: 'g', id: D.id, to: D.to, fr: D.fr, s: D.s.slice(), m: D.m, sg: D.sg, kp: 1, d: today(), re: '' }; }
 function draftFragment() { return makeFragment(draftGift(), D.photo, D.bytes); }
+/* The gift is locked and handed to the keeper the moment it is ready, so that "Send it" can open the
+   phone's share sheet straight away: phones only allow that in the very instant of a tap. */
+var SEAL = { frag: '', hash: '', name: '', busy: false, failed: false, n: 0 };
+function sealReady() {
+  var frag = D.readyFrag;
+  if (SEAL.frag === frag && (SEAL.hash || SEAL.busy)) { readyButtons(); return; }
+  var mine = SEAL.n + 1;
+  SEAL = { frag: frag, hash: '', name: '', busy: true, failed: false, n: mine };
+  readyButtons();
+  if (!canLock()) { SEAL.busy = false; SEAL.failed = true; readyButtons(); return; }
+  lockGift(frag).then(function (r) {
+    if (SEAL.n !== mine) return;
+    SEAL.busy = false; SEAL.hash = r.hash; SEAL.name = r.name; readyButtons();
+  }, function () {
+    if (SEAL.n !== mine) return;
+    SEAL.busy = false; SEAL.failed = true; readyButtons();
+  });
+}
+function readyButtons() {
+  $('send').disabled = SEAL.busy; $('copy').disabled = SEAL.busy;
+  $('readyRetry').hidden = !SEAL.failed;
+  $('readyStatus').textContent = SEAL.busy ? 'Getting your gift ready to travel…'
+    : SEAL.failed ? 'Aurasense could not be reached just now, so this gift\u2019s link is still long, and a text message may not carry it. Try again in a moment, or send it by email, which carries it whole.'
+    : '';
+}
+function readyLink() {
+  var locked = SEAL.frag === D.readyFrag && !!SEAL.hash;
+  return { url: base() + '#' + (locked ? SEAL.hash : D.readyFrag), lk: locked ? SEAL.name : '' };
+}
 function fillReady() {
   var bits = ['For ' + (D.to || 'someone close'), D.s.map(function (k) { return SENSES[k].label; }).join(', '),
     D.bytes ? 'shining around your image' : 'shining by itself', 'theirs to keep'];
@@ -845,6 +937,8 @@ function fillReady() {
   $('readyStatus').textContent = '';
   $('readyLink').hidden = true; $('readyLinkLabel').hidden = true;
   applyDraftAura();
+  D.readyFrag = draftFragment();
+  sealReady();
 }
 function enter(id) {
   if (id === 's-who') $('to').value = D.to;
@@ -953,14 +1047,14 @@ $('faceBack').addEventListener('click', function () {
 });
 $('readyBack').addEventListener('click', function () { enter('s-face'); });
 
-function giftShared(r, frag, url) {
+function giftShared(r, frag, url, lk) {
   if (r === 'cancelled') { $('readyStatus').textContent = ''; return; }
   if (r === 'failed') {
     $('readyLink').value = url; $('readyLink').hidden = false; $('readyLinkLabel').hidden = false;
     $('readyStatus').textContent = 'Your phone would not copy it. The link is below.';
     return;
   }
-  remember({ id: D.id, role: 'sent', k: 'g', link: frag, to: D.to, fr: D.fr, core: D.s[0], d: today(), at: Date.now() });
+  remember({ id: D.id, role: 'sent', k: 'g', link: frag, lk: lk || '', to: D.to, fr: D.fr, core: D.s[0], d: today(), at: Date.now() });
   clearDraft();
   if (r === 'copied') {
     $('readyStatus').textContent = 'Copied. Paste it into a message' + (D.to ? ' to ' + D.to : '') + '.';
@@ -970,17 +1064,20 @@ function giftShared(r, frag, url) {
   sentScreen({ k: 'g', to: D.to, s: D.s, face: D.face }, '', false, false);
 }
 $('send').addEventListener('click', function () {
-  var frag = draftFragment(), url = base() + '#' + frag;
+  if (SEAL.busy || !D.readyFrag) return;
+  var frag = D.readyFrag, L = readyLink();
   var text = (D.to ? D.to + ', I' : 'I') + '’m sending you the gift of my light, for you to feel. Open it in a quiet moment. (Nothing to sign up or pay for.)';
-  shareLink(url, 'The gift of my light', text, function (r) { giftShared(r, frag, url); });
+  shareLink(L.url, 'The gift of my light', text, function (r) { giftShared(r, frag, L.url, L.lk); });
 });
 $('copy').addEventListener('click', function () {
-  var frag = draftFragment(), url = base() + '#' + frag;
-  copyLink(url, function (r) { giftShared(r === 'copied' ? 'copied' : 'failed', frag, url); });
+  if (SEAL.busy || !D.readyFrag) return;
+  var frag = D.readyFrag, L = readyLink();
+  copyLink(L.url, function (r) { giftShared(r === 'copied' ? 'copied' : 'failed', frag, L.url, L.lk); });
 });
+$('readyRetry').addEventListener('click', function () { SEAL.frag = ''; sealReady(); });
 $('preview').addEventListener('click', function () {
   /* the preview is the real thing: the gift is packed into its link and read back out of it */
-  var g = parseFragment(draftFragment());
+  var g = parseFragment(D.readyFrag || draftFragment());
   if (!g) { $('readyStatus').textContent = 'The gift could not be read back. Please try once more.'; return; }
   openGift(g, true);
 });
@@ -1038,7 +1135,7 @@ function openGift(g, preview) {
 }
 function markReceived() {
   if (previewing || !G) return;
-  var e = { id: G.id, role: 'got', k: G.k, link: G.link, to: G.to, fr: G.fr, core: G.s[0], d: G.d, at: Date.now() };
+  var e = { id: G.id, role: 'got', k: G.k, link: G.link, lk: G.lk || '', to: G.to, fr: G.fr, core: G.s[0], d: G.d, at: Date.now() };
   remember(e);
 }
 
@@ -1104,32 +1201,56 @@ $('hear').addEventListener('click', function () { if (!G || !wakeSound()) return
 $('again').addEventListener('click', function () { var A = Scene.aura('gift'); A.fade = 0; A.veil = 0; A.veilTarget = 0; go('s-reveal'); });
 
 /* ── 14 · Answering with your own light ────────────────────────────────────────────────────── */
-var AN = { s: [] };
+var AN = { s: [] }, ASEAL = { sig: '', a: null, frag: '', hash: '', name: '', busy: false, n: 0 };
+function answerSig() { return AN.s.join(',') + '|' + $('amsg').value + '|' + $('aname').value; }
+function answerFresh() {
+  ASEAL = { sig: '', a: null, frag: '', hash: '', name: '', busy: false, n: ASEAL.n + 1 };
+  $('asend').textContent = 'Send it'; $('aStatus').textContent = '';
+  $('asend').disabled = !AN.s.length;
+}
+function answerChanged() { if (ASEAL.sig && ASEAL.sig !== answerSig()) answerFresh(); }
+$('amsg').addEventListener('input', answerChanged);
+$('aname').addEventListener('input', answerChanged);
 function openAnswer() {
   if (!G) return;
   AN.s = [];
   var a = Scene.aura('answer'); setLayers(a, []); a.pearl = true; a.face = null;
-  buildGrid($('grid2'), AN.s, 2, $('answerHint'), function () { setLayers(a, AN.s); a.pearl = true; $('asend').disabled = !AN.s.length; });
-  $('asend').disabled = true; $('amsg').value = ''; $('aname').value = loadName() || G.to || ''; $('aStatus').textContent = '';
+  buildGrid($('grid2'), AN.s, 2, $('answerHint'), function () { setLayers(a, AN.s); a.pearl = true; answerChanged(); if (!ASEAL.busy) $('asend').disabled = !AN.s.length; });
+  $('amsg').value = ''; $('aname').value = loadName() || G.to || '';
+  answerFresh();
   go('s-answer');
 }
 $('sendBack').addEventListener('click', openAnswer);
 $('anot').addEventListener('click', function () { go('s-received'); });
 $('asend').addEventListener('click', function () {
-  if (!G) return;
+  if (!G || ASEAL.busy) return;
   if (!AN.s.length) { $('aStatus').textContent = 'Choose how it feels first.'; return; }
   if (previewing) { $('aStatus').textContent = 'In a preview, nothing is sent.'; return; }
+  if (ASEAL.a && ASEAL.sig === answerSig()) { sendAnswer(); return; }        /* the second tap: it travels now */
   var name = line($('aname').value, 40); saveName(name);
   var a = { k: 'a', id: newId(), to: G.fr, fr: name, s: AN.s.slice(), m: block($('amsg').value, 600), sg: '', kp: 1, d: today(), re: G.id };
-  var frag = makeFragment(a, null, null), url = base() + '#' + frag;
+  var mine = ASEAL.n + 1, b = $('asend');
+  ASEAL = { sig: answerSig(), a: a, frag: makeFragment(a, null, null), hash: '', name: '', busy: true, n: mine };
+  b.disabled = true; $('aStatus').textContent = 'Getting your light ready to travel…';
+  function ready(ok) {
+    if (ASEAL.n !== mine) return;
+    ASEAL.busy = false; b.disabled = false; b.textContent = 'Send it now';
+    $('aStatus').textContent = ok ? 'Ready to send.' : 'Aurasense could not be reached just now, so this link is long, and a text message may not carry it. Email carries it whole.';
+    try { b.focus(); } catch (e) {}
+  }
+  if (!canLock()) { ready(false); return; }
+  lockGift(ASEAL.frag).then(function (r) { if (ASEAL.n !== mine) return; ASEAL.hash = r.hash; ASEAL.name = r.name; ready(true); }, function () { ready(false); });
+});
+function sendAnswer() {
+  var a = ASEAL.a, frag = ASEAL.frag, lk = ASEAL.hash ? ASEAL.name : '', url = base() + '#' + (ASEAL.hash || frag);
   var text = (G.fr ? G.fr + ', I' : 'I') + '’m sending my light back to you, for you to feel. (Nothing to sign up or pay for.)';
   shareLink(url, 'My light, sent back', text, function (r) {
     if (r === 'cancelled') return;
     if (r === 'failed') { sentScreen(a, url, true, false); return; }
-    remember({ id: a.id, role: 'sent', k: 'a', link: frag, to: a.to, fr: a.fr, core: a.s[0], d: a.d, at: Date.now() });
+    remember({ id: a.id, role: 'sent', k: 'a', link: frag, lk: lk, to: a.to, fr: a.fr, core: a.s[0], d: a.d, at: Date.now() });
     sentScreen(a, url, false, r === 'copied');
   });
-});
+}
 function sentScreen(o, url, showLink, copied) {
   var s = Scene.aura('sent'); setLayers(s, o.s); s.face = o.face || null; s.pearl = o.k === 'a';
   var who = o.to ? ' to ' + o.to : '';
@@ -1145,6 +1266,49 @@ function sentScreen(o, url, showLink, copied) {
 $('sentMake').addEventListener('click', function () { newDraft(); clearHash(); enter('s-who'); });
 $('sentHome').addEventListener('click', goHome);
 $('brokenHome').addEventListener('click', goHome);
+$('arrHome').addEventListener('click', goHome);
+$('arrRetry').addEventListener('click', function () { route(); });
+
+/* a link that did not arrive whole, or a gift the keeper no longer has: said plainly, never blamed */
+var BROKEN_T = "This gift didn't arrive whole", BROKEN_L = 'Its link may have been cut short on the way. Ask the person who sent it to send it again, perhaps by email.';
+function brokenScreen(gone) {
+  stopCamera(); Scene.cancelAbsorb(); G = null;
+  $('brokenTitle').textContent = gone ? 'This gift could not be found' : BROKEN_T;
+  $('brokenLine').textContent = gone ? 'Ask the person who sent it to send it again.' : BROKEN_L;
+  go('s-broken');
+}
+/* a locked gift on its way: unlocked here, on this device */
+var arriving = 0;
+function arrivingScreen(state) {
+  var T = { wait: 'A gift is arriving…', away: 'Your gift is waiting', old: 'This browser can’t open the gift' };
+  var L = { wait: 'Opening it on this device.',
+    away: 'Aurasense could not be reached just now. Check that this phone is connected to the internet, then try again.',
+    old: 'Please open the link in Safari or Chrome, or update this phone, then try again.' };
+  $('arrTitle').textContent = T[state]; $('arrLine').textContent = L[state];
+  $('arrRetry').hidden = state === 'wait'; $('arrHome').hidden = state === 'wait';
+  if (cur && cur.id === 's-arriving') say(T[state] + '. ' + L[state]); else go('s-arriving');
+}
+function openLocked(h, name, key) {
+  stopCamera(); Scene.cancelAbsorb(); G = null;
+  var kept = load().filter(function (x) { return x.lk === name && x.link; })[0];       /* opened here before: no connection needed */
+  if (kept) { var g0 = parseFragment(kept.link); if (g0) { g0.lk = name; openGift(g0, false); return; } }
+  if (!canUnlock()) { arrivingScreen('old'); return; }
+  if (!KEEPER) { arrivingScreen('away'); return; }
+  var mine = ++arriving;
+  arrivingScreen('wait');
+  unlockGift(name, key).then(function (frag) {
+    if (mine !== arriving || location.hash !== h) return;
+    var g = parseFragment(frag);
+    if (!g) { brokenScreen(false); return; }
+    g.lk = name;
+    openGift(g, false);
+  }, function (err) {
+    if (mine !== arriving || location.hash !== h) return;
+    if (err && err.gone) brokenScreen(true);
+    else if (err && err.away) arrivingScreen('away');
+    else brokenScreen(false);
+  });
+}
 
 /* ── 15 · Home, and what this device keeps ─────────────────────────────────────────────────── */
 function showHome() {
@@ -1172,9 +1336,12 @@ function showHome() {
 function goHome() { stopCamera(); Scene.cancelAbsorb(); clearHash(); showHome(); }
 function route() {
   var h = location.hash;
+  arriving++;                                   /* anything still arriving for an older link is set aside */
   if (h && h.length > 1) {
+    var lm = LOCKRE.exec(h);
+    if (lm) { openLocked(h, lm[1], lm[2]); return; }
     var g = parseFragment(h);
-    if (!g) { stopCamera(); Scene.cancelAbsorb(); G = null; go('s-broken'); return; }
+    if (!g) { brokenScreen(false); return; }
     openGift(g, false);
     return;
   }

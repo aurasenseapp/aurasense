@@ -6,6 +6,9 @@
      22 Oct 2026 · Build 156: the Mirror can let Claude listen, only when the person chooses it (§2d).
      28 Nov 2026 · Build 214: the Aura Gift (§2g). Checked against gift.html and gift.js: a gift lives only in the
      part of its link after the "#", which browsers never send, and the page's own rules forbid it to send anything.
+     29 Nov 2026 · Build 216: §2g rewritten for the locked gift. Checked against gift.js §3b and the gift keeper's paste
+     (supabase-gift-keeper.sql): the gift is locked on the sender's device with a new key; only the locked gift is kept
+     (gift_boxes, reachable only through gift_put and gift_get); the key travels only after the "#".
      Each promise below was checked against the code that keeps it: mirror-living.html (nothing leaves before
      the choice; heavy words never leave) and functions/api/mirror.js (nothing stored, nothing logged). -->
 <html lang="en">
@@ -47,7 +50,7 @@ footer{margin-top:44px;font-size:12px;color:var(--dim);font-style:italic;line-he
 <body><!--email_off-->
 <main>
 <h1>Aurasense — Privacy Policy</h1>
-<div class="sub">Plain language on purpose. Last updated: 28 November 2026.</div>
+<div class="sub">Plain language on purpose. Last updated: 29 November 2026.</div>
 
 <div class="card">
 <h2>THE SHORT, HONEST VERSION</h2>
@@ -57,7 +60,7 @@ footer{margin-top:44px;font-size:12px;color:var(--dim);font-style:italic;line-he
 <li>The most personal things stay <strong>on your own device</strong> and never reach us: your well-being notes, your life story, your inner readings, and your real name and street if you give them.</li>
 <li><strong>In the Mirror, Claude, an AI, listens only if you choose to begin.</strong> Your words go to it only to shape each reply: <strong>Aurasense keeps nothing</strong>, and your words are not used to train AI.</li>
 <li>Photos you attach to offerings are visible <strong>only to you</strong>.</li>
-<li>An <strong>Aura Gift</strong> lives only inside its own link. <strong>We never receive it</strong>: not the words, not the photo.</li>
+<li>An <strong>Aura Gift</strong> is locked on your own device before it leaves. We keep only the locked gift, so its link can be short, and <strong>we can never open it</strong>: not the words, not the photo.</li>
 <li>We never analyse faces or attempt to read emotion from images.</li>
 <li>You can ask us to delete your kept account and data at any time.</li>
 <li>Aurasense is for people <strong>18 and over</strong>.</li>
@@ -114,7 +117,11 @@ footer{margin-top:44px;font-size:12px;color:var(--dim);font-style:italic;line-he
 
 <h3 id="gift">g) An Aura Gift (optional)</h3>
 <ul>
-<li>When you make an Aura Gift, everything in it (the senses you choose, your words, your name, and your photo if you add one) is packed into the link itself, in the part after the "#". Browsers never send that part of a link to any website, so <strong>Aurasense never receives it</strong>. The gift page is also built so that it cannot send anything anywhere.</li>
+<li>When you make an Aura Gift, everything in it (the senses you choose, your words, your name, and your photo if you add one) is packed and then <strong>locked on your own device</strong>, with a new key made for that gift alone.</li>
+<li>Only the locked gift is sent to Aurasense and kept, so that its link can be short enough for a text message. The key travels only inside the link, in the part after the "#", which browsers never send to any website. So <strong>Aurasense can never open your gift</strong>.</li>
+<li>The gift page talks to one place only, Aurasense's gift keeper, and only to put a locked gift in or to fetch one by its name. Like any website, our database provider (Supabase) may briefly see the internet address of a phone that sends or opens a gift. We never use it to learn who sent or opened what.</li>
+<li>Locked gifts are kept so that their links keep working. If you would like a gift you sent to be removed, write to hello@aurasense.app.</li>
+<li>Gift links made before 29 November 2026 carry the whole gift inside the link itself, and are never sent to us at all.</li>
 <li>If you add a photo, it is redrawn small on your own device before it is packed, which removes hidden details such as where and when it was taken.</li>
 <li>Anyone who has the link can open the gift, as with any message, so send it only to people you trust.</li>
 <li>If the person receiving chooses to see themselves inside the light, their camera shows them on their own screen only. <strong>Nothing is recorded, kept or sent</strong>, and the camera turns itself off.</li>
@@ -133,7 +140,7 @@ footer{margin-top:44px;font-size:12px;color:var(--dim);font-style:italic;line-he
 <h2>4 · The services that help us run, and where</h2>
 <p>Aurasense is a small, independent project built on trusted infrastructure. These providers process data only to make the Service work:</p>
 <ul>
-<li><strong>Supabase</strong> — secure storage for kept lights, shared offerings and ideas sent to us, and sign-in. Stored <strong>in Canada</strong> (its Canada Central region). Its email service, which sends the six-digit codes, may process your email address in the United States.</li>
+<li><strong>Supabase</strong> — secure storage for kept lights, shared offerings, ideas sent to us, locked Aura Gifts (which we cannot open), and sign-in. Stored <strong>in Canada</strong> (its Canada Central region). Its email service, which sends the six-digit codes, may process your email address in the United States.</li>
 <li><strong>Mapbox</strong> — the map, and looking up the place names of offerings. United States.</li>
 <li><strong>Cloudflare</strong> — routing the site's address, security, hosting the site (Cloudflare Pages), and the small helper that passes your Mirror words to Claude if you choose it. A worldwide network, run from the United States.</li>
 <li><strong>Anthropic</strong> — Claude, the AI that listens in the Mirror, only if you choose it. United States.</li>
