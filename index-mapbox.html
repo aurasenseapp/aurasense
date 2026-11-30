@@ -7416,6 +7416,106 @@ function macRipple(st,ts,every,dt,nC,live){
   if(live&&ts-st.last>every){ st.last=ts; st.rips.push({age:0,ci:st.ci++}); if(st.rips.length>4)st.rips.shift(); }
   for(var i=st.rips.length-1;i>=0;i--){ st.rips[i].age+=dt/2.2; if(st.rips[i].age>=1)st.rips.splice(i,1); }
 }
+/* ═══ Build 217 · 30 Nov 2026 · EACH LIGHT CARRIES ITS SYMBOL ═══════════════════════════════════════════════
+   Karl: "put the Alphasense symbols in the my aura separate senses breakdown when they open up. With the seeking
+   motion in each an impressive mix of each motion"
+   When the lights part ("Each light, on its own"), each sense shows its own Alphasense symbol, just above its name.
+   · A sense offered on the map shows the very mark it blooms with (SENSE_SYMBOLS: Karl's marks, scaled, never
+     redrawn). A word offered to others shows that word's symbol from the alphabet. A light that is not a sense
+     (a reading, the answers, "Your own words") has no symbol, and none is invented for it.
+   · Each symbol moves the way its own light moves in the Seeking: it breathes on its light's own breath, its glow
+     lifts in time with its light's ripples, and a sense that turns leans a little with its turning. Seven lights,
+     seven paces: the mix Karl asked for. Nothing repeats faster than once a second.
+   · It rises in as the lights part, and is gone before they gather into one.
+   · On the pale cloud each mark is drawn as light, edged softly in its own deep colour, so it can always be read.
+   · Calm Mode and reduced motion hold every symbol still. While a list or a story is being read, the symbols step
+     back with the names, so the words in front stay clear.
+   · The marks are the page's own, drawn into the same picture as the lights. Nothing is fetched, nothing new can
+     be touched, and nothing from outside can reach them.                                                        */
+var macSymCache={}, macSymEase={};
+function macSymFor(lay){
+  if(!lay)return null;
+  var sid=String(lay.sid||''), svg='';
+  try{
+    if(sid.indexOf('given-')===0){
+      var w=ALPHA_WORDS.find(function(x){return x.w===sid.slice(6);});
+      if(w)svg=alphaGlyph(w,192).replace('stroke-width="2"','stroke-width="2.8"');   /* a touch bolder: it is drawn smaller here than on its own page */
+    }else if(typeof SENSE_SYMBOLS==='object'&&Object.prototype.hasOwnProperty.call(SENSE_SYMBOLS,sid)&&/^<svg[\s>]/i.test(String(SENSE_SYMBOLS[sid]||''))){
+      svg=String(SENSE_SYMBOLS[sid]);
+    }
+  }catch(e){svg='';}
+  if(!svg)return null;
+  var c=macSymCache[sid];
+  if(c&&c.svg===svg)return c.ok?c.img:null;
+  c=macSymCache[sid]={svg:svg,ok:false,img:new Image()};
+  try{
+    /* the outer tag only: its own size and screen-only styling give way to a size made for drawing */
+    var open=(svg.match(/^<svg[^>]*>/i)||[''])[0];
+    if(!open)return null;
+    var tag=open.replace(/\s(width|height|style)="[^"]*"/gi,'');
+    tag=tag.replace(/^<svg/i,'<svg width="192" height="192"'+(/\sxmlns=/i.test(tag)?'':' xmlns="http://www.w3.org/2000/svg"'));
+    c.img.onload=function(){c.ok=true;};
+    c.img.onerror=function(){c.ok=false;};
+    c.img.decoding='async';
+    c.img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(tag+svg.slice(open.length));
+  }catch(e){c.ok=false;}
+  return null;
+}
+function macSymbols(ts,still,geo,L,n){
+  if(!macAx||n<2||macSpread<0.45)return;
+  var k=Math.min(1,(macSpread-0.45)/0.45); k=k*k*(3-2*k);
+  var dim=(window._macListOpen||window._macCardOpen)?(window._macCardOpen?0.08:0):1;
+  if(dim<=0)return;
+  var opened=(typeof macHover==='number'&&macHover>=0);
+  /* the sentence above the lights is never written over: while it shows, a symbol sits below it, or waits */
+  var top=-1e9, topK=0;
+  try{var _w=document.getElementById('ma-cloud-words'),_cv=macAx.canvas.getBoundingClientRect();
+    if(_w){var _r=_w.getBoundingClientRect(),_o=parseFloat(getComputedStyle(_w).opacity);
+      if(_r.height>0&&_o>0.08){top=_r.bottom-_cv.top+4;topK=1;}}}catch(e){}
+  geo.forEach(function(G){
+    var lay=L[G.li], im=macSymFor(lay);
+    if(!im)return;
+    var S=G.sig||macSigOf(lay), a=k*dim*((opened&&macHover!==G.li)?0.45:1);
+    if(a<0.01)return;
+    var breath=still?0:(G.lb||0);
+    var rip=still?0:Math.sin(ts/Math.max(1100,(S.mental||3000)*1.1)*Math.PI*2);
+    var lean=still?0:(S.vortex||0)*0.06*Math.sin(ts/((S.breath||6)*1450*1.618)*Math.PI*2);
+    /* its own size, unless the sentence is showing above it: then it fits below the sentence, or waits. It gives way
+       at once, and grows back gently once the sentence has withdrawn, never in a jump. */
+    var want=Math.max(22,Math.min(60,G.spread*0.62))*(macHover===G.li?1.12:1), wantA=1;
+    if(topK>0){var room=(G.py-13)-top; if(room<want){ if(room<18)wantA=0; else want=room; }}
+    var E=macSymEase[G.li+':'+(lay&&lay.sid)]||(macSymEase[G.li+':'+(lay&&lay.sid)]={s:want,a:0,t:ts});
+    var edt=Math.min(0.2,Math.max(0,(ts-E.t)/1000)); E.t=ts;
+    if(still||want<E.s)E.s=want; else E.s+=(want-E.s)*Math.min(1,edt*3.5);
+    if(still||wantA<E.a)E.a=wantA; else E.a+=(wantA-E.a)*Math.min(1,edt*3.5);
+    a*=E.a;
+    if(a<0.01)return;
+    var size=E.s*(0.84+0.16*k)*(1+breath*0.05);
+    var x=G.px, y=G.py-13-size*0.5;
+    var c=G.rgb||[200,170,220], deep=Math.round(c[0]*0.46)+','+Math.round(c[1]*0.46)+','+Math.round(c[2]*0.46),
+        own=c[0]+','+c[1]+','+c[2];
+    macAx.save();
+    macAx.globalAlpha=a;
+    /* a breath of light beneath the mark, so it rises off its colour rather than sitting on it */
+    var bed=macAx.createRadialGradient(x,y,0,x,y,size*0.74);
+    bed.addColorStop(0,   'rgba(255,252,247,'+(0.46+0.08*rip).toFixed(3)+')');
+    bed.addColorStop(0.55,'rgba(255,252,247,'+(0.20+0.04*rip).toFixed(3)+')');
+    bed.addColorStop(1,   'rgba(255,252,247,0)');
+    macAx.fillStyle=bed; macAx.beginPath(); macAx.arc(x,y,size*0.74,0,Math.PI*2); macAx.fill();
+    macAx.translate(x,y); macAx.rotate(lean);
+    /* its own colour's glow, lifting with the light's ripples */
+    macAx.globalAlpha=a*(0.50+0.18*rip);
+    macAx.shadowColor='rgba('+own+',0.95)'; macAx.shadowBlur=size*0.34;
+    macAx.drawImage(im,-size/2,-size/2,size,size);
+    /* the mark itself, edged in its deep colour so it reads on the pale cloud */
+    macAx.globalAlpha=a;
+    macAx.shadowColor='rgba('+deep+',0.90)'; macAx.shadowBlur=Math.max(1.5,size*0.06);
+    macAx.drawImage(im,-size/2,-size/2,size,size);
+    macAx.globalAlpha=a*0.55;
+    macAx.drawImage(im,-size/2,-size/2,size,size);
+    macAx.restore();
+  });
+}
 function macMotion(ts,still,geo,cx,cy,base,swell,L,n){
   var dt=macMo.prev?Math.min(0.2,Math.max(0,(ts-macMo.prev)/1000)):0; macMo.prev=ts;
   var reading=!!(window._macListOpen||window._macCardOpen);
@@ -7825,6 +7925,7 @@ function macDrawAura(ts){
     macBlob(macAx,cx,cy,shR,ts*1.9,4.7,1); macAx.fill();
   }
   try{HEARTQ.forEach(function(f){try{f();}catch(e){}});}catch(e){}
+  try{ macSymbols(ts,still,geo,L,n); }catch(e){}   /* Build 217 · each light carries its own symbol */
   try{NAMEQ.forEach(function(f){try{f();}catch(e){}});}catch(e){}
 }
 /* ── naming a sense, where it sits ────────────────────────────────────── */
@@ -14340,7 +14441,7 @@ try{
   font-size:11.5px;color:#8a80b4;background:transparent;border:none;cursor:pointer;padding:5px 0 3px}
 #as-pick .ap-x:hover{color:#c4b5fd}
 </style>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">29 Nov 2026 · </span>215<span class="bs-l"> · tap to refresh</span></div>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">30 Nov 2026 · </span>217<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no
