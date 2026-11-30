@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- This page fetches nothing and sends nothing, and it never writes HTML: the browser itself is told to refuse. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'none'; font-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<!-- This page talks to one place only, Aurasense's own gift keeper, which keeps gifts locked and can never open them.
+     It never writes HTML: the browser itself is told to refuse. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src https://iwuqcmhlbjyjhqexbeyy.supabase.co; font-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0a0a10">
 <title>The gift of my light · Aurasense</title>
-<meta name="description" content="The Aura Gift: send the gift of your light to someone close, shining around your image or by itself. Nothing to sign up or pay for, and Aurasense never receives what you send.">
+<meta name="description" content="The Aura Gift: send the gift of your light to someone close, shining around your image or by itself. Nothing to sign up or pay for. Your gift is locked: Aurasense can never open it.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Aurasense">
 <meta property="og:title" content="The gift of my light">
@@ -185,7 +186,7 @@ noscript a{color:var(--warm)}
       <h2>Kept on this device</h2>
       <ul class="kept" id="keptList"></ul>
     </div>
-    <p class="small">A gift lives inside its own link. Aurasense keeps no copy, and this page sends nothing anywhere.</p>
+    <p class="small">A gift is locked on your phone before it leaves. Aurasense keeps it locked and can never open it: the key travels only in your link.</p>
     <a class="btn third" href="/m">Visit Aurasense</a>
   </section>
 
@@ -256,7 +257,7 @@ noscript a{color:var(--warm)}
       </div>
     </div>
     <input type="file" id="file" accept="image/*" hidden>
-    <p class="small">Your image travels only inside the link. Aurasense keeps no copy.</p>
+    <p class="small">Your image is locked inside your gift. Aurasense can never open it.</p>
     <button type="button" class="btn third" id="faceBack">Back</button>
   </section>
 
@@ -270,6 +271,7 @@ noscript a{color:var(--warm)}
     <button type="button" class="btn second" id="preview">See it as they will</button>
     <button type="button" class="btn second" id="copy">Copy the link</button>
     <p class="note" id="readyStatus" role="status"></p>
+    <button type="button" class="btn second" id="readyRetry" hidden>Try again</button>
     <label class="f" for="readyLink" id="readyLinkLabel" hidden>Your gift's link. Copy it by hand if you need to:</label>
     <textarea class="t linkbox" id="readyLink" readonly hidden></textarea>
     <p class="small">Best sent by text message, WhatsApp or email.</p>
@@ -365,15 +367,25 @@ noscript a{color:var(--warm)}
   <!-- A LINK THAT DID NOT ARRIVE WHOLE -->
   <section class="screen" id="s-broken" hidden>
     <div class="anchor a-sm" data-aura="home" aria-hidden="true"></div>
-    <h1>This gift didn't arrive whole</h1>
-    <p class="lead">Its link may have been cut short on the way. Ask the person who sent it to send it again, perhaps by email.</p>
+    <h1 id="brokenTitle">This gift didn't arrive whole</h1>
+    <p class="lead" id="brokenLine">Its link may have been cut short on the way. Ask the person who sent it to send it again, perhaps by email.</p>
     <a class="btn second" href="/m">Visit Aurasense</a>
     <button type="button" class="btn third" id="brokenHome">The Aura Gift</button>
+  </section>
+
+  <!-- A LOCKED GIFT, UNLOCKING ON THIS DEVICE -->
+  <section class="screen" id="s-arriving" hidden>
+    <div class="anchor a-sm" data-aura="home" aria-hidden="true"></div>
+    <h1 id="arrTitle">A gift is arriving…</h1>
+    <p class="lead" id="arrLine">Opening it on this device.</p>
+    <button type="button" class="btn primary" id="arrRetry" hidden>Try again</button>
+    <button type="button" class="btn third" id="arrHome" hidden>The Aura Gift</button>
   </section>
 
 </main>
 
 <noscript><p>The Aura Gift needs JavaScript to open its light. <a href="/m">Visit Aurasense</a></p></noscript>
+<script src="/gate-config.js"></script>
 <script src="/as-bloom.js"></script>
 <script src="/gift.js"></script>
 </body>
