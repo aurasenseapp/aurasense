@@ -7432,6 +7432,27 @@ function macRipple(st,ts,every,dt,nC,live){
      back with the names, so the words in front stay clear.
    · The marks are the page's own, drawn into the same picture as the lights. Nothing is fetched, nothing new can
      be touched, and nothing from outside can reach them.                                                        */
+/* ═══ Build 218 · 30 Nov 2026 · THE NAMES ARRIVE AFTER THE LIGHTS ════════════════════════════════════════════
+   Karl: "the tappable labels are now in the way of the beautiful work you've done. How can we allow people to see
+   this before the tappable labels show..?" … "they appear without the labels then each label in turn appears
+   reverse dissolving gently each in turn clockwise?"
+   Usability research is clear that a symbol nobody has learned yet needs its word, always visible, never behind a
+   hidden touch (hidden gestures are rarely found). So nothing is hidden: the names still come, by themselves.
+   · When the lights part, they and their symbols are seen alone first, for a breath (a second and more).
+   · Then each name arrives in turn, clockwise from the top, gathering out of fine points of light: a dissolve run
+     backwards, as Karl asked. Each overlaps the one before by about a third, so it reads as one gentle sequence.
+   · Each symbol is seen first and then its word arrives beneath it, so every opening quietly teaches Alphasense.
+   · Touching any light, or opening any door, brings every name at once: someone ready to act is never kept waiting.
+   · Names hold their places from the first moment, so the order they arrive in never changes where they sit.
+   · Calm Mode and reduced motion: the same short pause, then every name together, with no points of light.     */
+var macNameT0=0, macNameRank={};
+var MAC_NAME_WAIT=900, MAC_NAME_STEP=300, MAC_NAME_DUR=520;
+function macNameReveal(li,ts,still){
+  if(!macNameT0)return 0;
+  var at=macNameT0+MAC_NAME_WAIT+(still?0:(macNameRank[li]||0)*MAC_NAME_STEP);
+  var d=(ts-at)/(still?260:MAC_NAME_DUR);
+  return d<=0?0:(d>=1?1:d);
+}
 var macSymCache={}, macSymEase={};
 function macSymFor(lay){
   if(!lay)return null;
@@ -7829,7 +7850,8 @@ function macDrawAura(ts){
       var _open=(typeof macHover==='number'&&macHover>=0);
       if(_open&&macHover===li){macNamed.push({x:px,y:py,w:macAx.measureText(nm).width,i:li});macAx.restore();return;}
       if(_open)_dim*=0.45;
-      macAx.globalAlpha=Math.min(1,(macSpread-0.34)/0.42)*_dim;
+      var _rv=macNameReveal(li,ts,still), _re=_rv*_rv*(3-2*_rv);   /* Build 218 · its moment to arrive */
+      macAx.globalAlpha=Math.min(1,(macSpread-0.34)/0.42)*_dim*_re;
       macAx.textAlign='center'; macAx.textBaseline='middle';
       macAx.font='12px Georgia, "Times New Roman", serif';   /* Build 204 · "the labels a touch smaller" */
       macAx.shadowColor='rgba(255,251,246,0.95)'; macAx.shadowBlur=7;
@@ -7856,6 +7878,8 @@ function macDrawAura(ts){
          a name no longer has to be sacrificed to a box it never overlapped. */
       if(!clash){
         macNamed.push({x:px,y:ny,w:pw,i:li});
+        if(_re>0.002){   /* Build 218 · its place is held from the first moment; it is drawn as it arrives */
+        if(_re<1){var _sc=1+(1-_re)*0.07;macAx.translate(px,ny);macAx.scale(_sc,_sc);macAx.translate(-px,-ny);}
         /* the pill shows only while the names are being read; when a card or a list is open the names step back
            to the faint words they were before, so nothing filled reads through what is in front */
         var _pillOn=_dim>0.3;
@@ -7870,6 +7894,17 @@ function macDrawAura(ts){
         macAx.fillText(nm,tx,ny);
         if(_pillOn)try{macAx.save();macAx.shadowBlur=0;macAx.textAlign='left';macAx.fillStyle='rgba(120,74,50,0.88)';
           macAx.font='14px Georgia, "Times New Roman", serif';macAx.fillText('\u203a',px+wpx/2+2,ny-1);macAx.restore();}catch(e){}
+        /* Build 218 · while it arrives, fine points of light gather into it: a dissolve, run backwards */
+        if(!still&&_rv<1)try{macAx.save();
+          var _gc=(rgb&&rgb.length===3)?rgb:[255,236,210], _gA=Math.sin(Math.PI*_rv)*0.85*_dim*Math.min(1,(macSpread-0.34)/0.42);
+          macAx.shadowColor='rgba('+_gc[0]+','+_gc[1]+','+_gc[2]+',0.9)';macAx.shadowBlur=5;macAx.fillStyle='rgba(255,252,246,1)';
+          for(var _gj=0;_gj<9;_gj++){
+            var _ga=_gj/9*Math.PI*2+li*0.7, _rx=(pw/2+18)*(1-_re)+pw*0.32*_re, _ry=(ph/2+16)*(1-_re)+ph*0.25*_re;
+            macAx.globalAlpha=_gA*(0.6+0.4*((_gj*7)%3)/2);
+            macAx.beginPath();macAx.arc(px+Math.cos(_ga)*_rx,ny+Math.sin(_ga)*_ry,1.4,0,Math.PI*2);macAx.fill();
+          }
+          macAx.restore();}catch(e){}
+        }
       }
       macAx.shadowBlur=0;
       macAx.restore();
@@ -7926,6 +7961,16 @@ function macDrawAura(ts){
   }
   try{HEARTQ.forEach(function(f){try{f();}catch(e){}});}catch(e){}
   try{ macSymbols(ts,still,geo,L,n); }catch(e){}   /* Build 217 · each light carries its own symbol */
+  try{   /* Build 218 · the names arrive after the lights */
+    if(macSpread>=0.5){
+      /* anyone who touches a light or opens a door is ready: every name, at once */
+      if((typeof macHover==='number'&&macHover>=0)||window._macListOpen||window._macCardOpen)macNameT0=macNameT0?Math.min(macNameT0,ts-60000):ts-60000;
+      else if(!macNameT0&&macSpread>0.85)macNameT0=ts;   /* the lights have all but settled: their pause begins */
+    }else macNameT0=0;
+    macNameRank={};
+    geo.map(function(G){var a=Math.atan2(G.px-cx,-(G.py-cy));if(a<0)a+=Math.PI*2;return {li:G.li,a:a};})
+       .sort(function(p,q){return p.a-q.a;}).forEach(function(o,i){macNameRank[o.li]=i;});
+  }catch(e){}
   try{NAMEQ.forEach(function(f){try{f();}catch(e){}});}catch(e){}
 }
 /* ── naming a sense, where it sits ────────────────────────────────────── */
@@ -14441,7 +14486,7 @@ try{
   font-size:11.5px;color:#8a80b4;background:transparent;border:none;cursor:pointer;padding:5px 0 3px}
 #as-pick .ap-x:hover{color:#c4b5fd}
 </style>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">30 Nov 2026 · </span>217<span class="bs-l"> · tap to refresh</span></div>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">30 Nov 2026 · </span>218<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no
