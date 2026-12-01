@@ -7463,7 +7463,7 @@ var MAC_NAME_WAIT=900, MAC_NAME_STEP=300, MAC_NAME_DUR=520;
      showing runs, a quiet line says so ("Touch anywhere to see them all").
    · Calm Mode and reduced motion skip the showing: the names and symbols come together after a short pause.     */
 var macShow={t0:0,done:{},end:false,prev:0};
-var MSH={rise:700,sym:1900,name:1600,hold:200,settle:1100};   /* Build 220 · Karl: "Just half a second reduction in the linger before setting down." */
+var MSH={rise:900,sym:1700,name:1600,hold:200,settle:1100};   /* Build 220: the linger half a second shorter (Karl). Build 221: a longer rise, so the journey out of the circle can be seen, with the same length overall */
 MSH.step=MSH.rise+MSH.sym+MSH.name+MSH.hold;   /* the next sense rises as this one settles */
 function macShowOn(){return !!(macShow.t0&&!macShow.end);}
 function macShowEnd(){
@@ -8026,6 +8026,19 @@ function macShowDraw(ts,geo,L,W,H,cx,cy){
   var veil=0.64*cl((ts-t0)/600)*cl((last-ts)/MSH.settle);   /* Build 220 · deeper, so what lies beneath doesn't take away */
   var x=macAx;
   if(veil>0.003){x.save();x.fillStyle='rgba(252,246,240,'+veil.toFixed(3)+')';x.fillRect(0,0,W,H);x.restore();}
+  /* Build 221 · while a sense is away up close, its own place in the circle stands quieter, so its journey reads:
+     it lifts out of there, and that is where it comes home to. */
+  geo.forEach(function(G){
+    var u=ts-(t0+(macNameRank[G.li]||0)*per);
+    if(u<0||u>=tot)return;
+    var away=Math.min(ez(u/MSH.rise),1-ez((u-per)/MSH.settle));
+    if(away<0.01)return;
+    var r=G.spread*1.05, gq=x.createRadialGradient(G.px,G.py,0,G.px,G.py,r);
+    gq.addColorStop(0,'rgba(251,245,239,'+(0.7*away).toFixed(3)+')');
+    gq.addColorStop(0.65,'rgba(251,245,239,'+(0.5*away).toFixed(3)+')');
+    gq.addColorStop(1,'rgba(251,245,239,0)');
+    x.save();x.fillStyle=gq;x.beginPath();x.arc(G.px,G.py,r,0,Math.PI*2);x.fill();x.restore();
+  });
   var allDone=true;
   geo.forEach(function(G){
     var li=G.li, u=ts-(t0+(macNameRank[li]||0)*per);
@@ -8037,8 +8050,14 @@ function macShowDraw(ts,geo,L,W,H,cx,cy){
     /* where it will rest: the same places the circle's own symbol and name use */
     var sSmall=Math.max(22,Math.min(60,G.spread*0.62)), symY=G.py-13-sSmall/2, ny=G.py;
     for(var ni=0;ni<macNamed.length;ni++)if(macNamed[ni].i===li){ny=macNamed[ni].y;break;}
-    var bx=lp(sx,G.px,pS), by=lp(sy,symY,pS), ss=lp(Sb*(0.6+0.4*eR),sSmall,pS);
-    var ar=lp(Rb*(0.55+0.45*eR),G.spread*0.9,pS)*(1+0.04*(G.lb||0));
+    /* Build 221 · Karl: "Can they be seen to travel from the circle of Auras each in turn as opposed to just appear?
+       Then if someone wants to interrupt the sequence they can see it's more possible to do so as it's clearer what's
+       going on as it happens." Each sense now lifts out of its own place in the circle and travels, growing, to the
+       middle; when it has been seen, it travels back along the same way and settles. */
+    var ox=lp(G.px,sx,eR), oy=lp(symY,sy,eR), os=lp(sSmall,Sb,eR), oar=lp(G.spread*0.9,Rb,eR);
+    var bx=lp(ox,G.px,pS), by=lp(oy,symY,pS), ss=lp(os,sSmall,pS);
+    var ar=lp(oar,G.spread*0.9,pS)*(1+0.04*(G.lb||0));
+    var asy=0.6+0.4*eR;   /* the symbol is seen from the moment it leaves its place */
     var a=eR, fade=1-pS;
     /* Build 220 · Karl: "the individual aurasense and Alphasense symbols need greater opacity. What below can be
        seen too much to the point that it takes away." A clearing opens beneath the sense up close, so nothing behind
@@ -8065,12 +8084,12 @@ function macShowDraw(ts,geo,L,W,H,cx,cy){
     if(im){
       x.save();
       var bed=x.createRadialGradient(bx,by,0,bx,by,ss*0.72);
-      bed.addColorStop(0,'rgba(255,252,247,'+(0.62*a).toFixed(3)+')');bed.addColorStop(0.55,'rgba(255,252,247,'+(0.28*a).toFixed(3)+')');bed.addColorStop(1,'rgba(255,252,247,0)');
+      bed.addColorStop(0,'rgba(255,252,247,'+(0.62*asy).toFixed(3)+')');bed.addColorStop(0.55,'rgba(255,252,247,'+(0.28*asy).toFixed(3)+')');bed.addColorStop(1,'rgba(255,252,247,0)');
       x.fillStyle=bed;x.beginPath();x.arc(bx,by,ss*0.72,0,Math.PI*2);x.fill();
       var dc=(G.rgb||[200,170,220]).map(function(v){return Math.round(v*0.46);}).join(',');
-      x.globalAlpha=a*0.75;x.shadowColor='rgba('+c+',0.95)';x.shadowBlur=ss*0.3;x.drawImage(im,bx-ss/2,by-ss/2,ss,ss);
-      x.globalAlpha=a;x.shadowColor='rgba('+dc+',0.9)';x.shadowBlur=Math.max(1.5,ss*0.05);x.drawImage(im,bx-ss/2,by-ss/2,ss,ss);
-      x.globalAlpha=a*0.95;x.drawImage(im,bx-ss/2,by-ss/2,ss,ss);   /* Build 220 · fuller */
+      x.globalAlpha=asy*0.75;x.shadowColor='rgba('+c+',0.95)';x.shadowBlur=ss*0.3;x.drawImage(im,bx-ss/2,by-ss/2,ss,ss);
+      x.globalAlpha=asy;x.shadowColor='rgba('+dc+',0.9)';x.shadowBlur=Math.max(1.5,ss*0.05);x.drawImage(im,bx-ss/2,by-ss/2,ss,ss);
+      x.globalAlpha=asy*0.95;x.drawImage(im,bx-ss/2,by-ss/2,ss,ss);   /* Build 220 · fuller */
       x.restore();
     }
     /* its name arrives beneath, gathering out of fine points of light; then it settles with the rest */
@@ -14630,7 +14649,7 @@ try{
   font-size:11.5px;color:#8a80b4;background:transparent;border:none;cursor:pointer;padding:5px 0 3px}
 #as-pick .ap-x:hover{color:#c4b5fd}
 </style>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">30 Nov 2026 · </span>220<span class="bs-l"> · tap to refresh</span></div>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">1 Dec 2026 · </span>221<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no
