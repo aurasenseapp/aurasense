@@ -7458,13 +7458,20 @@ var MAC_NAME_WAIT=900, MAC_NAME_STEP=300, MAC_NAME_DUR=520;
    · Its symbol and light are seen alone for a breath (about two seconds). Then its name arrives beneath: fine points
      of light drift in from around it and gather, slowly enough to be watched, and the word appears out of them.
    · Then light, symbol and name settle together into the light's own place in the circle, and the next sense rises
-     as this one settles. Once every sense has come and settled, the veil lifts.
+     once this one has landed home (Build 222: one journey at a time, so each is seen landing in its own place).
+     Once every sense has come and settled, the veil lifts.
    · Any touch anywhere, or any key, ends the showing at once: every symbol and every name in its place. While the
      showing runs, a quiet line says so ("Touch anywhere to see them all").
    · Calm Mode and reduced motion skip the showing: the names and symbols come together after a short pause.     */
 var macShow={t0:0,done:{},end:false,prev:0};
-var MSH={rise:900,sym:1700,name:1600,hold:200,settle:1100};   /* Build 220: the linger half a second shorter (Karl). Build 221: a longer rise, so the journey out of the circle can be seen, with the same length overall */
-MSH.step=MSH.rise+MSH.sym+MSH.name+MSH.hold;   /* the next sense rises as this one settles */
+var MSH={rise:900,sym:1200,name:1600,hold:200,settle:1100,gap:1100};   /* Build 220: the linger half a second shorter (Karl). Build 221: a longer rise, so the journey out of the circle can be seen, with the same length overall */
+/* Build 222 · Karl: "Half a second less before the label appears. The switcheroo is too fast to see where they are
+   coming from and going. Half a second more to let it see land back down into place where it came from before seeing
+   the next up front." The name now arrives half a second sooner. The next sense now waits until this one has landed
+   in its own place before it leaves its own: tried with half a second, the next was already large and hid the
+   landing, so the wait is the whole journey home (about a second). One journey at a time, easy to follow. */
+MSH.stay=MSH.rise+MSH.sym+MSH.name+MSH.hold;   /* when this sense starts its journey home */
+MSH.step=MSH.stay+MSH.gap;                     /* when the next sense rises */
 function macShowOn(){return !!(macShow.t0&&!macShow.end);}
 function macShowEnd(){
   if(!macShowOn())return;
@@ -7991,7 +7998,7 @@ function macDrawAura(ts){
     macBlob(macAx,cx,cy,shR,ts*1.9,4.7,1); macAx.fill();
   }
   try{HEARTQ.forEach(function(f){try{f();}catch(e){}});}catch(e){}
-  try{ if(macShowOn())geo.forEach(function(G){if(ts-(macShow.t0+(macNameRank[G.li]||0)*MSH.step)>=MSH.step+MSH.settle)macShow.done[G.li]=true;}); }catch(e){}   /* Build 219 · a sense that has settled is in its place this very frame */
+  try{ if(macShowOn())geo.forEach(function(G){if(ts-(macShow.t0+(macNameRank[G.li]||0)*MSH.step)>=MSH.stay+MSH.settle)macShow.done[G.li]=true;}); }catch(e){}   /* Build 219 · a sense that has settled is in its place this very frame */
   try{ macSymbols(ts,still,geo,L,n); }catch(e){}   /* Build 217 · each light carries its own symbol */
   try{   /* Build 218 · the names arrive after the lights */
     macNameRank={};
@@ -8018,7 +8025,7 @@ function macShowDraw(ts,geo,L,W,H,cx,cy){
   function cl(v){return v<0?0:(v>1?1:v);}
   function ez(v){v=cl(v);return v*v*(3-2*v);}
   function lp(a,b,t){return a+(b-a)*t;}
-  var per=MSH.step, tot=per+MSH.settle, t0=macShow.t0, n=geo.length;
+  var per=MSH.step, home=MSH.stay, tot=home+MSH.settle, t0=macShow.t0, n=geo.length;   /* Build 222 · its own time home, and the next one's turn, are now apart */
   var m=Math.min(W,H), Sb=Math.min(250,m*0.40), Rb=Math.min(300,m*0.42);
   var sx=cx, sy=Math.max(Sb*0.62+70,cy);
   var last=t0+(n-1)*per+tot;
@@ -8031,7 +8038,7 @@ function macShowDraw(ts,geo,L,W,H,cx,cy){
   geo.forEach(function(G){
     var u=ts-(t0+(macNameRank[G.li]||0)*per);
     if(u<0||u>=tot)return;
-    var away=Math.min(ez(u/MSH.rise),1-ez((u-per)/MSH.settle));
+    var away=Math.min(ez(u/MSH.rise),1-ez((u-home)/MSH.settle));
     if(away<0.01)return;
     var r=G.spread*1.05, gq=x.createRadialGradient(G.px,G.py,0,G.px,G.py,r);
     gq.addColorStop(0,'rgba(251,245,239,'+(0.7*away).toFixed(3)+')');
@@ -8046,7 +8053,7 @@ function macShowDraw(ts,geo,L,W,H,cx,cy){
     allDone=false;
     if(u<0)return;
     var lay=L[li], c=(G.rgb||[200,170,220]).join(','), S=G.sig||macSigOf(lay), im=macSymFor(lay);
-    var eR=ez(u/MSH.rise), pS=ez((u-per)/MSH.settle), qN=cl((u-MSH.rise-MSH.sym)/MSH.name);
+    var eR=ez(u/MSH.rise), pS=ez((u-home)/MSH.settle), qN=cl((u-MSH.rise-MSH.sym)/MSH.name);
     /* where it will rest: the same places the circle's own symbol and name use */
     var sSmall=Math.max(22,Math.min(60,G.spread*0.62)), symY=G.py-13-sSmall/2, ny=G.py;
     for(var ni=0;ni<macNamed.length;ni++)if(macNamed[ni].i===li){ny=macNamed[ni].y;break;}
@@ -14649,7 +14656,7 @@ try{
   font-size:11.5px;color:#8a80b4;background:transparent;border:none;cursor:pointer;padding:5px 0 3px}
 #as-pick .ap-x:hover{color:#c4b5fd}
 </style>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">1 Dec 2026 · </span>221<span class="bs-l"> · tap to refresh</span></div>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">1 Dec 2026 · </span>222<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no
