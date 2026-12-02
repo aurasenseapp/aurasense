@@ -1335,6 +1335,17 @@ body.ma-incloud .as-rail{display:none!important}
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
   opacity:0;transition:opacity 2s ease 2s,background .25s,border-color .25s}
 #ma-cloud-through.on{opacity:1}
+/* Build 224 · "keep this aura", offered once, at the peak: where the opening words were, after they have withdrawn */
+#ma-keep{position:absolute;left:50%;transform:translateX(-50%);z-index:5;display:none;margin:0;
+  padding:9px 22px 10px;border-radius:999px;cursor:pointer;font-family:var(--serif,Georgia,serif);color:#4a2a1a;
+  border:1px solid rgba(214,150,70,.55);background:rgba(255,250,242,.9);box-shadow:0 0 26px rgba(233,181,106,.38);
+  text-align:center;max-width:calc(100vw - 32px);white-space:nowrap;opacity:0;transition:opacity 1.4s ease}
+#ma-keep.on{opacity:1}
+#ma-keep b{display:block;font-weight:400;font-size:16px;letter-spacing:.02em}
+#ma-keep span{display:block;font-size:12px;color:#7a5540;margin-top:2px}
+@media (min-aspect-ratio:1/1){#ma-keep b,#ma-keep span{display:inline}#ma-keep span{margin-left:8px}#ma-keep span::before{content:'\00b7  '}}
+#ma-keep:focus-visible{outline:2px solid #b8742a;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){#ma-keep{transition:none}}
 /* 3 Sep 2026 - when the doors are open the way through stands above them
    rather than in among them. */
 #ma-cloud-doors.on ~ #ma-cloud-through{bottom:calc(6% + 58px)}
@@ -7485,6 +7496,71 @@ try{
   document.addEventListener('pointerdown',function(){macShowEnd();},true);
   document.addEventListener('keydown',function(){macShowEnd();},true);
 }catch(e){}
+/* Build 224 · Karl, 2 Dec 2026, on asking for sign-up at the moment the showing ends: "under My Aura? Yes..."
+   The research he chose to follow ("I'll go by your research on the sign up timing"): ask when there is something to
+   keep, never before. So once every sense has come up close and settled home, and the opening words have withdrawn,
+   a quiet "Keep this aura" appears where those words were.
+   · Only for someone the Gate could keep and who is not kept yet; at most once a day; never in the way.
+   · It only appears where nothing is: between the top buttons and the highest symbol, or else between the lowest
+     name and "Let it close", or on a wide, short screen beside the circle. If none has room, it waits.
+   · A touch anywhere else lets it go. Touching it opens the keeping panel. */
+var macKeep={at:0,shown:false,done:false};
+function macKeepWanted(){
+  try{ if(typeof gate==='undefined'||!gate.on||gate.user)return false; }catch(e){return false;}
+  try{ if(localStorage.getItem('as_keep_asked')===new Date().toDateString())return false; }catch(e){}
+  return true;
+}
+function macKeepEl(){
+  var el=document.getElementById('ma-keep'); if(el)return el;
+  var host=document.getElementById('ma-cloud-view'); if(!host)return null;
+  el=document.createElement('button'); el.type='button'; el.id='ma-keep';
+  el.setAttribute('aria-label','Keep this aura, with your email, on any device');
+  el.innerHTML='<b>\u25c7 Keep this aura</b><span>with your email, on any device</span>';
+  el.addEventListener('click',function(){ macKeepHide(true); try{var g=document.getElementById('gp-open');if(g)g.click();}catch(e){} });
+  host.appendChild(el); return el;
+}
+function macKeepHide(done){
+  try{ var el=document.getElementById('ma-keep'); if(el){ el.classList.remove('on'); setTimeout(function(){ try{ if(!el.classList.contains('on'))el.style.display='none'; }catch(e){} },1500); } }catch(e){}
+  macKeep.shown=false; macKeep.at=0; if(done)macKeep.done=true;
+}
+function macKeepPlace(el,geo){
+  var host=el.parentNode.getBoundingClientRect(), h=el.offsetHeight||48, W=innerWidth;
+  function bot(id){ var e=document.getElementById(id); if(!e||e.hidden||!e.offsetParent)return 0; var r=e.getBoundingClientRect(); return r.width?r.bottom:0; }
+  var top=Math.max(bot('ma-back'),bot('as-to-map'))+10;
+  var hi=1e9, lo=0;
+  geo.forEach(function(G){ var sz=Math.max(22,Math.min(60,G.spread*0.62)); hi=Math.min(hi,G.py-13-sz-6); lo=Math.max(lo,G.py+16); });
+  for(var i=0;i<macNamed.length;i++){ hi=Math.min(hi,macNamed[i].y-16); lo=Math.max(lo,macNamed[i].y+16); }
+  var y=-1;
+  if(hi-top>=h)y=(top+hi)/2;
+  else{ var b=window._macBtn; var btop=b?(host.top+b.y-10):0; if(b&&btop-(lo+10)>=h)y=(lo+10+btop)/2; }
+  var x=W/2;
+  if(y<0&&W>innerHeight*1.15){   /* a wide, short screen: beside the circle, level with its middle */
+    var right=0,sy=0; geo.forEach(function(G){ right=Math.max(right,G.px+G.spread*0.6); sy+=G.py; });
+    for(var j=0;j<macNamed.length;j++)right=Math.max(right,macNamed[j].x+macNamed[j].w/2+16);
+    var wd=el.offsetWidth||300, xs=(right+W)/2;
+    if(geo.length&&xs-wd/2>=right+16&&xs+wd/2<=W-16){ x=xs; y=sy/geo.length; }
+  }
+  if(y<0)return false;
+  el.style.top=Math.round(y-h/2-host.top)+'px'; el.style.left=Math.round(x-host.left)+'px';
+  return true;
+}
+function macKeepTick(ts,geo){
+  if(macKeep.done)return;
+  if(macKeep.shown){ if(macSpread<0.5||(typeof gate!=='undefined'&&gate.user))macKeepHide(true); return; }
+  var w=document.getElementById('ma-cloud-words');
+  var ok=macSpread>=0.85&&!macShowOn()&&!!macNameT0&&!window._macListOpen&&!window._macCardOpen&&!(typeof macHover==='number'&&macHover>=0)
+         &&!document.getElementById('gp-modal')&&!!w&&w.classList.contains('hushed')&&macKeepWanted();
+  if(!ok){ macKeep.at=0; return; }
+  if(!macKeep.at){ macKeep.at=ts+900; return; }
+  if(ts<macKeep.at)return;
+  var el=macKeepEl(); if(!el)return;
+  el.style.display='block';
+  if(!macKeepPlace(el,geo)){ el.style.display='none'; macKeep.at=ts+2000; return; }   /* no room just now: look again soon */
+  macKeep.shown=true;
+  try{ localStorage.setItem('as_keep_asked',new Date().toDateString()); }catch(e){}
+  requestAnimationFrame(function(){ try{ el.classList.add('on'); }catch(e){} });
+}
+try{ document.addEventListener('pointerdown',function(e){ try{ if(macKeep.shown&&!(e.target&&e.target.closest&&e.target.closest('#ma-keep')))macKeepHide(true); }catch(_){} },true); }catch(e){}
 function macNameReveal(li,ts,still){
   if(!macNameT0)return 0;
   if(macShowOn())return macShow.done[li]?1:0;   /* Build 219 · a name settles with its own sense */
@@ -8020,6 +8096,7 @@ function macDrawAura(ts){
   }catch(e){}
   try{NAMEQ.forEach(function(f){try{f();}catch(e){}});}catch(e){}
   try{ macShowDraw(ts,geo,L,W,H,cx,cy); }catch(e){}   /* Build 219 · each sense, up close */
+  try{ macKeepTick(ts,geo); }catch(e){}   /* Build 224 · keep this aura, at the peak */
 }
 function macShowDraw(ts,geo,L,W,H,cx,cy){
   if(!macShowOn()||!macAx)return;
@@ -8232,6 +8309,7 @@ function macEnter(){
   },90);
 }
 function macLeave(keepPage){
+  try{ if(macKeep.shown)macKeepHide(true); }catch(e){}   /* Build 224 */
   var page=document.getElementById('myaura-page');
   if(page)page.classList.remove('cloudfirst','faceon');
   try{var _w193=document.getElementById('ma-selfie-wrap');if(_w193)_w193.style.top='';}catch(e){}   /* Build 193 */
@@ -14666,7 +14744,7 @@ try{
   font-size:11.5px;color:#8a80b4;background:transparent;border:none;cursor:pointer;padding:5px 0 3px}
 #as-pick .ap-x:hover{color:#c4b5fd}
 </style>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">1 Dec 2026 · </span>223<span class="bs-l"> · tap to refresh</span></div>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">1 Dec 2026 · </span>224<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no
