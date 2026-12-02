@@ -2275,7 +2275,9 @@ html.as-arriving,html.as-arriving body{touch-action:none!important;
 </style>
 <script src="gate-config.js"></script>
 <script src="/as-bloom.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Build 225 · the sign-in library pinned to one checked version, so a change elsewhere cannot alter Aurasense overnight.
+     If that copy ever fails to arrive, the newest version of the same family is fetched instead, so sign-in keeps working. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.appendChild(s);})()"></script>
 <script>
 /* ═══ THE HEIGHT A PHONE CAN ACTUALLY SEE ═══ 29 Aug 2026 ═══
    Four attempts at this failed because I kept asking CSS for the height, and
@@ -10875,20 +10877,21 @@ function lsPrev(){lsSaveCurrent();if(lsState.idx>0){lsState.idx--;lsShowQuestion
 // ---- World Auras: real events as living glows on the living map itself ----
 // Data honesty, standing guiding principle: illustrative kinds only until the Gate's live source is wired.
 // Never simulated specifics, never invented tragedies. Every constriction paired with a doorway.
+/* Build 225 · 2 Dec 2026: July's World Cup, Wimbledon and Tour de France entries removed (they read as happening now).
+   Four current, sourced events added, each with its source and the day it was gathered (shown in its panel).
+   Each seed keeps a steady name (sid), so an Accord's lights stay with their event when the list changes. */
 const WORLD_EVENTS=[
-  {lat:34.5,lng:69.2,type:'need',fam:'conflict',title:'Communities facing hunger',note:'Families in this region need food and clean water. Held in thought \u2014 and awareness is a beginning.',doorway:'Aid reaches further when the world keeps looking \u2014 steady attention keeps hands, food and water moving here.',compassion:0},
-  {lat:31.5,lng:34.47,type:'suffering',fam:'conflict',title:'People living through conflict',note:'Civilians here are enduring loss and fear. They are being thought of, with compassion.',doorway:'Peace has begun in smaller rooms than this. Every mind that refuses hatred \u2014 including toward those making the decisions \u2014 widens the door.',compassion:0},
-  {lat:37.0,lng:37.4,type:'disaster',fam:'env',title:'Recovering from an earthquake',note:'Towns rebuilding after the ground shook. Awareness and aid still matter here.',doorway:'Rebuilding is already underway \u2014 steady attention after the news moves on is what finishes homes.',compassion:0},
-  {lat:-1.95,lng:30.06,type:'need',fam:'env',title:'A region facing drought',note:'A long dry season is straining whole communities. They are not forgotten.',doorway:'Water projects and patient farming are answering \u2014 care that arrives early softens the hardest months.',compassion:0},
-  {lat:40.81,lng:-74.07,type:'sport',fam:'events',title:'FIFA World Cup 2026 \u2014 New York / New Jersey',note:'The world\u2019s game, gathering millions of hearts. The final comes here on July 19.',doorway:'Millions of strangers, one game in common \u2014 proof the field can meet in joy at planetary scale.',compassion:0},
-  {lat:19.30,lng:-99.15,type:'sport',fam:'events',title:'World Cup 2026 \u2014 Mexico City',note:'Estadio Azteca opened this World Cup \u2014 a city alive with song.',doorway:'Millions of strangers, one game in common \u2014 proof the field can meet in joy at planetary scale.',compassion:0},
-  {lat:49.28,lng:-123.12,type:'sport',fam:'events',title:'World Cup 2026 \u2014 Vancouver',note:'A coastal city buzzing with matches and shared joy.',doorway:'Millions of strangers, one game in common \u2014 proof the field can meet in joy at planetary scale.',compassion:0},
-  {lat:32.75,lng:-97.08,type:'sport',fam:'events',title:'World Cup 2026 \u2014 Dallas',note:'Crowds from every nation, one game in common.',doorway:'Millions of strangers, one game in common \u2014 proof the field can meet in joy at planetary scale.',compassion:0},
-  {lat:51.43,lng:-0.21,type:'sport',fam:'events',title:'Wimbledon, London',note:'The championships in full flow \u2014 quiet courts, held breath, sudden joy.',doorway:'Quiet courts and held breath \u2014 joy shared in stillness travels too.',compassion:0},
-  {lat:41.39,lng:2.17,type:'sport',fam:'events',title:'Tour de France \u2014 Grand D\u00e9part, Barcelona',note:'The great race rolls out from Barcelona this July.',doorway:'A moving celebration \u2014 joy that travels roads gathers everyone it passes.',compassion:0},
-  {lat:14.6,lng:121.0,type:'disaster',fam:'env',title:'After the storm',note:'Coastal communities recovering from a powerful storm.',doorway:'Coastal communities know how to rebuild \u2014 what they need is the world\u2019s memory to outlast the weather.',compassion:0},
-  {lat:-23.55,lng:-46.63,type:'joy',fam:'events',title:'A festival of life',note:'Streets full of music, colour and gladness.',doorway:'Let some of this travel \u2014 light is contagious too.',compassion:0},
-  {lat:48.85,lng:2.35,type:'joy',fam:'events',title:'A city in celebration',note:'A day of collective joy and togetherness.',doorway:'Let some of this travel \u2014 light is contagious too.',compassion:0}
+  {sid:'0',lat:34.5,lng:69.2,type:'need',fam:'conflict',title:'Communities facing hunger',note:'Families in this region need food and clean water. Held in thought \u2014 and awareness is a beginning.',doorway:'Aid reaches further when the world keeps looking \u2014 steady attention keeps hands, food and water moving here.',compassion:0},
+  {sid:'1',lat:31.5,lng:34.47,type:'suffering',fam:'conflict',title:'People living through conflict',note:'Civilians here are enduring loss and fear. They are being thought of, with compassion.',doorway:'Peace has begun in smaller rooms than this. Every mind that refuses hatred \u2014 including toward those making the decisions \u2014 widens the door.',compassion:0},
+  {sid:'2',lat:37.0,lng:37.4,type:'disaster',fam:'env',title:'Recovering from an earthquake',note:'Towns rebuilding after the ground shook. Awareness and aid still matter here.',doorway:'Rebuilding is already underway \u2014 steady attention after the news moves on is what finishes homes.',compassion:0},
+  {sid:'3',lat:-1.95,lng:30.06,type:'need',fam:'env',title:'A region facing drought',note:'A long dry season is straining whole communities. They are not forgotten.',doorway:'Water projects and patient farming are answering \u2014 care that arrives early softens the hardest months.',compassion:0},
+  {sid:'10',lat:14.6,lng:121.0,type:'disaster',fam:'env',title:'After the storm',note:'Coastal communities recovering from a powerful storm.',doorway:'Coastal communities know how to rebuild \u2014 what they need is the world\u2019s memory to outlast the weather.',compassion:0},
+  {sid:'11',lat:-23.55,lng:-46.63,type:'joy',fam:'events',title:'A festival of life',note:'Streets full of music, colour and gladness.',doorway:'Let some of this travel \u2014 light is contagious too.',compassion:0},
+  {sid:'12',lat:48.85,lng:2.35,type:'joy',fam:'events',title:'A city in celebration',note:'A day of collective joy and togetherness.',doorway:'Let some of this travel \u2014 light is contagious too.',compassion:0},
+  {sid:'2612-sudan',lat:15.6,lng:32.53,type:'need',fam:'conflict',title:'Sudan \u2014 the largest humanitarian crisis on record',note:'War has more than doubled the need for help since 2022. Around 33.7 million people are expected to need assistance this year.',doorway:'Aid reaches people where the world keeps paying attention \u2014 steady, shared awareness is part of how help gets funded and gets through.',src:'International Rescue Committee, Emergency Watchlist 2026; Concern Worldwide (UN OCHA figures)',gathered:'2026-12-02',compassion:0},
+  {sid:'2612-drc',lat:-2.5,lng:28.86,type:'need',fam:'conflict',title:'Eastern DR Congo \u2014 families forced to flee',note:'About 5.7 million people have been forced from their homes, in one of the world\u2019s largest and least-watched crises.',doorway:'Being seen is where help begins. Attention that does not look away is itself a kind of aid.',src:'Norwegian Refugee Council, \u201c5 crises to watch out for in 2026\u201d',gathered:'2026-12-02',compassion:0},
+  {sid:'2612-panama',lat:7.7,lng:-80.4,type:'disaster',fam:'env',title:'Panama \u2014 rebuilding after the October earthquake',note:'A magnitude 7.5 earthquake struck the Azuero Peninsula and nearby provinces on 9 October. Communities are still rebuilding.',doorway:'Rebuilding goes on long after the news moves on \u2014 steady care in these months is what finishes homes.',src:'Pan American Health Organization, Natural Hazards Monitoring, 30 October 2026',gathered:'2026-12-02',compassion:0},
+  {sid:'2612-somalia',lat:2.05,lng:45.32,type:'need',fam:'env',title:'Somalia \u2014 drought, displacement and too little help',note:'Drought, conflict and displacement have deepened needs through 2026, while international support has fallen sharply.',doorway:'Help that arrives early softens the hardest months \u2014 water, and patient farming, are already part of the answer.',src:'Center for Disaster Philanthropy, weekly disaster update, 31 August 2026',gathered:'2026-12-02',compassion:0}
 ];
 const WA_RGB={suffering:'229,90,90',need:'108,158,235',disaster:'240,150,70',joy:'247,206,107',sport:'134,224,192'};
 const WA_HEX={suffering:'#e55a5a',need:'#6c9eeb',disaster:'#f0964a',joy:'#f7ce6b',sport:'#86e0c0'};
@@ -10979,6 +10982,11 @@ function wevOpenPanel(i){
   const t=document.getElementById('wev-t');if(t)t.textContent=ev.title;
   const k=document.getElementById('wev-k');if(k){const _aw=ALPHA_WORDS.find(x=>x.w===({suffering:'Compassion',need:'Hope',disaster:'Renewal',joy:'Joy',sport:'Together'}[ev.type]||'Presence'));k.innerHTML=(_aw?alphaGlyph(_aw,18)+' ':'')+escT((WEV_FAMS[ev.fam]||'')+' \u00b7 '+(WA_LABEL[ev.type]||ev.type));k.style.color=WA_HEX[ev.type]||'#c4b5fd';k.style.display='inline-flex';k.style.alignItems='center';k.style.gap='6px';}
   const n=document.getElementById('wev-n');if(n)n.textContent=ev.note;
+  try{   /* Build 225 · every gathered event says where it came from, and when */
+    let sr=document.getElementById('wev-src');
+    if(!sr&&n&&n.parentNode){sr=document.createElement('div');sr.id='wev-src';sr.style.cssText='font-size:11.5px;opacity:.72;margin:4px 0 2px;line-height:1.45';n.parentNode.insertBefore(sr,n.nextSibling);}
+    if(sr){if(ev.src){sr.textContent='Source: '+ev.src+(ev.gathered?' \u00b7 gathered '+new Date(ev.gathered+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}):'');sr.style.display='block';}else sr.style.display='none';}
+  }catch(e){}
   try{accRender(ev);}catch(e){}
   const d=document.getElementById('wev-d');if(d)d.textContent=(ev._db&&ev._status==='unverified'?'\u2691 Raised by a senser \u2014 unverified. It stands here fully once three sensers witness it is real.\n':'')
     +(ev.doorway||'The way through this is not yet known. That is said plainly rather than answered falsely \u2014 an Aura Accord stands open on it below, where what people know can be brought as empathy toward one. A Conscious Trajectory is offered alongside.');
@@ -11766,7 +11774,7 @@ try{map.on('moveend',function(){clearTimeout(window._asEmptyT);
 // LIVE WORLD EVENTS \u2014 raised by sensers, standing in the Gate, carried into the same living
 // machinery as the seeds. True counts only; unverified glows dim until three witnesses stand.
 // AURA ACCORDS \u2014 the Gathering (v1): every answered circumstance can hold many lights, truly, through the Gate.
-function accEvId(ev){return ev._db||('seed-'+WORLD_EVENTS.indexOf(ev));}
+function accEvId(ev){return ev._db||('seed-'+(ev.sid!=null?ev.sid:WORLD_EVENTS.indexOf(ev)));}   /* Build 225 · a steady name, so lights stay with their event */
 const ACC_WORDS=['Compassion','Hope','Courage','Together','Peace','Renewal'];
 function accStaticLine(){return 'Where many answer one circumstance, an Aura Accord will gather the reachings into one shared light \u2014 arriving with Gate profiles \u2727';}
 async function accLoad(ev){
@@ -14744,7 +14752,7 @@ try{
   font-size:11.5px;color:#8a80b4;background:transparent;border:none;cursor:pointer;padding:5px 0 3px}
 #as-pick .ap-x:hover{color:#c4b5fd}
 </style>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">1 Dec 2026 · </span>224<span class="bs-l"> · tap to refresh</span></div>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">2 Dec 2026 · </span>225<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no
