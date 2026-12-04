@@ -10899,11 +10899,11 @@ const WORLD_EVENTS=[
   {sid:'2612-eu-cyber',lat:50.84,lng:4.38,type:'ai',fam:'news',title:'European Commission \u2014 an AI tool turned against staff systems',note:'Attackers using ARTEX, a publicly available AI tool built to test defences, kept payslip, leave and medical-claims systems offline for more than ten days. Salaries were still paid. Officials have not said who did it. This is the official account so far.',doorway:'A tool made to protect, turned to harm \u2014 one tool, pointed two ways. Consense asks every hand on it, human or AI, to feel who is on the other end.',src:'The Register, 19 November 2026 (citing Politico)',gathered:'2026-12-02',compassion:0},
   {sid:'2612-uk-warning',lat:51.5,lng:-0.13,type:'ai',fam:'news',title:'United Kingdom \u2014 a warning for essential services',note:'Britain\u2019s National Cyber Security Centre says AI-powered malicious software is \u201chighly likely\u201d to be used to hold a UK essential service to ransom by 2028. Its advice: invest properly, and don\u2019t connect what doesn\u2019t need to be online.',doorway:'This is a trajectory seen early \u2014 the kind Aurasense exists to show. Choices made now decide whether it arrives. Unplugging what needn\u2019t be connected costs nothing, and anyone can begin today.',src:'National Cyber Security Centre, State of the Cyber Nation, 3 November 2026',gathered:'2026-12-02',compassion:0}
 ];
-const WA_RGB={suffering:'229,90,90',need:'108,158,235',disaster:'240,150,70',joy:'247,206,107',sport:'134,224,192',ai:'77,214,242'};
-const WA_HEX={suffering:'#e55a5a',need:'#6c9eeb',disaster:'#f0964a',joy:'#f7ce6b',sport:'#86e0c0',ai:'#4dd6f2'};
-const WA_LABEL={suffering:'People in suffering',need:'People in need',disaster:'A natural disaster',joy:'Collective joy',sport:'A gathering of many',ai:'AI and our shared systems'};
-const WA_WEIGHT={suffering:3,need:2,disaster:2,joy:0,sport:0,ai:2};
-const WA_LIGHTBASE={suffering:0,need:0,disaster:0,joy:1.5,sport:1,ai:0};
+const WA_RGB={suffering:'229,90,90',need:'108,158,235',disaster:'240,150,70',joy:'247,206,107',sport:'134,224,192',ai:'77,214,242',tension:'227,120,154',meeting:'167,215,124'};
+const WA_HEX={suffering:'#e55a5a',need:'#6c9eeb',disaster:'#f0964a',joy:'#f7ce6b',sport:'#86e0c0',ai:'#4dd6f2',tension:'#e3789a',meeting:'#a7d77c'};
+const WA_LABEL={suffering:'People in suffering',need:'People in need',disaster:'A natural disaster',joy:'Collective joy',sport:'A gathering of many',ai:'AI and our shared systems',tension:'Tension and conflict, as reported',meeting:'Meeting and cooperation, as reported'};
+const WA_WEIGHT={suffering:3,need:2,disaster:2,joy:0,sport:0,ai:2,tension:1,meeting:0};
+const WA_LIGHTBASE={suffering:0,need:0,disaster:0,joy:1.5,sport:1,ai:0,tension:0,meeting:0.5};
 const WEV_FAMS={conflict:'Conflicts & Peace',env:'Environment \u2014 harm and repair',news:'World events',events:'Sport & festivals',decisions:'Decisions & Trajectories'};
 // Per-type response \u2014 compassion for the heavy, joining for the joyful. Never one verb forced on every human moment.
 const WEV_ACT={
@@ -10912,7 +10912,9 @@ const WEV_ACT={
   disaster:{btn:'\u2726 Answer with an aura of compassion',msg:'An aura of compassion reaches: '},
   joy:{btn:'\u2726 Join with an aura of celebration',msg:'Your light joins the celebration: '},
   sport:{btn:'\u2726 Send an aura of good spirit',msg:'Your good spirit reaches: '},
-  ai:{btn:'\u2726 Answer with an aura of shared care',msg:'An aura of shared care reaches: '}
+  ai:{btn:'\u2726 Answer with an aura of shared care',msg:'An aura of shared care reaches: '},
+  tension:{btn:'\u2726 Answer with an aura of peace',msg:'An aura of peace reaches: '},
+  meeting:{btn:'\u2726 Send an aura of good will',msg:'Your good will reaches: '}
 };
 let wevOn={conflict:false,env:false,news:true,events:false,decisions:false,weave:false};   /* 29 Sep: begin with one topic lit, so choosing is visible */
 let wevReady=false,wevWorldTipShown=false,wevOpenId=-1,wevDecNoted=false,wevNewsNoted=false,wevRaf=null,wevLastT=0;
@@ -10953,6 +10955,7 @@ function wevAddLayers(){
   wevReady=true;
   wevFilter();
   wevBreath();
+  try{wevLiveStart();}catch(e){}
 }
 // The resting breath \u2014 the ~6s resonant swell, brightness-on-swell, no rotation. Plain numbers only: unbreakable.
 function wevBreath(){
@@ -10984,17 +10987,81 @@ function wevFlyWorld(P){
     setTimeout(()=>{if(typeof showMsg==='function')showMsg('The living aura of humanity. \u2727 Every light below is something truly felt by someone, somewhere \u2014 grief, wonder, belonging, alarm. Nothing here is invented. Tap a light to feel what it holds, and answer it in kind.',12500,'witness','#c4b5fd');},reduce?500:5200);
   }
 }
+/* ═══ Build 228 · The Live World · 4 Dec 2026 ═══
+   Karl, 3 Dec: "Not weekly. Up to the minute. World level." Karl, 4 Dec: "it would be nice to wake to the Live World."
+   Every fifteen minutes, while the page is in view, the map asks Aurasense's own helper (/api/world: no AI, no key) for the
+   world's lights: news reports worldwide (GDELT), earthquakes (USGS), events under way (NASA), and disaster alerts (GDACS).
+   Each live light says who reported it, when, and opens the original. It is held as text only: nothing from a feed can run here.
+   If the helper is quiet, the map simply keeps what it has, and tries again a few minutes later. */
+var wevLiveT=null,wevLiveAt=0;   /* var, so an early call can never meet them unready */
+var WEV_LIVE_MAX=90;
+function wevLiveAgo(t){const m=Math.max(0,Math.round((Date.now()-(+t||Date.now()))/60000));if(m<2)return 'just now';if(m<60)return m+' minutes ago';const h=Math.round(m/60);if(h<48)return h+' hour'+(h===1?'':'s')+' ago';return Math.round(h/24)+' days ago';}
+function wevLiveTake(items){
+  if(!Array.isArray(items))return 0;
+  const openEv=wevOpenId>=0?WORLD_EVENTS[wevOpenId]:null;
+  for(let i=WORLD_EVENTS.length-1;i>=0;i--){const ev=WORLD_EVENTS[i];if(ev&&ev._live&&ev!==openEv)WORLD_EVENTS.splice(i,1);}
+  let n=0;
+  items.slice(0,WEV_LIVE_MAX).forEach(x=>{
+    if(!x||typeof x!=='object')return;
+    const lat=+x.lat,lng=+x.lng;
+    if(!isFinite(lat)||!isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)return;
+    const sid='live-'+String(x.id||'').replace(/[^a-z0-9_]/gi,'').slice(0,40);
+    if(sid==='live-'||WORLD_EVENTS.some(ev=>ev.sid===sid))return;
+    const type=({tension:'tension',meeting:'meeting',disaster:'disaster'})[x.kind]||'meeting';
+    const fam=({conflict:'conflict',env:'env',news:'news'})[x.fam]||'news';
+    const outlet=String(x.outlet||x.src||'').slice(0,80);
+    let url='';try{const u=new URL(String(x.url||''));if(u.protocol==='https:'||u.protocol==='http:')url=u.href;}catch(e){}
+    const machine=x.machine===true,who=String(x.who||'').slice(0,90),rep=Math.max(1,Math.min(9999,x.reports|0));
+    WORLD_EVENTS.push({sid,lat,lng,type,fam,title:String(x.title||'A live event').slice(0,90),
+      note:machine?('Read by a machine from a report by '+(outlet||'a news outlet')+'.'+(who?' Who, as the machine read it: '+who+'.':'')+(rep>1?' '+rep+' articles mention it so far.':''))
+                  :('A live alert from '+(outlet||'a public watcher')+', still under way.'),
+      doorway:machine?'Machines misread who, where and what. Open the original, and bring what you know to the Aura Accord below: what officials say, what independent sources say, and what is still open. A Conscious Trajectory is offered alongside.'
+                     :'Care sent early travels furthest. The Aura Accord below is open for anything you know from near there, and for care toward the people living through it.',
+      compassion:0,src:outlet,_live:true,_url:url,_time:+x.time||Date.now(),_machine:machine});
+    n++;
+  });
+  if(openEv)wevOpenId=WORLD_EVENTS.indexOf(openEv);
+  try{const s=map.getSource('wevents');if(s)s.setData(wevGeo());}catch(e){}
+  return n;
+}
+async function wevLiveLoad(){
+  if(document.hidden||Date.now()-wevLiveAt<14*60*1000)return;
+  wevLiveAt=Date.now();
+  let tm=null;
+  try{
+    const ac=(typeof AbortController!=='undefined')?new AbortController():null;
+    tm=setTimeout(()=>{try{if(ac)ac.abort();}catch(e){}},20000);
+    const r=await fetch('/api/world',{credentials:'omit',cache:'no-store',signal:ac?ac.signal:undefined});
+    if(!r.ok)throw new Error('status '+r.status);
+    const j=await r.json();
+    const n=wevLiveTake(j&&j.items);
+    console.log('[live] world lights: '+n+(j&&Array.isArray(j.missing)&&j.missing.length?' · not reached this time: '+j.missing.join(', '):''));
+  }catch(e){wevLiveAt=Date.now()-10*60*1000;console.warn('[live] quiet for now:',(e&&e.message)||e);}   /* tries again in about four minutes */
+  finally{if(tm)clearTimeout(tm);}
+}
+function wevLiveStart(){
+  if(wevLiveT)return;
+  wevLiveLoad();
+  wevLiveT=setInterval(wevLiveLoad,60*1000);   /* looks each minute; asks only once fifteen minutes have passed, and only while the page is seen */
+  try{document.addEventListener('visibilitychange',()=>{if(!document.hidden)wevLiveLoad();});}catch(e){}
+}
 function wevOpenPanel(i){
   const ev=WORLD_EVENTS[i];if(!ev)return;
   wevOpenId=i;
   const p=document.getElementById('wev-panel');if(!p)return;
   const t=document.getElementById('wev-t');if(t)t.textContent=ev.title;
-  const k=document.getElementById('wev-k');if(k){const _aw=ALPHA_WORDS.find(x=>x.w===({suffering:'Compassion',need:'Hope',disaster:'Renewal',joy:'Joy',sport:'Together',ai:'Connect'}[ev.type]||'Presence'));k.innerHTML=(_aw?alphaGlyph(_aw,18)+' ':'')+escT((WEV_FAMS[ev.fam]||'')+' \u00b7 '+(WA_LABEL[ev.type]||ev.type));k.style.color=WA_HEX[ev.type]||'#c4b5fd';k.style.display='inline-flex';k.style.alignItems='center';k.style.gap='6px';}
+  const k=document.getElementById('wev-k');if(k){const _aw=ALPHA_WORDS.find(x=>x.w===({suffering:'Compassion',need:'Hope',disaster:'Renewal',joy:'Joy',sport:'Together',ai:'Connect',tension:'Peace',meeting:'Together'}[ev.type]||'Presence'));k.innerHTML=(_aw?alphaGlyph(_aw,18)+' ':'')+escT((WEV_FAMS[ev.fam]||'')+' \u00b7 '+(WA_LABEL[ev.type]||ev.type)+(ev._live?' \u00b7 live':''));k.style.color=WA_HEX[ev.type]||'#c4b5fd';k.style.display='inline-flex';k.style.alignItems='center';k.style.gap='6px';}
   const n=document.getElementById('wev-n');if(n)n.textContent=ev.note;
   try{   /* Build 225 · every gathered event says where it came from, and when */
     let sr=document.getElementById('wev-src');
     if(!sr&&n&&n.parentNode){sr=document.createElement('div');sr.id='wev-src';sr.style.cssText='font-size:11.5px;opacity:.72;margin:4px 0 2px;line-height:1.45';n.parentNode.insertBefore(sr,n.nextSibling);}
-    if(sr){if(ev.src){sr.textContent='Source: '+ev.src+(ev.gathered?' \u00b7 gathered '+new Date(ev.gathered+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}):'');sr.style.display='block';}else sr.style.display='none';}
+    if(sr&&ev._live){   /* Build 228 · a live light: who reported it, when, and the original, built as text only */
+      sr.textContent='';
+      sr.appendChild(document.createTextNode('Reported by '+(ev.src||'a public source')+' \u00b7 '+wevLiveAgo(ev._time)+(ev._machine?' \u00b7 machine-read by GDELT':'')+(ev._url?' \u00b7 ':'')));
+      if(ev._url){const a=document.createElement('a');a.href=ev._url;a.target='_blank';a.rel='noopener noreferrer nofollow';a.textContent='Open the original \u2197';a.style.cssText='color:inherit;text-decoration:underline';sr.appendChild(a);}
+      sr.style.display='block';
+    }
+    else if(sr){if(ev.src){sr.textContent='Source: '+ev.src+(ev.gathered?' \u00b7 gathered '+new Date(ev.gathered+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}):'');sr.style.display='block';}else sr.style.display='none';}
   }catch(e){}
   try{accRender(ev);}catch(e){}
   const d=document.getElementById('wev-d');if(d)d.textContent=(ev._db&&ev._status==='unverified'?'\u2691 Raised by a senser \u2014 unverified. It stands here fully once three sensers witness it is real.\n':'')
@@ -11027,7 +11094,8 @@ function wevSend(){
 }
 function wevBalance(){
   let heavy=0,light=0,sentN=0;
-  WORLD_EVENTS.forEach(ev=>{heavy+=WA_WEIGHT[ev.type]||0;light+=(WA_LIGHTBASE[ev.type]||0)+ev.compassion;sentN+=ev.compassion;});
+  WORLD_EVENTS.forEach(ev=>{if(ev._live)return;   /* Build 228 · the live stream informs; the balance stays with what people hold and answer */
+    heavy+=WA_WEIGHT[ev.type]||0;light+=(WA_LIGHTBASE[ev.type]||0)+ev.compassion;sentN+=ev.compassion;});
   light+=(typeof myOfferings!=='undefined'&&myOfferings?myOfferings.length*0.3:0);
   const ratio=light/((light+heavy)||1),pct=(ratio*100).toFixed(1)+'%';
   ['wbal-fill','wbal-fill2'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.width=pct;});
@@ -11090,7 +11158,7 @@ function wevZoomUI(){
       wevFilter();
       if(k==='news'&&wevOn.news&&!wevNewsNoted){
         wevNewsNoted=true;
-        if(typeof showMsg==='function')showMsg('World Events \u2014 gathered by hand from named sources. Each shows where it came from, and the day it was gathered. Nothing here is ever simulated. \u2727');
+        if(typeof showMsg==='function')showMsg('World Events \u2014 the live world, read every fifteen minutes from news reports worldwide and from the earthquake, fire and storm watchers, beside events gathered by hand. Each light says who reported it and when. Nothing here is ever simulated. \u2727',7000);
       }
       if(k==='decisions'&&wevOn.decisions&&!wevDecNoted){
         wevDecNoted=true;
@@ -14761,7 +14829,7 @@ try{
   font-size:11.5px;color:#8a80b4;background:transparent;border:none;cursor:pointer;padding:5px 0 3px}
 #as-pick .ap-x:hover{color:#c4b5fd}
 </style>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">3 Dec 2026 · </span>227<span class="bs-l"> · tap to refresh</span></div>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">4 Dec 2026 · </span>228<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no
