@@ -15,6 +15,10 @@
      · GDELT is read by machines, and machines misread: each such light says so, plainly;
      · nothing is invented, rewritten or summarised by AI here: the words are built only from what the sources say.
 
+   Build 229 · Karl, 4 Dec: "We just need the event and link… get right to the headline and short summary."
+   Each news light now carries the report's own headline and its own short summary, exactly as the publisher offers
+   them for link previews (the same two lines any shared link shows). A report whose headline cannot be read is left out.
+
    Safety, by design:
      · the full list is given only to Aurasense's own pages; anyone may ask "?peek=1" for the counts alone;
      · every source has its own short time limit, so one slow source can never stall the rest;
@@ -26,7 +30,8 @@ const OWN = /^https:\/\/(?:www\.)?aurasense\.app$|^https:\/\/(?:[a-z0-9-]+\.)?au
 const SLOT_MS = 15 * 60 * 1000;      /* GDELT's own rhythm */
 const WAIT_MS = 7000;                /* the longest any one source is waited for */
 const MAX_ZIP = 4 * 1024 * 1024;     /* a fifteen-minute GDELT file is far smaller than this */
-const MAX_GDELT = 48, PER_COUNTRY = 3, MAX_QUAKES = 14, MAX_EONET = 14, MAX_GDACS = 12;
+/* 34 report pages + 6 feeds stays under Cloudflare's 50 outside calls per visit, with room for redirects */
+const MAX_CAND = 34, MAX_GDELT = 30, PER_COUNTRY = 3, MAX_QUAKES = 14, MAX_EONET = 14, MAX_GDACS = 12;
 
 const GDELT_LAST = 'http://data.gdeltproject.org/gdeltv2/lastupdate.txt';
 const USGS = 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson';
@@ -132,7 +137,7 @@ function fromGdelt(csv, fileTime) {
   }
   rows.sort((a, b) => (b.srcs - a.srcs) || (b.arts - a.arts));
   for (const r of rows) {
-    if (out.length >= MAX_GDELT) break;
+    if (out.length >= MAX_CAND) break;
     const c = r.c, cc = c[53] || '??';
     r.url = webLink(String(r.raw).trim());            /* checked only for those that may be shown */
     if (!r.url || seenUrl.has(r.url)) continue;
@@ -155,6 +160,57 @@ function fromGdelt(csv, fileTime) {
   }
   return out;
 }
+
+/* ── a report's own headline and short summary, from the top of its page only (as any link preview reads it) ── */
+const HEAD_BYTES = 64 * 1024, HEAD_WAIT = 4500;
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: '\u2019', lsquo: '\u2018', ldquo: '\u201c', rdquo: '\u201d', mdash: '\u2014', ndash: '\u2013', hellip: '\u2026' };
+function unent(t) {
+  return String(t || '').replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
+    if (e[0] === '#') { const n = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10); return n > 31 && n < 0x110000 && !(n >= 0xd800 && n < 0xe000) ? String.fromCodePoint(n) : ' '; }
+    return ENT[e.toLowerCase()] != null ? ENT[e.toLowerCase()] : m;
+  }).replace(/<[^>]*>/g, ' ');
+}
+function metaOf(html, name) {
+  const A = '(?:[^>"\']|"[^"]*"|\'[^\']*\')*';   /* a quoted value may hold ">" */
+  const re = new RegExp('<meta\\b' + A + '?(?:property|name)\\s*=\\s*["\']' + name.replace(/:/g, '\\:') + '["\']' + A + '>', 'i');
+  const tag = re.exec(html); if (!tag) return '';
+  const c = /\bcontent\s*=\s*(["'])([\s\S]*?)\1/i.exec(tag[0]);
+  return c ? unent(c[2]) : '';
+}
+function trimSite(t) {
+  const m = /^(.{20,}?)\s+(?:\||-|\u2013|\u2014)\s+([^|\u2013\u2014]{2,40})$/.exec(t);
+  return m ? m[1] : t;
+}
+async function headOf(url) {
+  const ac = new AbortController();
+  const t = setTimeout(() => ac.abort(), HEAD_WAIT);
+  try {
+    const r = await fetch(url, { signal: ac.signal, redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 (compatible; AurasenseLiveWorld/1.0; +https://aurasense.app)', 'Accept': 'text/html' } });
+    if (!r.ok || !r.body || !/html/i.test(r.headers.get('Content-Type') || '')) { try { r.body && r.body.cancel(); } catch (e) {} return null; }
+    const rd = r.body.getReader(), parts = []; let got = 0;
+    while (got < HEAD_BYTES) { const x = await rd.read(); if (x.done) break; parts.push(x.value); got += x.value.length; }
+    try { rd.cancel(); } catch (e) {}
+    const all = new Uint8Array(Math.min(got, HEAD_BYTES)); let o = 0;
+    for (const p of parts) { const n = Math.min(p.length, all.length - o); if (n <= 0) break; all.set(p.subarray(0, n), o); o += n; }
+    const html = new TextDecoder().decode(all);
+    let title = metaOf(html, 'og:title') || metaOf(html, 'twitter:title');
+    if (!title) { const m = /<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(html); title = m ? unent(m[1]) : ''; }
+    title = trimSite(clip(title, 140));
+    const sum = clip(metaOf(html, 'og:description') || metaOf(html, 'description') || metaOf(html, 'twitter:description'), 240);
+    if (title.length < 12 || /\ufffd/.test(title) || /^(just a moment|access denied|attention required|404|page not found|subscribe)/i.test(title)) return null;
+    return { title: clip(title, 110), sum: /\ufffd/.test(sum) || sum === title ? '' : sum };
+  } catch (e) { return null; } finally { clearTimeout(t); }
+}
+async function withHeadlines(list) {
+  const heads = await Promise.all(list.map(x => headOf(x.url)));
+  const seen = new Set(), out = [];
+  list.forEach((x, i) => {
+    const h = heads[i]; if (!h || out.length >= MAX_GDELT) return;
+    const k = h.title.toLowerCase(); if (seen.has(k)) return; seen.add(k);
+    x.title = h.title; x.summary = h.sum; out.push(x);
+  });
+  return out;
+}
 function gdeltTime(u) {
   const m = /\/(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\.export\.CSV\.zip$/i.exec(u || '');
   return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) : Date.now();
@@ -165,7 +221,7 @@ async function gdelt() {
   const url = line ? line.trim().split(/\s+/).pop() : '';
   if (!/^https?:\/\/data\.gdeltproject\.org\/gdeltv2\/\d{14}\.export\.CSV\.zip$/i.test(url)) throw new Error('no export file');
   const csv = await unzipFirst(await get(url, 'buf'));
-  return fromGdelt(csv, gdeltTime(url));
+  return withHeadlines(fromGdelt(csv, gdeltTime(url)));
 }
 
 /* ── earthquakes ── */
@@ -256,7 +312,7 @@ export async function onRequest(context) {
   const slot = Math.floor(Date.now() / SLOT_MS);
   let data = memo && memo.slot === slot ? memo.data : null;
   const cache = (typeof caches !== 'undefined' && caches.default) ? caches.default : null;
-  const key = new Request('https://aurasense.app/__live-world/' + slot);
+  const key = new Request('https://aurasense.app/__live-world-229/' + slot);
   if (!data && cache) { try { const hit = await cache.match(key); if (hit) data = await hit.json(); } catch (e) {} }
   if (!data) {
     data = await gather();
