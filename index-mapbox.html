@@ -10925,7 +10925,10 @@ function wevFilter(){
   /* Build 226 · a sourced, current event shines under World Events too, so the real news is lit on arrival */
   const f=['any',['match',['get','fam'],L,true,false],['match',['get','fam2'],L,true,false]];
   ['wev-outer','wev-mid','wev-core','wev-dot','wev-sent'].forEach(id=>{try{if(map.getLayer(id))map.setFilter(id,f);}catch(e){}});
+  wevLiveFlag();
 }
+/* Build 230 · tells the page (by a class on the body) when live lights are showing, for the one quiet line at the bottom */
+function wevLiveFlag(){try{document.body.classList.toggle('wev-live-on',!!(wevOn.news&&WORLD_EVENTS.some(e=>e&&e._live)));}catch(e){}}
 function wevAddLayers(){
   if(wevReady)return;
   let srcOk=false;
@@ -11022,6 +11025,7 @@ function wevLiveTake(items){
   });
   if(openEv)wevOpenId=WORLD_EVENTS.indexOf(openEv);
   try{const s=map.getSource('wevents');if(s)s.setData(wevGeo());}catch(e){}
+  wevLiveFlag();
   return n;
 }
 async function wevLiveLoad(){
@@ -11159,7 +11163,7 @@ function wevZoomUI(){
       wevFilter();
       if(k==='news'&&wevOn.news&&!wevNewsNoted){
         wevNewsNoted=true;
-        if(typeof showMsg==='function')showMsg('World Events \u2014 the live world, gathered automatically every fifteen minutes from news reports worldwide and from the earthquake, fire and storm watchers, beside events gathered by hand. Each light shows who reported it and when. Nothing here is ever simulated. \u2727',7000);
+        if(typeof showMsg==='function')showMsg('World Events \u2014 the live world, every fifteen minutes: news from around the world, and earthquakes, fires and storms, beside events gathered by hand. Each light shows who reported it and when. Nothing here is ever simulated. \u2727',7000);
       }
       if(k==='decisions'&&wevOn.decisions&&!wevDecNoted){
         wevDecNoted=true;
@@ -14830,7 +14834,7 @@ try{
   font-size:11.5px;color:#8a80b4;background:transparent;border:none;cursor:pointer;padding:5px 0 3px}
 #as-pick .ap-x:hover{color:#c4b5fd}
 </style>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">4 Dec 2026 · </span>229<span class="bs-l"> · tap to refresh</span></div>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">4 Dec 2026 · </span>230<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no
@@ -16722,6 +16726,76 @@ body.calm .asn-flow,body.calm .as-reach-flow{animation:none}
     if(ch.style.top!==top+'px')ch.style.top=top+'px';
   }catch(e){}}
   setInterval(place,700);addEventListener('resize',function(){setTimeout(place,80);});setTimeout(place,300);
+})();
+</script>
+<style id="as-calm-230">
+/* ═══ Build 230 · 4 Dec 2026 · A CALMER SCREEN ═══
+   Karl: "Can we make the sliding buttons of world, defense, sports, etc., a bit more obvious in terms of the fact that
+   they are scrollable left or right?" · "a number of messages … can clash and overlap … we should be able to tap out of
+   any such message." · On the live world being gathered automatically: "Let's only have that mentioned at the bottom, once." */
+#pmsg.show{pointer-events:auto;cursor:pointer}
+.wev-more{position:fixed;z-index:100004;width:34px;height:34px;border-radius:50%;display:none;align-items:center;justify-content:center;
+  font:600 22px/1 var(--sans,system-ui);color:#2a1a12;background:linear-gradient(180deg,#fff9ee,#ffdcaa);border:1px solid rgba(255,218,168,.7);
+  box-shadow:0 2px 12px rgba(0,0,0,.45);cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+.wev-more.show{display:flex}
+#wev-livenote{position:fixed;z-index:39;left:0;right:0;margin:0 auto;width:max-content;max-width:min(58vw,420px);display:none;text-align:center;
+  font:13px/1.4 var(--serif,Georgia,serif);color:#e9e1f7;opacity:.82;text-shadow:0 1px 6px rgba(0,0,0,.8);pointer-events:none}
+#wev-livenote.show{display:block}
+@keyframes wevNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(-5px)}}
+.wev-more.nudge{animation:wevNudge .9s ease-in-out 3}
+@media (prefers-reduced-motion:reduce){.wev-more.nudge{animation:none}}
+</style>
+<script>
+/* Build 230 · tap any message to close it; arrows that show the topic row slides; one quiet line about the live world */
+(function(){
+  try{
+    var pm=document.getElementById('pmsg');
+    if(pm)pm.addEventListener('click',function(e){
+      try{if(e.target&&e.target.closest&&e.target.closest('a,button,input,textarea,select'))return;}catch(_){}
+      pm.classList.remove('show');
+      try{if(typeof _pmsgT!=='undefined'&&_pmsgT)clearTimeout(_pmsgT);}catch(_){}
+    });
+  }catch(e){}
+  var L=null,R=null,note=null,nudged=false;
+  function mk(dir){
+    var b=document.createElement('button');b.type='button';b.className='wev-more';
+    b.textContent=dir<0?'‹':'›';
+    b.setAttribute('aria-label',dir<0?'More topics to the left':'More topics to the right');
+    b.addEventListener('click',function(){
+      var ch=document.getElementById('wev-chips');if(!ch)return;
+      try{ch.scrollBy({left:dir*Math.round(ch.clientWidth*0.6),behavior:'smooth'});}catch(_){ch.scrollLeft+=dir*Math.round(ch.clientWidth*0.6);}
+      setTimeout(arrows,380);
+    });
+    document.body.appendChild(b);return b;
+  }
+  function arrows(){try{
+    var ch=document.getElementById('wev-chips');
+    if(!L)L=mk(-1);if(!R)R=mk(1);
+    var on=ch&&ch.classList.contains('show')&&getComputedStyle(ch).display!=='none'&&ch.scrollWidth>ch.clientWidth+4;
+    if(!on){L.classList.remove('show');R.classList.remove('show');return;}
+    var r=ch.getBoundingClientRect(),top=Math.round(r.top+r.height/2-17)+'px';
+    L.style.top=top;R.style.top=top;
+    L.style.left=Math.max(2,Math.round(r.left+2))+'px';
+    R.style.left=Math.round(Math.min(innerWidth,r.right)-36)+'px';
+    L.classList.toggle('show',ch.scrollLeft>6);
+    var more=ch.scrollLeft+ch.clientWidth<ch.scrollWidth-6;
+    R.classList.toggle('show',more);
+    if(more&&!nudged){nudged=true;R.classList.add('nudge');setTimeout(function(){R.classList.remove('nudge');},3000);}
+  }catch(e){}}
+  function livenote(){try{
+    if(!note){note=document.createElement('div');note.id='wev-livenote';note.textContent='Live events are gathered automatically, every fifteen minutes.';document.body.appendChild(note);}
+    var wb=document.getElementById('wbal');
+    var news=document.body.classList.contains('wev-live-on');
+    if(!wb||!wb.classList.contains('show')||!news){note.classList.remove('show');return;}
+    var r=wb.getBoundingClientRect();if(r.height<=0){note.classList.remove('show');return;}
+    note.classList.add('show');
+    var below=innerHeight-r.bottom;
+    note.style.top=(below>30?Math.round(r.bottom+6):Math.round(r.top-24))+'px';
+  }catch(e){}}
+  function tick(){arrows();livenote();}
+  setInterval(tick,700);addEventListener('resize',function(){setTimeout(tick,90);});
+  document.addEventListener('scroll',function(e){try{if(e.target&&e.target.id==='wev-chips')arrows();}catch(_){}},true);
+  setTimeout(tick,400);
 })();
 </script>
 
