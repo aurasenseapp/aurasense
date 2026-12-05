@@ -14880,7 +14880,7 @@ try{
   font-size:11.5px;color:#8a80b4;background:transparent;border:none;cursor:pointer;padding:5px 0 3px}
 #as-pick .ap-x:hover{color:#c4b5fd}
 </style>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">4 Dec 2026 · </span>231<span class="bs-l"> · tap to refresh</span></div>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">5 Dec 2026 · </span>232<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no
@@ -16790,7 +16790,7 @@ body.calm .asn-flow,body.calm .as-reach-flow{animation:none}
 #wev-sides .ws-quiet .ws-t{opacity:.72}
 #wev-sides .ws-s{opacity:.78;font-size:14px}
 #wev-sides .ws-s a{color:inherit;text-decoration:underline}
-.wev-more{position:fixed;z-index:100004;width:34px;height:34px;border-radius:50%;display:none;align-items:center;justify-content:center;
+.wev-more{position:fixed;z-index:41;pointer-events:auto;width:34px;height:34px;border-radius:50%;display:none;align-items:center;justify-content:center;
   font:600 22px/1 var(--sans,system-ui);color:#2a1a12;background:linear-gradient(180deg,#fff9ee,#ffdcaa);border:1px solid rgba(255,218,168,.7);
   box-shadow:0 2px 12px rgba(0,0,0,.45);cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
 .wev-more.show{display:flex}
@@ -16822,7 +16822,7 @@ body.calm .asn-flow,body.calm .as-reach-flow{animation:none}
       try{ch.scrollBy({left:dir*Math.round(ch.clientWidth*0.6),behavior:'smooth'});}catch(_){ch.scrollLeft+=dir*Math.round(ch.clientWidth*0.6);}
       setTimeout(arrows,380);
     });
-    document.body.appendChild(b);return b;
+    (document.getElementById('ui')||document.body).appendChild(b);return b;   /* Build 232 · lives beside the topic row, so any page opened over the map covers it */
   }
   function arrows(){try{
     var ch=document.getElementById('wev-chips');
@@ -16830,7 +16830,13 @@ body.calm .asn-flow,body.calm .as-reach-flow{animation:none}
     var wp=document.getElementById('wev-panel');
     var on=ch&&ch.classList.contains('show')&&getComputedStyle(ch).display!=='none'&&ch.scrollWidth>ch.clientWidth+4&&!(wp&&wp.classList.contains('show'));   /* Build 231 · arrows rest while a light is open */
     if(!on){L.classList.remove('show');R.classList.remove('show');return;}
-    var r=ch.getBoundingClientRect(),top=Math.round(r.top+r.height/2-17)+'px';
+    var r=ch.getBoundingClientRect();
+    /* Build 232 · Karl: "The arrows you added in world view appear on all other pages". Shown only when the topic row itself is what's on top */
+    var seen=false,kids=ch.children;
+    for(var k=0;k<kids.length&&!seen;k++){var q=kids[k].getBoundingClientRect();if(q.width<4||q.right<0||q.left>innerWidth)continue;
+      var hit=document.elementFromPoint(Math.min(innerWidth-2,Math.max(1,q.left+q.width/2)),q.top+q.height/2);if(hit&&ch.contains(hit))seen=true;}
+    if(!seen){L.classList.remove('show');R.classList.remove('show');return;}
+    var top=Math.round(r.top+r.height/2-17)+'px';
     L.style.top=top;R.style.top=top;
     L.style.left=Math.max(2,Math.round(r.left+2))+'px';
     R.style.left=Math.round(Math.min(innerWidth,r.right)-36)+'px';
