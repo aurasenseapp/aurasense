@@ -11225,8 +11225,9 @@ function lpLayers(){try{
   if(!map.getSource||!map.addSource)return;
   if(map.getSource('lpath')){map.getSource('lpath').setData(lpGeo());return;}
   map.addSource('lpath',{type:'geojson',data:lpGeo()});
-  map.addLayer({id:'lp-glow',type:'circle',source:'lpath',paint:{'circle-radius':['interpolate',['linear'],['zoom'],1,11,10,22,16,34],'circle-color':'#ffd696','circle-opacity':0.24,'circle-blur':1}});
-  map.addLayer({id:'lp-dot',type:'circle',source:'lpath',paint:{'circle-radius':['interpolate',['linear'],['zoom'],1,4.5,10,7,16,10],'circle-color':'#fff3dc','circle-stroke-color':'#ffcf86','circle-stroke-width':2}});
+  /* Build 235 · 'circle-emissive-strength':1 lets the light shine in the map's night lighting; without it the night drew it dark */
+  map.addLayer({id:'lp-glow',type:'circle',source:'lpath',paint:{'circle-emissive-strength':1,'circle-radius':['interpolate',['linear'],['zoom'],1,13,10,26,16,40],'circle-color':'#ffd696','circle-opacity':0.42,'circle-blur':1}});
+  map.addLayer({id:'lp-dot',type:'circle',source:'lpath',paint:{'circle-emissive-strength':1,'circle-radius':['interpolate',['linear'],['zoom'],1,4.5,10,7,16,10],'circle-color':'#fff3dc','circle-stroke-color':'#ffcf86','circle-stroke-width':2}});
 }catch(e){}}
 function lpInit(){
   if(lpReady)return;lpReady=true;
@@ -11343,12 +11344,12 @@ function wlFoldShow(box){box=box||document.getElementById('wev-list');if(!box)re
   const f=box.querySelector('.wl-fold');if(f){f.textContent=wlFold?'Show':'Hide';f.setAttribute('aria-expanded',wlFold?'false':'true');
     f.setAttribute('aria-label',wlFold?'Show the list of events':'Hide the list of events');}}
 function wlToggleFold(){wlFold=!wlFold;try{localStorage.setItem('as_wev_list_fold',wlFold?'1':'0');}catch(e){}wlFoldShow();if(!wlFold)wlRender();}
-function wlOpenSheet(){wlPlace();wlDraw();document.body.classList.add('wev-list-open');
+function wlOpenSheet(){wlPlace();wlDraw();try{const m=document.getElementById('pmsg');if(m)m.classList.remove('show');}catch(e){}document.body.classList.add('wev-list-open');
   try{const r=document.querySelector('#wev-list .wl-rows');if(r)r.scrollTop=0;const x=document.querySelector('#wev-list .wl-x');if(x)x.focus({preventScroll:true});}catch(e){}}
 function wlCloseSheet(){if(!document.body.classList.contains('wev-list-open'))return;document.body.classList.remove('wev-list-open');
   try{const p=document.getElementById('wev-list-btn');if(p&&p.offsetParent!==null)p.focus({preventScroll:true});}catch(e){}}
 function wlGo(ev){
-  const i=WORLD_EVENTS.indexOf(ev);if(i<0){wlRender();try{showMsg('That event has just moved on. The list is fresh again.',3200);}catch(e){}return;}
+  const i=WORLD_EVENTS.indexOf(ev);if(i<0){wlDraw();try{document.querySelector('#wev-list .wl-sub').textContent='That event has just moved on. The list is fresh again.';}catch(e){}return;}
   document.body.classList.remove('wev-list-open');
   try{wevClosePanel();}catch(e){}
   evLand(i,true);
@@ -15231,7 +15232,7 @@ try{
   font-size:11.5px;color:#8a80b4;background:transparent;border:none;cursor:pointer;padding:5px 0 3px}
 #as-pick .ap-x:hover{color:#c4b5fd}
 </style>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">5 Dec 2026 · </span>234<span class="bs-l"> · tap to refresh</span></div>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">5 Dec 2026 · </span>235<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no
@@ -17210,8 +17211,11 @@ body.calm .asn-flow,body.calm .as-reach-flow{animation:none}
 #wev-list.folded .wl-sub,#wev-list.folded .wl-rows{display:none}
 #wev-list.folded .wl-head{padding-bottom:11px}
 #wev-list-btn{display:none;position:absolute;left:50%;top:var(--wl-top,276px);transform:translateX(-50%);z-index:40;pointer-events:auto;white-space:nowrap;cursor:pointer;
-  padding:11px 18px;border-radius:999px;border:1px solid rgba(255,218,168,.6);background:linear-gradient(180deg,#fff9ee,#ffdcaa);color:#2a1a12;
-  font:500 15px var(--serif,Georgia,serif);box-shadow:0 0 18px rgba(255,214,150,.35)}
+  padding:6px 13px;border-radius:999px;border:1px solid rgba(255,218,168,.55);background:linear-gradient(180deg,#fff9ee,#ffe3b8);color:#2a1a12;
+  font:500 13px var(--serif,Georgia,serif);box-shadow:0 0 12px rgba(255,214,150,.28)}
+#wev-list-btn::after{content:'';position:absolute;inset:-9px -6px}   /* Build 235 · smaller to see, still easy to touch */
+body.wev-list-open #pmsg{display:none!important}   /* Build 235 · no message sits over the open list */
+#wev-panel{background:rgb(11,9,25)}   /* Build 235 · solid, so map names never show through the words */
 @media (min-width:601px){
   body.world-view #wev-list{display:flex}
 }

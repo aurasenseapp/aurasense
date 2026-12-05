@@ -49,6 +49,26 @@ const ROOT = {
   '19': ['fought', 'tension'], '20': ['used mass violence', 'tension']
 };
 
+/* Build 235 · only true events. Karl, 5 Dec 2026: "The events inside aren't always events… They don't make sense as an accord."
+   A light on the world map must be something with public sides: governments, groups, agreements, conflicts, disasters.
+   Travel pieces, lists, entertainment, press-release titles and private family tragedies are left out. A family's grief
+   is not ours to turn into a public Accord. */
+const PUBLIC_TYPE = new Set(['GOV', 'MIL', 'LEG', 'JUD', 'OPP', 'REB', 'INS', 'SEP', 'UAF', 'PKO', 'IGO', 'NGO', 'UNO', 'HRI', 'REF', 'LAB', 'ENV', 'IRC', 'AMN', 'SPY', 'MOD', 'RAD', 'COP']);
+const WEAK_ROOT = new Set(['01', '02', '03', '04', '05']);   /* statements, appeals, intentions, consultations: where features hide */
+const publicActor = (code, cty, type) => !!(type && PUBLIC_TYPE.has(type)) || !!(code && cty && code === cty);
+const NOT_NEWS_PATH = /\/(?:travel|traveller|travellers|lifestyle|life-style|food|drink|recipes?|entertainment|culture|arts|music|movies?|films?|tv|television|celebrity|celebrities|showbiz|fashion|style|beauty|wellness|sport|sports|football|soccer|cricket|rugby|golf|tennis|motoring|autos?|cars|shopping|deals|reviews?|books|gaming|horoscopes?|puzzles|obituaries|weddings|dating|parenting|pets|gardening|press-?releases?|sponsored|partner-content|advertorial|brand-?studio|real-?estate|property)(?:\/|$)/i;
+const PUBLIC_WORDS = /\b(?:police|army|military|troops|soldiers?|war|wars|airstrikes?|strikes?|missiles?|drones?|bomb\w*|shell(?:ing|ed)|militants?|rebels?|ceasefire|government|minister|ministry|president|prime minister|parliament|senate|congress|court|judge|protest\w*|riot\w*|elections?|vote|sanctions?|refugees?|united nations|nato|summit|treaty|talks|tariffs?|border)\b/i;
+const PRIVATE_TALE = /\b(?:man|woman|men|women|boy|girl|teen\w*|toddler|baby|child|children|kid|mom|mum|dad|mother|father|son|daughter|grand(?:mother|father|ma|pa)|couple|family|wife|husband|brother|sister|student|driver|pedestrian|hiker|neighbou?r)\b[^.]{0,70}\b(?:killed|dies|died|dead|death|found|charged|arrested|sentenced|jailed|missing|injured|hurt|stabbed|shot|mauled|attacked|drowned|crash\w*)\b/i;
+const FEATURE = /\b\d{1,3}\s+(?:\w+\s+){0,3}(?:things|places|ways|reasons|marvels|sites|spots|tips|ideas|destinations|beaches|hotels|restaurants|books|films|movies|songs|albums|recipes|wonders)\b|\bmust[- ](?:see|visit|try|read|watch|do)\b|\bin your lifetime\b|\bbucket list\b|\bthings to do\b|\bwhere to (?:eat|stay|go)\b|\btravel guide\b|\bhoroscope|\brecipes?\b|\bcrossword\b|\bwordle\b|\breview:|\bbest (?:buys?|deals?)\b|\bhow to\b/i;
+const LEISURE = /\b(?:lodge|resort|cruise|getaway|holidays?|vacations?|itinerary|eurovision|album|concert|festival|box office|premiere|red carpet|celebrity|charm of)\b/i;
+function notAnEvent(title) {
+  const t = String(title || '');
+  if (t.split(/\s+/).filter(Boolean).length < 5) return 'too short to be a headline';
+  if (FEATURE.test(t)) return 'a feature, not an event';
+  if (!PUBLIC_WORDS.test(t) && (PRIVATE_TALE.test(t) || LEISURE.test(t))) return 'a private or leisure story';
+  return '';
+}
+
 let memo = null;   /* this copy of the helper remembers its last answer for one slot */
 
 const clip = (s, n) => { s = String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s; };
@@ -114,7 +134,7 @@ function fromGdelt(csv, fileTime) {
   const seenUrl = new Set(), seenSpot = new Set(), perCountry = {}, out = [];
   const rows = [];
   /* one pass, no copies: only the twelve columns used are ever cut out of each line (kept light for Cloudflare's time limit) */
-  const NEED = [0, 6, 16, 25, 28, 32, 33, 52, 53, 56, 57];
+  const NEED = [0, 5, 6, 7, 12, 15, 16, 17, 22, 25, 28, 32, 33, 52, 53, 56, 57];
   const at = new Array(62);
   let ls = 0;
   while (ls < csv.length) {
@@ -129,18 +149,21 @@ function fromGdelt(csv, fileTime) {
         const root = ROOT[col(28)];
         if (root && okLat(lat) && okLng(lng) && !(lat === 0 && lng === 0)) {
           const c = []; NEED.forEach(i => { c[i] = col(i); });
-          rows.push({ c, lat, lng, root, raw: csv.slice(at[60], le), arts: num(c[33]) || 0, srcs: num(c[32]) || 0 });
+          const pub = publicActor(c[5], c[7], c[12]) || publicActor(c[15], c[17], c[22]);
+          if (pub || !WEAK_ROOT.has(c[28]))   /* a statement or a meeting between no public actors is rarely an event */
+            rows.push({ c, lat, lng, root, pub: pub ? 1 : 0, raw: csv.slice(at[60], le), arts: num(c[33]) || 0, srcs: num(c[32]) || 0 });
         }
       }
     }
     ls = le + 1;
   }
-  rows.sort((a, b) => (b.srcs - a.srcs) || (b.arts - a.arts));
+  rows.sort((a, b) => (b.pub - a.pub) || (b.srcs - a.srcs) || (b.arts - a.arts));
   for (const r of rows) {
     if (out.length >= MAX_CAND) break;
     const c = r.c, cc = c[53] || '??';
     r.url = webLink(String(r.raw).trim());            /* checked only for those that may be shown */
     if (!r.url || seenUrl.has(r.url)) continue;
+    try { if (NOT_NEWS_PATH.test(new URL(r.url).pathname)) continue; } catch (e) { continue; }   /* travel, music, sport… pages */
     const spot = Math.round(r.lat * 2) + ',' + Math.round(r.lng * 2) + ',' + c[28];
     if (seenSpot.has(spot)) continue;
     if ((perCountry[cc] || 0) >= PER_COUNTRY) continue;
@@ -178,8 +201,8 @@ function metaOf(html, name) {
   return c ? unent(c[2]) : '';
 }
 function trimSite(t) {
-  const m = /^(.{20,}?)\s+(?:\||-|\u2013|\u2014)\s+([^|\u2013\u2014]{2,40})$/.exec(t);
-  return m ? m[1] : t;
+  const m = /^(.{20,}?)\s+(?:\||\uff5c|\u2502|\u00a6|\u2223|-|\u2013|\u2014|\u2022|\u00b7)\s+([^|\uff5c\u2502\u00a6\u2223\u2013\u2014\u2022\u00b7]{2,40})$/.exec(t);
+  return m && /^[A-Z0-9]/.test(m[2].trim()) && m[2].trim().split(/\s+/).length <= 4 ? m[1] : t;   /* " | Exclaim!", " │ Le Monde" */
 }
 async function headOf(url) {
   const ac = new AbortController();
@@ -198,6 +221,8 @@ async function headOf(url) {
     title = trimSite(clip(title, 140));
     const sum = clip(metaOf(html, 'og:description') || metaOf(html, 'description') || metaOf(html, 'twitter:description'), 240);
     if (title.length < 12 || /\ufffd/.test(title) || /^(just a moment|access denied|attention required|404|page not found|subscribe)/i.test(title)) return null;
+    const site = clip(metaOf(html, 'og:site_name') || metaOf(html, 'application-name'), 80).toLowerCase();
+    if (site && title.toLowerCase() === site) return null;   /* the site's own name, not a headline */
     return { title: clip(title, 110), sum: /\ufffd/.test(sum) || sum === title ? '' : sum };
   } catch (e) { return null; } finally { clearTimeout(t); }
 }
@@ -206,6 +231,7 @@ async function withHeadlines(list) {
   const seen = new Set(), out = [];
   list.forEach((x, i) => {
     const h = heads[i]; if (!h || out.length >= MAX_GDELT) return;
+    if (notAnEvent(h.title)) return;
     const k = h.title.toLowerCase(); if (seen.has(k)) return; seen.add(k);
     x.title = h.title; x.summary = h.sum; out.push(x);
   });
@@ -312,7 +338,7 @@ export async function onRequest(context) {
   const slot = Math.floor(Date.now() / SLOT_MS);
   let data = memo && memo.slot === slot ? memo.data : null;
   const cache = (typeof caches !== 'undefined' && caches.default) ? caches.default : null;
-  const key = new Request('https://aurasense.app/__live-world-229/' + slot);
+  const key = new Request('https://aurasense.app/__live-world-235/' + slot);
   if (!data && cache) { try { const hit = await cache.match(key); if (hit) data = await hit.json(); } catch (e) {} }
   if (!data) {
     data = await gather();
