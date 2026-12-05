@@ -9694,7 +9694,9 @@ function pcWrap(c,text,x,y,maxW,lh,maxLines){
   return y;
 }
 function openPostcard(o){
-  try{const _acc=!!(o&&o.kind==='accord');['pc-own','pc-own-h'].forEach(function(id){const e=document.getElementById(id);if(e)e.style.display=_acc?'none':'';});
+  try{const _acc=!!(o&&o.kind==='accord');
+    try{const _h=document.querySelector('#pc-head span');if(_h){if(!_h.dataset.base)_h.dataset.base=_h.textContent;_h.textContent=_acc?'Share this Accord \u00b7 a free picture with its link':_h.dataset.base;}}catch(e){}   /* Build 234 */
+    ['pc-own','pc-own-h'].forEach(function(id){const e=document.getElementById(id);if(e)e.style.display=_acc?'none':'';});
     if(_acc){pcLast=o;pcDrawAccord(o);const _ov=document.getElementById('pcard');if(_ov)_ov.classList.add('show');return;}}catch(e){}   /* Build 233 · an Accord travels as a postcard */
   const ov=document.getElementById('pcard'),cv=document.getElementById('pc-cv');if(!ov||!cv)return;pcLast=o;
   if(!o._redraw){try{const _oi=document.getElementById('pc-own');if(_oi)_oi.value='';}catch(e){}}   /* Build 197 · a new card starts without words */
@@ -10935,7 +10937,7 @@ function wevFilter(){
   wevLiveFlag();
 }
 /* Build 230 · tells the page (by a class on the body) when live lights are showing, for the one quiet line at the bottom */
-function wevLiveFlag(){try{document.body.classList.toggle('wev-live-on',!!(wevOn.news&&WORLD_EVENTS.some(e=>e&&e._live)));}catch(e){}}
+function wevLiveFlag(){try{document.body.classList.toggle('wev-live-on',!!(wevOn.news&&WORLD_EVENTS.some(e=>e&&e._live)));}catch(e){}try{if(wlReady)wlRender();}catch(e){}}
 function wevAddLayers(){
   if(wevReady)return;
   let srcOk=false;
@@ -10968,6 +10970,7 @@ function wevAddLayers(){
   try{wevLiveStart();}catch(e){}
   try{lpInit();}catch(e){}
   try{evLandStart();}catch(e){}   /* Build 233 */
+  try{wlInit();}catch(e){}   /* Build 234 · the events list */
 }
 // The resting breath \u2014 the ~6s resonant swell, brightness-on-swell, no rotation. Plain numbers only: unbreakable.
 function wevBreath(){
@@ -11072,7 +11075,10 @@ function wevCardBtn(ev){
   if(!b){const send=document.getElementById('wev-send');if(!send||!send.parentNode)return;
     b=document.createElement('button');b.id='wev-card';b.type='button';send.parentNode.insertBefore(b,send.nextSibling);
     b.addEventListener('click',function(){try{wevMakeCard(WORLD_EVENTS[wevOpenId]);}catch(e){}});}
-  b.textContent=(ev&&Array.isArray(ev.sides)&&ev.sides.length)?'✉ Share who has answered, as a postcard':'✉ Share this as an Accord postcard';
+  b.textContent=(ev&&Array.isArray(ev.sides)&&ev.sides.length)?'✉ Share who has answered':'✉ Share this Accord';   /* Build 234 · no "postcard": nothing to buy */
+  let h=document.getElementById('wev-card-h');
+  if(!h){h=document.createElement('div');h.id='wev-card-h';h.style.cssText='font-size:13.5px;opacity:.78;line-height:1.45;margin:6px 2px 2px;text-align:center';b.parentNode.insertBefore(h,b.nextSibling);}
+  h.textContent='A picture with its link. Free to send by message, email or social media.';
 }
 function wevAsOf(){const now=new Date();try{return now.toLocaleString('en-CA',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});}catch(e){return now.toISOString().slice(0,16).replace('T',' ');}}
 function wevMakeCard(ev){
@@ -11171,19 +11177,23 @@ function evLandFor(raw){
   }
   setTimeout(go,1800);
 }
-function evLand(i){
+function evLand(i,quiet){
   const ev=WORLD_EVENTS[i];if(!ev)return;
   try{const fams=[ev.fam];if(ev.src)fams.push('news');
     if(!fams.some(function(f){return wevOn[f];})){wevOn[ev.fam]=true;const ch=document.querySelector('.wev-chip[data-fam="'+ev.fam+'"]');if(ch){ch.classList.add('on');ch.setAttribute('aria-pressed','true');}wevFilter();}}catch(e){}
   let reduce=false;try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
   let done=false;
-  function open(){try{wevOpenPanel(WORLD_EVENTS.indexOf(ev));}catch(e){}
+  function open(){try{wevOpenPanel(WORLD_EVENTS.indexOf(ev));}catch(e){}if(quiet)return;
     try{const p=document.getElementById('wev-panel');if(p){const a=document.createElement('div');a.id='wev-arrive';a.textContent='✧ An Accord reached you. Thank you for following it here.';p.insertBefore(a,p.firstChild);}}catch(e){}}
-  function after(){if(done)return;done=true;if(reduce){open();return;}evDrop(ev,open);}
+  function after(){if(done)return;done=true;if(reduce){open();return;}
+    if(quiet){open();evDrop(ev,function(){});return;}   /* Build 234 · from the list: the Accord opens as its light lands */
+    evDrop(ev,open);}
   let z=2.4;try{z=Math.min(Math.max(map.getZoom(),1.6),3.0);}catch(e){}
   try{map.once('moveend',after);}catch(e){}
-  try{map.flyTo({center:[+ev.lng,+ev.lat],zoom:z,duration:reduce?0:2600,essential:true});}catch(e){}
-  setTimeout(after,reduce?400:3400);   /* if the map never says it has arrived */
+  const fly={center:[+ev.lng,+ev.lat],zoom:z,duration:reduce?0:(quiet?1400:2600),essential:true};
+  try{if(quiet&&window.innerWidth<=600)fly.offset=[0,Math.round(window.innerHeight*0.24)];}catch(e){}   /* on a phone, land below the open Accord */
+  try{map.flyTo(fly);}catch(e){}
+  setTimeout(after,reduce?400:(quiet?1900:3400));   /* if the map never says it has arrived */
 }
 function evDrop(ev,cb){
   try{
@@ -11287,6 +11297,95 @@ function lpOpenCard(i){
   lpBtn(row,'Close',lpClose);
   lpShow(d);
 }
+/* ═══ Build 234 · THE EVENTS LIST · 5 Dec 2026 ═══
+   Karl: "We will need a live events feed on world level, as we have a live aura feed at other levels then people will
+   be able to browse and find events in an additional way.. since looking in the sea between England and France might
+   not be instinctive."
+   The world's events as a list, newest first, following the topics lit above. Tap one: the map takes you there, its
+   light lands, and its Accord opens. On a laptop it stands at the left; on a phone it opens from a button as a sheet.
+   Built as text only. */
+var wlRef=new WeakMap();
+var wlQ=null,wlFold=false,wlWasWorld=false,wlReady=false;   /* var: safe if anything asks before this line has run */
+try{wlFold=localStorage.getItem('as_wev_list_fold')==='1';}catch(e){}
+function wlShown(ev){if(!ev)return false;const f=[ev.fam];if(ev.src)f.push('news');return f.some(function(k){return !!wevOn[k];});}
+function wlTime(ev){const t=+ev._time||Date.parse(ev.gathered||'')||0;return isFinite(t)?t:0;}
+function wlShort(src){const t=String(src||'').split(/[,“(;]/)[0].trim();return t.length>42?t.slice(0,40).trim()+'…':t;}
+function wlMeta(ev){
+  const b=[];
+  if(ev._live){b.push('Live'+(ev._where?' · '+String(ev._where):''));b.push(wevLiveAgo(ev._time));}
+  else if(ev._db&&ev._status==='unverified'){b.push('Raised by a senser · not yet witnessed');}
+  else if(ev.src){b.push(wlShort(ev.src));if(ev.gathered){try{b.push(new Date(ev.gathered+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}));}catch(e){}}}
+  else b.push(WA_LABEL[ev.type]||'A world event');
+  if(Array.isArray(ev.sides)&&ev.sides.length){let a=0,n=0;ev.sides.forEach(function(s){if(!s||!s.who)return;n++;if(s.said||(s.public&&(ev.compassion|0)>0))a++;});if(n)b.push('Who has answered: '+a+' of '+n);}
+  else if((ev.compassion|0)>0)b.push(ev.compassion+' answering');
+  return b.join(' · ');
+}
+function wlEl(){
+  let box=document.getElementById('wev-list');if(box)return box;
+  const feed=document.getElementById('feed'),host=(feed&&feed.parentNode)||document.getElementById('ui')||document.body;
+  box=document.createElement('div');box.id='wev-list';box.setAttribute('role','region');box.setAttribute('aria-label','World events, as a list');
+  const head=document.createElement('div');head.className='wl-head';
+  const ti=document.createElement('div');ti.className='wl-title';const dot=document.createElement('i');ti.appendChild(dot);ti.appendChild(document.createTextNode('World events, live'));
+  const fold=document.createElement('button');fold.type='button';fold.className='wl-fold';fold.addEventListener('click',wlToggleFold);
+  const x=document.createElement('button');x.type='button';x.className='wl-x';x.textContent='✕';x.setAttribute('aria-label','Close the list');x.addEventListener('click',wlCloseSheet);
+  head.appendChild(ti);head.appendChild(fold);head.appendChild(x);
+  const sub=document.createElement('div');sub.className='wl-sub';sub.setAttribute('aria-live','polite');
+  const rows=document.createElement('div');rows.className='wl-rows';
+  rows.addEventListener('click',function(e){const r=e.target&&e.target.closest?e.target.closest('.wl-r'):null;if(!r)return;const ev=wlRef.get(r);if(ev)wlGo(ev);});
+  box.appendChild(head);box.appendChild(sub);box.appendChild(rows);
+  host.insertBefore(box,feed?feed.nextSibling:null);
+  const pill=document.createElement('button');pill.type='button';pill.id='wev-list-btn';pill.textContent='☰ Browse events as a list';
+  pill.addEventListener('click',wlOpenSheet);host.insertBefore(pill,box.nextSibling);
+  wlFoldShow(box);
+  return box;
+}
+function wlFoldShow(box){box=box||document.getElementById('wev-list');if(!box)return;box.classList.toggle('folded',wlFold);
+  const f=box.querySelector('.wl-fold');if(f){f.textContent=wlFold?'Show':'Hide';f.setAttribute('aria-expanded',wlFold?'false':'true');
+    f.setAttribute('aria-label',wlFold?'Show the list of events':'Hide the list of events');}}
+function wlToggleFold(){wlFold=!wlFold;try{localStorage.setItem('as_wev_list_fold',wlFold?'1':'0');}catch(e){}wlFoldShow();if(!wlFold)wlRender();}
+function wlOpenSheet(){wlPlace();wlDraw();document.body.classList.add('wev-list-open');
+  try{const r=document.querySelector('#wev-list .wl-rows');if(r)r.scrollTop=0;const x=document.querySelector('#wev-list .wl-x');if(x)x.focus({preventScroll:true});}catch(e){}}
+function wlCloseSheet(){if(!document.body.classList.contains('wev-list-open'))return;document.body.classList.remove('wev-list-open');
+  try{const p=document.getElementById('wev-list-btn');if(p&&p.offsetParent!==null)p.focus({preventScroll:true});}catch(e){}}
+function wlGo(ev){
+  const i=WORLD_EVENTS.indexOf(ev);if(i<0){wlRender();try{showMsg('That event has just moved on. The list is fresh again.',3200);}catch(e){}return;}
+  document.body.classList.remove('wev-list-open');
+  try{wevClosePanel();}catch(e){}
+  evLand(i,true);
+}
+function wlRender(){if(wlQ)return;wlQ=setTimeout(function(){wlQ=null;try{wlDraw();}catch(e){}},60);}
+function wlDraw(){
+  const box=wlEl(),rows=box.querySelector('.wl-rows'),sub=box.querySelector('.wl-sub');
+  const anyOn=Object.keys(WEV_FAMS).some(function(k){return !!wevOn[k];});
+  const list=WORLD_EVENTS.map(function(ev,k){return {ev:ev,k:k,t:ev?wlTime(ev):0};}).filter(function(o){return wlShown(o.ev);})
+    .sort(function(a,b){return (b.t-a.t)||(a.k-b.k);}).slice(0,140);
+  const keep=rows.scrollTop;rows.textContent='';
+  sub.textContent=!anyOn?'Choose a topic above, and its events appear here.'
+    :(!list.length?'No events in this topic yet.':(list.length+' '+(list.length===1?'event':'events')+' · newest first · tap one to go there'));
+  list.forEach(function(o){
+    const ev=o.ev,col=WA_HEX[ev.type]||'#ffdcaa';
+    const r=document.createElement('button');r.type='button';r.className='wl-r';
+    const d=document.createElement('span');d.className='wl-dot';d.style.background=col;d.style.boxShadow='0 0 9px 2px '+col;
+    const tx=document.createElement('span');tx.className='wl-tx';
+    const t=document.createElement('span');t.className='wl-t';t.textContent=String(ev.title||'A world event');
+    const m=document.createElement('span');m.className='wl-m';m.textContent=wlMeta(ev);
+    tx.appendChild(t);tx.appendChild(m);r.appendChild(d);r.appendChild(tx);
+    r.setAttribute('aria-label',t.textContent+'. '+m.textContent+'. Go there.');
+    wlRef.set(r,ev);rows.appendChild(r);
+  });
+  rows.scrollTop=keep;
+}
+/* on a phone, the button and the sheet sit just under the topics, wherever the topics are */
+function wlPlace(){try{if(window.innerWidth>600)return;const c=document.getElementById('wev-chips');if(!c)return;const r=c.getBoundingClientRect();
+  if(r.height>0&&r.bottom>0&&r.bottom<window.innerHeight*0.6)document.documentElement.style.setProperty('--wl-top',Math.round(r.bottom+12)+'px');}catch(e){}}
+function wlWorld(isWorld){if(isWorld&&!wlWasWorld){wlRender();setTimeout(wlPlace,120);}if(!isWorld)document.body.classList.remove('wev-list-open');wlWasWorld=!!isWorld;}
+function wlInit(){
+  if(wlReady)return;wlReady=true;
+  wlEl();wlDraw();
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')wlCloseSheet();});
+  window.addEventListener('resize',function(){setTimeout(wlPlace,150);});
+  setInterval(function(){if(!document.hidden&&document.body.classList.contains('world-view')&&!wlFold)wlRender();},60000);   /* "12 minutes ago" stays true */
+}
 function wevOpenPanel(i){
   const ev=WORLD_EVENTS[i];if(!ev)return;
   wevOpenId=i;
@@ -11378,6 +11477,7 @@ function wevSend(){
   if(typeof myAuraColors!=='undefined')myAuraColors.push(WA_HEX[ev.type]||'#f7ce6b');
   if(typeof paFeedAt!=='undefined'){paFeedAt=performance.now();paFeedColor=WA_HEX[ev.type]||'#f7ce6b';}
   wevPanelCount();wevBalance();
+  try{if(wlReady)wlRender();}catch(e){}
   if(typeof playChime==='function'){try{playChime([392,523.25]);}catch(e){}}
   if(typeof showMsg==='function')showMsg((WEV_ACT[ev.type]||WEV_ACT.suffering).msg+ev.title+' \u2727');
 }
@@ -11422,6 +11522,7 @@ function wevZoomUI(){
   // The World chips belong to the World. 6.8 reached down into Nation and lit them there.
   const chips=document.getElementById('wev-chips');if(chips)chips.classList.toggle('show',z<3.6);
   try{document.body.classList.toggle('world-view',z<3.6);}catch(e){}
+  try{if(typeof wlWorld==='function'&&wlReady)wlWorld(z<3.6);}catch(e){}
   const wb=document.getElementById('wbal');if(wb)wb.classList.toggle('show',z<3.6);
   const tip=document.getElementById('panel-tip');if(tip)tip.style.display=(z<3.6?'none':'');try{document.body.classList.toggle('space-view',z<3.6);}catch(e){}
   if(z>=3.6){const wp=document.getElementById('wbal-panel');if(wp)wp.classList.remove('show');}
@@ -15130,7 +15231,7 @@ try{
   font-size:11.5px;color:#8a80b4;background:transparent;border:none;cursor:pointer;padding:5px 0 3px}
 #as-pick .ap-x:hover{color:#c4b5fd}
 </style>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">5 Dec 2026 · </span>233<span class="bs-l"> · tap to refresh</span></div>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">5 Dec 2026 · </span>234<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no
@@ -17081,6 +17182,58 @@ body.calm .asn-flow,body.calm .as-reach-flow{animation:none}
 @keyframes wevNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(-5px)}}
 .wev-more.nudge{animation:wevNudge .9s ease-in-out 3}
 @media (prefers-reduced-motion:reduce){.wev-more.nudge{animation:none}}
+</style>
+<style id="as-evlist-234">
+/* Build 234 · the events list at world level. Karl, 5 Dec 2026: "We will need a live events feed on world level…
+   looking in the sea between England and France might not be instinctive." */
+#wev-list{display:none;position:absolute;left:16px;top:184px;width:262px;max-height:calc(100vh - 270px);z-index:40;pointer-events:auto;
+  flex-direction:column;border-radius:18px;background:rgba(13,11,28,.82);border:1px solid rgba(255,218,168,.32);
+  box-shadow:0 0 26px rgba(196,181,253,.14),0 10px 30px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  font-family:var(--serif,Georgia,serif);color:#f4efff;overflow:hidden}
+#wev-list .wl-head{display:flex;align-items:center;gap:8px;padding:11px 12px 4px 14px}
+#wev-list .wl-title{flex:1;font-size:15.5px;letter-spacing:.03em;color:#fff6e6}
+#wev-list .wl-title i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:.08em;background:#ffdcaa;box-shadow:0 0 9px 2px rgba(255,214,150,.7);font-style:normal}
+#wev-list .wl-fold,#wev-list .wl-x{flex:none;cursor:pointer;border-radius:999px;border:1px solid rgba(255,218,168,.4);background:transparent;color:#efe6ff;font:13px var(--serif,Georgia,serif);padding:5px 10px}
+#wev-list .wl-x{display:none;font-size:15px;padding:6px 12px}
+#wev-list .wl-sub{font-size:13px;line-height:1.45;opacity:.78;padding:0 14px 8px}
+#wev-list .wl-rows{flex:1 1 auto;overflow-y:auto;padding:2px 8px 10px;overscroll-behavior:contain}
+#wev-list .wl-rows::-webkit-scrollbar{width:3px}
+#wev-list .wl-rows::-webkit-scrollbar-thumb{background:rgba(255,218,168,.35);border-radius:3px}
+#wev-list .wl-r{display:flex;gap:10px;align-items:flex-start;width:100%;box-sizing:border-box;text-align:left;cursor:pointer;margin:0 0 7px;padding:10px 11px;
+  border-radius:14px;background:rgba(255,251,245,.95);border:1px solid rgba(233,181,106,.42);color:#2f2135;font:inherit;
+  box-shadow:0 0 14px rgba(233,181,106,.14);transition:box-shadow .25s,transform .25s}
+#wev-list .wl-r:hover,#wev-list .wl-r:focus-visible{box-shadow:0 0 0 1.5px rgba(233,181,106,.6),0 0 20px rgba(233,181,106,.35);outline:none}
+#wev-list .wl-dot{flex:0 0 10px;height:10px;border-radius:50%;margin-top:6px}
+#wev-list .wl-tx{flex:1;min-width:0}
+#wev-list .wl-t{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+#wev-list .wl-m{display:block;font-size:13px;line-height:1.4;margin-top:3px;color:#6f5a6c}
+#wev-list.folded .wl-sub,#wev-list.folded .wl-rows{display:none}
+#wev-list.folded .wl-head{padding-bottom:11px}
+#wev-list-btn{display:none;position:absolute;left:50%;top:var(--wl-top,276px);transform:translateX(-50%);z-index:40;pointer-events:auto;white-space:nowrap;cursor:pointer;
+  padding:11px 18px;border-radius:999px;border:1px solid rgba(255,218,168,.6);background:linear-gradient(180deg,#fff9ee,#ffdcaa);color:#2a1a12;
+  font:500 15px var(--serif,Georgia,serif);box-shadow:0 0 18px rgba(255,214,150,.35)}
+@media (min-width:601px){
+  body.world-view #wev-list{display:flex}
+}
+@media (max-width:600px){
+  body.world-view #wev-list-btn{display:block}
+  body.world-view.wev-list-open #wev-list-btn{display:none}
+  body.world-view.wev-list-open #wev-list{display:flex;position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;max-height:calc(100vh - var(--wl-top,276px) + 4px);min-height:300px;
+    border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom);background:rgba(13,11,28,.95)}
+  body.world-view.wev-list-open #wev-list .wl-fold{display:none}
+  body.world-view.wev-list-open #wev-list .wl-x{display:block}
+  body.world-view.wev-list-open #mv-orb,body.world-view.wev-list-open #mv-hint,body.world-view.wev-list-open #wbal,body.world-view.wev-list-open #wev-livenote{display:none!important}
+  #wev-list .wl-title{font-size:17px}
+  #wev-list .wl-t{font-size:16px}
+  #wev-list .wl-m,#wev-list .wl-sub{font-size:14px}
+}
+#ui.offer-open #wev-list,#ui.offer-open #wev-list-btn,body.ma-open #wev-list,body.ma-open #wev-list-btn,body.seeking #wev-list,body.seeking #wev-list-btn,
+html.as-arriving #wev-list,html.as-arriving #wev-list-btn{display:none!important}
+body:has(#wev-panel.show) #wev-list-btn{display:none!important}
+body.first-quiet #wev-list,body.first-quiet #wev-list-btn{opacity:.35;transition:opacity 1.2s ease}
+body.first-quiet #wev-list:hover,body.first-quiet #wev-list:focus-within,body.wev-list-open #wev-list{opacity:1!important}
+body.as-held #wev-list,body.as-held #wev-list-btn{opacity:.3;transition:opacity 1.2s ease}
+@media (prefers-reduced-motion:reduce){#wev-list .wl-r{transition:none}}
 </style>
 <script>
 /* Build 230 · tap any message to close it; arrows that show the topic row slides; one quiet line about the live world */
