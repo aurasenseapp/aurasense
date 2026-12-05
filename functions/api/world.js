@@ -55,6 +55,11 @@ const ROOT = {
    is not ours to turn into a public Accord. */
 const PUBLIC_TYPE = new Set(['GOV', 'MIL', 'LEG', 'JUD', 'OPP', 'REB', 'INS', 'SEP', 'UAF', 'PKO', 'IGO', 'NGO', 'UNO', 'HRI', 'REF', 'LAB', 'ENV', 'IRC', 'AMN', 'SPY', 'MOD', 'RAD', 'COP']);
 const WEAK_ROOT = new Set(['01', '02', '03', '04', '05']);   /* statements, appeals, intentions, consultations: where features hide */
+/* Build 236 · Karl: "Add AI to that." News about AI counts as a world event: the companies, the systems, the rules,
+   the incidents. Found by words in the web address (at the first pass) and in the headline (at the second). */
+const AI_PATH = /(?:^|[\/\-_.])(?:ai|artificial-intelligence|chatgpt|openai|anthropic|claude|gemini|deepmind|llms?|chatbots?|machine-learning|superintelligence|agi|deepfakes?|robots?|robotics)(?:[\/\-_.]|$)/i;
+const AI_WORDS = /\b(?:AI|A\.I\.|artificial intelligence|chatbots?|ChatGPT|OpenAI|Anthropic|Claude|Gemini|DeepMind|superintelligence|AGI|deepfakes?|robots?|algorithms?|data cent(?:re|er)s?|large language models?)\b/;
+const aboutAI = (url, title) => { try { if (AI_PATH.test(new URL(url).pathname)) return true; } catch (e) {} return AI_WORDS.test(String(title || '')); };
 const publicActor = (code, cty, type) => !!(type && PUBLIC_TYPE.has(type)) || !!(code && cty && code === cty);
 const NOT_NEWS_PATH = /\/(?:travel|traveller|travellers|lifestyle|life-style|food|drink|recipes?|entertainment|culture|arts|music|movies?|films?|tv|television|celebrity|celebrities|showbiz|fashion|style|beauty|wellness|sport|sports|football|soccer|cricket|rugby|golf|tennis|motoring|autos?|cars|shopping|deals|reviews?|books|gaming|horoscopes?|puzzles|obituaries|weddings|dating|parenting|pets|gardening|press-?releases?|sponsored|partner-content|advertorial|brand-?studio|real-?estate|property)(?:\/|$)/i;
 const PUBLIC_WORDS = /\b(?:police|army|military|troops|soldiers?|war|wars|airstrikes?|strikes?|missiles?|drones?|bomb\w*|shell(?:ing|ed)|militants?|rebels?|ceasefire|government|minister|ministry|president|prime minister|parliament|senate|congress|court|judge|protest\w*|riot\w*|elections?|vote|sanctions?|refugees?|united nations|nato|summit|treaty|talks|tariffs?|border)\b/i;
@@ -65,7 +70,7 @@ function notAnEvent(title) {
   const t = String(title || '');
   if (t.split(/\s+/).filter(Boolean).length < 5) return 'too short to be a headline';
   if (FEATURE.test(t)) return 'a feature, not an event';
-  if (!PUBLIC_WORDS.test(t) && (PRIVATE_TALE.test(t) || LEISURE.test(t))) return 'a private or leisure story';
+  if (!PUBLIC_WORDS.test(t) && !AI_WORDS.test(t) && (PRIVATE_TALE.test(t) || LEISURE.test(t))) return 'a private or leisure story';
   return '';
 }
 
@@ -149,9 +154,10 @@ function fromGdelt(csv, fileTime) {
         const root = ROOT[col(28)];
         if (root && okLat(lat) && okLng(lng) && !(lat === 0 && lng === 0)) {
           const c = []; NEED.forEach(i => { c[i] = col(i); });
-          const pub = publicActor(c[5], c[7], c[12]) || publicActor(c[15], c[17], c[22]);
+          const raw = csv.slice(at[60], le);
+          const pub = publicActor(c[5], c[7], c[12]) || publicActor(c[15], c[17], c[22]) || AI_PATH.test(raw);   /* AI news counts */
           if (pub || !WEAK_ROOT.has(c[28]))   /* a statement or a meeting between no public actors is rarely an event */
-            rows.push({ c, lat, lng, root, pub: pub ? 1 : 0, raw: csv.slice(at[60], le), arts: num(c[33]) || 0, srcs: num(c[32]) || 0 });
+            rows.push({ c, lat, lng, root, pub: pub ? 1 : 0, raw, arts: num(c[33]) || 0, srcs: num(c[32]) || 0 });
         }
       }
     }
@@ -233,7 +239,7 @@ async function withHeadlines(list) {
     const h = heads[i]; if (!h || out.length >= MAX_GDELT) return;
     if (notAnEvent(h.title)) return;
     const k = h.title.toLowerCase(); if (seen.has(k)) return; seen.add(k);
-    x.title = h.title; x.summary = h.sum; out.push(x);
+    x.title = h.title; x.summary = h.sum; if (aboutAI(x.url, h.title)) x.ai = true; out.push(x);
   });
   return out;
 }
@@ -338,7 +344,7 @@ export async function onRequest(context) {
   const slot = Math.floor(Date.now() / SLOT_MS);
   let data = memo && memo.slot === slot ? memo.data : null;
   const cache = (typeof caches !== 'undefined' && caches.default) ? caches.default : null;
-  const key = new Request('https://aurasense.app/__live-world-235/' + slot);
+  const key = new Request('https://aurasense.app/__live-world-236/' + slot);
   if (!data && cache) { try { const hit = await cache.match(key); if (hit) data = await hit.json(); } catch (e) {} }
   if (!data) {
     data = await gather();

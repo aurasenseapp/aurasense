@@ -11022,7 +11022,7 @@ function wevLiveTake(items){
     if(!isFinite(lat)||!isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)return;
     const sid='live-'+String(x.id||'').replace(/[^a-z0-9_]/gi,'').slice(0,40);
     if(sid==='live-'||WORLD_EVENTS.some(ev=>ev.sid===sid))return;
-    const type=({tension:'tension',meeting:'meeting',disaster:'disaster'})[x.kind]||'meeting';
+    const type=x.ai===true?'ai':(({tension:'tension',meeting:'meeting',disaster:'disaster'})[x.kind]||'meeting');   /* Build 236 · Karl: "Add AI to that." News about AI shines as an AI light */
     const fam=({conflict:'conflict',env:'env',news:'news'})[x.fam]||'news';
     const outlet=String(x.outlet||x.src||'').slice(0,80);
     let url='';try{const u=new URL(String(x.url||''));if(u.protocol==='https:'||u.protocol==='http:')url=u.href;}catch(e){}
@@ -11032,7 +11032,7 @@ function wevLiveTake(items){
       note:String(x.summary||'').slice(0,240),
       doorway:machine?'Bring what you know to the Aura Accord below: what officials say, what others say, and what is still open.'
                      :'Care sent early travels furthest. The Aura Accord below is open for what you know from near there.',
-      compassion:0,src:outlet,_live:true,_url:url,_time:+x.time||Date.now(),_machine:machine,_where:String(x.where||'').slice(0,60)});
+      compassion:0,src:outlet,_live:true,_url:url,_time:+x.time||Date.now(),_machine:machine,_where:String(x.where||'').slice(0,60),_ai:x.ai===true});
     n++;
   });
   if(openEv)wevOpenId=WORLD_EVENTS.indexOf(openEv);
@@ -11313,7 +11313,7 @@ function wlTime(ev){const t=+ev._time||Date.parse(ev.gathered||'')||0;return isF
 function wlShort(src){const t=String(src||'').split(/[,“(;]/)[0].trim();return t.length>42?t.slice(0,40).trim()+'…':t;}
 function wlMeta(ev){
   const b=[];
-  if(ev._live){b.push('Live'+(ev._where?' · '+String(ev._where):''));b.push(wevLiveAgo(ev._time));}
+  if(ev._live){b.push('Live'+(ev._ai?' · About AI':'')+(ev._where?' · '+String(ev._where):''));b.push(wevLiveAgo(ev._time));}   /* Build 236 */
   else if(ev._db&&ev._status==='unverified'){b.push('Raised by a senser · not yet witnessed');}
   else if(ev.src){b.push(wlShort(ev.src));if(ev.gathered){try{b.push(new Date(ev.gathered+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}));}catch(e){}}}
   else b.push(WA_LABEL[ev.type]||'A world event');
@@ -15232,7 +15232,7 @@ try{
   font-size:11.5px;color:#8a80b4;background:transparent;border:none;cursor:pointer;padding:5px 0 3px}
 #as-pick .ap-x:hover{color:#c4b5fd}
 </style>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">5 Dec 2026 · </span>235<span class="bs-l"> · tap to refresh</span></div>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">5 Dec 2026 · </span>236<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no
