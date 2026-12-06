@@ -60,6 +60,10 @@ body.previewing #app{padding-top:60px}
 .screen.leaving{position:absolute;top:0;left:20px;right:20px;opacity:0;transform:scale(.97);filter:blur(6px);pointer-events:none}
 body.still .screen{transition:opacity .3s ease;transform:none;filter:none}
 @media (prefers-reduced-motion:reduce){.screen{transition:opacity .3s ease;transform:none;filter:none}}
+/* Build 241 · after receiving, the words arrive slowly, once the two lights have come together */
+#s-received.screen.shown{transition:opacity 1.8s ease .5s,transform 1.8s cubic-bezier(.2,.7,.2,1) .5s,filter 1.8s ease .5s}
+body.still #s-received.screen.shown{transition:opacity .3s ease}
+@media (prefers-reduced-motion:reduce){#s-received.screen.shown{transition:opacity .3s ease}}
 
 .anchor{display:block;margin:0 auto}
 .a-xl{width:min(84vw,44vh,400px);height:min(84vw,44vh,400px);width:min(84vw,44svh,400px);height:min(84vw,44svh,400px)}
