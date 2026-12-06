@@ -23,7 +23,9 @@
      taken. A fingerprint travels with it, so a link cut short is noticed instead of shown broken.
    · Nothing counts, ranks or measures. Nothing moves on unless the person moves it.
    · The camera is asked for only when someone chooses to see themselves, said plainly first.
-     Nothing is recorded, kept or sent, and it turns itself off.
+     At the moment the gift blooms, the picture is held still in her light and the camera turns off
+     (Build 242, Karl: "The camera actually needs to take a photo of her too"). That still lives on
+     this screen only: nothing is saved or sent.
    · Nothing snaps: every change falls into the light and the next emerges from it. A phone set
      to reduce motion is given a still, calm version.
    · Every gift is theirs to keep. Letting go of one is the receiver's own choice ("Forget").
@@ -704,6 +706,7 @@ var Scene = (function () {
     var g = auras.gift, m = auras.mine, cb = ab.done;
     g.fade = 0; g.pulse = Math.max(g.pulse, .5); setW(m, 1); m.pulse = Math.max(m.pulse, .65);
     startBloom();
+    if (ab.bloomed) { try { ab.bloomed(); } catch (e) {} }
     setTimeout(function () { if (cb) cb(); }, still ? 900 : 3600);   /* Build 241: the bloom is given time before the words */
   }
   function stepAbsorb(dt) {
@@ -759,11 +762,20 @@ var Scene = (function () {
     setScreen: function (s) { screen = s; },
     setStill: function (v) { still = !!v; },
     setCalm: function (v) { calm = !!v; },
-    absorb: function (done) {
+    /* Build 242 · hold the person's live picture still in their light: a photo, kept on this screen only */
+    hold: function (k) {
+      var a = auras[k];
+      if (!a || !a.vc || a.vA < .3) return false;
+      var c = document.createElement('canvas'); c.width = a.vc.width; c.height = a.vc.height;
+      c.getContext('2d').drawImage(a.vc, 0, 0);
+      a.face = c; a.pulse = Math.max(a.pulse, .8);
+      return true;
+    },
+    absorb: function (done, bloomed) {
       var g = aura('gift'), m = aura('mine');
       m.ids = g.ids.slice(); m.layers = g.layers.slice(); m.c2s = g.c2s.slice(); m.weights = m.layers.map(function () { return 0; }); m.pearl = true;
       g.fade = 0; parts.length = 0; flower = 0;
-      ab = { t: 0, done: done, spawned: 0, arrived: 0, total: still ? 0 : Math.round(220 * (calm ? .6 : 1)), fin: false };
+      ab = { t: 0, done: done, bloomed: bloomed, spawned: 0, arrived: 0, total: still ? 0 : Math.round(220 * (calm ? .6 : 1)), fin: false };
     },
     cancelAbsorb: function () { ab = null; parts.length = 0; },
     start: function () { resize(); window.addEventListener('resize', resize); requestAnimationFrame(frame); }
@@ -843,7 +855,8 @@ function setStill(on, quiet) {
   if (!quiet) { try { sessionStorage.setItem('as_gift_still', stillOn ? '1' : '0'); } catch (e) {} }
 }
 
-/* ── 9 · Its note, only when asked for (the map's own bell) ────────────────────────────────── */
+/* ── 9 · Its note: when asked for, and once as it blooms (Build 242, Karl: "I didn't hear any sounds").
+   Choosing to receive is a touch, and that touch wakes the sound. A phone on silent stays silent. ── */
 var actx = null, soundAwake = false;
 function wakeSound() {
   try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); soundAwake = true; return true; }
@@ -1313,6 +1326,7 @@ window.addEventListener('pagehide', stopCamera);
 
 function beginAbsorb() {
   var g = G;
+  Scene.aura('mine').face = null;   /* a new receiving starts with the live picture, never an old still */
   go('s-absorb');
   setTimeout(function () {
     if (G !== g || cur !== $('s-absorb')) return;
@@ -1320,18 +1334,23 @@ function beginAbsorb() {
       if (G !== g) return;
       markReceived();
       go('s-received');
-      if (soundAwake) chime([g.s[0]]);
       armCamOff();
+    }, function () {
+      /* Build 242 · the moment it blooms: her picture is held still in her light (a photo, on this screen
+         only), the camera turns off, and the gift's note rings, if the phone's sound is on */
+      if (G !== g) return;
+      if (stream && Scene.hold('mine')) stopCamera();
+      if (soundAwake) chime(g.s);
     });
   }, stillOn ? 350 : 800);
 }
 $('open').addEventListener('click', function () { go('s-reveal'); });
-$('receive').addEventListener('click', function () { if (canCamera()) go('s-see'); else beginAbsorb(); });
+$('receive').addEventListener('click', function () { wakeSound(); if (canCamera()) go('s-see'); else beginAbsorb(); });
 $('camYes').addEventListener('click', function () {
-  var b = this; b.disabled = true;
+  var b = this; b.disabled = true; wakeSound();
   startCamera(function (ok) { b.disabled = false; if (!ok) say('The camera did not open, so here is your light.'); beginAbsorb(); });
 });
-$('camNo').addEventListener('click', beginAbsorb);
+$('camNo').addEventListener('click', function () { wakeSound(); beginAbsorb(); });
 $('camOff').addEventListener('click', function () { stopCamera(); say('The camera is off.'); });
 $('hear').addEventListener('click', function () { if (!G || !wakeSound()) return; chime(G.s); });
 $('again').addEventListener('click', function () { var A = Scene.aura('gift'); A.fade = 0; A.veil = 0; A.veilTarget = 0; go('s-reveal'); });
