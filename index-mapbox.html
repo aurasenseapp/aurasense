@@ -91,7 +91,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=196">
 <!-- Build 185 · the words a search or a shared link shows. Karl, 17 Nov 2026: "Free to sense, free to share", with "more mention and anticipation of mutual benefit". -->
 <meta name="description" content="Free to sense. Free to share. People and AI, learning from each other, for mutual benefit. A living map of how places feel, made from what people sense there.">
-<meta property="og:title" content="Aurasense">
+<meta property="og:title" content="Aurasense · Come to your senses">
 <meta property="og:description" content="Free to sense. Free to share. People and AI, learning from each other, for mutual benefit.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.aurasense.app/">
@@ -2349,6 +2349,14 @@ window.AS_SEEK_ALWAYS=true;
   document.documentElement.classList.add('as-arriving');
 }catch(e){}})();
 </script>
+<!-- Build 238 · a picture when this page is shared: "Come to your senses." -->
+<meta property="og:site_name" content="Aurasense">
+<meta property="og:image" content="https://aurasense.app/share-come-to-your-senses.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Come to your senses. Two soft lights overlapping, with a warm light where they meet.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://aurasense.app/share-come-to-your-senses.jpg">
 </head>
 <body>
 <div id="map"></div>
@@ -11090,7 +11098,7 @@ function wevMakeCard(ev){
     const since=Date.parse(s.since||ev.gathered||'');const d=isFinite(since)?Math.floor((Date.now()-since)/86400000):0;
     return {who:String(s.who),on:false,status:'No answer found yet'+(d>0?' · '+d+' day'+(d===1?'':'s'):'')};
   }):[];
-  let link=PC_URL+'/m';
+  let link=PC_URL+'/a';   /* Build 238 · the share door: a stone Accord picture in the preview, then straight to the map */
   if(ev._live&&ev.sid&&isFinite(+ev.lat)&&isFinite(+ev.lng))link+='?ev='+encodeURIComponent(ev.sid)+'&ll='+(+ev.lat).toFixed(3)+','+(+ev.lng).toFixed(3);
   else if(ev.sid)link+='?ev='+encodeURIComponent(ev.sid);
   else if(ev._db!=null&&/^[a-z0-9-]{1,60}$/i.test(String(ev._db)))link+='?ev=db-'+encodeURIComponent(String(ev._db));
@@ -15239,7 +15247,7 @@ try{
   font-size:11.5px;color:#8a80b4;background:transparent;border:none;cursor:pointer;padding:5px 0 3px}
 #as-pick .ap-x:hover{color:#c4b5fd}
 </style>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">5 Dec 2026 · </span>237<span class="bs-l"> · tap to refresh</span></div>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">5 Dec 2026 · </span>238<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no

@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!-- Build 238 · the front page, the About and Support were missing: search engines now see them first -->
+  <url><loc>https://www.aurasense.app/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://www.aurasense.app/about</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://www.aurasense.app/support</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://www.aurasense.app/accord.html</loc><lastmod>2026-10-13</lastmod></url>
   <url><loc>https://www.aurasense.app/accord.txt</loc><lastmod>2026-10-13</lastmod></url>
   <url><loc>https://www.aurasense.app/front-door.html</loc><lastmod>2026-10-13</lastmod></url>
