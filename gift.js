@@ -494,45 +494,141 @@ var Scene = (function () {
     etheric(x, y, rF, R, fv * (a.pearl ? 1 : w0), eS, eC, br, faceK, sc);
     ctx.globalCompositeOperation = 'source-over';
   }
-  /* Two fields meet (the living motion study: "they swirl and thread, they do not merge"). Threads of
-     light run between the two the way a field runs between two magnets: leaving each light across its
-     whole facing side and arcing gently to the other, never meeting in a point. They carry light both
-     ways: the gift's toward the person, and their own light up to the gift. After receiving, they stay,
-     softly: what was shared keeps flowing. */
-  var ANG = [-1.0, -.6, -.22, .22, .6, 1.0];
-  function drawMeeting(g, m, k) {
+  /* ── The light between · Build 240 · 6 December 2026 ───────────────────────────────────────
+     Karl, for his mother's birthday: the threads between the two lights looked "a little like spiders
+     legs". "Can you give your best effort in making it more ethereal and joyful?" "overall more spine
+     tingling". So there are no lines at all now. Where the two lights face each other, their light
+     gathers into one soft, breathing veil, the shape two overlapping circles make. Ribbons of each
+     sense's own colour drift through it like aurora, two one way and one the other; sparks of light
+     cross it both ways; and a third light is born at its heart, growing as the gift is shared and
+     breathing with both of them. When the giving is complete, the third light blooms once and sparks
+     rise from it. And once in every shared breath, at its fullest, the third light beats softly twice,
+     a heartbeat that belongs to neither light alone (an attempt, offered for Karl to feel: easy to take
+     away). Nothing twinkles faster than about twice a second. A phone set to reduce motion is given
+     the veil and the third light, held still. */
+  var sprites = {}, nSprites = 0, flow = [], sparks = [], bloom = -1, GOLD = [255, 214, 150];
+  function sprite(c) {
+    var key = c[0] + ',' + c[1] + ',' + c[2], s = sprites[key];
+    if (s) return s;
+    if (nSprites > 120) { sprites = {}; nSprites = 0; }
+    s = document.createElement('canvas'); s.width = s.height = 64;
+    var x = s.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, rgba(c, 1)); g.addColorStop(.2, rgba(c, .8)); g.addColorStop(.45, rgba(c, .36));
+    g.addColorStop(.7, rgba(c, .1)); g.addColorStop(1, rgba(c, 0));
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+    sprites[key] = s; nSprites++;
+    return s;
+  }
+  /* one soft glow, with no edge anywhere */
+  function glow(c, x, y, r, a) {
+    if (a <= .003 || r <= .5) return;
+    ctx.globalAlpha = a > 1 ? 1 : a;
+    ctx.drawImage(sprite(c), x - r, y - r, r * 2, r * 2);
+  }
+  /* a point of light with its halo: round, no tail */
+  function spark(c, x, y, sz, a) {
+    if (a <= .01) return;
+    glow(c, x, y, sz * 4.2, a * .42);
+    ctx.globalAlpha = 1; ctx.fillStyle = rgba(mix(c, WHITE, .6), a * .95);
+    ctx.beginPath(); ctx.arc(x, y, sz, 0, TAU); ctx.fill();
+  }
+  function q6(k) { return Math.round(clamp(k, 0, 1) * 6) / 6; }
+  /* two soft swells, close together, at the fullest point of the breath */
+  function beat(ph) { var a = (ph - .47) / .028, b = (ph - .545) / .03; return Math.exp(-a * a) + .7 * Math.exp(-b * b); }
+  function bridge(g, m) {
+    var dx = m.x - g.x, dy = m.y - g.y, len = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / len, uy = dy / len;
+    var S = sigOf(g), mw = (m.layers.length && m.c2s.length) ? q6(smooth(.2, .8, weight0(m))) : 0;
+    return {
+      ax: g.x + ux * g.R * .42, ay: g.y + uy * g.R * .42, bx: m.x - ux * m.R * .42, by: m.y - uy * m.R * .42,
+      nx: -uy, ny: ux, w: Math.min(g.R, m.R),
+      sw: still ? 0 : Math.sin(t * .31), sw2: still ? 0 : Math.sin(t * .23 + 1.3),
+      sb: still ? .5 : .5 - .5 * Math.cos(TAU * t / (S.breath * 1.2)),
+      hb: still ? 0 : beat((t / (S.breath * 1.2)) % 1),
+      gc: g.c2s.length ? g.c2s[0] : PEARL2, mc: mw ? mix(PEARL2, m.c2s[0], mw) : PEARL2,
+      cols: g.layers.length ? g.layers : [PEARL]
+    };
+  }
+  /* a point along the veil, swaying the way the veil sways; [x, y, how far from either end] */
+  function along(B, s, off) {
+    var env = Math.sin(Math.PI * s), lat = (B.sw * .10 * env + B.sw2 * .05 * Math.sin(TAU * s) + off * env) * B.w;
+    return [B.ax + (B.bx - B.ax) * s + B.nx * lat, B.ay + (B.by - B.ay) * s + B.ny * lat, env];
+  }
+  /* the veil and its ribbons sit behind the two lights, so a face is never washed over */
+  function drawVeil(g, m, k) {
     if (k < .01 || !g || !m || g.R < 2 || m.R < 2) return;
     var A = k * Math.min(g.alpha, m.alpha);
     if (A < .01) return;
+    var B = bridge(g, m), N = 22, i, s, p;
     ctx.globalCompositeOperation = 'lighter';
-    ctx.lineCap = 'round';
-    var dx = m.x - g.x, dy = m.y - g.y, len = Math.sqrt(dx * dx + dy * dy) || 1, dir = Math.atan2(dy, dx);
-    var gc = g.c2s.length ? g.c2s[0] : PEARL2, mc = (m.layers.length && weight0(m) > .5 && m.c2s.length) ? m.c2s[0] : PEARL2;
-    for (var i = 0; i < ANG.length; i++) {
-      var up = i % 2 === 1, a0 = ANG[i] + (still ? 0 : Math.sin(t * .5 + i * 1.7) * .08), c = up ? mc : gc;
-      var ea = dir + a0, eb = dir + Math.PI - a0, reach = len * .34 * (.55 + Math.abs(a0) * .6);
-      var ax = g.x + Math.cos(ea) * g.R * .62, ay = g.y + Math.sin(ea) * g.R * .62;
-      var bx = m.x + Math.cos(eb) * m.R * .62, by = m.y + Math.sin(eb) * m.R * .62;
-      var c1x = ax + Math.cos(ea) * reach, c1y = ay + Math.sin(ea) * reach, c2x = bx + Math.cos(eb) * reach, c2y = by + Math.sin(eb) * reach;
-      /* brightest in the middle, fading into both lights, so a thread never ends in a point */
-      var lw = ctx.createLinearGradient(ax, ay, bx, by), lg = ctx.createLinearGradient(ax, ay, bx, by), cw = mix(c, WHITE, .3);
-      lw.addColorStop(0, rgba(c, 0)); lw.addColorStop(.5, rgba(c, .05 * A)); lw.addColorStop(1, rgba(c, 0));
-      lg.addColorStop(0, rgba(cw, 0)); lg.addColorStop(.3, rgba(cw, .11 * A)); lg.addColorStop(.7, rgba(cw, .11 * A)); lg.addColorStop(1, rgba(cw, 0));
-      ctx.strokeStyle = lw; ctx.lineWidth = 5 * dpr;
-      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.bezierCurveTo(c1x, c1y, c2x, c2y, bx, by); ctx.stroke();
-      ctx.strokeStyle = lg; ctx.lineWidth = 1.1 * dpr;
-      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.bezierCurveTo(c1x, c1y, c2x, c2y, bx, by); ctx.stroke();
-      /* a soft brightness travels along each thread, the way its light is going */
-      var kk = (t * .2 + i / ANG.length) % 1, s1 = up ? 1 - kk : kk, u = 1 - s1;
-      var px = u * u * u * ax + 3 * u * u * s1 * c1x + 3 * u * s1 * s1 * c2x + s1 * s1 * s1 * bx;
-      var py = u * u * u * ay + 3 * u * u * s1 * c1y + 3 * u * s1 * s1 * c2y + s1 * s1 * s1 * by;
-      var pa = Math.sin(Math.PI * kk) * .5 * A, pr = 4.5 * dpr;
-      if (pa > .01) {
-        var pg = ctx.createRadialGradient(px, py, 0, px, py, pr);
-        pg.addColorStop(0, rgba(mix(c, WHITE, .5), pa)); pg.addColorStop(1, rgba(c, 0));
-        ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(px, py, pr, 0, TAU); ctx.fill();
+    for (i = 0; i <= N; i++) {
+      s = i / N; p = along(B, s, 0);
+      glow(mix(mix(B.gc, B.mc, q6(s)), WHITE, .2 * Math.round(p[2] * 3) / 3), p[0], p[1],
+        B.w * (.18 + .40 * p[2]) * (1 + .05 * B.sb), A * (.02 + .035 * p[2]) * (.8 + .3 * B.sb));
+    }
+    var nr = Math.min(3, Math.max(2, B.cols.length)), M = 26;
+    for (var w = 0; w < nr; w++) {
+      var c = mix(B.cols[w % B.cols.length], WHITE, .08), ph = w * 2.1, f = .8 + w * .3, dir = w === 1 ? -1 : 1, amp = .2 + .06 * w;
+      for (var j = 0; j <= M; j++) {
+        s = j / M;
+        p = along(B, s, amp * Math.sin(TAU * f * s - dir * t * .55 + ph));
+        glow(c, p[0], p[1], B.w * (.12 + .07 * p[2]), A * .075 * p[2] * (.55 + .45 * Math.sin(t * .4 + ph + s * 2.4)));
       }
     }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  /* the moment the giving is complete */
+  function startBloom() {
+    var g = auras.gift, m = auras.mine;
+    if (still || !g || !m || g.R < 2 || m.R < 2) return;
+    bloom = 0;
+    var B = bridge(g, m), mid = along(B, .5, 0);
+    for (var i = 0; i < 28; i++) {
+      var an = -Math.PI / 2 + (Math.random() - .5) * 2.2, sp = B.w * (.35 + Math.random() * .75);
+      sparks.push({ x: mid[0] + (Math.random() - .5) * B.w * .4, y: mid[1] + (Math.random() - .5) * B.w * .25,
+        vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, life: 0, dur: 2.4 + Math.random() * 1.8, w: B.w,
+        c: B.cols[i % B.cols.length], sz: (.5 + Math.random() * .8) * dpr, tw: .6 + Math.random() * 1.2, ph: Math.random() * TAU });
+    }
+  }
+  /* the third light, the sparks crossing, and the bloom sit over the two lights */
+  function drawBetween(g, m, k, dt) {
+    var A = (k > .01 && g && m && g.R >= 2 && m.R >= 2) ? k * Math.min(g.alpha, m.alpha) : 0;
+    if (A < .01 && bloom < 0 && !sparks.length) return;
+    var B = A >= .01 ? bridge(g, m) : null, i;
+    var bl = bloom >= 0 ? (1 - bloom / 3.4) * (1 - bloom / 3.4) : 0;
+    ctx.globalCompositeOperation = 'lighter';
+    if (B) {
+      var mid = along(B, .5, 0), warm = mix(mix(B.cols[0], mix(B.gc, B.mc, .5), .5), WHITE, .22);
+      var grow = (ab && !ab.fin && ab.total) ? .35 + .65 * clamp(ab.arrived / (ab.total * .85), 0, 1) : 1;
+      glow(warm, mid[0], mid[1], B.w * (.55 + .06 * B.sb + .2 * bl), A * grow * (.10 + .07 * B.sb) + A * .12 * bl);
+      glow(mix(warm, WHITE, .5), mid[0], mid[1], B.w * (.15 + .02 * B.sb + .03 * B.hb), A * grow * (.24 + .12 * B.sb + .2 * B.hb) + A * .15 * bl);
+      if (!flow.length) for (i = 0; i < 16; i++) flow.push({ s: Math.random(), off: (Math.random() - .5) * .5, sp: .05 + Math.random() * .06,
+        dir: i % 3 ? 1 : -1, tw: .5 + Math.random() * 1.1, ph: Math.random() * TAU, sz: .55 + Math.random() * .7 });
+      for (i = 0; i < flow.length; i++) {
+        var f = flow[i];
+        if (!still) { f.s += dt * f.sp * f.dir; if (f.s > 1 || f.s < 0) { f.s = f.dir > 0 ? 0 : 1; f.off = (Math.random() - .5) * .5; } }
+        var p = along(B, f.s, f.off);
+        spark(B.cols[i % B.cols.length], p[0], p[1], f.sz * dpr, A * Math.pow(p[2], .8) * (.6 + .4 * Math.sin(TAU * f.tw * t + f.ph)) * .8);
+      }
+    }
+    if (bloom >= 0) {
+      if (!still) bloom += dt;
+      if (still || bloom >= 3.4) bloom = -1;
+      else if (B) {
+        var bm = along(B, .5, 0), bp = bloom / 3.4, e = 1 - Math.pow(1 - bp, 3), r1 = B.w * (.25 + 2.0 * e);
+        ring(bm[0], bm[1], Math.max(0, r1 - B.w * .3), r1, r1 + B.w * .45, mix(mix(B.cols[0], GOLD, .55), WHITE, .3), bl * .34 * A);
+      }
+    }
+    for (i = sparks.length - 1; i >= 0; i--) {
+      var q = sparks[i];
+      if (!still) {
+        q.life += dt; q.x += q.vx * dt; q.y += q.vy * dt - q.w * .05 * dt;
+        q.vx *= Math.exp(-dt * .9); q.vy *= Math.exp(-dt * .7);
+      }
+      if (q.life >= q.dur || still) { sparks.splice(i, 1); continue; }
+      spark(q.c, q.x, q.y, q.sz, Math.sin(Math.PI * q.life / q.dur) * (.6 + .4 * Math.sin(TAU * q.tw * t + q.ph)) * .9);
+    }
+    ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
   }
 
@@ -571,6 +667,7 @@ var Scene = (function () {
     ab.fin = true;
     var g = auras.gift, m = auras.mine, cb = ab.done;
     g.fade = 0; g.pulse = Math.max(g.pulse, .5); setW(m, 1); m.pulse = Math.max(m.pulse, .65);
+    startBloom();
     setTimeout(function () { if (cb) cb(); }, 900);
   }
   function stepAbsorb(dt) {
@@ -587,7 +684,7 @@ var Scene = (function () {
       if (T > 2.7) finish();
       return;
     }
-    ab.meet = smooth(0, .8, T) * (1 - .45 * smooth(5.4, 7.4, T));
+    ab.meet = smooth(0, .8, T) * (1 - .2 * smooth(5.4, 7.4, T));
     var want = Math.round(smooth(1.0, 5.8, T) * ab.total);
     while (ab.spawned < want) { spawn(g, m); ab.spawned++; }
     g.pulse = Math.max(g.pulse, .35 * smooth(1.0, 2.0, T) * (1 - smooth(5.8, 7.0, T)));
@@ -612,10 +709,11 @@ var Scene = (function () {
     ctx.drawImage(bg, 0, 0);
     drawStars();
     stepAbsorb(dt);
-    for (var i = 0; i < DRAW.length; i++) { var a = auras[DRAW[i]]; if (a) drawAura(a, dt); }
-    var sid = screen ? screen.id : '', bt = (sid === 's-absorb' && ab && !ab.fin) ? ab.meet : (sid === 's-received' || (sid === 's-absorb' && ab && ab.fin)) ? .55 : 0;
+    var sid = screen ? screen.id : '', bt = (sid === 's-absorb' && ab && !ab.fin) ? ab.meet : (sid === 's-received' || (sid === 's-absorb' && ab && ab.fin)) ? .8 : 0;
     bond += (bt - bond) * (1 - Math.exp(-dt * 2.2));
-    if (bond > .01) drawMeeting(auras.gift, auras.mine, bond);
+    if (bond > .01) drawVeil(auras.gift, auras.mine, bond);
+    for (var i = 0; i < DRAW.length; i++) { var a = auras[DRAW[i]]; if (a) drawAura(a, dt); }
+    drawBetween(auras.gift, auras.mine, bond, dt);
     drawParts(dt);
   }
   return {
