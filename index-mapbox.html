@@ -1369,6 +1369,17 @@ body.ma-incloud .as-rail{display:none!important}
   display:inline-flex;align-items:center;min-height:32px;padding:0 4px}
 .mac-legal a:hover{text-decoration-color:rgba(85,51,31,.85)}
 .mac-legal span{opacity:.6}
+/* Build 239 · Keep the light. The map had no way to support Aurasense anywhere inside it. A door people open
+   themselves, never a hand on the shoulder: no counting, no prompting, never shown because of anything a person did. */
+.mac-keep{flex:0 0 100%;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:6px;
+  font-family:var(--serif);font-size:13.5px;color:#6a3a12;
+  text-shadow:0 1px 9px rgba(255,249,240,.99),0 0 17px rgba(255,249,240,.96),0 0 30px rgba(255,249,240,.82)}
+.mac-keep a{color:#7a3f0c;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(122,63,12,.45);
+  display:inline-flex;align-items:center;min-height:32px;padding:0 4px}
+.mac-keep a.mk-main{font-weight:600}
+.mac-keep a:hover{text-decoration-color:rgba(122,63,12,.9)}
+.mac-keep span{opacity:.6}
+@media (max-width:560px){.mac-keep span{display:none}}   /* on a phone the two links stack, so no dot is left hanging */
 .macd{padding:9px 15px;border-radius:15px;cursor:pointer;font-family:inherit;text-align:left;
   border:1px solid rgba(120,74,50,.36);background:rgba(255,247,235,.88);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
@@ -8403,6 +8414,14 @@ function macBuildDoors(){
   });
   /* Build 215 · Karl: "The privacy and terms belong somewhere else too." A quiet line under the five doors, where
      people expect to find them. It is not a sixth door: it opens no list, and it is never marked as chosen. */
+  /* Build 239 · Keep the light: support Aurasense, and the open ledger beside it, so anyone can see where every dollar goes.
+     Plain links to Aurasense's own pages; the payment itself happens on Stripe's page, never here. */
+  var kp=document.createElement('div'); kp.className='mac-keep';
+  [['\u2726 Keep the light: support Aurasense','/support','mk-main'],['every dollar on the open ledger','/ledger','']].forEach(function(x,k){
+    if(k){ var dt=document.createElement('span'); dt.setAttribute('aria-hidden','true'); dt.textContent='\u00b7'; kp.appendChild(dt); }
+    var a=document.createElement('a'); a.href=x[1]; a.target='_blank'; a.rel='noopener'; a.textContent=x[0]; if(x[2])a.className=x[2]; kp.appendChild(a);
+  });
+  d.appendChild(kp);
   var lg=document.createElement('div'); lg.className='mac-legal';
   [['The privacy promise','/privacy.html'],['The terms','/terms.html']].forEach(function(x,k){
     if(k){ var dot=document.createElement('span'); dot.setAttribute('aria-hidden','true'); dot.textContent='\u00b7'; lg.appendChild(dot); }
@@ -15247,7 +15266,7 @@ try{
   font-size:11.5px;color:#8a80b4;background:transparent;border:none;cursor:pointer;padding:5px 0 3px}
 #as-pick .ap-x:hover{color:#c4b5fd}
 </style>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">5 Dec 2026 · </span>238<span class="bs-l"> · tap to refresh</span></div>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">5 Dec 2026 · </span>239<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no
