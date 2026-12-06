@@ -506,7 +506,7 @@ var Scene = (function () {
      a heartbeat that belongs to neither light alone (an attempt, offered for Karl to feel: easy to take
      away). Nothing twinkles faster than about twice a second. A phone set to reduce motion is given
      the veil and the third light, held still. */
-  var sprites = {}, nSprites = 0, flow = [], sparks = [], bloom = -1, GOLD = [255, 214, 150], BLOOM = 5.6, flower = 0;
+  var sprites = {}, nSprites = 0, flow = [], sparks = [], bloom = -1, GOLD = [255, 214, 150], BLOOM = 5.6, flower = 0, fsz = 1;
   function sprite(c) {
     var key = c[0] + ',' + c[1] + ',' + c[2], s = sprites[key];
     if (s) return s;
@@ -577,20 +577,29 @@ var Scene = (function () {
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
   }
-  /* a petal of light: one soft glow, drawn long and narrow, pointing outward */
-  function petal(c, x, y, ang, len, wid, a) {
-    if (a <= .003 || len <= 1) return;
-    ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(1, wid);
-    ctx.globalAlpha = a > 1 ? 1 : a;
-    ctx.drawImage(sprite(c), -len, -len, len * 2, len * 2);
-    ctx.restore();
+  /* a petal of light: a lotus shape with a bright heart near its base, fading to its tip, and a glowing rim */
+  function lotus(c, x, y, ang, len, wid, a) {
+    if (a <= .005 || len <= 2) return;
+    var ca = Math.cos(ang), sa = Math.sin(ang), nx = -sa, ny = ca, tx = x + ca * len, ty = y + sa * len;
+    var x1 = x + ca * len * .22, y1 = y + sa * len * .22, x2 = x + ca * len * .78, y2 = y + sa * len * .78;
+    ctx.beginPath();
+    ctx.moveTo(x + ca * len * .06, y + sa * len * .06);
+    ctx.bezierCurveTo(x1 + nx * wid * 1.15, y1 + ny * wid * 1.15, x2 + nx * wid * .8, y2 + ny * wid * .8, tx, ty);
+    ctx.bezierCurveTo(x2 - nx * wid * .8, y2 - ny * wid * .8, x1 - nx * wid * 1.15, y1 - ny * wid * 1.15, x + ca * len * .06, y + sa * len * .06);
+    ctx.closePath();
+    var gr = ctx.createRadialGradient(x, y, 0, x, y, len);
+    gr.addColorStop(0, rgba(mix(c, WHITE, .7), a * .6)); gr.addColorStop(.45, rgba(c, a * .4));
+    gr.addColorStop(.85, rgba(c, a * .12)); gr.addColorStop(1, rgba(c, 0));
+    ctx.globalAlpha = 1; ctx.fillStyle = gr; ctx.fill();
+    ctx.strokeStyle = rgba(c, a * .2); ctx.lineWidth = 5 * dpr; ctx.stroke();
+    ctx.strokeStyle = rgba(mix(c, WHITE, .55), a * .3); ctx.lineWidth = 1 * dpr; ctx.stroke();
   }
   /* the moment the giving is complete */
   function startBloom() {
     var g = auras.gift, m = auras.mine;
-    if (still) { flower = 1; return; }
+    if (still) { flower = 1; fsz = .72; return; }
     if (!g || !m || g.R < 2 || m.R < 2) return;
-    bloom = 0; flower = 0;
+    bloom = 0; flower = 0; fsz = 1;
     var B = bridge(g, m), mid = along(B, .5, 0);
     for (var i = 0; i < 28; i++) {
       var an = -Math.PI / 2 + (Math.random() - .5) * 2.2, sp = B.w * (.35 + Math.random() * .75);
@@ -612,14 +621,21 @@ var Scene = (function () {
       /* Build 241 · Karl: "So the third light is brighter too, and maybe the light suggestion a blooming." */
       glow(warm, mid[0], mid[1], B.w * (.6 + .06 * B.sb + .2 * bl), A * grow * (.16 + .09 * B.sb) + A * .2 * bl);
       glow(mix(warm, WHITE, .5), mid[0], mid[1], B.w * (.17 + .02 * B.sb + .03 * B.hb), A * grow * (.36 + .14 * B.sb + .22 * B.hb) + A * .25 * bl);
-      /* petals of light, six and six, open from it as the giving completes, then stay, breathing */
-      if (bloom >= 0) flower = Math.max(flower, smooth(0, BLOOM * .65, bloom));
-      if (flower > .01) {
-        var pl = B.w * (.14 + .56 * flower) * (1 + .05 * B.sb), pa = A * Math.min(1, flower * 1.5) * (.10 + .06 * B.sb + .18 * bl);
-        var base = Math.atan2(B.ny, B.nx);   /* the first petals open sideways, into the dark beside the two lights */
+      /* Build 241 · Karl: "I dont really see the bloom." So the flower is drawn as true petals now: each one a
+         shape of light with a bright heart and a glowing rim, unfurling outward from the third light like a lotus
+         opening, six outer petals in the senses' own colours and six smaller, whiter ones between. They open as
+         the giving completes, fully, in the dark beside the two lights; then they stay, breathing, a little smaller
+         once the two lights have come together. */
+      if (bloom >= 0) flower = Math.max(flower, clamp(bloom / 2.6, 0, 1));
+      var fsT = (screen && screen.id === 's-received') ? .72 : 1;
+      fsz = still ? fsT : fsz + (fsT - fsz) * (1 - Math.exp(-dt * 1.2));
+      if (flower > .005) {
+        var op = 1 - Math.pow(1 - flower, 3) + .12 * Math.sin(Math.PI * flower), base = Math.atan2(B.ny, B.nx);
+        var fa = A * Math.min(1, flower * 2.2) * (.55 + .1 * B.sb + .35 * bl);
         for (i = 0; i < 12; i++) {
-          var inner = i >= 6, an = base + (i % 6) * TAU / 6 + (inner ? TAU / 12 : 0), ln = inner ? pl * .6 : pl;
-          petal(mix(B.cols[i % B.cols.length], WHITE, inner ? .15 : .05), mid[0] + Math.cos(an) * ln * .6, mid[1] + Math.sin(an) * ln * .6, an, ln, .5, inner ? pa * .8 : pa);
+          var inner = i >= 6, an = base + (i % 6) * TAU / 6 + (inner ? TAU / 12 : 0) + (1 - flower) * .55;
+          var ln = B.w * (inner ? .44 : .74) * op * fsz * (1 + .04 * B.sb);
+          lotus(mix(B.cols[i % B.cols.length], WHITE, inner ? .45 : .12), mid[0], mid[1], an, ln, ln * (inner ? .36 : .3), inner ? fa * .9 : fa);
         }
       }
       if (!flow.length) for (i = 0; i < 16; i++) flow.push({ s: Math.random(), off: (Math.random() - .5) * .5, sp: .05 + Math.random() * .06,
@@ -688,7 +704,7 @@ var Scene = (function () {
     var g = auras.gift, m = auras.mine, cb = ab.done;
     g.fade = 0; g.pulse = Math.max(g.pulse, .5); setW(m, 1); m.pulse = Math.max(m.pulse, .65);
     startBloom();
-    setTimeout(function () { if (cb) cb(); }, still ? 900 : 2800);   /* Build 241: the bloom is given time before the words */
+    setTimeout(function () { if (cb) cb(); }, still ? 900 : 3600);   /* Build 241: the bloom is given time before the words */
   }
   function stepAbsorb(dt) {
     if (!ab || ab.fin) return;
