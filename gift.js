@@ -762,6 +762,8 @@ var Scene = (function () {
     setScreen: function (s) { screen = s; },
     setStill: function (v) { still = !!v; },
     setCalm: function (v) { calm = !!v; },
+    /* Build 244 · is a live picture showing in this light yet? */
+    live: function (k) { var a = auras[k]; return !!(a && a.vc && a.vA > .5); },
     /* Build 242 · hold the person's live picture still in their light: a photo, kept on this screen only */
     hold: function (k) {
       var a = auras[k];
@@ -1231,7 +1233,7 @@ $('preview').addEventListener('click', function () {
   openGift(g, true);
 });
 $('endPreview').addEventListener('click', function () {
-  stopCamera(); Scene.cancelAbsorb(); previewing = false; G = null;
+  stopCamera(); flowStop(.4); clearTimeout(poseTimer); snapNow = null; $('pose').hidden = true; Scene.cancelAbsorb(); previewing = false; G = null;
   $('previewBar').hidden = true; document.body.classList.remove('previewing');
   if (D) enter('s-ready'); else goHome();
 });
@@ -1324,26 +1326,85 @@ function armCamOff() { clearTimeout(camTimer); if (stream) camTimer = setTimeout
 document.addEventListener('visibilitychange', function () { if (document.hidden) stopCamera(); });
 window.addEventListener('pagehide', stopCamera);
 
+/* Build 244 · Karl: "When the camera starts to show her face can it be made to settle... I'd rather spell it
+   out and have her be able to take her photo and or the camera settle sooner even with out her face if it isn't
+   found within say 5 seconds.. then the transfer of energy begins. There needs to be a sound for that stage too."
+   So, with the camera: first the picture. She is told plainly to hold still, sees a gentle count, and can take
+   it herself at once. Where the phone can find a face, it is taken as soon as her face is steady; otherwise
+   five seconds after she first appears. The picture is held in her light with a crystal note, the camera
+   turns off, a breath passes, and only then does the light begin to flow, singing as it flows. */
+var flowNow = null, poseTimer = null, snapNow = null;
+function giftNotes(ks) {
+  var fs = [];
+  ks.forEach(function (k) { var s = SENSES[k]; if (s) s.freqs.forEach(function (f) { if (fs.indexOf(f[0]) < 0) fs.push(f[0]); }); });
+  return fs;
+}
+function flowStop(f) { if (flowNow) { try { flowNow.stop(f || 1.2); } catch (e) {} flowNow = null; } }
+function pose(g, then) {
+  var line = $('absorbLine'), count = $('poseCount'), box = $('pose'), start = Date.now(), shown = 0, found = 0, busy = false, done = false, fd = null;
+  line.textContent = 'Hold still a moment. Your picture will be taken in your light.';
+  count.textContent = ''; box.hidden = false;
+  try { if (typeof window.FaceDetector === 'function') fd = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 }); } catch (e) { fd = null; }
+  function finish(take) {
+    if (done) return;
+    done = true; snapNow = null; clearTimeout(poseTimer); box.hidden = true;
+    if (G !== g || cur !== $('s-absorb')) return;
+    var held = !!(take && stream && Scene.hold('mine'));
+    stopCamera();
+    if (held) {
+      if (soundAwake && typeof window.asTing === 'function') window.asTing(actx, giftNotes(g.s));
+      $('absorbLine').textContent = 'Your picture is held in your light.';
+    }
+    poseTimer = setTimeout(then, held ? 1100 : 300);
+  }
+  function tick() {
+    if (G !== g || cur !== $('s-absorb')) { finish(false); return; }
+    if (!stream) { finish(false); return; }
+    if (!shown && Scene.live('mine')) shown = Date.now();
+    if (!shown) { if (Date.now() - start > 8000) { finish(false); return; } poseTimer = setTimeout(tick, 120); return; }
+    var left = Math.ceil((5000 - (Date.now() - shown)) / 1000);
+    if (left <= 0) { finish(true); return; }
+    count.textContent = 'In ' + left + (left === 1 ? ' second' : ' seconds');
+    if (fd && video && !busy && Date.now() - shown > 1200) {
+      busy = true;
+      fd.detect(video).then(function (faces) { busy = false; if (faces && faces.length) { found++; if (found >= 2) finish(true); } else found = 0; },
+        function () { busy = false; fd = null; });
+    }
+    poseTimer = setTimeout(tick, 200);
+  }
+  snapNow = function () { if (Scene.live('mine')) finish(true); };
+  tick();
+}
+function flowIn(g) {
+  if (G !== g || cur !== $('s-absorb')) return;
+  flowStop(.3);
+  if (soundAwake && typeof window.asFlow === 'function') flowNow = window.asFlow(actx, giftNotes(g.s));
+  Scene.absorb(function () {
+    if (G !== g) return;
+    markReceived();
+    go('s-received');
+    armCamOff();
+  }, function () {
+    /* the moment it blooms: the flowing song gives way to the bloom. If a live picture is somehow still
+       showing (Build 242's way), it is held now. */
+    if (G !== g) return;
+    if (stream && Scene.hold('mine')) stopCamera();
+    flowStop(1.8);
+    if (soundAwake) chime(g.s);
+  });
+}
 function beginAbsorb() {
   var g = G;
   Scene.aura('mine').face = null;   /* a new receiving starts with the live picture, never an old still */
   go('s-absorb');
+  var line = $('absorbLine'), said = line.textContent;
   setTimeout(function () {
     if (G !== g || cur !== $('s-absorb')) return;
-    Scene.absorb(function () {
-      if (G !== g) return;
-      markReceived();
-      go('s-received');
-      armCamOff();
-    }, function () {
-      /* Build 242 · the moment it blooms: her picture is held still in her light (a photo, on this screen
-         only), the camera turns off, and the gift's note rings, if the phone's sound is on */
-      if (G !== g) return;
-      if (stream && Scene.hold('mine')) stopCamera();
-      if (soundAwake) chime(g.s);
-    });
+    if (stream) pose(g, function () { line.textContent = said; flowIn(g); });
+    else flowIn(g);
   }, stillOn ? 350 : 800);
 }
+$('snap').addEventListener('click', function () { if (snapNow) snapNow(); });
 $('open').addEventListener('click', function () { go('s-reveal'); });
 $('receive').addEventListener('click', function () { wakeSound(); if (canCamera()) go('s-see'); else beginAbsorb(); });
 $('camYes').addEventListener('click', function () {
