@@ -4073,7 +4073,7 @@ function goToLevel(i){
      WHAT YOU ARE LOOKING AT, so Region while looking at China stopped landing
      on Cardiff. That is right while you look at a place. But the World view
      looks at no place - its middle is held south of the 50th parallel, so
-     Calgary, Cochrane and all of Wales came back down 120-160 km south - and
+     Calgary, [a town] and all of Wales came back down 120-160 km south - and
      the end of the long flight out could be mistaken for the person moving
      the map, which quietly replaced the place they rose from.
      ONE rule now decides it, here and in the map's moveend, nowhere else:
@@ -5449,7 +5449,7 @@ function asRegionOf(q){try{
   else{
     const t=q.split(/\s+/); if(t.length<2)return null;
     const last=t[t.length-1];
-    /* without a comma only a short form written as one is trusted: "Cochrane AB",
+    /* without a comma only a short form written as one is trusted: "[a town] AB",
        "Moose Jaw Sask" - never "Isle of Man" */
     if(!(/^[A-Z]{2,3}$/.test(last)||/^(Alta|Sask|Ont|Que|Nfld)\.?$/.test(last)))return null;
     typed=last;rest=t.slice(0,-1).join(' ');
@@ -5598,7 +5598,7 @@ async function asFind(q){
     }
 
     /* A province, state or county is not a town and never matched here, so
-       "Cochrane, AB" had nothing at all to hold it and Australia's Cochrane
+       "[a town], AB" had nothing at all to hold it and Australia's [a town]
        Avenues were as near as Alberta's. A region now anchors the search - as
        a direction to look in, never as a fence, because a region is far too
        large to fence anything. */
@@ -5764,7 +5764,7 @@ async function asFind(q){
     if(exact.length)              out.best=exact[0];
     else if(!want.length){ if(feats.length<=1)out.best=feats[0]||null; else out.ask=true; }
     else if(solid.length===1)     out.best=solid[0];
-    else if(solid.length>1&&RG&&solid.filter(inRG).length===1)out.best=solid.filter(inRG)[0];   /* 6 Oct 2026 · "Cochrane, AB" means the Cochrane in Alberta */
+    else if(solid.length>1&&RG&&solid.filter(inRG).length===1)out.best=solid.filter(inRG)[0];   /* 6 Oct 2026 · "[a town], AB" means the [a town] in Alberta */
     else if(solid.length>1){ if(certain(solid[0]))out.best=solid[0];
                              else { out.ask=true; out.list=solid.slice(0,6); } }
     else if(feats.length)         out.ask=true;
@@ -5816,7 +5816,7 @@ function asLandOn(f,houseNo){
         try{ const c=map.getCenter();
              far=Math.max(Math.abs(c.lng-f.center[0]),Math.abs(c.lat-f.center[1])); }catch(e){}
         if(far>2.2){
-          /* Karl: "when I rejected them it seemed to select Cochrane Ave,
+          /* Karl: "when I rejected them it seemed to select [a town] Ave,
              Melbourne." The second half of an earlier long flight was still
              sitting on a timer, and it fired after the next search had already
              begun. Two flights deciding one map - the same fault as everything
@@ -11815,7 +11815,7 @@ function asLooksLikeStreet(t){
   if(/^(rue|calle|via|avenida|chemin|strada|rua)\s/i.test(t))return true;
   return /\b(drive|dr|street|st|road|rd|avenue|ave|av|lane|ln|way|court|ct|crescent|cres|close|place|pl|boulevard|blvd|gate|gardens|heights|hts|terrace|terr|trail|trl|circle|cir|bay|mews|row|rise|view|manor|landing|link|loop|grove|green|square|sq|parkway|pkwy|highway|hwy|point|pt|common|cove|crossing|hill|ridge|run|walk|wynd|alley|path|stra(ss|\u00df)e|weg|gasse)\.?(\s+(n|s|e|w|ne|nw|se|sw)\.?)?$/i.test(t);
 }
-/* Build 206 · 23 Nov 2026 · Karl: "We can see its Rivercrest on the map, so it's Rivercrest specific without street
+/* Build 206 · 23 Nov 2026 · Karl: "We can see its street on the map, so it's street specific without street
    number, and town not near town." A card may now name the area a street belongs to: the name a few streets share,
    with the street's own word ("Drive", "Way", "Boulevard") and any number taken away, and then the town. Never a
    house number, never a full street name. A name too common to say anything ("Main", "Oak", "First") is left out.

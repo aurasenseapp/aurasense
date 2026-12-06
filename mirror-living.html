@@ -816,7 +816,7 @@ var LISTEN=(function(){
   function reply(t,S){
     if(!S.kinds)S.kinds=[];   /* a memory made before 6 Oct 2026 still works */
     var r=read(t);S.turn++;tally(r,S);
-    /* 6 Oct 2026 · "stay in Cochrane or move to the coast": two ways named with "or" are heard as the choice they are */
+    /* 6 Oct 2026 · "stay in my town or move to the coast": two ways named with "or" are heard as the choice they are */
     if(!r.pulls&&!r.btw&&!r.list&&((S.door===0&&S.turn<=2)||r.choice||/^(?:choices|sides)$/.test((S.lastQ||{}).kind||'')||/\bwhether\b|\bif\s+i\s+should\b/i.test(r.a))){
       var osrc=r.a.replace(/[.!?]+$/,'').replace(/^[^:]*:\s*/,''),owi=osrc.search(/\bwhether\b/i),oif=osrc.search(/\bif\s+i\s+(?:should|could|can|would)\b/i);
       if(owi>=0)osrc=osrc.slice(owi).replace(/^whether\s+(?:to\s+)?/i,'');else if(oif>=0)osrc=osrc.slice(oif).replace(/^if\s+i\s+(?:should|could|can|would)\s+/i,'');
