@@ -11439,11 +11439,18 @@ function wevSidesRender(ev){
   if(!box){box=document.createElement('div');box.id='wev-sides';const d=document.getElementById('wev-d');p.insertBefore(box,d||null);}
   box.textContent='';box.style.display='';
   const h=document.createElement('div');h.className='ws-h';h.textContent='Who has answered';box.appendChild(h);
+  /* Build 237 · colour by kind of voice. A side may name its kind (gov, rep, pub, ai); otherwise it is read from who it is. */
+  const WS_K={gov:['#8fb6ff','Governments'],rep:['#7fdcc6','Independent reporting'],pub:['#f5a6c8','The public'],ai:['#ffcf86','AI']};
+  const wsKind=s=>(s&&WS_K[s.kind])?s.kind:(s&&s.public?'pub':(/^AI\b/.test(String(s&&s.who||''))?'ai':(/report|press|journalis|media/i.test(String(s&&s.who||''))?'rep':'gov')));
+  const kinds=[];ev.sides.forEach(s=>{if(s&&s.who){const k=wsKind(s);if(kinds.indexOf(k)<0)kinds.push(k);}});
+  if(kinds.length>1){const lg=document.createElement('div');lg.className='ws-legend';
+    ['gov','rep','pub','ai'].filter(k=>kinds.indexOf(k)>=0).forEach(k=>{const sp=document.createElement('span');const i=document.createElement('i');i.style.background=WS_K[k][0];sp.appendChild(i);sp.appendChild(document.createTextNode(WS_K[k][1]));lg.appendChild(sp);});
+    box.appendChild(lg);}
   const now=Date.now();
   ev.sides.forEach(s=>{
     if(!s||!s.who)return;
     const row=document.createElement('div');row.className='ws-r';
-    const dot=document.createElement('span');dot.className='ws-dot';
+    const dot=document.createElement('span');dot.className='ws-dot';dot.dataset.k=wsKind(s);
     const txt=document.createElement('div');txt.className='ws-t';
     const who=document.createElement('b');who.textContent=String(s.who);txt.appendChild(who);
     if(s.public){
@@ -15232,7 +15239,7 @@ try{
   font-size:11.5px;color:#8a80b4;background:transparent;border:none;cursor:pointer;padding:5px 0 3px}
 #as-pick .ap-x:hover{color:#c4b5fd}
 </style>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">5 Dec 2026 · </span>236<span class="bs-l"> · tap to refresh</span></div>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">5 Dec 2026 · </span>237<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no
@@ -17216,6 +17223,24 @@ body.calm .asn-flow,body.calm .as-reach-flow{animation:none}
 #wev-list-btn::after{content:'';position:absolute;inset:-9px -6px}   /* Build 235 · smaller to see, still easy to touch */
 body.wev-list-open #pmsg{display:none!important}   /* Build 235 · no message sits over the open list */
 #wev-panel{background:rgb(11,9,25)}   /* Build 235 · solid, so map names never show through the words */
+/* Build 237 · the Accord as a stone tablet. Karl, 5 Dec 2026: "a slight texture… that resembles a stone tablet… agreements set in stone";
+   on the study: "it feels more what a digital stone accord would be, if it were to be taken seriously by all. And to distinguish from
+   my aura and mirror sections." Solid stone underneath, a fine grain, soft mottling, and a faint line of carved wedges along the top. */
+#wev-panel{background-color:#1d1a23;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='190' height='10'><g fill='rgba(255,236,210,.085)'><path d='M2 2l5 3-5 3z'/><path d='M7 4.6h4v.9h-4z'/><path d='M19 1.5l4 3.5-4 3.5z'/><path d='M27 3l4 2-4 2z'/><path d='M44 2l5 3-5 3z'/><path d='M49 4.6h6v.9h-6z'/><path d='M67 1l3 4-3 4z'/><path d='M73 2.5l5 2.5-5 2.5z'/><path d='M96 2l4 3-4 3z'/><path d='M100 4.6h3v.9h-3z'/><path d='M118 1.5l5 3.5-5 3.5z'/><path d='M140 3l3 2-3 2z'/><path d='M146 2l5 3-5 3z'/><path d='M151 4.6h5v.9h-5z'/><path d='M171 1.5l4 3.5-4 3.5z'/></g></svg>"),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .94  0 0 0 0 .86  0 0 0 .11 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.011' numOctaves='3' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .9  0 0 0 0 .84  0 0 0 0 .78  0 0 0 .16 -.03'/></filter><rect width='100%25' height='100%25' filter='url(%23m)'/></svg>"),linear-gradient(180deg,rgba(255,240,220,.04),rgba(0,0,0,.22));
+  background-repeat:repeat-x,repeat,repeat,no-repeat;background-position:16px 9px,0 0,0 0,0 0;border:1px solid rgba(255,232,200,.18);
+  box-shadow:inset 0 1px 0 rgba(255,245,230,.08),inset 0 -3px 12px rgba(0,0,0,.5),inset 0 0 0 5px rgba(0,0,0,.14),0 0 30px rgba(0,0,0,.6);padding-top:26px}
+#wev-t{text-shadow:0 1px 0 rgba(0,0,0,.75),0 -1px 0 rgba(255,250,240,.07)}
+/* answer-lights by kind of voice: brightness still means answered; colour says who */
+#wev-sides .ws-dot.on[data-k=gov]{background:#8fb6ff;box-shadow:0 0 10px 2px rgba(143,182,255,.8)}
+#wev-sides .ws-dot.on[data-k=rep]{background:#7fdcc6;box-shadow:0 0 10px 2px rgba(127,220,198,.8)}
+#wev-sides .ws-dot.on[data-k=pub]{background:#f5a6c8;box-shadow:0 0 10px 2px rgba(245,166,200,.8)}
+#wev-sides .ws-dot.on[data-k=ai]{background:#ffcf86;box-shadow:0 0 10px 2px rgba(255,207,134,.8)}
+#wev-sides .ws-dot.wait[data-k=gov]{border-color:rgba(143,182,255,.6)}
+#wev-sides .ws-dot.wait[data-k=rep]{border-color:rgba(127,220,198,.6)}
+#wev-sides .ws-dot.wait[data-k=pub]{border-color:rgba(245,166,200,.6)}
+#wev-sides .ws-dot.wait[data-k=ai]{border-color:rgba(255,207,134,.6)}
+#wev-sides .ws-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;opacity:.85;margin:2px 0 8px}
+#wev-sides .ws-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:.05em}
 @media (min-width:601px){
   body.world-view #wev-list{display:flex}
 }
