@@ -146,4 +146,4 @@ WHERE THIS COMES FROM
 Version 1, begun 13 October 2026. Entries are dated; corrections go beside them, never over them.
 This page as people see it: https://www.aurasense.app/accord.html
 Free to copy, share and build on, with credit to Aurasense: Creative Commons Attribution 4.0 (CC BY 4.0).
-Aurasense, Cochrane, Alberta. Founded by Karl, built in collaboration with Claude.
+Aurasense, Alberta, Canada. Founded by Karl, built in collaboration with Claude.
