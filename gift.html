@@ -60,6 +60,14 @@ body.previewing #app{padding-top:60px}
 .screen.leaving{position:absolute;top:0;left:20px;right:20px;opacity:0;transform:scale(.97);filter:blur(6px);pointer-events:none}
 body.still .screen{transition:opacity .3s ease;transform:none;filter:none}
 @media (prefers-reduced-motion:reduce){.screen{transition:opacity .3s ease;transform:none;filter:none}}
+/* Build 245 · the kept picture */
+#picView{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;
+  padding:max(1rem,env(safe-area-inset-top)) 1.2rem max(1rem,env(safe-area-inset-bottom));background:rgba(8,6,18,.95);overflow:auto}
+#picView[hidden]{display:none!important}
+#picView h2{margin:0 0 .3rem;font-weight:400;font-size:1.3rem;text-align:center}
+#picImg{display:block;width:auto;max-width:min(88vw,520px);max-height:60svh;height:auto;border-radius:16px;box-shadow:0 0 40px rgba(255,214,150,.18)}
+#picView .btn{max-width:420px}
+#picView .quiet{text-align:center;margin:.4rem 0 0}
 /* Build 244 · the picture moment */
 .pose{display:flex;flex-direction:column;align-items:center;gap:.5rem;width:100%}
 .pose .felt{margin:0;font-style:normal}
@@ -169,6 +177,14 @@ noscript a{color:var(--warm)}
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
+<!-- Build 245 · where the kept picture is shown, if the phone cannot offer it to save directly -->
+<div id="picView" role="dialog" aria-modal="true" aria-labelledby="picHead" hidden>
+  <h2 id="picHead">The two lights, to keep</h2>
+  <img id="picImg" alt="The two lights together, with the flower of light between them">
+  <p class="quiet" id="picHow">Press and hold the picture to save it.</p>
+  <a class="btn second" id="picSave" download="the-two-lights.jpg" href="#">Save the picture</a>
+  <button type="button" class="btn third" id="picClose">Close</button>
+</div>
 
 <div id="previewBar" hidden>
   <span>Preview: what they will see</span>
@@ -346,6 +362,8 @@ noscript a{color:var(--warm)}
     <p class="quiet" id="recKeep"></p>
     <button type="button" class="btn third" id="camOff" hidden>Turn the camera off</button>
     <button type="button" class="btn primary" id="sendBack">Send your light back</button>
+    <!-- Build 245 · a picture of the two lights and the flower, made on this device, to keep -->
+    <button type="button" class="btn second" id="keepPic">Keep a picture of the two lights</button>
     <button type="button" class="btn second" id="again">See the gift again</button>
     <a class="btn third" href="/m" id="visit1">Visit Aurasense</a>
   </section>
