@@ -1437,6 +1437,86 @@ function openAnswer() {
   go('s-answer');
 }
 $('sendBack').addEventListener('click', openAnswer);
+
+/* ── Build 245 · Keep a picture of the two lights ──────────────────────────────────────────────
+   Karl: "let her keep a picture of the two lights and the flower, saved to her own phone."
+   The picture is made here, on this device, from the light on the screen: the two lights, the flower
+   between them (and her own picture in her light, if she chose it), with a line of words beneath.
+   It is offered to save or share the way her phone does it; nothing is sent anywhere by Aurasense. */
+function twoLightsPicture(g) {
+  var sky = $('sky'), els = document.querySelectorAll('#s-received [data-aura]');
+  if (!sky || els.length < 2 || !sky.width) return null;
+  var dpr = sky.width / Math.max(1, sky.clientWidth || window.innerWidth);
+  var a = els[0].getBoundingClientRect(), b = els[1].getBoundingClientRect();
+  var x0 = Math.min(a.left, b.left), x1 = Math.max(a.right, b.right), y0 = Math.min(a.top, b.top), y1 = Math.max(a.bottom, b.bottom);
+  var w = x1 - x0, h = y1 - y0, px = w * .2, py = h * .6;
+  var sx = Math.max(0, (x0 - px) * dpr), sy = Math.max(0, (y0 - py) * dpr);
+  var sw = Math.min(sky.width - sx, (w + px * 2) * dpr), sh = Math.min(sky.height - sy, (h + py * 2) * dpr);
+  if (sw < 20 || sh < 20) return null;
+  var W = 1080, H = 1350, out = document.createElement('canvas'); out.width = W; out.height = H;
+  var o = out.getContext('2d');
+  var bg = o.createRadialGradient(W / 2, H * .38, 0, W / 2, H * .38, H * .78);
+  bg.addColorStop(0, '#1a1533'); bg.addColorStop(1, '#0b0919');
+  o.fillStyle = bg; o.fillRect(0, 0, W, H);
+  /* the light, softened at its edges into the night so no frame shows */
+  var k = Math.min(W * 1.1 / sw, H * .6 / sh), dw = Math.round(sw * k), dh = Math.round(sh * k);
+  var t = document.createElement('canvas'); t.width = dw; t.height = dh;
+  var tc = t.getContext('2d');
+  tc.drawImage(sky, sx, sy, sw, sh, 0, 0, dw, dh);
+  tc.globalCompositeOperation = 'destination-in';
+  var mx = (((x0 + x1) / 2) * dpr - sx) * k, my = (((y0 + y1) / 2) * dpr - sy) * k;
+  tc.save(); tc.translate(mx, my); tc.scale(1, dh / dw);
+  var m = tc.createRadialGradient(0, 0, 0, 0, 0, dw / 2);
+  m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(.7, 'rgba(0,0,0,1)'); m.addColorStop(1, 'rgba(0,0,0,0)');
+  tc.fillStyle = m; tc.fillRect(-dw / 2, -dw / 2, dw, dw); tc.restore();
+  /* the two lights' own centre lands in the middle of the picture, wherever they sat on the screen */
+  var cx = (((x0 + x1) / 2) * dpr - sx) * k, cy = (((y0 + y1) / 2) * dpr - sy) * k;
+  o.drawImage(t, Math.round(W / 2 - cx), Math.round(H * .4 - cy));
+  /* the words: plain text, drawn, never read as anything but text */
+  var title = (g.fr ? poss(g.fr) + ' light' : 'A light') + ', shared with ' + (g.to || 'you'), size = 54;
+  o.textAlign = 'center'; o.textBaseline = 'alphabetic';
+  do { o.font = 'italic ' + size + 'px Georgia, "Times New Roman", serif'; size -= 2; } while (o.measureText(title).width > W * .88 && size > 26);
+  o.fillStyle = '#fbf3e6'; o.fillText(title, W / 2, H * .77);
+  o.font = '34px Georgia, "Times New Roman", serif'; o.fillStyle = 'rgba(232,222,250,.78)';
+  o.fillText(niceDate(today()), W / 2, H * .825);
+  o.font = '26px Georgia, "Times New Roman", serif'; o.fillStyle = 'rgba(205,191,232,.6)';
+  o.fillText('a u r a s e n s e', W / 2, H * .945);
+  return out;
+}
+var picBack = null;
+function showPic(url) {
+  $('picImg').src = url; $('picSave').href = url;
+  $('picView').hidden = false; picBack = document.activeElement; $('picClose').focus();
+}
+function closePic() {
+  $('picView').hidden = true; $('picImg').removeAttribute('src'); $('picSave').setAttribute('href', '#');
+  if (picBack && picBack.focus) picBack.focus();
+}
+$('picClose').addEventListener('click', closePic);
+$('picView').addEventListener('keydown', function (e) { if (e.key === 'Escape') closePic(); });
+$('keepPic').addEventListener('click', function () {
+  var g = G, c = null;
+  if (!g) return;
+  try { c = twoLightsPicture(g); } catch (e) { c = null; }
+  if (!c) { say('The picture could not be made just now. Please try again in a moment.'); return; }
+  var url = '';
+  try { url = c.toDataURL('image/jpeg', .93); } catch (e) { url = ''; }
+  if (url.indexOf('data:image/jpeg') !== 0) { say('The picture could not be made just now.'); return; }
+  /* the phone's own way to save or share, offered straight from the tap, where it exists */
+  var file = null;
+  try {
+    var bin = atob(url.slice(url.indexOf(',') + 1)), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    file = new File([arr], 'the-two-lights.jpg', { type: 'image/jpeg' });
+  } catch (e) { file = null; }
+  var canFile = false;
+  try { canFile = !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { canFile = false; }
+  if (canFile) {
+    navigator.share({ files: [file] }).catch(function (e) { if (!e || e.name !== 'AbortError') showPic(url); });
+    return;
+  }
+  showPic(url);
+});
 $('anot').addEventListener('click', function () { go('s-received'); });
 $('asend').addEventListener('click', function () {
   if (!G || ASEAL.busy) return;
