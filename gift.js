@@ -1473,12 +1473,17 @@ function twoLightsPicture(g) {
   var cx = (((x0 + x1) / 2) * dpr - sx) * k, cy = (((y0 + y1) / 2) * dpr - sy) * k;
   o.drawImage(t, Math.round(W / 2 - cx), Math.round(H * .4 - cy));
   /* the words: plain text, drawn, never read as anything but text */
-  var title = (g.fr ? poss(g.fr) + ' light' : 'A light') + ', shared with ' + (g.to || 'you'), size = 54;
+  /* Build 246 · Karl's words (6 Dec 2026): "[giver] and [receiver]'s Aurasense light, blooming together" */
+  var who = (g.fr && g.to) ? g.fr + ' and ' + poss(g.to) : (g.fr ? poss(g.fr) : (g.to ? poss(g.to) : 'Our'));
+  var title = who + ' Aurasense light', bloom = 'blooming together', size = 56;
   o.textAlign = 'center'; o.textBaseline = 'alphabetic';
-  do { o.font = 'italic ' + size + 'px Georgia, "Times New Roman", serif'; size -= 2; } while (o.measureText(title).width > W * .88 && size > 26);
-  o.fillStyle = '#fbf3e6'; o.fillText(title, W / 2, H * .77);
+  do { o.font = size + 'px Georgia, "Times New Roman", serif'; size -= 2; } while (o.measureText(title).width > W * .88 && size > 26);
+  o.fillStyle = '#fbf3e6'; o.fillText(title, W / 2, H * .74);
+  size = 60;
+  do { o.font = 'italic ' + size + 'px Georgia, "Times New Roman", serif'; size -= 2; } while (o.measureText(bloom).width > W * .88 && size > 26);
+  o.fillStyle = '#ffd9a0'; o.fillText(bloom, W / 2, H * .795);
   o.font = '34px Georgia, "Times New Roman", serif'; o.fillStyle = 'rgba(232,222,250,.78)';
-  o.fillText(niceDate(today()), W / 2, H * .825);
+  o.fillText(niceDate(today()), W / 2, H * .855);
   o.font = '26px Georgia, "Times New Roman", serif'; o.fillStyle = 'rgba(205,191,232,.6)';
   o.fillText('a u r a s e n s e', W / 2, H * .945);
   return out;
