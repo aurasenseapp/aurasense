@@ -113,6 +113,7 @@ p{margin:.5rem 0}
 .btn.third{background:none;border:0;color:var(--soft);text-decoration:underline;text-underline-offset:4px;min-height:48px;width:auto;margin:.4rem auto;padding:.6rem 1rem}
 .btn .sub{display:block;font-size:.9rem;margin-top:.2rem;opacity:.85}
 .btn[disabled]{opacity:.42;cursor:default;box-shadow:none}
+#aPic[aria-pressed="true"]{border-color:var(--warm);box-shadow:0 0 0 1px var(--warm) inset,0 0 22px rgba(255,210,150,.25)}
 .btn:focus-visible,.sense:focus-visible,.choice:focus-visible,#crop:focus-visible{outline:3px solid var(--warm);outline-offset:3px}
 .row{display:flex;gap:.7rem}.row .btn{flex:1}
 
@@ -378,8 +379,14 @@ noscript a{color:var(--warm)}
     <textarea class="t" id="amsg" maxlength="600" rows="4" autocapitalize="sentences"></textarea>
     <label class="f" for="aname">Your name</label>
     <input class="t" id="aname" type="text" maxlength="40" autocomplete="given-name" autocapitalize="words" spellcheck="false">
+    <!-- Build 248 · her picture may go with her light, only if she wishes -->
+    <button type="button" class="btn second" id="aPic" aria-pressed="false" hidden>Send my picture with it</button>
+    <button type="button" class="btn second" id="aAddPic">Add a picture of me<span class="sub">Only if you wish</span></button>
+    <input type="file" id="afile" accept="image/*" hidden>
+    <p class="small" id="aPicNote"></p>
     <button type="button" class="btn primary" id="asend">Send it</button>
-    <p class="note" id="aStatus" role="status"></p>
+    <p class="quiet" id="aNext"></p>
+    <p class="note" id="aStatus" role="status" aria-live="polite"></p>
     <button type="button" class="btn third" id="anot">Not now</button>
   </section>
 

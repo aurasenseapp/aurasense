@@ -161,7 +161,7 @@ function parseFragment(h) {
   if (!g.s.length) return null;
   var pl = (typeof o.pl === 'number' && o.pl > 3 && o.pl <= 40000 && Math.floor(o.pl) === o.pl) ? o.pl : 0;
   var ph = (typeof o.ph === 'string' && /^[0-9a-f]{8}$/.test(o.ph)) ? o.ph : '';
-  if (k === 'g' && pl) {
+  if (pl) {   /* Build 248 · an answer may carry the answerer's picture too, read just as carefully */
     var ok = false;
     if (parts.length === 3 && ph) {
       try { var b = bytesFromB64u(parts[2]); ok = b.length === pl && fnv(b) === ph && b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF; if (ok) g.photo = b; } catch (e) { ok = false; }
@@ -1416,26 +1416,139 @@ $('camOff').addEventListener('click', function () { stopCamera(); say('The camer
 $('hear').addEventListener('click', function () { if (!G || !wakeSound()) return; chime(G.s); });
 $('again').addEventListener('click', function () { var A = Scene.aura('gift'); A.fade = 0; A.veil = 0; A.veilTarget = 0; go('s-reveal'); });
 
-/* ── 14 · Answering with your own light ────────────────────────────────────────────────────── */
-var AN = { s: [] }, ASEAL = { sig: '', a: null, frag: '', hash: '', name: '', busy: false, n: 0 };
-function answerSig() { return AN.s.join(',') + '|' + $('amsg').value + '|' + $('aname').value; }
-function answerFresh() {
-  ASEAL = { sig: '', a: null, frag: '', hash: '', name: '', busy: false, n: ASEAL.n + 1 };
-  $('asend').textContent = 'Send it'; $('aStatus').textContent = '';
-  $('asend').disabled = !AN.s.length;
+/* ── 14 · Answering with your own light ────────────────────────────────────────────────────────
+   Build 248 · 7 December 2026. Karl's mother received her birthday gift and sent her light back, with her
+   picture, and nothing arrived. "Send it" only got the light ready ("Ready to send."), and a second tap was
+   needed to send it; and the light sent back could not carry a picture at all. Karl: "No double steps. All done
+   from the same experience of receiving a gift, please." So now:
+   · The light is made ready quietly WHILE she chooses, so the one tap on "Send it to …" sends it straight away
+     (a phone only opens its sharing in the very instant of a tap, so nothing may wait in between).
+   · Plain words say what comes next: her phone asks how to send it; choose Messages or Mail, then the giver.
+   · Her picture may travel with it if she wishes: the one held in her light while receiving, or one she adds.
+     It goes only if she chooses it (the promise "on this screen only" is kept until she does), locked inside
+     the light like a gift's own picture. Aurasense can never open it.                                        */
+var AN = { s: [], id: '' }, APIC = { bytes: null, b64u: null, face: null, on: false };
+var ALOCK = { sig: '', a: null, frag: '', hash: '', name: '', busy: false, failed: false, n: 0, timer: 0, waiting: false };
+function answerSig() { return AN.s.join(',') + '|' + $('amsg').value + '|' + $('aname').value + '|' + (APIC.on && APIC.bytes ? fnv(APIC.bytes) : '-'); }
+function answerTo() { return G && G.fr ? G.fr : ''; }
+function answerObj() {
+  return { k: 'a', id: AN.id, to: G.fr, fr: line($('aname').value, 40), s: AN.s.slice(), m: block($('amsg').value, 600), sg: '', kp: 1, d: today(), re: G.id };
 }
-function answerChanged() { if (ASEAL.sig && ASEAL.sig !== answerSig()) answerFresh(); }
+/* a picture, made small enough to travel inside the light: the middle square, on the night's own colour */
+function encodePicture(src) {
+  var sw = src.naturalWidth || src.width, sh = src.naturalHeight || src.height;
+  if (!sw || !sh) return null;
+  var side = Math.min(sw, sh), c = document.createElement('canvas'), x = c.getContext('2d'), sizes = [256, 224, 192, 160], best = null;
+  for (var i = 0; i < sizes.length; i++) {
+    var S = sizes[i]; c.width = c.height = S;
+    x.fillStyle = '#0a0a10'; x.fillRect(0, 0, S, S);
+    x.drawImage(src, (sw - side) / 2, (sh - side) / 2, side, side, 0, 0, S, S);
+    for (var q = .82; q >= .4; q -= .07) {
+      var u = c.toDataURL('image/jpeg', q);
+      if (u.indexOf('data:image/jpeg;base64,') !== 0) return null;
+      var b64 = u.slice(23), bytes = bytesFromB64(b64), out = { bytes: bytes, b64u: b64ToB64u(b64) };
+      if (bytes.length <= 14500) return out;
+      if (!best || bytes.length < best.bytes.length) best = out;
+    }
+  }
+  return (best && best.bytes.length <= 30000) ? best : null;
+}
+function answerLight() {
+  var a = Scene.aura('answer'); setLayers(a, AN.s); a.pearl = true;
+  a.face = (APIC.on && APIC.face) ? APIC.face : null;
+}
+function picButtons() {
+  var have = !!APIC.bytes, b = $('aPic');
+  b.hidden = !have; $('aAddPic').hidden = have;
+  if (have) {
+    b.setAttribute('aria-pressed', APIC.on ? 'true' : 'false');
+    b.textContent = APIC.on ? '✓ Your picture goes with it' : 'Send my picture with it';
+    var sub = el('span', 'sub', APIC.on ? 'Tap to leave it out' : 'Only if you wish');
+    b.appendChild(sub);
+  }
+  $('aPicNote').textContent = APIC.on ? 'Your picture is locked inside your light. Aurasense can never open it.' : '';
+}
+function aButton() {
+  var b = $('asend'), to = answerTo(), st = $('aStatus');
+  if (ALOCK.waiting) {
+    var ready = ALOCK.sig === answerSig() && (ALOCK.hash || ALOCK.failed);
+    b.disabled = !ready;
+    b.textContent = ready ? 'Send it' + (to ? ' to ' + to : '') + ' now' : 'Getting it ready…';
+    st.textContent = ready ? 'Ready. One tap sends it.' : 'One moment: your light is getting ready to travel.';
+    return;
+  }
+  b.disabled = !AN.s.length;
+  b.textContent = 'Send it' + (to ? ' to ' + to : '');
+  st.textContent = '';
+}
+/* made ready in the background, a moment after each change: locked on this phone, kept for the link */
+function aPrepare(delay) {
+  clearTimeout(ALOCK.timer);
+  aButton();
+  if (!G || !AN.s.length || previewing) return;
+  var sig = answerSig();
+  if (ALOCK.sig === sig && (ALOCK.busy || ALOCK.hash || ALOCK.failed)) return;
+  ALOCK.timer = setTimeout(aLock, delay || 0);
+}
+function aLock() {
+  if (!G || !AN.s.length || previewing) return;
+  var a = answerObj(), pic = APIC.on && APIC.bytes, mine = ALOCK.n + 1;
+  ALOCK = { sig: answerSig(), a: a, frag: makeFragment(a, pic ? APIC.b64u : null, pic ? APIC.bytes : null), hash: '', name: '', busy: true, failed: false, n: mine, timer: 0, waiting: ALOCK.waiting };
+  if (!canLock()) { ALOCK.busy = false; ALOCK.failed = true; aButton(); return; }
+  lockGift(ALOCK.frag).then(function (r) {
+    if (ALOCK.n !== mine) return;
+    ALOCK.hash = r.hash; ALOCK.name = r.name; ALOCK.busy = false; aButton();
+  }, function () {
+    if (ALOCK.n !== mine) return;
+    ALOCK.busy = false; ALOCK.failed = true; aButton();
+  });
+  aButton();
+}
+function answerChanged() { aPrepare(700); }
 $('amsg').addEventListener('input', answerChanged);
 $('aname').addEventListener('input', answerChanged);
+$('amsg').addEventListener('blur', function () { aPrepare(0); });
+$('aname').addEventListener('blur', function () { aPrepare(0); });
 function openAnswer() {
   if (!G) return;
-  AN.s = [];
-  var a = Scene.aura('answer'); setLayers(a, []); a.pearl = true; a.face = null;
-  buildGrid($('grid2'), AN.s, 2, $('answerHint'), function () { setLayers(a, AN.s); a.pearl = true; answerChanged(); if (!ASEAL.busy) $('asend').disabled = !AN.s.length; });
+  AN.s = []; AN.id = newId();
+  clearTimeout(ALOCK.timer);
+  ALOCK = { sig: '', a: null, frag: '', hash: '', name: '', busy: false, failed: false, n: ALOCK.n + 1, timer: 0, waiting: false };
+  /* the picture held in her light while she received, if she chose the camera: offered, never sent unless chosen */
+  APIC = { bytes: null, b64u: null, face: null, on: false };
+  var held = Scene.aura('mine').face;
+  if (held && !previewing) { var enc = null; try { enc = encodePicture(held); } catch (e) { enc = null; } if (enc) APIC = { bytes: enc.bytes, b64u: enc.b64u, face: held, on: false }; }
+  answerLight();
+  buildGrid($('grid2'), AN.s, 2, $('answerHint'), function () { answerLight(); aPrepare(0); });
   $('amsg').value = ''; $('aname').value = loadName() || G.to || '';
-  answerFresh();
+  var to = answerTo();
+  $('aNext').textContent = 'Your phone will then ask how to send it. Choose Messages or Mail' + (to ? ', then ' + to : '') + '.';
+  picButtons(); aButton();
   go('s-answer');
 }
+$('aPic').addEventListener('click', function () {
+  if (!APIC.bytes) return;
+  APIC.on = !APIC.on; picButtons(); answerLight(); aPrepare(0);
+  say(APIC.on ? 'Your picture will go with your light.' : 'Your picture stays on this phone.');
+});
+$('aAddPic').addEventListener('click', function () { var f = $('afile'); f.value = ''; f.click(); });
+$('afile').addEventListener('change', function () {
+  var f = this.files && this.files[0];
+  if (!f) return;
+  if (f.size > 40 * 1024 * 1024) { say('That picture is too large. Please choose another.'); return; }
+  var url = URL.createObjectURL(f), img = new Image();
+  img.onload = function () {
+    URL.revokeObjectURL(url);
+    var enc = null; try { enc = encodePicture(img); } catch (e) { enc = null; }
+    if (!enc) { say('That picture could not be opened. Please choose another.'); return; }
+    APIC = { bytes: enc.bytes, b64u: enc.b64u, face: null, on: true };
+    faceFromBytes(enc.bytes, function (c) { if (APIC.bytes === enc.bytes) { APIC.face = c; answerLight(); } });
+    picButtons(); answerLight(); aPrepare(0);
+    say('Your picture will go with your light.');
+  };
+  img.onerror = function () { URL.revokeObjectURL(url); say('That picture could not be opened. Please choose another.'); };
+  img.src = url;
+});
 $('sendBack').addEventListener('click', openAnswer);
 
 /* ── Build 245 · Keep a picture of the two lights ──────────────────────────────────────────────
@@ -1524,41 +1637,39 @@ $('keepPic').addEventListener('click', function () {
 });
 $('anot').addEventListener('click', function () { go('s-received'); });
 $('asend').addEventListener('click', function () {
-  if (!G || ASEAL.busy) return;
+  if (!G) return;
   if (!AN.s.length) { $('aStatus').textContent = 'Choose how it feels first.'; return; }
   if (previewing) { $('aStatus').textContent = 'In a preview, nothing is sent.'; return; }
-  if (ASEAL.a && ASEAL.sig === answerSig()) { sendAnswer(); return; }        /* the second tap: it travels now */
-  var name = line($('aname').value, 40); saveName(name);
-  var a = { k: 'a', id: newId(), to: G.fr, fr: name, s: AN.s.slice(), m: block($('amsg').value, 600), sg: '', kp: 1, d: today(), re: G.id };
-  var mine = ASEAL.n + 1, b = $('asend');
-  ASEAL = { sig: answerSig(), a: a, frag: makeFragment(a, null, null), hash: '', name: '', busy: true, n: mine };
-  b.disabled = true; $('aStatus').textContent = 'Getting your light ready to travel…';
-  function ready(ok) {
-    if (ASEAL.n !== mine) return;
-    ASEAL.busy = false; b.disabled = false; b.textContent = 'Send it now';
-    $('aStatus').textContent = ok ? 'Ready to send.' : 'Aurasense could not be reached just now, so this link is long, and a text message may not carry it. Email carries it whole.';
-    try { b.focus(); } catch (e) {}
-  }
-  if (!canLock()) { ready(false); return; }
-  lockGift(ASEAL.frag).then(function (r) { if (ASEAL.n !== mine) return; ASEAL.hash = r.hash; ASEAL.name = r.name; ready(true); }, function () { ready(false); });
+  var sig = answerSig();
+  /* ready: it travels now, in this same tap */
+  if (ALOCK.sig === sig && ALOCK.hash) { sendAnswer(ALOCK.a, ALOCK.frag, base() + '#' + ALOCK.hash, ALOCK.name, false); return; }
+  if (ALOCK.sig === sig && ALOCK.failed) { sendAnswer(ALOCK.a, ALOCK.frag, base() + '#' + ALOCK.frag, '', true); return; }
+  /* tapped in the very moment after a change, with no picture: a light without a picture is small enough to
+     travel whole in its own link, so it goes now, in this tap */
+  if (!(APIC.on && APIC.bytes)) { var a0 = answerObj(), f0 = makeFragment(a0, null, null); sendAnswer(a0, f0, base() + '#' + f0, '', false); return; }
+  /* with a picture, it finishes getting ready (a moment), and says so plainly */
+  ALOCK.waiting = true;
+  if (ALOCK.sig !== sig || !ALOCK.busy) { clearTimeout(ALOCK.timer); aLock(); }
+  aButton();
 });
-function sendAnswer() {
-  var a = ASEAL.a, frag = ASEAL.frag, lk = ASEAL.hash ? ASEAL.name : '', url = base() + '#' + (ASEAL.hash || frag);
+function sendAnswer(a, frag, url, lk, long) {
   var text = (G.fr ? G.fr + ', I' : 'I') + '’m sending my light back to you, for you to feel. (Nothing to sign up or pay for.)';
+  saveName(a.fr);
   shareLink(url, 'My light, sent back', text, function (r) {
-    if (r === 'cancelled') return;
+    if (r === 'cancelled') { ALOCK.waiting = false; aButton(); $('aStatus').textContent = 'Not sent yet. Tap again whenever you are ready.'; return; }
+    ALOCK.waiting = false; aButton();
     if (r === 'failed') { sentScreen(a, url, true, false); return; }
     remember({ id: a.id, role: 'sent', k: 'a', link: frag, lk: lk, to: a.to, fr: a.fr, core: a.s[0], d: a.d, at: Date.now() });
-    sentScreen(a, url, false, r === 'copied');
+    sentScreen(a, url, false, r === 'copied', long);
   });
 }
-function sentScreen(o, url, showLink, copied) {
+function sentScreen(o, url, showLink, copied, long) {
   var s = Scene.aura('sent'); setLayers(s, o.s); s.face = o.face || null; s.pearl = o.k === 'a';
   var who = o.to ? ' to ' + o.to : '';
   $('sentTitle').textContent = showLink ? 'Almost there' : copied ? 'Copied.' : (o.k === 'a' ? 'Sent.' : 'Sent with love.');
   $('sentLine').textContent = showLink ? 'Copy this link by hand and paste it into a message' + who + '.'
     : copied ? 'Paste it into a message' + who + '.'
-    : o.k === 'a' ? 'Your light is on its way' + who + '.'
+    : o.k === 'a' ? 'Your light is on its way' + who + '.' + (long ? ' If it does not arrive whole by text message, send it by email.' : '')
     : 'Your light is on its way' + who + '. When it is received, it will shine with theirs.';
   $('sentLink').value = url || ''; $('sentLink').hidden = !showLink; $('sentLinkLabel').hidden = !showLink;
   $('sentMake').textContent = o.k === 'a' ? 'Make a gift of your own' : 'Make another gift';
