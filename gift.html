@@ -98,6 +98,15 @@ p{margin:.5rem 0}
 .lead{text-align:center;font-size:1.1rem;color:var(--soft)}
 .quiet{text-align:center;color:var(--quiet);font-size:1rem}
 .small{text-align:center;color:var(--quiet);font-size:.92rem;line-height:1.5}
+/* Build 249 · a gentle door into Aurasense, right after a gift */
+.door{margin:1.6rem 0 .4rem;padding:1.2rem 1.1rem .5rem;border-radius:26px;background:rgba(20,16,34,.55);border:1px solid rgba(244,238,251,.2);text-align:center}
+.door .btn{margin:.9rem 0 .5rem}
+.doorLight{display:block;width:14px;height:14px;margin:0 auto .6rem;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffd9a0 42%,rgba(255,217,160,0) 74%);box-shadow:0 0 18px rgba(255,217,160,.6);animation:doorBreath 6s ease-in-out infinite}
+@keyframes doorBreath{0%,100%{transform:scale(.85);opacity:.7}50%{transform:scale(1.2);opacity:1}}
+body.still .doorLight{animation:none}
+@media (prefers-reduced-motion:reduce){.doorLight{animation:none}}
+.doorKick{margin:0;text-align:center;font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--warm)}
+.doorLine{margin:.55rem 0 0;text-align:center;font-size:1.06rem;line-height:1.5;color:var(--ink)}
 .felt{text-align:center;font-style:italic;color:var(--soft);font-size:1.06rem}
 .msg{white-space:pre-line;font-size:1.2rem;line-height:1.66;margin:.7rem 0 .3rem;overflow-wrap:anywhere;text-align:start}
 .msg.poem{text-align:center}
@@ -366,7 +375,14 @@ noscript a{color:var(--warm)}
     <!-- Build 245 · a picture of the two lights and the flower, made on this device, to keep -->
     <button type="button" class="btn second" id="keepPic">Keep a picture of the two lights</button>
     <button type="button" class="btn second" id="again">See the gift again</button>
-    <a class="btn third" href="/m" id="visit1">Visit Aurasense</a>
+    <!-- Build 249 · Karl, 7 Dec 2026: "this is the chance to encourage someone to Aurasense right after" -->
+    <div class="door" id="doorRec">
+      <span class="doorLight" aria-hidden="true"></span>
+      <p class="doorKick">Come to your senses</p>
+      <p class="doorLine">This gift is one small part of Aurasense, where people share how places truly feel, glowing as light on a living map of the world.</p>
+      <a class="btn second" href="/m">Come and see Aurasense</a>
+      <p class="small">Free to explore. It opens gently.</p>
+    </div>
   </section>
 
   <!-- ANSWERING -->
@@ -398,7 +414,14 @@ noscript a{color:var(--warm)}
     <label class="f" for="sentLink" id="sentLinkLabel" hidden>The link. Copy it by hand and paste it into a message:</label>
     <textarea class="t linkbox" id="sentLink" readonly hidden></textarea>
     <button type="button" class="btn primary" id="sentMake">Make a gift of your own</button>
-    <a class="btn second" href="/m">Visit Aurasense</a>
+    <!-- Build 249 · Karl, 7 Dec 2026: "this is the chance to encourage someone to Aurasense right after" -->
+    <div class="door" id="doorSent">
+      <span class="doorLight" aria-hidden="true"></span>
+      <p class="doorKick">Come to your senses</p>
+      <p class="doorLine">This gift is one small part of Aurasense, where people share how places truly feel, glowing as light on a living map of the world.</p>
+      <a class="btn second" href="/m">Come and see Aurasense</a>
+      <p class="small">Free to explore. It opens gently.</p>
+    </div>
     <button type="button" class="btn third" id="sentHome">The Aura Gift</button>
   </section>
 
