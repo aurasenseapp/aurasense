@@ -255,7 +255,8 @@ function load() {
     if (!x || typeof x !== 'object' || typeof x.id !== 'string' || !IDRE.test(x.id) || (x.role !== 'got' && x.role !== 'sent')) return;
     var link = (typeof x.link === 'string' && x.link.length <= MAXLINK && LINKRE.test(x.link)) ? x.link : null;
     out.push({ id: x.id, role: x.role, k: x.k === 'a' ? 'a' : 'g', link: link, lk: (typeof x.lk === 'string' && BOXRE.test(x.lk)) ? x.lk : '', to: line(x.to, 40), fr: line(x.fr, 40),
-      core: isSense(x.core) ? x.core : 'love', d: (typeof x.d === 'string' && DATERE.test(x.d)) ? x.d : '', at: +x.at || 0, dissolved: !!x.dissolved });
+      core: isSense(x.core) ? x.core : 'love', d: (typeof x.d === 'string' && DATERE.test(x.d)) ? x.d : '', at: +x.at || 0, dissolved: !!x.dissolved,
+      seen: (x.role === 'sent' && typeof x.seen === 'string' && DATERE.test(x.seen)) ? x.seen : '' });
   });
   return out;
 }
@@ -265,6 +266,50 @@ function store(list) {
   return lsSet(KEY, '[]');
 }
 function remember(e) { var list = load().filter(function (x) { return !(x.id === e.id && x.role === e.role); }); list.push(e); return store(list); }
+
+/* ── 4b · Know it arrived · Build 252 · 7 December 2026 ───────────────────────────────────────
+   Karl: "We need a way for the sms sender to know if it's been received too." His answer to how:
+   "Automatic yes." So:
+   · When someone taps "Receive it" on a locked gift, their phone quietly tells the keeper that this
+     box was received. Only "received" and a time are kept, tied to a box name that only the giver
+     and the receiver know. Nothing about who, where or what.
+   · The giver's own list asks the keeper about its own boxes only, and shows "Received ✓" and the day.
+   · Never in a giver's own preview, never for a gift this device sent, never for an old long link.
+   · If the keeper has not learned these doors yet, nothing is said and nothing is shown.          */
+function ownBox(name) { return !!name && load().some(function (x) { return x.role === 'sent' && x.lk === name; }); }
+function canMarkSeen(g) { return !!(g && KEEPER && !previewing && typeof g.lk === 'string' && BOXRE.test(g.lk) && !ownBox(g.lk)); }
+function tellSeen(g) {
+  if (!canMarkSeen(g)) return;
+  keeper('gift_seen', { p_id: g.lk }).then(function () {}, function () {});   /* quiet: a missed mark never troubles the receiver */
+}
+function localDay(iso) {
+  var t = Date.parse(iso); if (isNaN(t)) return '';
+  var d = new Date(t); if (d.getFullYear() < 2026 || t > Date.now() + 864e5) return '';
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+function askSeen(names) {
+  /* the keeper answers only for names already received; anything unexpected is set aside */
+  return keeper('gift_seen_at', { p_ids: names.slice(0, 50) }).then(function (rows) {
+    var out = {};
+    if (!Array.isArray(rows)) return out;
+    rows.slice(0, 50).forEach(function (r) {
+      if (!r || typeof r !== 'object' || typeof r.id !== 'string' || names.indexOf(r.id) < 0 || typeof r.seen_at !== 'string') return;
+      var day = localDay(r.seen_at); if (day) out[r.id] = day;
+    });
+    return out;
+  });
+}
+function keepSeen(found) {
+  var list = load(), changed = false;
+  list.forEach(function (x) { if (x.role === 'sent' && x.lk && found[x.lk] && !x.seen) { x.seen = found[x.lk]; changed = true; } });
+  if (changed) store(list);
+}
+var seenDoor = null;   /* asked once per visit: does the keeper know the new doors yet? */
+function seenDoorReady() {
+  if (!seenDoor) seenDoor = keeper('gift_seen_at', { p_ids: [] }).then(function () { return true; }, function () { seenDoor = null; return false; });
+  return seenDoor;
+}
+function seenText(day) { return 'Received ✓ ' + (niceDate(day) || ''); }
 function forget(e) { store(load().filter(function (x) { return !(x.id === e.id && x.role === e.role); })); }
 function loadName() { return line(lsGet(NAMEKEY) || '', 40); }
 function saveName(n) { if (n) lsSet(NAMEKEY, n); }
@@ -1281,6 +1326,12 @@ function fillReveal(g) {
   $('recLine').textContent = (fr ? poss(fr) + ' light' : 'This light') + ' now shines with yours.';
   $('recKeep').textContent = previewing ? 'In a preview, nothing is kept.' : 'It stays in your Aurasense on this device. Open it again any time at aurasense.app/gift.';
   $('pairAnchor').setAttribute('aria-label', lightOf(fr) + ' and yours, shining together');
+  /* Build 252 · said plainly before the tap, and only once the keeper is known to have the door */
+  var rsub = $('receive').querySelector('.sub'), RBASE = 'and its light is shared with yours';
+  rsub.textContent = RBASE;
+  if (canMarkSeen(g)) seenDoorReady().then(function (ok) {
+    if (ok && G === g) rsub.textContent = RBASE + '. ' + (fr || 'The sender') + ' will see it arrived.';
+  });
   $('sendBack').textContent = 'Send your light back' + (fr ? ' to ' + fr : '');
   $('passOn').hidden = !!previewing;   /* Build 250 · in a giver's own preview, passing it on would only confuse */
   $('asend').textContent = 'Send it' + (fr ? ' to ' + fr : '');
@@ -1417,7 +1468,7 @@ function beginAbsorb() {
 }
 $('snap').addEventListener('click', function () { if (snapNow) snapNow(); });
 $('open').addEventListener('click', function () { go('s-reveal'); });
-$('receive').addEventListener('click', function () { wakeSound(); if (canCamera()) go('s-see'); else beginAbsorb(); });
+$('receive').addEventListener('click', function () { wakeSound(); tellSeen(G); if (canCamera()) go('s-see'); else beginAbsorb(); });
 $('camYes').addEventListener('click', function () {
   var b = this; b.disabled = true; wakeSound();
   startCamera(function (ok) { b.disabled = false; if (!ok) say('The camera did not open, so here is your light.'); beginAbsorb(); });
@@ -1741,7 +1792,7 @@ function openLocked(h, name, key) {
 function showHome() {
   G = null; previewing = false; $('previewBar').hidden = true; document.body.classList.remove('previewing');
   var ul = $('keptList'); empty(ul);
-  var list = load().slice().reverse();
+  var list = load().slice().reverse(), waitSeen = {};
   list.forEach(function (x) {
     var li = el('li'), b = el('button', 'choice'), dot = el('span', 'dot'), txt = el('span');
     b.type = 'button';
@@ -1749,6 +1800,10 @@ function showHome() {
     var title = x.role === 'sent' ? ('To ' + (x.to || 'someone close')) : x.k === 'a' ? ('An answer from ' + (x.fr || 'someone close')) : ('From ' + (x.fr || 'someone close'));
     txt.appendChild(el('b', null, title));
     txt.appendChild(el('span', null, (niceDate(x.d) || '') + (x.dissolved ? (x.d ? ' · ' : '') + 'received' : '')));
+    if (x.role === 'sent' && x.lk) {   /* Build 252 · its arrival, once known */
+      var sn = el('span', 'seen', x.seen ? seenText(x.seen) : ''); sn.hidden = !x.seen;
+      txt.appendChild(sn); if (!x.seen) waitSeen[x.lk] = sn;
+    }
     b.appendChild(dot); b.appendChild(txt);
     if (x.link) b.addEventListener('click', function () { location.hash = x.link; });
     else b.disabled = true;
@@ -1759,6 +1814,11 @@ function showHome() {
   });
   $('kept').hidden = !list.length;
   go('s-home');
+  var names = Object.keys(waitSeen);
+  if (names.length && KEEPER) askSeen(names).then(function (found) {
+    keepSeen(found);
+    Object.keys(found).forEach(function (n) { var sn = waitSeen[n]; if (sn && sn.isConnected) { sn.textContent = seenText(found[n]); sn.hidden = false; } });
+  }, function () {});
 }
 function goHome() { stopCamera(); Scene.cancelAbsorb(); clearHash(); showHome(); }
 function route() {
