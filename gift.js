@@ -1272,6 +1272,7 @@ function fillReveal(g) {
   $('recKeep').textContent = previewing ? 'In a preview, nothing is kept.' : 'It stays in your Aurasense on this device. Open it again any time at aurasense.app/gift.';
   $('pairAnchor').setAttribute('aria-label', lightOf(fr) + ' and yours, shining together');
   $('sendBack').textContent = 'Send your light back' + (fr ? ' to ' + fr : '');
+  $('passOn').hidden = !!previewing;   /* Build 250 · in a giver's own preview, passing it on would only confuse */
   $('asend').textContent = 'Send it' + (fr ? ' to ' + fr : '');
 }
 function openGift(g, preview) {
@@ -1672,10 +1673,14 @@ function sentScreen(o, url, showLink, copied, long) {
     : o.k === 'a' ? 'Your light is on its way' + who + '.' + (long ? ' If it does not arrive whole by text message, send it by email.' : '')
     : 'Your light is on its way' + who + '. When it is received, it will shine with theirs.';
   $('sentLink').value = url || ''; $('sentLink').hidden = !showLink; $('sentLinkLabel').hidden = !showLink;
-  $('sentMake').textContent = o.k === 'a' ? 'Make a gift of your own' : 'Make another gift';
+  /* Build 250 · Karl, 7 Dec: "Once sent back the option to send to another friend also should be there ... so it becomes
+     shareable in a continuous chain." Said plainly, and offered after receiving too. */
+  $('sentMake').textContent = o.k === 'a' ? 'Send a gift to a friend' : 'Send a gift to another friend';
+  $('sentMake').appendChild(el('span', 'sub', 'Pass the light on'));
   go('s-sent');
 }
 $('sentMake').addEventListener('click', function () { newDraft(); clearHash(); enter('s-who'); });
+$('passOn').addEventListener('click', function () { stopCamera(); newDraft(); clearHash(); enter('s-who'); });
 $('sentHome').addEventListener('click', goHome);
 $('brokenHome').addEventListener('click', goHome);
 $('arrHome').addEventListener('click', goHome);
