@@ -992,7 +992,8 @@ function pickPhoto() { var f = $('file'); f.value = ''; f.click(); }
 
 /* ── 12 · Making a gift ────────────────────────────────────────────────────────────────────── */
 function newDraft() {
-  D = { id: newId(), to: '', fr: loadName(), s: ['love'], m: '', sg: 'With love from all that I am.', kp: 1, photo: null, bytes: null, face: null, step: 's-who' };
+  /* Build 251 · the sign-off starts open: "With love from all that I am." was Karl's own, for his mother */
+  D = { id: newId(), to: '', fr: loadName(), s: ['love'], m: '', sg: '', kp: 1, photo: null, bytes: null, face: null, step: 's-who' };
   applyDraftAura();
 }
 function applyDraftAura() { var a = Scene.aura('draft'); setLayers(a, D.s); a.face = D.face || null; a.pearl = false; }
@@ -1006,7 +1007,7 @@ function readDraft() {
   try { o = JSON.parse(sessionStorage.getItem(DRAFTKEY) || 'null'); } catch (e) { o = null; }
   if (!o || typeof o !== 'object' || !(Date.now() - (+o.at || 0) < 2 * 3600e3)) return null;
   var d = { id: (typeof o.id === 'string' && IDRE.test(o.id)) ? o.id : newId(), to: line(o.to, 40), fr: line(o.fr, 40), s: [], m: block(o.m, 1500),
-    sg: line(o.sg, 80), kp: 1, photo: null, bytes: null, face: null,
+    sg: (line(o.sg, 80) === 'With love from all that I am.' ? '' : line(o.sg, 80)), kp: 1, photo: null, bytes: null, face: null,
     step: o.step === 's-after' ? 's-ready' : (typeof o.step === 'string' && MAKING.test(o.step)) ? o.step : 's-who' };
   if (Array.isArray(o.s)) o.s.forEach(function (k) { if (isSense(k) && d.s.indexOf(k) < 0 && d.s.length < 3) d.s.push(k); });
   if (!d.s.length) d.s = ['love'];
@@ -1106,6 +1107,15 @@ function enter(id) {
   go(id);
 }
 function keepWords() { D.m = block($('msg').value, 1500); D.sg = line($('sg').value, 80); D.fr = line($('fr').value, 40); }
+/* Build 251 · gentle suggestions for the sign-off: a tap fills the field, which stays the giver's to change */
+(function () {
+  var box = $('sgs'), SUG = ['With love', 'With love and light', 'Warmly', 'Thinking of you', 'Always'];
+  SUG.forEach(function (w) {
+    var b = el('button', null, w); b.type = 'button';
+    b.addEventListener('click', function () { var f = $('sg'); f.value = w; try { f.focus(); } catch (e) {} say('Signed: ' + w + '. You can change it.'); });
+    box.appendChild(b);
+  });
+})();
 
 $('make').addEventListener('click', function () { newDraft(); clearHash(); enter('s-who'); });
 $('whoNext').addEventListener('click', function () { D.to = line($('to').value, 40); enter('s-senses'); });
