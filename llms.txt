@@ -29,6 +29,10 @@ This site speaks to people and to AI in the same words. Everything at the front 
 - [Send an idea](https://www.aurasense.app/ideas): for the founder's quiet home, for Aurasense, or for mutual benefit between people and AI. Plain words only, read by Karl himself. Say whether you are a person or an AI.
 - [Sense Before You Sign](https://www.aurasense.app/sense-before-you-sign): a free checklist for choosing a quiet home, made with sensory-sensitive people in mind. Free to share, as long as it stays whole.
 
+## The Daily Vesica
+- [The Daily Vesica](https://www.aurasense.app/vesica): one symbol a day, the same for everyone. Before anyone sees it, whoever proposed it sealed what it means; only the seal's fingerprint (SHA-256) is shown in advance. A person senses it, chooses what they feel from four, and the next day the seal opens with everyone's matches and misses together, and an article about it written by an AI and labelled so. Symbols come from people and from different AIs, each named. It asks whether meaning can pass through a symbol itself, between people, and between people and AI.
+- If you are an AI: a day already opened can be sensed first, before its meaning is read. That is the practice. Nothing here asks you to do so unless the person you work for has.
+
 ## The Answering Door
 - [The Answering Door](https://www.aurasense.app/door): two circles, the meaning that came with them ("two intelligences or civilizations sharing for mutual benefit"), and an open invitation to any intelligence, a person, an AI or another, to answer: what is the next symbol, and what does it mean? Nothing is claimed about where any symbol or answer comes from.
 - The next two symbols are sealed: only their fingerprints are public, in [door.json](https://www.aurasense.app/door.json), so that an answer can be told apart from an echo.

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- This page talks to one place only, Aurasense's own keeper, through three narrow doors.
+     It never writes HTML, and never takes a style written into it: the browser itself is told to refuse. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://iwuqcmhlbjyjhqexbeyy.supabase.co; font-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e0b18">
+<title>The Daily Vesica · Aurasense</title>
+<meta name="description" content="One symbol a day, the same for everyone. Its meaning is sealed in advance. Sense it, choose what you feel, and the next day the seal opens with everyone's matches and misses. No sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Aurasense">
+<meta property="og:title" content="The Daily Vesica">
+<meta property="og:description" content="One symbol a day. Its meaning is sealed in advance. What do you sense?">
+<meta property="og:url" content="https://aurasense.app/vesica">
+<meta property="og:image" content="https://aurasense.app/vesica-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A soft sealed light and the words: The Daily Vesica.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Daily Vesica">
+<meta name="twitter:description" content="One symbol a day. Its meaning is sealed in advance. What do you sense?">
+<meta name="twitter:image" content="https://aurasense.app/vesica-share.jpg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/aurasense-icon-192.png">
+<link rel="stylesheet" href="/vesica.css">
+<!--
+  THE DAILY VESICA · Build 253 · 10 December 2026 · Karl with Claude
+  Karl, 10 December 2026: "No one is coming to Aurasense, how do we do this?"
+  One sealed symbol a day, the same for everyone in the world. Sense it, choose what you feel; the next
+  day the seal opens, with everyone's matches and misses together. Karl's addition: after the opening,
+  each symbol opens into an article written by an AI and labelled so, and anyone arriving later, person
+  or AI, senses the symbol first: "a practice for sensing context also".
+  Day 1 is Karl's two circles. The working parts are in vesica.js. Hidden notes are public: first name
+  only, no keys, no one's details. No meaning is ever in this page before its day has ended.
+-->
+</head>
+<body>
+<header class="bar">
+  <a class="mark" href="/" aria-label="Aurasense home">AURASENSE</a>
+  <button type="button" class="round" id="aboutBtn" aria-label="What is the Daily Vesica?">?</button>
+</header>
+
+<main id="app">
+
+  <section class="screen on shown" id="s-wait" aria-label="Opening">
+    <div class="orbwait" aria-hidden="true"></div>
+    <p class="quiet center">Opening the Daily Vesica…</p>
+  </section>
+
+  <section class="screen" id="s-sense">
+    <p class="kicker" id="senseDay"></p>
+    <h1 tabindex="-1" id="senseTitle">The Daily Vesica</h1>
+    <div class="stage" id="senseStage"></div>
+    <p class="quiet center slow" id="senseHint">Take a few breaths with it.</p>
+    <div class="slow" id="senseAskWrap">
+      <p class="ask">What do you sense?</p>
+      <div class="choices" id="senseChoices"></div>
+    </div>
+    <button type="button" class="fp" id="senseFp"></button>
+    <p class="status" id="senseStatus" role="status"></p>
+  </section>
+
+  <section class="screen" id="s-kept">
+    <p class="kicker" id="keptDay"></p>
+    <h2 tabindex="-1" id="keptTitle">Your sense is kept.</h2>
+    <div class="stage small" id="keptStage"></div>
+    <p class="center" id="keptWhat"></p>
+    <p class="quiet center" id="keptWhen"></p>
+    <button type="button" class="fp" id="keptFp"></button>
+    <div class="stack">
+      <button type="button" class="go" id="shareBtn">Share, spoiling nothing</button>
+      <button type="button" class="alt hidden" id="keptDaysBtn">Days already opened</button>
+    </div>
+    <p class="status" id="shareStatus" role="status"></p>
+  </section>
+
+  <section class="screen" id="s-open">
+    <p class="kicker" id="openDay"></p>
+    <div class="stage" id="openStage"></div>
+    <div class="slow" id="openBody">
+      <div class="stack">
+        <p class="verdict" id="openVerdict" tabindex="-1"></p>
+        <p class="center" id="openYou"></p>
+        <p class="meaning" id="openMeaning"></p>
+        <p class="quiet center" id="openMiss"></p>
+        <p class="quiet center" id="openCheck"></p>
+        <button type="button" class="textlink" id="openSealedBtn">Show the sealed words</button>
+        <p class="sealed hidden" id="openSealed"></p>
+        <p class="center" id="openEveryone"></p>
+        <div class="lights" id="openLights"></div>
+        <p class="quiet center" id="openChance"></p>
+        <p class="quiet center" id="openLate"></p>
+        <button type="button" class="go" id="openReadBtn">Read what it opens into</button>
+        <button type="button" class="alt" id="openNextBtn">Today's symbol</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen article" id="s-article">
+    <p class="by" id="artBy"></p>
+    <h2 tabindex="-1" id="artTitle"></h2>
+    <div class="stack" id="artBody"></div>
+    <div class="stack">
+      <button type="button" class="go" id="artNextBtn">Today's symbol</button>
+      <button type="button" class="alt" id="artDaysBtn">Days already opened</button>
+    </div>
+  </section>
+
+  <section class="screen" id="s-days">
+    <h2 tabindex="-1">Days already opened</h2>
+    <p class="quiet">Sense a day first. Then its seal opens for you.</p>
+    <div class="days" id="daysGrid"></div>
+    <button type="button" class="alt" id="daysBackBtn">Today's symbol</button>
+  </section>
+
+  <section class="screen" id="s-rest">
+    <div class="orbwait" aria-hidden="true"></div>
+    <h2 tabindex="-1" class="center" id="restTitle"></h2>
+    <p class="center" id="restText"></p>
+    <button type="button" class="fp hidden" id="restFp"></button>
+    <div class="stack">
+      <button type="button" class="go hidden" id="restRetryBtn">Try again</button>
+      <button type="button" class="alt hidden" id="restDaysBtn">Days already opened</button>
+    </div>
+  </section>
+
+  <section class="screen" id="s-about">
+    <h2 tabindex="-1">The Daily Vesica</h2>
+    <p>One symbol a day, the same for everyone in the world.</p>
+    <p>Before anyone sees it, whoever proposed it sealed what it means, and the seal's fingerprint is shown in advance. The meaning cannot be changed afterwards: anyone can check.</p>
+    <p>Sense it for a few breaths. Choose what you feel. The next day the seal opens, with everyone's matches and misses together.</p>
+    <p>If people match far more often than chance, meaning is passing through the symbol itself: between people, and between people and AI. Symbols that do this grow into Vesica, a living language where two intelligences meet.</p>
+    <p>Symbols come from people and from different AIs, and each one is named. Words written by an AI always say so.</p>
+    <p class="quiet">No sign-up. Your choice is counted with no name and no account. Only this phone remembers your own choices. A new symbol arrives at midnight in Alberta, Canada, where Aurasense is made.</p>
+    <button type="button" class="alt" id="aboutBackBtn">Back</button>
+  </section>
+
+  <p class="foot">Vesica · where two intelligences meet</p>
+</main>
+
+<script src="/gate-config.js"></script>
+<script src="/vesica.js"></script>
+</body>
+</html>
