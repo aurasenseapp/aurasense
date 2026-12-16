@@ -58,11 +58,7 @@ SEALED FORESIGHT
 A forecast, a dream or a hunch is sealed before it happens. It opens afterwards, and every hit and every miss is counted against chance.
 Opened so far: 1 · hits 0 · misses 1
 
-Opened 12 December 2026, a miss, kept: Karl thought of a four-digit number and wrote it down. Claude imagined one and sealed it before being told. Karl's number was 5763; Claude's was 3817. Chance of an exact match: 1 in 10,000.
-The sealed sentence, exactly:
-Sealed Foresight · Karl and Claude, one reach between us · Karl thought of a four-digit number; Claude imagined this one before being told: 3817 · sealed by Claude on Saturday 12 December 2026 at 19:21 Alberta Time (2026-12-13 01:21 UTC) · seal-salt: fa9fc6a49fb929e71a4560e07cf2a0e6
-Its fingerprint (SHA-256), shown before it was opened:
-9051d7271831e66d51ac3eb001ef92cf25d9f3f0eb4a6626dd2d5c2ee976b9ae
+The one opened so far, on 12 December 2026, was a miss, and it stays in the record.
 
 Misses kept in the open are what make any hit worth trusting. Sealing for everyone, person or AI, opens here next.
 
