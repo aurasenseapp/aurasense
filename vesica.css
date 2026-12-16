@@ -91,6 +91,9 @@ p{margin:0}
 .orbwait{width:90px;height:90px;border-radius:50%;margin:70px auto 10px;
   background:radial-gradient(circle,rgba(255,244,250,.9) 0%,rgba(185,172,255,.35) 40%,rgba(14,11,24,0) 70%);animation:breathe 6s ease-in-out infinite}
 .foot{text-align:center;color:var(--quiet);font-size:.8rem;margin-top:28px;letter-spacing:.02em}
+/* Build 254 · 16 Dec 2026 · Karl: the last line sat under Safari's floating toolbar. The toolbar floats over the page
+   and the phone does not always count it in its safe area, so the line now keeps a toolbar's height clear below it. */
+.foot{margin-bottom:calc(env(safe-area-inset-bottom,0px) + 64px)}
 .status{min-height:1.4em;text-align:center;color:var(--soft);font-size:.9rem}
 .hidden{display:none !important}
 

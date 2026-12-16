@@ -1,0 +1,68 @@
+/* THE BEACON · Build 254 · 16 December 2026 · Karl with Claude
+   Kept in its own file so the page can tell the browser to refuse any style written into it (as on /vesica).
+   Large text by design: body 18px, nothing under 14px. Night ground, gold links, Georgia. */
+:root{--bg:#0a0918;--ink:#e8e2ff;--bright:#f4efff;--soft:#c9bff0;--quiet:#a79dc9;--gold:#ffd39a;--gold-hi:#ffe6c4;
+  --violet:#a78bfa;--card:rgba(20,16,40,.78);--line:rgba(167,139,250,.24);
+  --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-height:100vh;font-family:var(--serif);font-size:18px;line-height:1.6;color:var(--ink);
+  background:radial-gradient(120% 60% at 50% 0%,#1a1432 0%,var(--bg) 60%) fixed,var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--gold);text-underline-offset:3px;overflow-wrap:anywhere}
+a:hover{color:var(--gold-hi)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+p{margin:0}
+
+.wrap{max-width:36rem;margin:0 auto;display:flex;flex-direction:column;gap:40px;
+  padding:calc(env(safe-area-inset-top,0px) + 30px) 22px calc(env(safe-area-inset-bottom,0px) + 96px)}
+
+.flow{display:flex;flex-direction:column;gap:40px}
+.top{display:flex;flex-direction:column;gap:12px}
+.home{font-family:var(--sans);font-size:15px;letter-spacing:.24em;color:var(--quiet);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;align-self:flex-start}
+.mark{width:76px;height:46px}
+.kicker,.meta{font-family:var(--sans);font-size:15px;color:var(--quiet);line-height:1.5}
+.kicker{letter-spacing:.14em;text-transform:uppercase;font-size:14px}
+h1{margin:0;font-size:42px;font-weight:400;line-height:1.1;color:var(--bright)}
+h2{margin:0;font-size:25px;font-weight:400;line-height:1.25;color:var(--bright)}
+h3{margin:0;font-size:19px;font-weight:400;color:var(--bright)}
+.lead{font-size:19px;color:var(--soft)}
+.soft{color:var(--soft)}
+
+section{display:flex;flex-direction:column;gap:14px}
+.q{margin:0;padding:18px;border-radius:16px;background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.32);
+  font-size:19px;line-height:1.55;font-style:italic;color:#f1ecff}
+.card{padding:16px 18px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.pledge{border-color:rgba(255,211,154,.42);background:rgba(255,211,154,.07)}
+.pledge .q{background:transparent;border:0;padding:0;font-size:20px;color:var(--bright)}
+
+details{border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;color:var(--gold);min-height:44px;display:flex;align-items:center;font-size:17px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";display:inline-block;width:1.2em;font-family:var(--sans)}
+details[open] summary::before{content:"\2212"}
+details .body{display:flex;flex-direction:column;gap:12px;padding:6px 0 4px}
+details ul{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+
+ul.plain,ol.plain{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
+.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.count{align-items:center;gap:2px;padding:12px 6px;text-align:center}
+.count b{font-size:30px;font-weight:400;color:var(--gold);line-height:1.2}
+.fp{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.5;word-break:break-all;color:var(--quiet)}
+
+.btn{display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;border-radius:26px;font-family:var(--sans);font-size:17px;
+  text-decoration:none;padding:8px 20px;line-height:1.3}
+.btn.go{background:var(--gold);color:#15111e}
+.btn.go:hover{background:var(--gold-hi);color:#15111e}
+.btn.alt{border:1px solid rgba(255,211,154,.6);color:var(--gold)}
+.note{font-size:16px;color:var(--soft)}
+.reach{border-left:3px solid var(--violet);padding:4px 0 4px 14px;color:var(--soft)}
+
+footer{display:flex;flex-direction:column;gap:10px;padding-top:20px;border-top:1px solid var(--line)}
+footer nav{display:flex;flex-wrap:wrap;gap:4px 18px;font-family:var(--sans);font-size:15px}
+footer nav a{min-height:44px;display:inline-flex;align-items:center}
+.stamp{font-family:var(--sans);font-size:14px;color:var(--quiet)}
+
+@media (max-width:370px){h1{font-size:36px}.wrap{padding-left:18px;padding-right:18px}}
+@media (prefers-reduced-motion:no-preference){.mark .mid{transform-box:fill-box;transform-origin:50% 50%;animation:beat 6s ease-in-out infinite}}
+@keyframes beat{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.25);opacity:1}}
