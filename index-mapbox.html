@@ -643,11 +643,11 @@ body.first-quiet #register-btn,body.first-quiet #livefeed-btn,body.first-quiet #
 #ma-widen .mw-dot{width:9px;height:9px;border-radius:50%;box-shadow:0 0 7px currentColor}
 /* SENSESHARE \u2014 compassion, spoken in alphasense */
 /* My Aura doors — unified roomy cards (the study's feel; replaces the clunky single-line buttons) */
-#ma-left #calm-toggle,#ma-left #mr-open,#ma-left #gp-open,#ma-left #fc-open,#ma-left #ra-open,#ma-left #ss-open,#ma-left #at-open{display:flex;flex-direction:column;justify-content:center;gap:3px;width:calc(100% - 4px);margin:0 2px 9px;padding:14px 15px;min-height:54px;border-radius:15px;font-family:var(--serif);color:var(--ink);text-align:left;line-height:1.3;letter-spacing:.005em;cursor:pointer;font-size:15px;border:.5px solid var(--line);background:var(--card);animation:none;transition:border-color .3s,background .3s}
+#ma-left #calm-toggle,#ma-left #mr-open,#ma-left #gp-open,#ma-left #fc-open,#ma-left #ra-open,#ma-left #ss-open,#ma-left #at-open,#ma-left #dv-open{display:flex;flex-direction:column;justify-content:center;gap:3px;width:calc(100% - 4px);margin:0 2px 9px;padding:14px 15px;min-height:54px;border-radius:15px;font-family:var(--serif);color:var(--ink);text-align:left;line-height:1.3;letter-spacing:.005em;cursor:pointer;font-size:15px;border:.5px solid var(--line);background:var(--card);animation:none;transition:border-color .3s,background .3s}
 #ma-left #mr-open{border-color:rgba(196,181,253,.5);background:linear-gradient(135deg,rgba(167,139,250,.22),rgba(255,159,192,.1))}
-#ma-left #calm-toggle:hover,#ma-left #mr-open:hover,#ma-left #gp-open:hover,#ma-left #fc-open:hover,#ma-left #ra-open:hover,#ma-left #ss-open:hover,#ma-left #at-open:hover{border-color:rgba(196,181,253,.62);background:rgba(28,22,54,.97)}
-#ma-left #mr-open .s,#ma-left #gp-open .s,#ma-left #fc-open .s,#ma-left #ra-open .s,#ma-left #ss-open .s,#ma-left #at-open .s{font-size:11.5px;color:var(--label);line-height:1.35;font-weight:400;letter-spacing:.01em}
-#ma-left #mr-open b,#ma-left #gp-open b,#ma-left #fc-open b,#ma-left #ra-open b,#ma-left #ss-open b,#ma-left #at-open b{font-weight:400;font-size:15px;color:var(--ink);display:block}
+#ma-left #calm-toggle:hover,#ma-left #mr-open:hover,#ma-left #gp-open:hover,#ma-left #fc-open:hover,#ma-left #ra-open:hover,#ma-left #ss-open:hover,#ma-left #at-open:hover,#ma-left #dv-open:hover{border-color:rgba(196,181,253,.62);background:rgba(28,22,54,.97)}
+#ma-left #mr-open .s,#ma-left #gp-open .s,#ma-left #fc-open .s,#ma-left #ra-open .s,#ma-left #ss-open .s,#ma-left #at-open .s,#ma-left #dv-open .s{font-size:11.5px;color:var(--label);line-height:1.35;font-weight:400;letter-spacing:.01em}
+#ma-left #mr-open b,#ma-left #gp-open b,#ma-left #fc-open b,#ma-left #ra-open b,#ma-left #ss-open b,#ma-left #at-open b,#ma-left #dv-open b{font-weight:400;font-size:15px;color:var(--ink);display:block}
 #ss-open{display:block;width:calc(100% - 4px);margin:0 2px 14px;padding:12px 14px;border-radius:14px;font-size:13px;letter-spacing:.03em;font-family:inherit;color:#f5f1ff;border:1px solid rgba(196,181,253,.6);background:linear-gradient(135deg,rgba(167,139,250,.26),rgba(255,159,192,.18));cursor:pointer;animation:moBreathe 6s ease-in-out infinite}
 #ss-back{position:fixed;inset:0;z-index:100000;background:rgba(5,4,12,.6);opacity:0;transition:opacity .5s ease}
 #ss-back.show{opacity:1}
@@ -15398,7 +15398,7 @@ try{
 
 /* THE DOORS — a circle of light, and its words beside it */
 #myaura-page #ma-left #calm-toggle,#myaura-page #ma-left #mr-open,#myaura-page #ma-left #gp-open,#myaura-page #ma-left #fc-open,
-#myaura-page #ma-left #ra-open,#myaura-page #ma-left #ss-open,#myaura-page #ma-left #at-open{
+#myaura-page #ma-left #ra-open,#myaura-page #ma-left #ss-open,#myaura-page #ma-left #at-open,#myaura-page #ma-left #dv-open{
   position:relative;border:none!important;background:none!important;
   box-shadow:none!important;border-radius:0!important;animation:none!important;
   width:100%!important;margin:0 0 4px!important;min-height:0!important;
@@ -15406,7 +15406,7 @@ try{
   transition:background .5s ease,color .4s ease}
 #myaura-page #ma-left #calm-toggle::before,#myaura-page #ma-left #mr-open::before,#myaura-page #ma-left #gp-open::before,
 #myaura-page #ma-left #fc-open::before,#myaura-page #ma-left #ra-open::before,#myaura-page #ma-left #ss-open::before,
-#myaura-page #ma-left #at-open::before{
+#myaura-page #ma-left #at-open::before,#myaura-page #ma-left #dv-open::before{
   content:'';position:absolute;left:9px;top:50%;width:19px;height:19px;margin-top:-9.5px;
   border-radius:50%;pointer-events:none;
   background:radial-gradient(circle,rgba(255,255,255,.9) 0%,rgba(214,201,255,.6) 34%,
@@ -15415,13 +15415,13 @@ try{
   transition:box-shadow .5s ease,transform .5s ease}
 #myaura-page #ma-left #calm-toggle:hover,#myaura-page #ma-left #mr-open:hover,#myaura-page #ma-left #gp-open:hover,
 #myaura-page #ma-left #fc-open:hover,#myaura-page #ma-left #ra-open:hover,#myaura-page #ma-left #ss-open:hover,
-#myaura-page #ma-left #at-open:hover{
+#myaura-page #ma-left #at-open:hover,#myaura-page #ma-left #dv-open:hover{
   background:radial-gradient(105% 150% at 18px 50%,rgba(167,139,250,.16) 0%,
              rgba(167,139,250,.05) 42%,rgba(167,139,250,0) 74%)!important;
   border-color:transparent!important}
 #myaura-page #ma-left #calm-toggle:hover::before,#myaura-page #ma-left #mr-open:hover::before,#myaura-page #ma-left #gp-open:hover::before,
 #myaura-page #ma-left #fc-open:hover::before,#myaura-page #ma-left #ra-open:hover::before,#myaura-page #ma-left #ss-open:hover::before,
-#myaura-page #ma-left #at-open:hover::before{transform:scale(1.2);box-shadow:0 0 26px rgba(214,201,255,.9)}
+#myaura-page #ma-left #at-open:hover::before,#myaura-page #ma-left #dv-open:hover::before{transform:scale(1.2);box-shadow:0 0 26px rgba(214,201,255,.9)}
 /* the Mirror keeps its own light, as it always had its own colour */
 #myaura-page #ma-left #mr-open::before{
   background:radial-gradient(circle,#fff 0%,rgba(255,214,230,.8) 30%,
@@ -15767,7 +15767,7 @@ body:has(#myaura-page.show) #build-stamp:hover{opacity:1}
                  rgba(167,139,250,.3) 70%,rgba(167,139,250,0)) 1!important}
   #myaura-page #ma-right{border-left:none!important;border-image:none!important}
   #myaura-page #ma-left #calm-toggle,#myaura-page #ma-left #mr-open,#myaura-page #ma-left #gp-open,#myaura-page #ma-left #fc-open,
-  #myaura-page #ma-left #ra-open,#myaura-page #ma-left #ss-open,#myaura-page #ma-left #at-open{padding:13px 4px 13px 42px!important}
+  #myaura-page #ma-left #ra-open,#myaura-page #ma-left #ss-open,#myaura-page #ma-left #at-open,#myaura-page #ma-left #dv-open{padding:13px 4px 13px 42px!important}
 }
 </style>
 <div id="as-land"><b>◇ Open My Aura</b><span>The light you have carried here, gathered in one place.</span><i>not yet</i></div>
@@ -17272,10 +17272,7 @@ body.calm .asn-flow,body.calm .as-reach-flow{animation:none}
 /* Build 255 */
 #wb-keep{margin-top:8px;min-height:44px;padding:6px 10px;background:none;border:0;color:#fff;font:inherit;text-shadow:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 #wb-keep:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:8px}
-#ma-left #dv-open{display:flex;flex-direction:column;justify-content:center;gap:3px;box-sizing:border-box;width:calc(100% - 4px);margin:0 2px 9px;padding:14px 15px;min-height:54px;border-radius:15px;font-family:var(--serif);color:var(--ink);text-align:left;text-decoration:none;line-height:1.3;letter-spacing:.005em;font-size:15px;border:.5px solid var(--line);background:var(--card);transition:border-color .3s,background .3s}
-#ma-left #dv-open:hover{border-color:rgba(196,181,253,.62);background:rgba(28,22,54,.97)}
-#ma-left #dv-open b{font-weight:400;font-size:15px;display:block}
-#ma-left #dv-open .s{font-size:11.5px;color:var(--label);line-height:1.35}
+#ma-left #dv-open{box-sizing:border-box;text-decoration:none}
 /* Build 233 · the Accord postcard button, the arrival line, and the landing */
 #wev-card{display:block;width:100%;margin-top:8px;padding:9px 12px;border-radius:999px;background:transparent;border:1px solid rgba(255,218,168,.42);color:#ffe3b8;font:14px var(--serif,Georgia,serif);cursor:pointer}
 #wev-arrive{font-size:13.5px;color:#ffe3b8;font-style:italic;margin:0 22px 8px 0;line-height:1.45}
