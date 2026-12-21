@@ -90,9 +90,9 @@
 <meta name="apple-mobile-web-app-title" content="Aurasense">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=196">
 <!-- Build 185 · the words a search or a shared link shows. Karl, 17 Nov 2026: "Free to sense, free to share", with "more mention and anticipation of mutual benefit". -->
-<meta name="description" content="Free to sense. Free to share. People and AI, learning from each other, for mutual benefit. A living map of how places feel, made from what people sense there.">
+<meta name="description" content="A living map of how places feel, made from what people sense there. Free to sense. Free to share. People and AI, learning from each other, for mutual benefit.">
 <meta property="og:title" content="Aurasense · Come to your senses">
-<meta property="og:description" content="Free to sense. Free to share. People and AI, learning from each other, for mutual benefit.">
+<meta property="og:description" content="A living map of how places feel, made from what people sense there. Free to sense. Free to share.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.aurasense.app/">
 <link href="https://api.mapbox.com/mapbox-gl-js/v3.9.0/mapbox-gl.css" rel="stylesheet">
@@ -2710,6 +2710,7 @@ window.AS_SEEK_ALWAYS=true;
       <div id="ma-widen"></div>
       <button id="ss-open" type="button"><b>✉ SenseShare</b><span class="s">Send someone a card that asks them to feel first</span></button>
       <button id="at-open" type="button"><b>❈ Auratour</b><span class="s">Move through offered energy. Experience the sound and sight of auras as you walk.</span></button>
+      <a id="dv-open" href="/vesica"><b>◉ The Daily Vesica</b><span class="s">One symbol a day, the same for everyone. What do you sense in it?</span></a>
       <div class="ma-h">What you have offered</div>
       <div id="ma-offerings"></div>
       <div class="ma-h" id="mab-h" style="margin-top:18px">Aurabonds — taking root</div>
@@ -2794,13 +2795,13 @@ window.AS_SEEK_ALWAYS=true;
 
     <div class="rg-card">
       <div class="rg-h">Keep this light beyond today <span class="rg-req">needed · an email, no password</span></div>
-      <div class="rg-sub">Wander as long as you like without any of this. But to <i>become</i> an Aurasenser — to have an aura that endures — we ask for an email. A six-digit code follows; no password, ever. Your email is never shown anywhere and never joins your auras; it only lets this same light return to you on any device.</div>
+      <div class="rg-sub">Wander as long as you like without any of this. But to <i>become</i> an Aurasenser — to have an aura that endures — we ask for an email. We send a code to your email; no password, ever. Your email is never shown anywhere and never joins your auras; it only lets this same light return to you on any device.</div>
       <div class="rg-row">
         <input id="rg-email" class="rg-in" type="email" placeholder="you@somewhere" maxlength="120" autocomplete="email">
         <button id="rg-keep" class="rg-mini" type="button">Send my code ✧</button>
       </div>
       <div class="rg-row" id="rg-code-row" style="display:none;margin-top:8px">
-        <input id="rg-code" class="rg-in" type="text" inputmode="numeric" placeholder="the six digits" maxlength="8" autocomplete="one-time-code">
+        <input id="rg-code" class="rg-in" type="text" inputmode="numeric" placeholder="the code from your email" maxlength="8" autocomplete="one-time-code">
         <button id="rg-verify" class="rg-mini" type="button">Keep my light</button>
       </div>
       <div id="rg-keep-note" class="rg-note"></div>
@@ -12365,15 +12366,15 @@ function gpRestore(row){try{if(!row)return;if(row.handle&&!(myProfile&&myProfile
 async function gpLoadProfile(){if(!gate.on||!gate.user)return;try{const r=await gate.db.from('profiles').select('id,handle,ground,aura,updated_at').eq('id',gate.user.id).maybeSingle();if(r&&!r.error&&r.data){gpRestore(r.data);gpSave();}else gpSave(true);}catch(e){}}   /* the save after restoring rewrites the kept copy without anything device-only */
 function gpDoor(){try{const b=document.getElementById('gp-open');if(!b)return;if(gate.user){const em=(gate.user.email||'').replace(/(.{2}).+(@.*)/,'$1\u2026$2');b.innerHTML='<b>\u25c7 Your light is kept</b><span class="s">'+escT(em)+'</span>';}else b.innerHTML='<b>\u25c7 Keep my light</b><span class="s">Carry this aura beyond today, on any device</span>';}catch(e){}}
 function gpInit(){if(!gate.on||!gate.db||!gate.db.auth)return;try{gate.db.auth.onAuthStateChange((_e,s)=>{gate.user=(s&&s.user)||null;gpDoor();});gate.db.auth.getSession().then(r=>{const s=r&&r.data&&r.data.session;gate.user=(s&&s.user)||null;gpDoor();if(gate.user)gpLoadProfile();}).catch(()=>{});}catch(e){}}
-async function gpSendCode(email,note){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){if(note)note.textContent='A whole email address first \u2014 the code needs somewhere to land \u2727';return false;}if(!asAgeOk()){asAgeAsk(function(){if(note)note.textContent='Thank you. Now send your code \u2727';},'Keeping a light carries your aura with you, and Aurasense reaches into feelings and wellbeing, so it is for people 18 and over. Asked once, and remembered only on this device.');if(note)note.textContent='Kept lights are for people 18 and over \u2014 one question first \u2727';return false;}if(!gate.on||!gate.db.auth){if(note)note.textContent='The Gate is not keeping lights just yet \u2014 soon \u2727';return false;}try{const r=await gate.db.auth.signInWithOtp({email:email,options:{shouldCreateUser:true}});if(r&&r.error){var _busy=(r.error.status===429)||/rate|limit|too many|seconds/i.test(String(r.error.message||''));try{console.warn('[gate] code not sent:',r.error.status,r.error.message);}catch(_){}if(note)note.textContent=_busy?'Many codes are being asked for just now, so the next one may take a little while. Your aura is safe on this device meanwhile, and nothing is lost by trying again later \u2727':'Your code could not be sent just now. Your aura is safe on this device \u2014 please try again in a little while \u2727';return false;}if(note){var _sent='\u2713 Sent to '+email+'. Look in your inbox (and in spam or junk, the first time), then type the six digits into the box.';note.textContent=_sent;/* Build 183: a kind word if the code is slow */setTimeout(function(){try{if(note.textContent===_sent)note.textContent=_sent+' Not arrived yet? Codes can take a few minutes, and sometimes land in spam or junk. Your aura is safe on this device meanwhile.';}catch(e){}},45000);}return true;}catch(e){try{console.warn('[gate] code not sent:',e);}catch(_){}if(note)note.textContent='Your code could not be sent just now. Your aura is safe on this device \u2014 please try again in a little while \u2727';return false;}}
+async function gpSendCode(email,note){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){if(note)note.textContent='A whole email address first \u2014 the code needs somewhere to land \u2727';return false;}if(!asAgeOk()){asAgeAsk(function(){if(note)note.textContent='Thank you. Now send your code \u2727';},'Keeping a light carries your aura with you, and Aurasense reaches into feelings and wellbeing, so it is for people 18 and over. Asked once, and remembered only on this device.');if(note)note.textContent='Kept lights are for people 18 and over \u2014 one question first \u2727';return false;}if(!gate.on||!gate.db.auth){if(note)note.textContent='The Gate is not keeping lights just yet \u2014 soon \u2727';return false;}try{const r=await gate.db.auth.signInWithOtp({email:email,options:{shouldCreateUser:true}});if(r&&r.error){var _busy=(r.error.status===429)||/rate|limit|too many|seconds/i.test(String(r.error.message||''));try{console.warn('[gate] code not sent:',r.error.status,r.error.message);}catch(_){}if(note)note.textContent=_busy?'Many codes are being asked for just now, so the next one may take a little while. Your aura is safe on this device meanwhile, and nothing is lost by trying again later \u2727':'Your code could not be sent just now. Your aura is safe on this device \u2014 please try again in a little while \u2727';return false;}if(note){var _sent='\u2713 Sent to '+email+'. Look in your inbox (and in spam or junk, the first time), then type the code from your email into the box.';note.textContent=_sent;/* Build 183: a kind word if the code is slow */setTimeout(function(){try{if(note.textContent===_sent)note.textContent=_sent+' Not arrived yet? Codes can take a few minutes, and sometimes land in spam or junk. Your aura is safe on this device meanwhile.';}catch(e){}},45000);}return true;}catch(e){try{console.warn('[gate] code not sent:',e);}catch(_){}if(note)note.textContent='Your code could not be sent just now. Your aura is safe on this device \u2014 please try again in a little while \u2727';return false;}}
 /* Build 223 · Karl, 1 Dec: "It wasn't clear that a code was sent from what is seen. I hit it a second time from that
    screen out of the confusion it caused me." The button itself now says it was sent, and rests for a minute
    (Supabase allows one code a minute), so a second press can't send a second email. */
 function gpSentBtn(btn){try{if(!btn)return;btn.disabled=true;btn.textContent='\u2713 Sent \u00b7 check your email';clearTimeout(btn._gpT);btn._gpT=setTimeout(function(){try{btn.disabled=false;btn.textContent='Send a fresh code \u2727';}catch(e){}},60000);}catch(e){}}
-async function gpVerify(email,code,note,done){if(!code||code.replace(/\D/g,'').length<6){if(note)note.textContent='The six digits from the email \u2014 check once more \u2727';return;}try{const r=await gate.db.auth.verifyOtp({email:email,token:code.replace(/\D/g,''),type:'email'});if(r&&r.error){if(note)note.textContent='That code did not open \u2014 check it, or send a fresh one.';return;}gate.user=(r&&r.data&&r.data.user)||gate.user;_gpQuiet=true;await gpLoadProfile();_gpQuiet=false;gpSave(true);gpDoor();if(note)note.textContent='\u2713 Kept. This light now travels with you \u2014 any device, this same aura.';if(done)done();}catch(e){if(note)note.textContent='That code did not open \u2014 check it, or send a fresh one.';}}
+async function gpVerify(email,code,note,done){if(!code||code.replace(/\D/g,'').length<6){if(note)note.textContent='The whole code from your email \u2014 check once more \u2727';return;}try{const r=await gate.db.auth.verifyOtp({email:email,token:code.replace(/\D/g,''),type:'email'});if(r&&r.error){if(note)note.textContent='That code did not open \u2014 check it, or send a fresh one.';return;}gate.user=(r&&r.data&&r.data.user)||gate.user;_gpQuiet=true;await gpLoadProfile();_gpQuiet=false;gpSave(true);gpDoor();if(note)note.textContent='\u2713 Kept. This light now travels with you \u2014 any device, this same aura.';if(done)done();}catch(e){if(note)note.textContent='That code did not open \u2014 check it, or send a fresh one.';}}
 function gpModal(){if(document.getElementById('gp-modal'))return;const back=document.createElement('div');back.id='gp-back';document.body.appendChild(back);const d=document.createElement('div');d.id='gp-modal';
 if(gate.user){d.innerHTML='<div class="gp-t">\u25c7 Your light is kept</div>'+'<div class="gp-s">Signed as <b>'+escT(gate.user.email||'')+'</b>. Your aura, its colours and your Openings ride with it \u2014 any device, the same light. What is most personal stays on this device only: your life story, your inner readings, your real name and street, your mood and spiritual choices, and your Mirror and well notes.</div>'+'<button id="gp-now" type="button">Save my light now \u2727</button>'+'<button id="gp-out" type="button">Set this light down (sign out)</button>'+'<div class="gp-note" id="gp-note"></div>'+'<button class="gp-x" id="gp-x" type="button">close</button>';}
-else{d.innerHTML='<div class="gp-t">\u25c7 Keep my light</div>'+'<div class="gp-s">An email and a six-digit code \u2014 no password, ever. Your email is never shown and never joins your auras; it only lets this same light return to you anywhere. Your life story, readings, real name and street never leave this device.</div>'+'<div class="gp-s" style="opacity:.78;font-size:12.5px">Keeping your light means agreeing to <a href="/terms.html" target="_blank" rel="noopener">the terms</a> and <a href="/privacy.html" target="_blank" rel="noopener">the privacy promise</a>. Both are short and both are in plain words.</div>'+'<input id="gp-em" type="email" placeholder="you@somewhere" maxlength="120" autocomplete="email">'+'<button id="gp-send" type="button">Send my code \u2727</button>'+'<div id="gp-c-row" style="display:none"><input id="gp-code" type="text" inputmode="numeric" placeholder="the six digits" maxlength="8" autocomplete="one-time-code"><button id="gp-go" type="button">Keep my light</button></div>'+'<div class="gp-note" id="gp-note" role="status" aria-live="polite"></div>'+'<div id="gp-kept" style="display:none"><div class="gp-t">\u25c7 Your light is kept \u2713</div><div class="gp-s">It travels with you now. On any phone or computer, open Aurasense, press <b>Keep my light</b> and use this same email: your aura returns, the same light.</div><div class="gp-s">What is most personal still stays on this device only: your life story, your inner readings, your real name and street.</div><button id="gp-done" type="button">Back to my aura \u2727</button></div>'+'<button class="gp-x" id="gp-x" type="button">not now</button>';}
+else{d.innerHTML='<div class="gp-t">\u25c7 Keep my light</div>'+'<div class="gp-s">Just your email, and the code we send to it \u2014 no password, ever. Your email is never shown and never joins your auras; it only lets this same light return to you anywhere. Your life story, readings, real name and street never leave this device.</div>'+'<div class="gp-s" style="opacity:.78;font-size:12.5px">Keeping your light means agreeing to <a href="/terms.html" target="_blank" rel="noopener">the terms</a> and <a href="/privacy.html" target="_blank" rel="noopener">the privacy promise</a>. Both are short and both are in plain words.</div>'+'<input id="gp-em" type="email" placeholder="you@somewhere" maxlength="120" autocomplete="email">'+'<button id="gp-send" type="button">Send my code \u2727</button>'+'<div id="gp-c-row" style="display:none"><input id="gp-code" type="text" inputmode="numeric" placeholder="the code from your email" maxlength="8" autocomplete="one-time-code"><button id="gp-go" type="button">Keep my light</button></div>'+'<div class="gp-note" id="gp-note" role="status" aria-live="polite"></div>'+'<div id="gp-kept" style="display:none"><div class="gp-t">\u25c7 Your light is kept \u2713</div><div class="gp-s">It travels with you now. On any phone or computer, open Aurasense, press <b>Keep my light</b> and use this same email: your aura returns, the same light.</div><div class="gp-s">What is most personal still stays on this device only: your life story, your inner readings, your real name and street.</div><button id="gp-done" type="button">Back to my aura \u2727</button></div>'+'<button class="gp-x" id="gp-x" type="button">not now</button>';}
 document.body.appendChild(d);requestAnimationFrame(()=>{back.classList.add('show');d.classList.add('show');});const close=()=>{back.classList.remove('show');d.classList.remove('show');setTimeout(()=>{try{back.remove();d.remove();}catch(e){}},600);};back.addEventListener('click',close);d.querySelector('#gp-x').addEventListener('click',close);const note=d.querySelector('#gp-note');const sn=d.querySelector('#gp-send');if(sn)sn.addEventListener('click',async()=>{if(sn.disabled)return;sn.disabled=true;const ok=await gpSendCode((d.querySelector('#gp-em').value||'').trim(),note);if(ok){gpSentBtn(sn);d.querySelector('#gp-c-row').style.display='';try{d.querySelector('#gp-code').focus({preventScroll:true});}catch(e){}}else sn.disabled=false;});const go=d.querySelector('#gp-go');if(go)go.addEventListener('click',()=>gpVerify((d.querySelector('#gp-em').value||'').trim(),(d.querySelector('#gp-code').value||''),note,()=>{
   /* Build 223 · Karl: the code "seems to have been accepted but it took me back to the my aura main aura again without a
      satisfactory experience, confirmation". The panel now becomes the moment itself, and stays until they choose to go. */
@@ -14344,7 +14345,16 @@ async function gateLoadOfferings(){
     console.log('[gate] offerings returned \u2014 yours: '+own+' \u00b7 others: '+other);
     try{if(typeof auraSyncMap==='function')auraSyncMap();}catch(e){}
     try{if(typeof gateLoadEvents==='function')gateLoadEvents();}catch(e){}
-    if(own>0)setTimeout(()=>{try{showMsg('Welcome back \u2014 your aura found you. '+own+' offering'+(own>1?'s have':' has')+' returned to your light.',5600,'witness',(myAuraColors[0]||'#c4b5fd'));}catch(e){}},1800);
+    if(own>0)setTimeout(()=>{try{
+      const _wb='Welcome back \u2014 your aura found you. '+own+' offering'+(own>1?'s have':' has')+' returned to your light.',_wc=(myAuraColors[0]||'#c4b5fd');
+      /* Build 255 · being remembered comes first, then one quiet offer to keep it. Never to someone already kept,
+         and at most once in fourteen days, so it stays an offer and never becomes a nag. */
+      let _ask=false;try{const _l=+localStorage.getItem('as_keep_asked')||0;_ask=!gate.user&&Date.now()-_l>14*864e5;}catch(e){}
+      if(!_ask){showMsg(_wb,5600,'witness',_wc);return;}
+      showMsg(_wb+'<br><button id="wb-keep" type="button">Keep it safe beyond this phone? Just an email.</button>',12000,'witness',_wc,true);
+      try{localStorage.setItem('as_keep_asked',String(Date.now()));}catch(e){}
+      const _k=document.getElementById('wb-keep');if(_k)_k.addEventListener('click',e=>{e.stopPropagation();const p=document.getElementById('pmsg');if(p)p.classList.remove('show');gpModal();});
+    }catch(e){}},1800);
   }catch(e){console.warn('[gate] load',e);}
 }
 (function gateInit(){
@@ -15339,7 +15349,7 @@ try{
   font-size:11.5px;color:#8a80b4;background:transparent;border:none;cursor:pointer;padding:5px 0 3px}
 #as-pick .ap-x:hover{color:#c4b5fd}
 </style>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">7 Dec 2026 · </span>247<span class="bs-l"> · tap to refresh</span></div>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">21 Dec 2026 · </span>255<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no
@@ -16161,6 +16171,14 @@ body:has(#myaura-page.show) #build-stamp:hover{opacity:1}
 
     /* the place is being named — the world comes up behind the cloud */
     if(d.aurasense==='seeking-place'){ worldWaiting(); return; }
+    /* Build 255 · "just let me look around". The Seeking is not marked as done, so it greets them again next time. */
+    if(d.aurasense==='seeking-look'){
+      if(ev.source!==fr.contentWindow)return;
+      leave(); try{localStorage.removeItem('as_seeking_seen');}catch(e){}
+      arrived();
+      setTimeout(function(){try{showMsg('Each light is how a place felt to someone. Touch one, or offer your own whenever you like.',7600);}catch(e){}},2700);
+      return;
+    }
 
     if(d.aurasense!=='seeking-complete')return;
     const spot=await place(d.where);
@@ -17251,6 +17269,13 @@ body.calm .asn-flow,body.calm .as-reach-flow{animation:none}
    they are scrollable left or right?" · "a number of messages … can clash and overlap … we should be able to tap out of
    any such message." · On the live world being gathered automatically: "Let's only have that mentioned at the bottom, once." */
 #pmsg.show{pointer-events:auto;cursor:pointer}
+/* Build 255 */
+#wb-keep{margin-top:8px;min-height:44px;padding:6px 10px;background:none;border:0;color:#fff;font:inherit;text-shadow:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#wb-keep:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:8px}
+#ma-left #dv-open{display:flex;flex-direction:column;justify-content:center;gap:3px;box-sizing:border-box;width:calc(100% - 4px);margin:0 2px 9px;padding:14px 15px;min-height:54px;border-radius:15px;font-family:var(--serif);color:var(--ink);text-align:left;text-decoration:none;line-height:1.3;letter-spacing:.005em;font-size:15px;border:.5px solid var(--line);background:var(--card);transition:border-color .3s,background .3s}
+#ma-left #dv-open:hover{border-color:rgba(196,181,253,.62);background:rgba(28,22,54,.97)}
+#ma-left #dv-open b{font-weight:400;font-size:15px;display:block}
+#ma-left #dv-open .s{font-size:11.5px;color:var(--label);line-height:1.35}
 /* Build 233 · the Accord postcard button, the arrival line, and the landing */
 #wev-card{display:block;width:100%;margin-top:8px;padding:9px 12px;border-radius:999px;background:transparent;border:1px solid rgba(255,218,168,.42);color:#ffe3b8;font:14px var(--serif,Georgia,serif);cursor:pointer}
 #wev-arrive{font-size:13.5px;color:#ffe3b8;font-style:italic;margin:0 22px 8px 0;line-height:1.45}
