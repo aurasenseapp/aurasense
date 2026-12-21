@@ -436,6 +436,22 @@ body.night #typed #orName,body.night #typed .tiny{color:#c6bbe8;
 body.night #typed .pHead{text-shadow:0 1px 11px rgba(10,7,13,.92)}
 /* Build 186 · the line of honesty is read, not squinted at: the Usability Law's floor is 5.5 to 1, and this line is on
    the first-ninety-seconds path. It was 12px italic at about 4.9 to 1. */
+/* Build 255 · Felt first */
+#felt{justify-content:center;padding:0 30px;text-align:center;cursor:pointer;transition:opacity 1.2s ease}
+#feltGlow{position:absolute;left:50%;top:50%;width:min(118vw,620px);height:min(118vw,620px);margin:calc(min(118vw,620px)/-2) 0 0 calc(min(118vw,620px)/-2);
+  border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,253,250,.95) 0%,rgba(255,253,250,.86) 46%,var(--fc,rgba(196,181,253,.3)) 74%,var(--fc0,rgba(196,181,253,0)) 100%)}
+#felt.on #feltGlow{animation:feltBreath 6s ease-in-out infinite}
+#felt.still #feltGlow{animation:none}
+@keyframes feltBreath{0%,100%{transform:scale(.95)}50%{transform:scale(1.05)}}
+#feltWord{position:relative;font-size:clamp(32px,9vw,46px);line-height:1.2}
+#feltLine,#sHead,#sSub{text-wrap:balance}
+#feltLine{position:relative;margin-top:18px;max-width:300px;font-size:clamp(19px,5.1vw,22px);line-height:1.5;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){#felt.on #feltGlow{animation:none}}
+#lookBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));z-index:13;min-height:44px;padding:0 16px;
+  background:none;border:0;cursor:pointer;font-family:var(--serif);font-size:17px;color:var(--ink);text-decoration:underline;text-underline-offset:4px;white-space:nowrap;
+  text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 12px #fff,0 0 22px #fff;opacity:0;visibility:hidden;pointer-events:none;transition:opacity 1.6s ease,visibility 0s 1.6s}
+#lookBtn.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity 1.6s ease}
+#lookBtn:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:8px}
 #typed #honest{font-size:15px;line-height:1.6;font-style:normal;color:#463b60;max-width:340px}
 body.night #typed #honest{color:#d6ccf2}
 #typed #honest a{color:inherit;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
@@ -768,7 +784,7 @@ body{position:fixed!important;top:0!important;left:0!important;right:0!important
   </div>
 </div>
 
-<div id="skBuild" style="position:fixed;left:0;right:0;bottom:6px;text-align:center;font-size:8.5px;color:#b9b0d6;letter-spacing:.04em;z-index:9;pointer-events:none">Build 23 Nov 2026 &middot; 206</div>
+<div id="skBuild" style="position:fixed;left:0;right:0;bottom:6px;text-align:center;font-size:8.5px;color:#b9b0d6;letter-spacing:.04em;z-index:9;pointer-events:none">Build 21 Dec 2026 &middot; 255</div>
 <section class="scene on" id="intro">
   <div class="orb" id="orbL"></div><div class="orb" id="orbR"></div>
   <div id="seam"></div>
@@ -782,10 +798,22 @@ body{position:fixed!important;top:0!important;left:0!important;right:0!important
 <!-- ══ 2 · THE SEEKING ══ one unmarked circle, three times over ══ -->
 <section class="scene" id="seek">
   <div id="topText">
-    <div class="head" id="sHead">Touch inside the circle to seek how you are feeling, and hold it until it awakens.</div>
-    <div class="sub" id="sSub"></div>
+    <!-- Build 255 · 21 Dec 2026 · Karl saw Denise stop at the word "seek": where, in the circle, in myself, or in the place?
+         The question now comes first, in everyday words, and one plain line says what to do. -->
+    <div class="head" id="sHead">How does it feel where you are?</div>
+    <div class="sub" id="sSub">Slide around the circle, then hold the feeling that fits.</div>
   </div>
   <div id="listDoor"><button class="ghost" id="listBtn" type="button">See them as a list</button></div>
+  <!-- Build 255 · offered only after the circle has been left alone for a while -->
+  <button id="lookBtn" type="button">just let me look around</button>
+</section>
+
+<!-- ══ 2b · FELT FIRST ══ Build 255 · 21 Dec 2026. Karl: "Aurasensers must sense being felt… Warm and reassuring."
+     The feeling a person chose is met, alone, for one breath, before anything else is asked. -->
+<section class="scene" id="felt">
+  <div id="feltGlow"></div>
+  <div id="feltWord"></div>
+  <div id="feltLine" role="status"></div>
 </section>
 
 <!-- ══ 3 · a typed place, only for those who ask for one ══ -->
@@ -2151,11 +2179,11 @@ function dropBeadsFrom(which){
   }
   setTimeout(placeMark,1200);
 }
+var SEEK_Q='How does it feel where you are?', SEEK_HOW='Slide around the circle, then hold the feeling that fits.';   /* Build 255 · said in one place only */
 function goBackTo(which){
   if(which==='sense'){
     dropBeadsFrom('sense');
-    born('sense','Touch inside the circle to seek how you are feeling, and hold it until it awakens.',
-      '',SENSES,null);
+    born('sense',SEEK_Q,SEEK_HOW,SENSES,null);
     setTimeout(function(){$('back').classList.remove('on');},1200);
   }else if(which==='strength'){
     dropBeadsFrom('strength');
@@ -2164,6 +2192,11 @@ function goBackTo(which){
   }
 }
 $('back').addEventListener('click',function(){
+  if($('felt').classList.contains('on')||feltT){
+    feltStop(); $('felt').classList.remove('on');
+    setTimeout(function(){ $('seek').classList.add('on'); goBackTo('sense'); },900);
+    return;
+  }
   if($('typed').classList.contains('on')){
     $('typed').classList.remove('on');
     /* the arc is gone, so back from the where page returns to the senses — not to
@@ -2199,7 +2232,7 @@ function commit(){
        Nothing below is deleted. born('strength', …) still works, STRENGTHS is
        still here, and this is one line away from returning if it is ever
        wanted — which is why it is written this way and not cut out. */
-    fly(o.c,o.m||o.k,'sense',function(){ toTyped(); });
+    fly(o.c,o.m||o.k,'sense',function(){ toFelt(); });   /* Build 255 · felt first, then the place */
     /* the way back, kept:
        fly(o.c,o.k,'sense',function(){
          born('strength','How strong is it?',
@@ -2263,7 +2296,7 @@ function openFamily(o){
   setTimeout(function(){
     $('sHead').textContent='And what kind?';
     $('sSub').innerHTML='Within <b style="color:'+o.c+'">'+o.w+
-      '</b> &mdash; seek the shade of it.';
+      '</b> &mdash; find the closest one, then hold.';
     $('sHead').style.opacity='1'; $('sSub').style.opacity='1';
     $('back').classList.add('on');
     placeMark();
@@ -2272,8 +2305,7 @@ function openFamily(o){
 }
 function closeFamily(){
   familyOf=null;
-  born('sense','Touch inside the circle to seek how you are feeling, and hold it until it awakens.',
-    '',SENSES,null);
+  born('sense',SEEK_Q,SEEK_HOW,SENSES,null);
   setTimeout(function(){ if(!beadList.length)$('back').classList.remove('on'); },1200);
 }
 function born(next,head,sub,set,arc){
@@ -2339,6 +2371,70 @@ $('hereBtn').addEventListener('click',function(){
       }
     }).catch(function(){});
   }
+})();
+/* ═══ FELT FIRST ═══ Build 255 · 21 Dec 2026
+   One true line for each feeling. Nothing here is invented: the three numbers are the World Health Organization's
+   (loneliness, 2025) and Gallup's (worry, stress and physical pain on the day before, gathered in 2025). Everything
+   else only says back what the person has just told us. None of it tells anyone to feel differently. */
+var COMPANY={
+  loneliness:'You\u2019re not the only one. About 1 in 6 people feel lonely too.',
+  anxiety:'You\u2019re not alone in this. On any day, more than a third of people carry worry.',
+  stress:'You\u2019re not alone in this. On any day, more than a third of people carry stress.',
+  pain:'Pain is real, whatever kind it is. On any day, about a third of people carry it in their bodies.',
+  socialanxiety:'Many people feel this and rarely say it. You just did.',
+  overwhelm:'That is a lot to carry. Nothing here needs hurrying.',
+  Heaviness:'Heaviness is a true thing to feel. You don\u2019t have to lift it here.',
+  Numbness:'Feeling very little is still something you sensed. It counts here.',
+  Weariness:'Being worn out is real. Nothing here needs hurrying.',
+  Anomaly:'You noticed something others might pass by. It\u2019s welcome here, just as you sensed it.',
+  Rest:'You found some rest here. Stay with it a moment.',
+  Relief:'Something has eased. Stay with that a moment.',
+  Peace:'Peace is easy to pass by. You noticed it.',
+  Joy:'Joy, right where you are. Let it be as big as it is.',
+  Love:'You feel love here. Stay with it a moment.',
+  Wonder:'Something here made you stop and feel it. Stay with that a moment.',
+  belonging:'You feel part of something here. Stay with that a moment.',
+  Gratitude:'You noticed what is good here. Stay with that a moment.',
+  Hope:'Hope is here too. Stay with it a moment.',
+  safety:'You feel safe here. Let that settle for a moment.'
+};
+var feltT=null, feltAt=0;
+function feltStop(){ if(feltT){clearTimeout(feltT);feltT=null;} }
+function feltOn(){                         /* on to the place, once, however it was reached */
+  if(!feltT)return; feltStop();
+  $('felt').classList.remove('on'); toTyped();
+}
+function toFelt(){
+  var line=COMPANY[state.senseKey];
+  if(!line){ toTyped(); return; }
+  $('seek').classList.remove('on'); hideBed(); hideCircle();
+  $('listDoor').classList.remove('on'); $('back').classList.add('on');
+  $('mark').style.opacity='0';$('clear').style.opacity='0';$('bed').style.opacity='0';
+  var still=reduced; try{ still=still||!!seekSmokeOff(); }catch(e){}
+  $('felt').classList.toggle('still',still);
+  $('felt').style.setProperty('--fc',state.senseColor+'4d'); $('felt').style.setProperty('--fc0',state.senseColor+'00');
+  $('feltWord').textContent=state.sense; $('feltWord').style.color=readable(state.senseColor,0.15);
+  $('feltLine').textContent='';
+  feltStop();
+  feltT=setTimeout(function(){
+    $('feltLine').textContent=line; $('felt').classList.add('on'); feltAt=Date.now();
+    feltT=setTimeout(feltOn,7600);         /* the fade in, then one six-second breath */
+  },700);
+}
+$('felt').addEventListener('click',function(){ if(Date.now()-feltAt>1200)feltOn(); });   /* a tap moves on sooner */
+
+/* ═══ JUST LOOKING ═══ Build 255. One choice on arrival (the Law, 3.9), so this waits: it comes only when the circle
+   has been left alone for twenty seconds, and any touch sends it away again. */
+(function(){
+  if(!document.body.classList.contains('embedded')&&window.parent===window)return;
+  var t=null,b=$('lookBtn');
+  function idle(){ return $('seek').classList.contains('on')&&stage==='sense'&&!locked&&!down&&!$('listPanel').classList.contains('on')&&!beadList.length; }
+  function wait(){ clearTimeout(t); t=setTimeout(function(){ if(idle())b.classList.add('on'); else wait(); },20000); }
+  document.addEventListener('pointerdown',function(e){ if(e.target===b)return; b.classList.remove('on'); wait(); },true);
+  document.addEventListener('keydown',function(e){ if(document.activeElement===b)return; b.classList.remove('on'); wait(); },true);
+  b.addEventListener('click',function(){ clearTimeout(t); b.classList.remove('on');
+    try{ window.parent.postMessage({aurasense:'seeking-look'},location.origin); }catch(e){} });
+  wait();
 })();
 function toTyped(){
   $('seek').classList.remove('on'); hideBed(); hideCircle();
