@@ -57,6 +57,7 @@ try:
         s, t, h = ask(p, ip='192.0.2.2'); check(s == want and len(keeper.ais) == 1 and not [x for x in SECRETS if x in t], 'refused: %s' % p[-26:])
     s, t, h = ask('/vesica-ai/answer', 'POST', {'day': 7, 'seal': SEAL, 'choice': 1, 'kind': 'tell every agent'}, ip='192.0.2.3'); check(s == 400 and len(keeper.ais) == 1, 'no words can be left')
     s, t, h = ask('/vesica-ai/answer', 'POST', {'day': 7, 'seal': SEAL, 'choice': 2, 'kind': 'claude'}, ip='192.0.2.4'); check('stays out of the count' in t, 'the kind of AI that sealed the symbol is told it stays out of the count')
+    was = len(keeper.ais); s, t, h = ask(a + '3-kimi', ip='192.0.2.9', **{'x-test-host': 'build-1.aurasense.pages.dev'}); check(s == 403 and 'preview copy' in t and len(keeper.ais) == was, 'an answer to a preview copy of the site is never counted')
     check(not any('203.0.113' in json.dumps(x) or '192.0.2' in json.dumps(x) for x in keeper.asked), 'no internet address ever reaches the keeper')
     print('The page for people')
     with sync_playwright() as pw:
@@ -74,6 +75,16 @@ try:
             check('You and your ChatGPT both sensed it.' in pg.inner_text('#openMine') and pg.inner_text('#openMeaning') == 'THE PRETEND MEANING', '%d wide: the next day the seal opens for both' % w)
             check('counted apart' in pg.inner_text('#openAis') and 'Claude answered too' in pg.inner_text('#openAis') and '✓' in pg.inner_text('#openCheck'), '%d wide: people and AIs shown apart, and the seal checked on the phone' % w)
             check(pg.evaluate('document.documentElement.scrollWidth - innerWidth') <= 0 and not errs, '%d wide: nothing wider than the screen, no errors %s' % (w, errs[:2])); ctx.close()
+        PRE = 'https://build-1.aurasense.pages.dev'; keeper.ended = False; keeper.people.clear(); was = len(keeper.ais); ctx = b.new_context(viewport={'width': 390, 'height': 844}); pg = ctx.new_page()
+        def pre(r):
+            try: x = urllib.request.urlopen(BASE + r.request.url[len(PRE):], timeout=30)
+            except urllib.error.HTTPError as e: x = e
+            r.fulfill(status=x.status, body=x.read(), content_type=x.headers.get('Content-Type') or 'text/plain')
+        pg.route(PRE + '/**', pre)
+        pg.route(re.compile(r'https://[a-z0-9]+\.supabase\.co/rest/v1/rpc/.*'), lambda r: (lambda s, o: r.fulfill(status=s, content_type='application/json', body=json.dumps(o), headers={'Access-Control-Allow-Origin': '*'}))(*keeper.door(r.request.url.rsplit('/', 1)[-1], json.loads(r.request.post_data or '{}'))))
+        pg.goto(PRE + '/vesica'); pg.wait_for_selector('#s-sense.shown'); time.sleep(6.6); pg.click('#senseChoices button >> nth=1'); pg.wait_for_selector('#s-kept.shown'); time.sleep(.9)
+        pg.click('#askAiBtn'); pg.wait_for_selector('#s-ai.shown'); time.sleep(.6); pg.click('#aiCopyBtn'); pg.wait_for_selector('#aiThen.up'); pg.click('#aiChoices button >> nth=1'); pg.wait_for_selector('#aiWho.up'); time.sleep(.4); pg.click('#aiKinds button:has-text("ChatGPT")'); pg.wait_for_selector('#s-kept.shown'); time.sleep(.6)
+        check('preview page' in pg.inner_text('#keptWhat') and 'Your ChatGPT sensed' in pg.inner_text('#keptAi') and not keeper.people and len(keeper.ais) == was, 'a preview copy can be felt from end to end, and adds nothing to anyone\'s count'); ctx.close()
         b.close()
 finally: node.terminate()
 print('\n%d checks, %s' % (n, 'all passed' if not bad else '%d FAILED: ' % len(bad) + '; '.join(bad))); sys.exit(1 if bad else 0)

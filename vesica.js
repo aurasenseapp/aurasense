@@ -316,9 +316,12 @@ function choose(t, c, late, box) {
   setText($('senseStatus'), 'Keeping it…');
   sendOne(t.day).then(kept, kept);
 }
+/* a preview copy of the site, shown before a change goes live, never adds to anyone's count */
+var PREVIEW = /\.pages\.dev$/i.test(location.hostname);
 function sendOne(day) {
   var r = mine.d[day];
   if (!r || !r.pend || !mine.tok) return Promise.resolve();
+  if (PREVIEW) { r.pend = 0; r.live = 0; saveMine(); return Promise.resolve(); }
   return keeper('vesica_sense', { p_day_no: day, p_choice: r.c, p_token: mine.tok }).then(function (w) {
     if (w === 'kept' || w === 'already') { r.pend = 0; saveMine(); }
   }, function (e) {
@@ -334,6 +337,7 @@ function sendPending() {
 function sendAi(day) {
   var r = mine.d[day], t = state.today;
   if (!r || !r.ai || !t || t.day !== day || !mine.tok) return Promise.resolve();
+  if (PREVIEW) { r.ai.forEach(function (a) { a.p = 0; }); saveMine(); return Promise.resolve(); }
   return r.ai.filter(function (a) { return a.p; }).reduce(function (before, a) {
     return before.then(function () {
       return keeper('vesica_ai_sense', { p_day_no: day, p_choice: a.c, p_kind: a.k, p_seal: t.fp.slice(0, 8), p_token: mine.tok, p_carried: true }).then(function (w) {
@@ -353,12 +357,12 @@ function kept() {
   drawSymbol(t.sym, $('keptStage'));
   setText($('keptWhat'), 'You sensed: ' + t.options[r.c - 1] + '. ' + (r.pend
     ? 'It will join everyone’s as soon as Aurasense can be reached.'
-    : (r.live ? 'It is counted with everyone’s, with no name.' : 'It reached the keeper after its day, so it is yours alone.')));
+    : (r.live ? 'It is counted with everyone’s, with no name.' : PREVIEW ? 'This is a preview page, so nothing here is counted.' : 'It reached the keeper after its day, so it is yours alone.')));
   setText($('keptWhen'), t.opensAt ? 'The seal opens ' + whenLocal(t.opensAt) + ', your time.' : 'The seal opens when this day ends.');
   fpButton($('keptFp'), t.fp, 'Fingerprint of the seal · ');
   var ai = r.ai || [], away = ai.some(function (a) { return a.p; });
   setText($('keptAi'), ai.length ? ai.map(function (a) { return yourAi(a.k) + ' sensed: ' + t.options[a.c - 1] + '.'; }).join(' ') +
-    (away ? ' Kept on this phone until Aurasense can be reached.' : ' Counted with the AIs, apart from people.') : '');
+    (away ? ' Kept on this phone until Aurasense can be reached.' : PREVIEW ? '' : ' Counted with the AIs, apart from people.') : '');
   show($('keptAi'), ai.length > 0);
   setText($('askAiBtn'), ai.length ? 'Ask another AI' : 'Ask your AI to sense it too');
   show($('askAiBtn'), ai.length < 5);

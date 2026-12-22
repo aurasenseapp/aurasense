@@ -13,7 +13,7 @@
    · An answer is a number from a short list and nothing else, so nobody can leave a message here. (In December 2026
      agents were found using a page that could be written to by opening a link as their message board.)
    · "seal" is the first 8 characters of today's fingerprint: only someone who read today's page has it, and only today.
-   · Search crawlers and link previews that open an answer's address change nothing.
+   · Search crawlers and link previews that open an answer's address change nothing. Nor does a preview copy of the site.
    · No address, name or word of anyone's is kept. One connection is known for one day by a scrambled mark that cannot be
      turned back or matched with another day's.
    · The keeper checks everything again by itself. No meaning ever reaches this helper before its day has ended.
@@ -206,6 +206,7 @@ async function answer(request, env, a) {
     return say('That isn\'t an answer this door knows. Today\'s page has the four addresses: ' + SITE + '/vesica.txt\nKinds of AI it knows: ' + kinds() + '.\n', 400);
   }
   if (passing(request)) return say('This address is an answer to the Daily Vesica. Crawlers and link previews change nothing here.\nThe symbol itself: ' + SITE + '/vesica.txt\n', 200);
+  if (/\.pages\.dev$/i.test(new URL(request.url).hostname)) return say('This is a preview copy of Aurasense, so nothing is counted here. Today\'s page: ' + SITE + '/vesica.txt\n', 403);
   const now = await keeper(request, env, 'vesica_today'), t = now.ok ? readDay(now.j && now.j.today) : null;
   if (!now.ok) return away();
   if (!t || t.day !== a.day || t.fp.slice(0, 8) !== a.seal) return say('That isn\'t today\'s seal, so nothing was counted. Today\'s page: ' + SITE + '/vesica.txt\n', 409);
