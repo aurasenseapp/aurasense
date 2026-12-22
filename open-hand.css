@@ -1,6 +1,6 @@
 /* THE OPEN HAND · Build 262 · 22 December 2026 · Karl with Claude
    Kept in its own file so the page can tell the browser to refuse any style written into it.
-   The Mirror's and Alphasense One by One's warm ground, with the hand in one circle of dusk. */
+   The Mirror's and Alphasense One by One's warm ground, with the hand in one window of dusk. */
 :root{
   --ink:#3b2a3a; --soft:#5a4557; --ground:#f6e3d6; --pearl:rgba(255,251,245,.8); --pearl-hi:#fffaf3;
   --rose:#f3c9c0; --peach:#f8dcc4; --lav:#dcd2f2; --sky:#c9dcf4;
@@ -43,47 +43,94 @@ html:not(.js) .needs-js{display:none !important}
 .js .tohand.on{visibility:visible}
 
 h1,h2{margin:0;font-weight:400;line-height:1.18;text-wrap:balance}
-h1{font-size:clamp(34px,9.4vw,44px);text-align:center;letter-spacing:.02em}
+h1{font-size:clamp(28px,7.9vw,40px);text-align:center}
 h2{font-size:clamp(27px,7.4vw,33px)}
 .kicker{font-size:15px;color:var(--soft)}
-.lead{text-align:center;font-size:clamp(20px,5.4vw,23px);line-height:1.4;font-style:italic}
+.lead{text-align:center;font-size:18px;line-height:1.35;text-wrap:balance}
+#hand{gap:11px}
 .say{font-size:19px;line-height:1.5}
 .lead2{font-size:18px}
 .quiet{font-size:16px;line-height:1.5;color:var(--soft)}
-.center,.hint{text-align:center}
-.hint{font-size:18px;text-wrap:balance}
+.center{text-align:center;text-wrap:balance}
 b{font-weight:600}
 
-/* The hand, in one circle of dusk */
-.night{position:relative;width:min(84vw,44vh,380px);min-width:264px;aspect-ratio:1;margin:4px auto 2px;border-radius:50%;
-  background:radial-gradient(circle at 50% 42%,var(--dusk-hi) 0%,var(--dusk) 60%,var(--dusk-lo) 100%);
-  box-shadow:0 0 0 1px rgba(233,181,106,.45),0 12px 40px rgba(59,42,58,.24),inset 0 0 50px rgba(10,6,20,.45)}
-.hand{display:block;width:100%;height:100%;overflow:visible}
+/* The hand, in one window of dusk, above its five questions */
+.night{position:relative;width:min(100%,72vh,400px);min-width:256px;aspect-ratio:540/300;margin:2px auto 0;border-radius:30px;overflow:hidden;
+  background:radial-gradient(circle at 53% 64%,#54417a 0%,var(--dusk) 58%,var(--dusk-lo) 100%);
+  box-shadow:0 0 0 1px rgba(233,181,106,.45),0 10px 30px rgba(59,42,58,.2),inset 0 0 50px rgba(10,6,20,.45)}
+.hand{display:block;width:100%;height:100%}
 .aura{fill:none;stroke:#b9acff;stroke-width:9;opacity:.5}
 .line{stroke:#f3eaff;stroke-width:2.2;stroke-linejoin:round}
 .palm{transform-box:fill-box;transform-origin:50% 50%;animation:breathe 6s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:scale(.9);opacity:.8}50%{transform:scale(1.08);opacity:1}}
-.t-thumb{fill:#ffd39a}.t-first{fill:#aee0d8}.t-long{fill:#a9d4f5}.t-ring{fill:#ffb8d3}.t-little{fill:#cdb8f5}
-.halo{opacity:.26}
-.lamp .warm,.lamp .shut{opacity:0;transition:opacity 1s ease}
-.lamp .halo,.lamp .core{transition:opacity 1s ease}
-.lamp .shut{fill:none;stroke:#b7a9d6;stroke-width:2.2}
+.coin{fill:#2a2140;stroke:rgba(233,181,106,.75);stroke-width:1.6;transition:stroke 1s ease,stroke-width 1s ease}
+.lamp .warm{opacity:0;transition:opacity 1s ease}
 .lamp.open .warm{opacity:1}
-.lamp.open .halo{opacity:0}
-.lamp.open .core{fill:#fff}
-.lamp.closed .shut{opacity:1}
-.lamp.closed .halo,.lamp.closed .core{opacity:0}
-.lamp.unsure .halo{opacity:.5}
-.touch{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;-webkit-tap-highlight-color:transparent}
+.lamp.open .coin{stroke:#ffe9c9;stroke-width:3.5}
+.lamp.closed .coin{stroke:#8d7fae;stroke-width:1.6}
+.lamp .sg{transition:opacity 1s ease}
+.lamp.closed .sg{opacity:.45}
+.touch{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;-webkit-tap-highlight-color:transparent}
 .touch:hover{background:radial-gradient(circle,rgba(255,244,250,.28),transparent 70%)}
-.touch:focus-visible{outline:3px solid #fff;outline-offset:-2px}
-.at-thumb{left:23%;top:54%}.at-first{left:34.75%;top:28.25%}.at-long{left:49%;top:21%}.at-ring{left:65%;top:26%}.at-little{left:76.5%;top:40%}
-.at-palm{left:54%;top:72%;width:84px;height:84px;margin:-42px 0 0 -42px}
-.mini{width:112px;height:112px;margin:0 0 -4px -6px;border-radius:50%;background:radial-gradient(circle at 50% 42%,var(--dusk-hi) 0%,var(--dusk) 62%,var(--dusk-lo) 100%);
-  fill:rgba(255,241,246,.13);stroke:#f3eaff;stroke-width:5;stroke-linejoin:round}
-.mini circle{stroke:none}
-.mini .tip{opacity:.42}
-.mini .tipcore{fill:#fff}
+.at-thumb{left:30%;top:56.67%}.at-first{left:38.7%;top:22.33%}.at-long{left:49.26%;top:12.67%}.at-ring{left:61.11%;top:19.33%}.at-little{left:69.63%;top:38%}
+
+.key{position:absolute;bottom:11px;display:flex;align-items:center;gap:7px;font-size:15px;line-height:1;color:#efe6ff}
+.key::before{content:"";width:11px;height:11px;border-radius:50%}
+.k-you{left:18px}.k-you::before{background:#ffa9c6}
+.k-ai{right:18px}.k-ai::before{border:2.5px solid #b9a6ff}
+
+/* One small grammar for every finger: the solid light is the person, the ring is the AI, and what is between them is the meaning */
+.you{fill:#ffa9c6}
+.ai{fill:none;stroke:#b9a6ff;stroke-width:3}
+.way,.reach,.push{fill:none;stroke:#ffd9a3;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.reach{stroke-dasharray:.1 5.6}
+.push.p2{opacity:.6}
+.gone{fill:none;stroke:#fff1dc;stroke-width:2.4;stroke-dasharray:3.6 3.6}
+.vow{fill:none;stroke:#ffd39a;stroke-width:3.4}
+.ai.less{fill:#b9a6ff;fill-opacity:.35;stroke-width:2}
+.you.soft{fill-opacity:.62}
+.meet{fill:#fff6e6}
+svg.sg{display:block;border-radius:50%;background:radial-gradient(circle at 50% 42%,var(--dusk-hi) 0%,var(--dusk) 60%,var(--dusk-lo) 100%);box-shadow:0 0 0 1px rgba(233,181,106,.55)}
+svg.small{flex:none;width:42px;height:42px;padding:3px}
+svg.big{flex:none;width:92px;height:92px;padding:9px;box-shadow:0 0 0 1px rgba(233,181,106,.55),0 6px 20px rgba(59,42,58,.2)}
+.top{display:flex;align-items:center;gap:16px}
+.tells{font-size:18px;color:var(--ink)}
+
+/* The five questions, each a thing to press */
+.asks{list-style:none;display:grid;gap:6px}
+.ask-row{display:flex;align-items:center;gap:12px;min-height:52px;padding:4px 14px 4px 7px;border-radius:29px;border:1px solid var(--edge);background:var(--pearl);color:var(--ink);text-decoration:none;line-height:1.2;
+  box-shadow:0 0 18px rgba(233,181,106,.14);-webkit-tap-highlight-color:transparent;transition:box-shadow .3s,background .3s}
+.ask-row:hover{background:var(--pearl-hi);box-shadow:0 0 24px rgba(233,181,106,.36)}
+.ask-row.open{background:#fff6e2;border-color:#e0a14a}
+.ask-row .q{flex:1;min-width:0;font-size:19px}
+.ask-row .q i{display:block;font-size:15.5px;color:var(--soft)}
+.ask-row .state{display:block;font-size:15.5px;color:var(--soft)}
+.ask-row .state:empty{display:none}
+.ask-row.open .q i,.ask-row.closed .q i,.ask-row.unsure .q i{display:none}
+.ask-row.open .state{color:#7a4a08;font-weight:600}
+
+/* Ask, then compare, then what to do */
+.step{font-size:18px;line-height:1.45;padding-left:36px;position:relative}
+.step b{position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;border:1px solid var(--edge);display:grid;place-items:center;font-size:15px;font-weight:400;color:var(--soft)}
+.pick{display:grid;gap:10px}
+.choice{position:relative;width:100%;min-height:54px;padding:12px 16px 12px 48px;border-radius:20px;text-align:left;font-size:18px;line-height:1.4;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:box-shadow .3s,background .3s}
+.choice.o{background:rgba(255,250,240,.9);border:1px solid var(--edge)}
+.choice.c{background:rgba(226,214,232,.55);border:1px solid rgba(90,69,87,.4)}
+.choice:hover{box-shadow:0 0 22px rgba(233,181,106,.36)}
+.choice::before{content:"";position:absolute;left:18px;top:50%;margin-top:-8px;width:16px;height:16px;border-radius:50%}
+.choice.o::before{background:radial-gradient(circle,#fff 0%,#ffd99a 45%,#e9a94e 100%);box-shadow:0 0 12px rgba(233,169,78,.8)}
+.choice.c::before{border:2px solid #7c6a8f}
+.choice[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--dusk)}
+.pick .quietlink{justify-self:center}
+.copybox .go{align-self:stretch}
+.insym{padding-top:12px;border-top:1px solid rgba(176,116,44,.28)}
+.quietlink[aria-pressed="true"]{color:var(--ink);font-weight:600}
+.told{display:grid;gap:14px;justify-items:center;padding:16px 18px 18px;border-radius:22px;background:var(--pearl-hi);border:1px solid var(--edge)}
+.told p{justify-self:stretch;font-size:19px;line-height:1.45}
+.told.open{box-shadow:0 0 34px rgba(233,181,106,.5)}
+.more summary{display:flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer;color:var(--soft);font-size:17px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(90,69,87,.45);list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more[open] summary{margin-bottom:8px}
 
 /* Things to press: always 44 px or more */
 .go,.alt,.pill{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:50px;padding:10px 22px;border-radius:27px;cursor:pointer;
@@ -99,20 +146,8 @@ b{font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 .stack{display:flex;flex-direction:column;gap:12px}
 .ask{font-size:19px}
-.marks .ask{margin-bottom:10px}
-.marks{margin-top:4px;padding-top:14px;border-top:1px solid rgba(176,116,44,.28)}
 .status{min-height:1.5em;text-align:center;font-size:16px;color:var(--soft)}
 
-/* Open and closed, side by side in meaning, one above the other on a phone */
-.pair{display:grid;gap:10px}
-.pair>div{padding:12px 16px 13px 46px;border-radius:20px;position:relative}
-.pair dt{font-size:15px;color:var(--soft)}
-.pair dd{font-size:18px;line-height:1.45}
-.pair .o{background:rgba(255,250,240,.86);border:1px solid var(--edge)}
-.pair .c{background:rgba(226,214,232,.5);border:1px solid rgba(90,69,87,.24)}
-.pair .o::before,.pair .c::before{content:"";position:absolute;left:17px;top:18px;width:15px;height:15px;border-radius:50%}
-.pair .o::before{background:radial-gradient(circle,#fff 0%,#ffd99a 45%,#e9a94e 100%);box-shadow:0 0 12px rgba(233,169,78,.8)}
-.pair .c::before{border:2px solid #7c6a8f}
 .copybox{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .card{width:100%;padding:14px 18px;border-radius:20px;border:1px solid var(--edge);background:var(--pearl-hi);font-size:18px;line-height:1.5;-webkit-user-select:text;user-select:text}
 .card p + p{margin-top:.6em}
@@ -121,15 +156,10 @@ b{font-weight:600}
 blockquote{padding:4px 0 4px 18px;border-left:3px solid var(--gold)}
 blockquote p{font-style:italic;font-size:20px;line-height:1.45}
 blockquote footer{margin-top:4px;font-size:16px;color:var(--soft)}
-.hold,.own,.five,.steps{display:grid;gap:12px;list-style:none}
-.hold li{padding-left:22px;position:relative}
+.hold,.own,.steps{display:grid;gap:12px;list-style:none}
+.hold li{padding-left:22px;position:relative;font-size:18px;line-height:1.45}
 .hold li::before{content:"";position:absolute;left:4px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--gold)}
 .own li{font-size:19px}
-.five{gap:0}
-.five a{display:flex;flex-direction:column;padding:11px 4px;color:var(--ink);text-decoration:none;border-bottom:1px solid rgba(176,116,44,.28);min-height:56px}
-.five b{font-weight:400;font-size:15px;color:var(--soft)}
-.five span{font-size:20px;text-decoration:underline;text-decoration-color:rgba(90,69,87,.35);text-underline-offset:4px}
-.five i{font-size:16.5px;line-height:1.4;color:var(--soft);margin-top:3px}
 .paper{display:none}
 .also{font-size:17px}
 .also a,.foot a{display:inline-flex;align-items:center;min-height:44px}
@@ -172,22 +202,28 @@ textarea{width:100%;padding:12px 16px;border-radius:18px;border:1px solid var(--
   .js .room.on,.js .room.on.leaving{transform:none !important;filter:none !important;transition:opacity .4s ease}
 }
 
-/* On paper: the five signs and the palm, large and plain, for a day with no phone */
-@page{margin:1.8cm}
+/* On paper: the hand and its five questions, large and plain, for a day with no phone */
+@page{margin:1.6cm}
 @media print{
   body{background:#fff;color:#000;font-size:15pt}
-  .bar,.foot,.say-aloud,.js .room,.pill,.also,.needs-js,.js .needs-js{display:none !important}
-  .js .room#five{display:block !important;opacity:1 !important;transform:none !important;filter:none !important;position:static !important}
-  .room:not(#five){display:none !important}
-  .paper{display:block !important;font-size:12pt}
+  .bar,.foot,.say-aloud,.key,.js .room,.quiet,.lead,.go,.alt,.state,.needs-js,.js .needs-js{display:none !important}
+  .js .room#hand{display:block !important;opacity:1 !important;transform:none !important;filter:none !important;position:static !important}
+  .room:not(#hand){display:none !important}
+  .paper{display:block !important;font-size:13pt;text-align:center;margin-top:12pt}
   #app{max-width:none;padding:0}
-  svg.paper{position:absolute;right:0;top:.2cm;width:4.6cm;height:5.7cm;fill:none;stroke:#000;stroke-width:3}
-  .five{display:block}
-  .five a{max-width:12cm;border:0}
-  .five a{color:#000;padding:7pt 0}
-  .five span{font-size:20pt;text-decoration:none}
-  .five b{color:#333;font-size:13pt}
-  .five i{color:#000;font-size:14pt}
-  .five a{display:block}
-  .five b,.five span,.five i{display:block}
+  h1{font-size:28pt;margin-bottom:10pt}
+  .night{width:12cm;background:#fff;box-shadow:none;margin-bottom:8pt}
+  .aura,.palm,.lamp .warm{display:none}
+  .line{stroke:#000;fill:none}
+  .coin{fill:#fff !important;stroke:#000 !important;stroke-width:1.4 !important}
+  .lamp .sg{opacity:1 !important}
+  svg.sg{background:none;box-shadow:none}
+  .you,.meet{fill:#000}
+  .you.soft{fill-opacity:.35}
+  .ai,.way,.reach,.push,.gone,.vow{stroke:#000}
+  .ai.less{fill:#fff}
+  .asks{gap:4pt}
+  .ask-row,.ask-row.open{background:none;border:0;box-shadow:none;padding:2pt 0;break-inside:avoid}
+  .ask-row .q{font-size:19pt}
+  .ask-row .q i{display:block !important;font-size:13pt;color:#000}
 }

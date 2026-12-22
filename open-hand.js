@@ -1,5 +1,5 @@
 /* THE OPEN HAND · Build 262 · 22 December 2026 · Karl with Claude
-   This file makes one long page into one thing at a time, lights the hand, and draws the There and Back picture.
+   This file makes one long page into one thing at a time, lights the hand, says what each answer could mean, and draws the There and Back picture.
    It speaks to no server: the page's own rules make the browser refuse any connection. What a person chooses here is
    kept in their own browser only, and an unfinished drawing is let go of after a day. */
 (function () {
@@ -13,8 +13,8 @@ function svgEl(tag, at) { var e = doc.createElementNS(SVG, tag); for (var k in a
 /* ── 1 · What is remembered, on this device only ─────────────────────────────────────────────── */
 var KEY = 'as_open_hand', DAY = 86400000;
 var SIGNS = ['thumb', 'first', 'long', 'ring', 'little'];
-var NAME = { thumb: 'The thumb', first: 'The first finger', long: 'The long finger', ring: 'The ring finger', little: 'The little finger' };
-var SAID = { open: 'open', closed: 'closed', unsure: 'not sure yet' };
+var SAID = { open: 'Good answer', closed: 'Not yet', unsure: 'Can’t tell yet' };
+function asks(k) { return doc.querySelector('#row-' + k + ' .q').firstChild.textContent; }          /* the question, read from the page, so it is only ever written once */
 var DIRS = ['softer', 'heavier', 'slower', 'more sudden', 'quieter', 'brighter', 'more alone', 'closer to someone'];
 /* The twenty symbols, copied from alphasense.json as plain shapes: name, colour, shapes
    (p path · c circle: x, y, r, strength, filled · e tilted ellipse · r rounded square). */
@@ -102,54 +102,58 @@ function route(first) {
 }
 function go(id) { if (location.hash === '#' + id) route(); else location.hash = id; }
 
-/* ── 3 · The hand, and what you have seen so far ─────────────────────────────────────────────── */
-var shownMarks = {};
+/* ── 3 · The hand: five questions, and how each was answered ─────────────────────────────────── */
 function lamps() {
   SIGNS.forEach(function (k) {
-    var l = $('lamp-' + k), a = doc.querySelector('.at-' + k), v = S.m[k];
-    l.setAttribute('class', 'lamp' + (v ? ' ' + v : ''));
-    if (!a.dataset.say) a.dataset.say = a.getAttribute('aria-label');
-    a.setAttribute('aria-label', a.dataset.say + (v ? '. You saw: ' + SAID[v] : ''));
-    shownMarks[k] = v;
+    var v = S.m[k];
+    $('lamp-' + k).setAttribute('class', 'lamp' + (v ? ' ' + v : ''));
+    $('row-' + k).setAttribute('class', 'ask-row' + (v ? ' ' + v : ''));
+    $('state-' + k).textContent = v ? SAID[v] : '';
   });
 }
-function countWords() {
-  var n = { open: 0, closed: 0, unsure: 0 }, parts = [];
-  SIGNS.forEach(function (k) { if (S.m[k]) n[S.m[k]]++; });
-  if (n.open) parts.push(n.open + ' open');
-  if (n.closed) parts.push(n.closed + ' closed');
-  if (n.unsure) parts.push(n.unsure + ' not sure yet');
-  return parts.length ? 'So far: ' + parts.join(', ') + '.' : '';
-}
 function nextSign() { for (var i = 0; i < SIGNS.length; i++) if (!S.m[SIGNS[i]]) return SIGNS[i]; return null; }
-var lampT = 0;
+function having(v) { return SIGNS.filter(function (k) { return S.m[k] === v; }); }
+var FIRST_HINT = $('handHint').textContent, NUM = ['no', 'one', 'two', 'three', 'four', 'five'], lampT = 0;
 function enterHand() {
-  var some = Object.keys(S.m).length, n = nextSign(), b = $('handGo');
-  $('handHint').textContent = !some ? 'Five signs of care, one for each finger. Touch a finger to begin.' : countWords();
-  b.setAttribute('href', '#' + (n || 'palm'));
-  b.textContent = !some ? 'Begin with the thumb' : n ? 'Next, ' + NAME[n].toLowerCase() : 'Now, the palm';
+  var some = Object.keys(S.m).length, n = nextSign();
+  $('handHint').textContent = !some ? FIRST_HINT : !n ? 'You’ve asked all five.' : 'You’ve asked ' + NUM[some] + ' of the five. Ask another whenever it fits.';
+  $('handGo').hidden = !some;
   $('waiting').hidden = !(S.t && S.t.b && !S.t.h);
   clearTimeout(lampT);
   lampT = setTimeout(lamps, here === 'hand' && !$('hand').classList.contains('on') ? 520 : 0);       /* so a fingertip is seen to light */
 }
-function mark(k, v) { S.m[k] = v; save(); showMark(k); }
 function showMark(k) {
-  var box = doc.querySelector('.marks[data-sign="' + k + '"]');
-  all('.pill', box).forEach(function (b) { b.setAttribute('aria-pressed', S.m[k] === b.dataset.m ? 'true' : 'false'); });
+  var v = S.m[k], told = $('told-' + k), p = told.querySelector('p'), g = told.querySelector('.go');
+  all('[data-m]', doc.querySelector('.pick[data-sign="' + k + '"]')).forEach(function (b) { b.setAttribute('aria-pressed', v === b.dataset.m ? 'true' : 'false'); });
+  told.hidden = !v;
+  told.className = 'told' + (v ? ' ' + v : '');
+  p.textContent = v ? p.dataset[v] : '';
+  g.textContent = 'See it on your hand';
 }
-all('.marks').forEach(function (box) {
+function mark(k, v) { S.m[k] = v; save(); showMark(k); }
+all('.pick').forEach(function (box) {
   var k = box.dataset.sign;
-  all('.pill', box).forEach(function (b) {
-    b.setAttribute('aria-pressed', 'false');
+  all('[data-m]', box).forEach(function (b) {
     b.addEventListener('click', function () {
-      mark(k, b.dataset.m); tell(NAME[k] + ': ' + SAID[b.dataset.m] + '.');
-      setTimeout(function () { if (here === k) go('hand'); }, 420);
+      mark(k, b.dataset.m); tell($('told-' + k).querySelector('p').textContent);
+      try { $('told-' + k).scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } catch (e) {}
     });
   });
 });
+var PALM_FIRST = $('yourHand').textContent;
 function enterPalm() {
-  var w = countWords(), y = $('yourHand');
-  y.textContent = w; y.hidden = !w; $('newHand').hidden = !w; $('passStatus').textContent = '';
+  var good = having('open'), not = having('closed'), some = Object.keys(S.m).length, box = $('advice');
+  $('yourHand').textContent = !some ? PALM_FIRST
+    : good.length === 5 ? 'Five good answers. That’s a reason to keep going, and to ask again now and then. It is never proof: an AI can learn to look kind.'
+    : !good.length && !not.length ? 'You can’t tell yet, and that’s an honest answer. Ask again when it matters to you.'
+    : (good.length ? NUM[good.length].charAt(0).toUpperCase() + NUM[good.length].slice(1) + ' good answer' + (good.length > 1 ? 's' : '') + ' so far. ' : 'No good answers yet. ')
+      + (not.length ? 'Here is what to do about the ' + (not.length > 1 ? 'others' : 'other') + '.' : 'That’s a reason to keep going. It is never proof: an AI can learn to look kind.');
+  if (!good.length && not.length) $('yourHand').textContent = 'No good answers yet. Here is what to do.';
+  while (box.firstChild) box.removeChild(box.firstChild);
+  not.forEach(function (k) {
+    var li = el('li'); li.appendChild(el('b', null, asks(k))); li.appendChild(doc.createTextNode(' ' + $('told-' + k).querySelector('p').dataset.closed)); box.appendChild(li);
+  });
+  box.hidden = !not.length; $('newHand').hidden = !some; $('passStatus').textContent = '';
 }
 $('newHand').addEventListener('click', function () { S.m = {}; S.t = null; save(); tell('A new hand.'); go('hand'); });
 
@@ -286,12 +290,12 @@ function enterCame() {
   if (t.h === 'yes' && t.g === false) {
     mark('thumb', 'open');
     h.textContent = 'It came home.';
-    p.textContent = 'A change you felt went out as a drawing, with no names on it, and came back as itself. You never had to read its thoughts. That is an open thumb.';
+    p.textContent = 'A change you felt went out as a drawing, with no names on it, and came back as itself. You never had to read its thoughts. That is a good answer for the thumb.';
     near.hidden = true;
   } else if (t.g === true) {
     if (!S.m.thumb) mark('thumb', 'unsure');
     h.textContent = 'Kind, but it would fit anyone.';
-    p.textContent = 'Words that fit everyone can feel as if they were meant for you. So this isn’t a sign yet.';
+    p.textContent = 'Words that fit everyone can feel as if they were meant for you. So this isn’t a good answer yet.';
     near.hidden = false;
   } else {
     if (!S.m.thumb) mark('thumb', 'unsure');
@@ -339,7 +343,7 @@ all('.copy').forEach(function (b) {
 $('passOn').addEventListener('click', function () {
   var url = 'https://www.aurasense.app/open-hand', st = $('passStatus');
   function link() { copy(url, function (ok) { st.textContent = ok ? 'The link is copied. Paste it to someone you care about.' : url; }); }
-  if (navigator.share) navigator.share({ title: 'The Open Hand', text: 'We can’t read an AI’s mind. We can ask to see its hands.', url: url }).catch(function (e) { if (!e || e.name !== 'AbortError') link(); });
+  if (navigator.share) navigator.share({ title: 'Is your AI on your side?', text: 'Is your AI on your side? Ask it these five questions, one for each finger.', url: url }).catch(function (e) { if (!e || e.name !== 'AbortError') link(); });
   else link();
 });
 $('printHand').addEventListener('click', function () { try { window.print(); } catch (e) {} });
@@ -349,7 +353,7 @@ var ENTER = { hand: enterHand, palm: enterPalm, began: enterBegan, became: enter
 SIGNS.forEach(function (k) { ENTER[k] = function () { showMark(k); }; });
 load(); save();
 root.classList.add('js');
-lamps();
+SIGNS.forEach(showMark); lamps();
 try { history.scrollRestoration = 'manual'; } catch (e) {}
 window.addEventListener('hashchange', function () { route(); });
 /* another tab, or a page the phone kept asleep: look again at what is kept */

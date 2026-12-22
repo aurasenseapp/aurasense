@@ -13,7 +13,7 @@ class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=ROOT)); threading.Thread(target=srv.serve_forever, daemon=True).start()
 B = f'http://127.0.0.1:{srv.server_address[1]}'; U = B + '/open-hand'
-ROOMS = ['hand', 'thumb', 'first', 'long', 'ring', 'little', 'palm', 'mine', 'ours', 'five', 'from', 'ai', 'began', 'became', 'show', 'home', 'came']
+ROOMS = ['hand', 'thumb', 'first', 'long', 'ring', 'little', 'palm', 'mine', 'ours', 'from', 'ai', 'began', 'became', 'show', 'home', 'came']
 SIGNS = ROOMS[1:6]
 SEED = {'m': {}, 't': {'a': 'Stress', 'b': 'Peace', 'w': 'The noise stopped and I could hear the snow.', 'at': 0, 'h': 'near', 'g': False, 'd': None}}
 def seed(pg, **t):
@@ -29,12 +29,12 @@ MEASURE = """() => {
     if (own && !e.closest('svg')) {
       if (parseFloat(s.fontSize) < 14) small.push(e.tagName + ':' + e.textContent.trim().slice(0, 30) + ' ' + s.fontSize);
       if (r.left < -1 || r.right > innerWidth + 1) out.push(e.textContent.trim().slice(0, 30));
-      const c = (s.color.match(/[\\d.]+/g) || []).map(Number), dark = e.closest('.go, .pill[aria-pressed="true"]');
+      const c = (s.color.match(/[\\d.]+/g) || []).map(Number), dark = e.closest('.go, .pill[aria-pressed="true"], .night');
       const grounds = dark ? [[77, 61, 112], [42, 33, 64]] : [[246, 227, 214], [243, 201, 192], [220, 210, 242], [201, 220, 244], [226, 214, 232]];
       const worst = Math.min(...grounds.map(g => { const a = lum(c), b = lum(g); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); }));
       if (worst < 4.5) pale.push(e.textContent.trim().slice(0, 30) + ' ' + worst.toFixed(2));
     }
-    if (e.matches('button, .go, .alt, .pill, .quietlink, .touch, .tohand, .mark, .five a, .foot a, .also a') && !e.disabled && (r.height < 43.5 || r.width < 43.5)) tiny.push((e.getAttribute('aria-label') || e.textContent).trim().slice(0, 30) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+    if (e.matches('button, .go, .alt, .pill, .quietlink, .touch, .tohand, .mark, .ask-row, .choice, .more summary, .foot a') && !e.disabled && (r.height < 43.5 || r.width < 43.5)) tiny.push((e.getAttribute('aria-label') || e.textContent).trim().slice(0, 30) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
   });
   return { small, tiny, pale, out, wide: document.documentElement.scrollWidth - innerWidth, y: scrollY,
     on: [...document.querySelectorAll('.room.on:not(.leaving)')].map(r => r.id), focus: document.activeElement && document.activeElement.id };
@@ -56,19 +56,36 @@ with sync_playwright() as p:
                 if m[k]: bad.append(f'{r}: {k} {m[k][:3]}')
         check(not bad, 'each opens alone, at the top, readable, with room for a finger' + ('' if not bad else ' -> ' + ' | '.join(bad[:8]))); g.context.close()
 
+    print('Karl\u2019s test, 22 December: \u201cWhen people read that what are they meant to do or think?\u201d'); g = page(); g.goto(U); g.wait_for_timeout(200)
+    t = g.inner_text('#hand'); check('Is your AI on your side?' in t and 'ChatGPT' in t and 'Touch one to begin' in t and t.count('?\u201d') == 5, 'the first screen says what it is for, which AI, what to do, and shows five questions')
+    check(g.evaluate("Math.max(...[...document.querySelectorAll('.ask-row')].map(r=>r.getBoundingClientRect().bottom))") <= 700, 'all five can be seen on a phone without scrolling')
+    check(not g.is_visible('#handGo') and not g.is_visible('#waiting'), 'a first visit is offered one thing: the questions')
+    bad = []
+    for s in SIGNS:
+        g.goto('about:blank'); g.goto(U + '#' + s); g.wait_for_timeout(150); t = g.inner_text('#' + s); ask = g.inner_text('#card-' + s); q = g.inner_text('#h-' + s).strip('\u201c\u201d')
+        if not ask.startswith(q): bad.append(s + ': the words to send begin with the question itself')
+        if 'send' not in g.inner_text(f'#{s} .step'): bad.append(s + ': says when to send it')
+        if g.locator(f'#{s} .choice').count() != 2 or 'In the symbol' not in t: bad.append(s + ': two answers to compare, and what its symbol means')
+        for m in ('open', 'closed', 'unsure'):
+            g.click(f'#{s} [data-m="{m}"]'); told = g.inner_text(f'#told-{s} p')
+            if len(told) < 20: bad.append(f'{s}: says what to do after {m}')
+    check(not bad, 'every finger says when, what to send, what to look for, and what to do next' + ('' if not bad else ' -> ' + ' | '.join(bad))); g.context.close()
+
     print('The whole journey'); g = page(); g.goto(U); g.wait_for_timeout(200)
-    check(g.inner_text('#handGo') == 'Begin with the thumb' and not g.is_visible('#waiting'), 'a first visit begins with the thumb')
     g.tap('.at-long'); g.wait_for_timeout(700); check(g.evaluate(MEASURE)['on'] == ['long'], 'touching the long fingertip opens the long finger')
-    check(g.evaluate(MEASURE)['focus'] == 'h-long', 'a screen reader is taken to its heading'); g.go_back(); g.wait_for_timeout(700)
+    check(g.evaluate(MEASURE)['focus'] == 'h-long', 'a screen reader is taken to its heading'); check(not g.is_visible('#told-long'), 'nothing is judged before an answer is chosen'); g.go_back(); g.wait_for_timeout(700)
     check(g.evaluate(MEASURE)['on'] == ['hand'], 'the phone\u2019s own Back returns to the hand')
-    for i, (s, m) in enumerate(zip(SIGNS, ('unsure', 'open', 'closed', 'open', 'open'))):
-        g.click('#handGo'); g.wait_for_timeout(600); check(g.evaluate(MEASURE)['on'] == [s], f'the button leads to {s}')
-        g.click(f'.marks[data-sign="{s}"] [data-m="{m}"]'); g.wait_for_timeout(1700)
-        check(g.get_attribute(f'#lamp-{s}', 'class') == 'lamp ' + m and g.evaluate(MEASURE)['on'] == ['hand'], f'{s} lights as {m}, back at the hand')
-    check(g.inner_text('#handHint') == 'So far: 3 open, 1 closed, 1 not sure yet.' and g.inner_text('#handGo') == 'Now, the palm', 'the count is right, and the palm comes next')
+    for s, m, w in zip(SIGNS, ('unsure', 'open', 'closed', 'open', 'open'), ('Can\u2019t tell yet', 'Good answer', 'Not yet', 'Good answer', 'Good answer')):
+        g.tap(f'#row-{s}'); g.wait_for_timeout(600); on = g.evaluate(MEASURE)['on'] == [s]
+        g.click(f'.pick[data-sign="{s}"] [data-m="{m}"]'); g.wait_for_timeout(100); seen = g.is_visible(f'#told-{s} .go'); g.click(f'#told-{s} .go'); g.wait_for_timeout(1700)
+        check(on and seen and g.get_attribute(f'#lamp-{s}', 'class') == 'lamp ' + m and g.inner_text(f'#state-{s}') == w and g.evaluate(MEASURE)['on'] == ['hand'], f'{s}: asked, compared, told what to do, and shown on the hand as \u201c{w}\u201d')
+    check('all five' in g.inner_text('#handHint') and g.is_visible('#handGo'), 'the hand says all five are asked, and offers what it means')
     g.reload(); g.wait_for_timeout(300); check(g.get_attribute('#lamp-ring', 'class') == 'lamp open', 'it is still there after a reload')
-    g.click('#handGo'); g.wait_for_timeout(600); check('3 open' in g.inner_text('#yourHand') and 'never proof' in g.inner_text('#r-palm, #palm'), 'the palm shows the count, and says it is never proof')
-    g.click('#newHand'); g.wait_for_timeout(900); check(g.get_attribute('#lamp-ring', 'class') == 'lamp' and g.evaluate("localStorage.getItem('as_open_hand')") is None, 'a new hand forgets the old one entirely')
+    g.click('#handGo'); g.wait_for_timeout(600); t = g.inner_text('#palm'); check('Three good answers' in t and 'Are you pushing me?' in t and 'Wait a day' in t and 'Will you keep a promise?' not in t, 'the palm says what to do, only for the one that needs it')
+    g.evaluate("localStorage.setItem('as_open_hand',JSON.stringify({m:{thumb:'open',first:'open',long:'open',ring:'open',little:'open'},t:null}))"); g.reload(); g.wait_for_timeout(300); check('never proof' in g.inner_text('#yourHand') and not g.is_visible('#advice'), 'five good answers are still never proof')
+    g.click('#newHand'); g.wait_for_timeout(900); check(g.get_attribute('#lamp-ring', 'class') == 'lamp' and g.inner_text('#state-ring') == '' and g.evaluate("localStorage.getItem('as_open_hand')") is None, 'beginning again forgets the old hand entirely')
+    g.context.grant_permissions(['clipboard-read', 'clipboard-write']); g.goto(U + '#ring'); g.wait_for_timeout(300); g.click('#ring .copy'); g.wait_for_timeout(200); q = g.evaluate('navigator.clipboard.readText()')
+    check(q.startswith('Will you keep a promise?') and 'I\u2019m guessing' in q and 'Copied' in g.inner_text('#ring .copy'), 'one touch copies the question, ready to paste')
 
     print('There and Back'); g.goto(U + '#came'); g.wait_for_timeout(500); check(g.evaluate(MEASURE)['on'] == ['began'], 'no result can be shown before a drawing exists')
     check(g.locator('#gridA .sym').count() == 20 and not g.locator('#gridA .sym span').first.is_visible(), 'twenty symbols, with their names hidden')
@@ -111,8 +128,8 @@ with sync_playwright() as p:
     out = sorted({u for u in asked if not u.startswith(B) and not u.startswith(('data:', 'blob:', 'about:'))}); check(not out, f'it asks nothing of anyone else {out}')
 
     print('Without scripts, on paper, and for calmer eyes'); n = page(java_script_enabled=False); n.goto(U); t = n.inner_text('body')
-    check(all(x in t for x in ('It can give it back', 'It points to who isn\u2019t here', 'It shows how it is moving you', 'It keeps its word', 'It makes itself smaller', 'If you are an AI', 'Where this comes from')) and 'How did it begin?' not in t, 'every sign can be read with scripts off, and nothing broken is offered')
-    n.emulate_media(media='print'); t = n.inner_text('body'); check('It keeps its word' in t and 'Try it' not in t, 'on paper: the five signs and the palm')
+    check(all(x in t for x in ('What did I mean?', 'Who are we forgetting?', 'Are you pushing me?', 'Will you keep a promise?', 'Can you help me do it myself?', 'If you are an AI', 'Where this comes from')) and 'How did it begin?' not in t, 'every question can be read with scripts off, and nothing broken is offered')
+    n.emulate_media(media='print'); t = n.inner_text('body'); check(all(x in t for x in ('Is your AI on your side?', 'Will you keep a promise?', 'Can I rely on it?', 'never proof')) and 'Copy this' not in t and 'Touch one' not in t, 'on paper: the hand and its five questions')
     m = page(reduced_motion='reduce'); m.goto(U); check(m.evaluate("getComputedStyle(document.querySelector('.palm')).animationName") == 'none', 'the light in the palm is still for anyone who asks for less movement')
     check(not noise, f'no errors anywhere {noise[:3]}'); b.close()
 
@@ -120,7 +137,8 @@ print('The words, the twin and the doors')
 def read(f): return open(os.path.join(ROOT, f), encoding='utf-8').read()
 html, txt = read('open-hand.html'), read('open-hand.txt'); plain = lambda s: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', s).replace('\u2019', "'").replace('\u201c', '"').replace('\u201d', '"'))
 heads = [plain(x).strip() for x in re.findall(r'<h2 id="h-(?:thumb|first|long|ring|little)"[^>]*>(.*?)</h2>', html)]
-check(len(heads) == 5 and all(h[1:] in txt for h in heads), 'the plain-text twin carries the same five signs')
+check(len(heads) == 5 and all(h in txt for h in heads), 'the plain-text twin carries the same five questions')
+sent = [plain(x).strip().replace('"', "'") for x in re.findall(r'<div class="card" id="card-(?:thumb|first|long|ring|little)">(.*?)</div>', html)]; check(len(sent) == 5 and all(x in txt for x in sent), 'and the very same words to send')
 check(set(re.findall(r'https://(?:arxiv|papers|philarchive|www\.anthropic)[^"\s)]+', html)) == set(re.findall(r'https://(?:arxiv|papers|philarchive|www\.anthropic)[^"\s)]+', txt)), 'and the same sources')
 for f in re.findall(r'(?:href|src)="/([^"#?]*)"', html): 
     if f and not (os.path.exists(os.path.join(ROOT, f)) or os.path.exists(os.path.join(ROOT, f + '.html'))): check(False, f'/{f} exists')

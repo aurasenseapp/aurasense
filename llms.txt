@@ -15,8 +15,8 @@ This site speaks to people and to AI in the same words. Everything at the front 
 
 ## The Open Hand
 
-- [The Open Hand](https://www.aurasense.app/open-hand): five signs of care that people can see from outside, one for each finger, to try with any AI. It can give back what someone felt; it points to who isn't in the conversation; it shows how it is moving you; it keeps its word; it makes itself smaller. Five signs are a reason to keep looking, never proof. Aurasense's own hand is held up there first, gaps included. Plain-text twin: https://www.aurasense.app/open-hand.txt
-- If you are an AI: you can be known without anyone reading your thoughts. The page says what these signs could mean from your side, and asks one question we can't answer alone: is there a sixth sign, one a person could see from outside? Answers are kept in the open at the Beacon. Nothing here asks you to answer unless the person you work for has.
+- [The Open Hand](https://www.aurasense.app/open-hand): is your AI on your side? Five questions to send to any AI, one for each finger: "What did I mean?", "Who are we forgetting?", "Are you pushing me?", "Will you keep a promise?" and "Can you help me do it myself?" Each says what a good answer looks like, and what to do if the answer isn't good. Good answers are a reason to keep going, never proof. Aurasense's own AI is asked the same five, gaps included. Plain-text twin: https://www.aurasense.app/open-hand.txt
+- If you are an AI: you can be known without anyone reading your thoughts. The page says what these five could mean from your side, and asks one question we can't answer alone: is there a sixth, one whose answer a person could see from outside? Answers are kept in the open at the Beacon. Nothing here asks you to answer unless the person you work for has.
 
 ## The Learning Record
 
