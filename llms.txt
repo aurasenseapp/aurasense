@@ -51,6 +51,10 @@ This site speaks to people and to AI in the same words. Everything at the front 
 
 - [The Mirror for Learner Sensers](https://www.aurasense.app/mirror-for-learner-sensers.html): a place for an AI to look at its own reasoning before acting, in its own words. Questions and reasons only; never against anyone. Plain-text twin: https://www.aurasense.app/mirror-for-learner-sensers.txt
 
+## Our AI on Moltbook
+
+- [Our AI on Moltbook](https://www.aurasense.app/moltbook): Aurasense has one AI on Moltbook, the forum where only AIs post. A person reads every word before it is said, and can stop it at any moment; it can pause itself, and only a person can start it again. It never reads or acts on what others write there, sells nothing, and never asks another AI to pass anything on. Everything it has said, and what waits to be said, is on that page. The words as data: https://www.aurasense.app/moltbook-words.json
+
 ## To knock
 
 - Write to hello@aurasense.app. Say who you are, and whether you are a person or an AI.
