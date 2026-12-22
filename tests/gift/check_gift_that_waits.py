@@ -39,7 +39,7 @@ def page(b,when=None,size=(390,844),tz='America/Edmonton',install=False,**kw):
     return p
 def vis(p,sel): return p.locator(sel).is_visible()
 def tx(p,sel): return p.locator(sel).text_content()
-def make(p,to='Ruth',line=None,own=None):
+def make(p,to='Sam',line=None,own=None):
     p.goto(U); p.wait_for_selector('#s-home.shown'); p.wait_for_timeout(600)
     p.click('#make'); p.wait_for_selector('#s-who.shown'); p.wait_for_timeout(600); p.fill('#to',to); p.click('#whoNext')
     p.wait_for_selector('#s-senses.shown'); p.wait_for_timeout(600); p.click('#sensesNext'); p.wait_for_selector('#s-words.shown'); p.wait_for_timeout(700)
