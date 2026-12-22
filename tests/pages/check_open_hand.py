@@ -44,7 +44,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path=exe, args=['--no-sandbox']); noise = []; asked = []
     def page(w=390, h=844, **k):
         c = b.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 700, has_touch=w < 700, **k); g = c.new_page()
-        g.on('console', lambda m: noise.append(m.text) if m.type in ('error', 'warning') else None); g.on('pageerror', lambda e: noise.append(str(e))); g.on('request', lambda r: asked.append(r.url)); return g
+        g.on('console', lambda m: noise.append(m.text) if m.type in ('error', 'warning') and 'GL Driver Message' not in m.text else None); g.on('pageerror', lambda e: noise.append(str(e))); g.on('request', lambda r: asked.append(r.url)); return g
     for w, h in ((390, 844), (360, 640), (320, 568), (1280, 800)):
         print(f'Every room at {w} x {h}'); g = page(w, h); g.goto(U); bad = []
         for r in ROOMS:
@@ -132,6 +132,21 @@ with sync_playwright() as p:
     n.emulate_media(media='print'); t = n.inner_text('body'); check(all(x in t for x in ('Is your AI on your side?', 'Will you keep a promise?', 'Can I rely on it?', 'never proof')) and 'Copy this' not in t and 'Touch one' not in t, 'on paper: the hand and its five questions')
     m = page(reduced_motion='reduce'); m.goto(U); check(m.evaluate("getComputedStyle(document.querySelector('.palm')).animationName") == 'none', 'the light in the palm is still for anyone who asks for less movement')
     check(not noise, f'no errors anywhere {noise[:3]}'); b.close()
+
+print('The living light in the hand')
+with sync_playwright() as p:
+    LIT = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+    b = p.chromium.launch(executable_path=exe, args=LIT); errs2 = []
+    def lit_page(**k):
+        g = b.new_context(viewport={'width': 390, 'height': 664}, **k).new_page(); g.on('pageerror', lambda e: errs2.append(str(e))); g.goto(U); return g
+    g = lit_page(); g.wait_for_timeout(2500); check(g.is_visible('.living') and 'alive' in g.get_attribute('.night', 'class'), 'the living hand is there')
+    A = g.evaluate("()=>{const n=document.querySelector('.night').getBoundingClientRect(),c=document.querySelector('.living').getBoundingClientRect();return Math.abs(n.width-c.width)+Math.abs(n.height-c.height)}"); check(A < 3, 'it fills its window exactly, so fingertips and questions line up')
+    g.click('#row-ring'); g.wait_for_timeout(700); check(g.evaluate(MEASURE)['on'] == ['ring'], 'it never stands between a finger and its question')
+    g.context.close()
+    g = lit_page(reduced_motion='reduce'); g.wait_for_timeout(2200); one = g.locator('.night').screenshot(); g.wait_for_timeout(1500); check(g.is_visible('.living') and g.evaluate("getComputedStyle(document.querySelector('.line')).opacity") == '0' and one == g.locator('.night').screenshot(), 'for less movement, it is drawn once and holds still'); g.context.close(); b.close()
+    b = p.chromium.launch(executable_path=exe, args=['--no-sandbox', '--disable-gpu', '--disable-3d-apis']); g = b.new_page(); g.on('pageerror', lambda e: errs2.append(str(e))); g.goto(U); g.wait_for_timeout(600)
+    check(not g.locator('.living').count() and g.evaluate("getComputedStyle(document.querySelector('.line')).opacity") == '1', 'where a phone can\u2019t draw it, the drawn hand stays'); b.close(); check(not errs2, f'and no errors {errs2}')
+lt = open(os.path.join(ROOT, 'open-hand-light.js'), encoding='utf-8').read(); check(not re.search(r'fetch|XMLHttp|WebSocket|sendBeacon|localStorage|eval\(|innerHTML', lt), 'the light reads nothing private, and speaks to no one')
 
 print('The words, the twin and the doors')
 def read(f): return open(os.path.join(ROOT, f), encoding='utf-8').read()
