@@ -1,0 +1,35 @@
+# Tell the search engines  ·  Build 261 · 21 December 2026
+#
+# When a page changes, this tells Bing and the other search engines that share IndexNow (indexnow.org) straight away,
+# instead of waiting for them to come round. AI assistants often find pages through the same search engines.
+# Google does not use IndexNow; it reads sitemap.xml by itself.
+#
+# WHAT IT IS CAREFUL ABOUT
+# 1. It sends only addresses already listed in sitemap.xml: public pages, nothing about any person.
+# 2. The key it uses is meant to be seen by everyone. It only proves that this site sent the message, and it opens nothing.
+# 3. It never turns red. A missed message costs nothing, so it says so quietly and stops.
+
+name: Tell the search engines
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}       # by hand, from the Actions tab: sends every page in the sitemap
+
+permissions:
+  contents: read
+
+jobs:
+  tell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Send the pages that changed
+        env:
+          KEY: 7d7665e473a4aa26d2950f2b88eac08e
+          ALL: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          python3 .github/tell_search_engines.py || echo "Not sent this time. Nothing is broken; the next change will try again."

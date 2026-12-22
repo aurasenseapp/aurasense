@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- Build 238 · the front page, the About and Support were missing: search engines now see them first -->
-  <url><loc>https://www.aurasense.app/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://www.aurasense.app/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://www.aurasense.app/about</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://www.aurasense.app/support</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://www.aurasense.app/ideas</loc><lastmod>2026-11-25</lastmod></url>
@@ -21,8 +21,8 @@
   <url><loc>https://www.aurasense.app/ambas</loc><lastmod>2026-11-14</lastmod></url>
   <url><loc>https://www.aurasense.app/induction</loc><lastmod>2026-11-22</lastmod></url>
   <url><loc>https://www.aurasense.app/induction.txt</loc><lastmod>2026-11-22</lastmod></url>
-  <url><loc>https://www.aurasense.app/learning</loc><lastmod>2026-11-22</lastmod></url>
-  <url><loc>https://www.aurasense.app/learning.txt</loc><lastmod>2026-11-22</lastmod></url>
+  <url><loc>https://www.aurasense.app/learning</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://www.aurasense.app/learning.txt</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://www.aurasense.app/door</loc><lastmod>2026-11-15</lastmod></url>
   <url><loc>https://www.aurasense.app/gift</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://www.aurasense.app/vesica</loc><lastmod>2026-12-10</lastmod></url>
