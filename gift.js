@@ -130,11 +130,13 @@ function utf8(s) { return new TextEncoder().encode(s); }
 function unutf8(u8) { return new TextDecoder('utf-8', { fatal: true }).decode(u8); }
 function fnv(u8) { var h = 0x811c9dc5; for (var i = 0; i < u8.length; i++) { h ^= u8[i]; h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + (h >>> 0).toString(16)).slice(-8); }
 function newId() { var u = new Uint8Array(9); (window.crypto || window.msCrypto).getRandomValues(u); return b64uFromBytes(u); }
+var PKRE = /^B[A-Za-z0-9_-]{86}$/, BKRE = /^[A-Za-z0-9_-]{150,260}$/, BACKRE = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 var IDRE = /^[A-Za-z0-9_-]{8,24}$/, DATERE = /^\d{4}-\d{2}-\d{2}$/, MAXLINK = 60000;
 
 function makeFragment(g, photoB64u, photoBytes) {
   var o = { v: 1, k: g.k, id: g.id, to: g.to, fr: g.fr, s: g.s, m: g.m, sg: g.sg, kp: g.kp, d: g.d };
   if (g.re) o.re = g.re;
+  if (g.pk) o.pk = g.pk;   /* Build 260 · where a light may come back to, locked inside too */
   if (g.w) o.w = g.w;   /* Build 259 · the moment it waits for, locked inside with everything else */
   if (photoBytes && photoB64u) { o.pl = photoBytes.length; o.ph = fnv(photoBytes); }
   var f = '1.' + b64uFromBytes(utf8(JSON.stringify(o)));
@@ -156,7 +158,7 @@ function parseFragment(h) {
   var g = {
     k: k, id: id, to: line(o.to, 40), fr: line(o.fr, 40), m: block(o.m, k === 'a' ? 600 : 1500), sg: line(o.sg, 80),
     kp: 1, d: (typeof o.d === 'string' && DATERE.test(o.d) && niceDate(o.d)) ? o.d : '',
-    re: (typeof o.re === 'string' && IDRE.test(o.re)) ? o.re : '', w: k === 'g' ? waitOf(o.w) : '', s: [], photo: null, photoBroken: false, link: h
+    re: (typeof o.re === 'string' && IDRE.test(o.re)) ? o.re : '', w: k === 'g' ? waitOf(o.w) : '', pk: (k === 'g' && typeof o.pk === 'string' && PKRE.test(o.pk)) ? o.pk : '', s: [], photo: null, photoBroken: false, link: h
   };
   if (Array.isArray(o.s)) for (var i = 0; i < o.s.length && g.s.length < 3; i++) if (isSense(o.s[i]) && g.s.indexOf(o.s[i]) < 0) g.s.push(o.s[i]);
   if (!g.s.length) return null;
@@ -294,7 +296,10 @@ function load() {
     var link = (typeof x.link === 'string' && x.link.length <= MAXLINK && LINKRE.test(x.link)) ? x.link : null;
     out.push({ id: x.id, role: x.role, k: x.k === 'a' ? 'a' : 'g', link: link, lk: (typeof x.lk === 'string' && BOXRE.test(x.lk)) ? x.lk : '', to: line(x.to, 40), fr: line(x.fr, 40),
       core: isSense(x.core) ? x.core : 'love', d: (typeof x.d === 'string' && DATERE.test(x.d)) ? x.d : '', at: +x.at || 0, dissolved: !!x.dissolved,
-      seen: (x.role === 'sent' && typeof x.seen === 'string' && DATERE.test(x.seen)) ? x.seen : '' });
+      seen: (x.role === 'sent' && typeof x.seen === 'string' && DATERE.test(x.seen)) ? x.seen : '',
+      bk: (x.role === 'sent' && typeof x.bk === 'string' && BKRE.test(x.bk)) ? x.bk : '',
+      bg: (x.role === 'sent' && Array.isArray(x.bg)) ? x.bg.filter(function (b) { return typeof b === 'string' && BACKRE.test(b); }).slice(-8) : [],
+      fresh: x.role === 'got' && x.fresh === true });
   });
   return out;
 }
@@ -348,6 +353,103 @@ function seenDoorReady() {
   return seenDoor;
 }
 function seenText(day) { return 'Received ✓ ' + (niceDate(day) || ''); }
+/* ── 3d · A light returned · Build 260 · 21 December 2026 ─────────────────────────────────────
+   Karl's mother sent her light back and it never reached him; a friend could not work out how to send hers at
+   all. Both stumbled at the same place: a light sent back travelled only inside a message. Now it lands by itself.
+   · When a gift is made, this phone makes a pair of keys. One, the return address, travels locked inside the
+     gift. The other never leaves this phone.
+   · A light sent back is locked to that address on the answerer's own phone, and left beside the gift. Only the
+     phone that made the gift can open it. Not Aurasense, and not anyone the gift was passed on to.
+   · Whoever sends it may also tell the giver, with the light itself in the message. Two roads, because iPhones
+     let go of what a website keeps after seven days of browsing without a visit, and the keys would go with it.
+   · If the keeper has not learned these doors yet, or cannot be reached, the old way works exactly as before.   */
+var BACKAAD = 'aurasense-gift-back-1|', EC = { name: 'ECDH', namedCurve: 'P-256' };
+function makeKeys(d) {
+  if (!d || d.pk || !canLock()) return;
+  var sub = window.crypto.subtle;
+  try {
+    sub.generateKey(EC, true, ['deriveBits']).then(function (k) {
+      return Promise.all([sub.exportKey('raw', k.publicKey), sub.exportKey('pkcs8', k.privateKey)]);
+    }).then(function (r) {
+      var pk = b64uFromBytes(new Uint8Array(r[0])), bk = b64uFromBytes(new Uint8Array(r[1]));
+      if (!PKRE.test(pk) || !BKRE.test(bk)) return;
+      d.pk = pk; d.bk = bk;
+      if (D === d) { saveDraft(); if (cur && cur.id === 's-ready') fillReady(true); }
+    }).catch(function () {});   /* without keys the gift still travels, and an answer comes by message */
+  } catch (e) {}
+}
+function backKey(shared, eph, pk) {
+  var tag = utf8(BACKAAD), m = new Uint8Array(shared.length + eph.length + pk.length + tag.length), sub = window.crypto.subtle;
+  m.set(shared, 0); m.set(eph, shared.length); m.set(pk, shared.length + eph.length); m.set(tag, shared.length + eph.length + pk.length);
+  return sub.digest('SHA-256', m).then(function (h) { return sub.importKey('raw', h, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']); });
+}
+function sealBack(pkStr, name, frag) {
+  var sub = window.crypto.subtle, pk = bytesFromB64u(pkStr), iv = new Uint8Array(12), eph;
+  window.crypto.getRandomValues(iv);
+  return Promise.all([sub.importKey('raw', pk, EC, false, []), sub.generateKey(EC, true, ['deriveBits'])]).then(function (r) {
+    return Promise.all([sub.exportKey('raw', r[1].publicKey), sub.deriveBits({ name: 'ECDH', public: r[0] }, r[1].privateKey, 256)]);
+  }).then(function (r) {
+    eph = new Uint8Array(r[0]);
+    return backKey(new Uint8Array(r[1]), eph, pk);
+  }).then(function (k) {
+    return sub.encrypt({ name: 'AES-GCM', iv: iv, additionalData: utf8(BACKAAD + name), tagLength: 128 }, k, utf8(frag));
+  }).then(function (ct) {
+    var c = new Uint8Array(ct), box = new Uint8Array(1 + 65 + 12 + c.length);
+    box[0] = 3; box.set(eph, 1); box.set(iv, 66); box.set(c, 78);
+    return b64uFromBytes(box);
+  });
+}
+function openBack(bkStr, pkStr, name, boxStr) {
+  var sub = window.crypto.subtle, b, eph, pk;
+  try { b = bytesFromB64u(boxStr); pk = bytesFromB64u(pkStr); if (b.length < 78 + 20 || b[0] !== 3) throw 0; } catch (e) { return Promise.reject(new Error('back')); }
+  eph = b.subarray(1, 66);
+  return Promise.all([sub.importKey('raw', eph, EC, false, []), sub.importKey('pkcs8', bytesFromB64u(bkStr), EC, false, ['deriveBits'])]).then(function (r) {
+    return sub.deriveBits({ name: 'ECDH', public: r[0] }, r[1], 256);
+  }).then(function (sh) { return backKey(new Uint8Array(sh), eph, pk); }).then(function (k) {
+    return sub.decrypt({ name: 'AES-GCM', iv: b.subarray(66, 78), additionalData: utf8(BACKAAD + name), tagLength: 128 }, k, b.subarray(78));
+  }).then(function (pt) { return unutf8(new Uint8Array(pt)); });
+}
+var backDoor = null;   /* asked once per visit: does the keeper know these doors yet? */
+function backDoorReady() {
+  if (!backDoor) backDoor = keeper('gift_back_list', { p_gifts: [] }).then(function (r) { return Array.isArray(r); }, function () { backDoor = null; return false; });
+  return backDoor;
+}
+function canLand(g) { return !!(g && g.k === 'g' && g.pk && canLock() && typeof g.lk === 'string' && BOXRE.test(g.lk) && !previewing); }
+/* the giver's side: has anything come back for the gifts this phone sent? */
+var gathering = false;
+function gatherBacks() {
+  if (gathering || !canLock()) return;
+  var mine = {}, names = [];
+  load().forEach(function (x) { if (x.role === 'sent' && x.k === 'g' && x.lk && x.bk && x.link) { mine[x.lk] = x; names.push(x.lk); } });
+  if (!names.length) return;
+  gathering = true;
+  keeper('gift_back_list', { p_gifts: names.slice(-40) }).then(function (rows) {
+    if (!Array.isArray(rows)) return 0;
+    var todo = rows.slice(0, 200).filter(function (r) {
+      return r && typeof r.gift === 'string' && own(mine, r.gift) && typeof r.back === 'string' && BACKRE.test(r.back) && mine[r.gift].bg.indexOf(r.back) < 0;
+    }).slice(0, 12), landed = [];
+    return todo.reduce(function (p, r) {
+      return p.then(function () { return keeper('gift_back_get', { p_back: r.back }); }).then(function (box) {
+        var x = mine[r.gift], own0 = parseFragment(x.link);
+        if (typeof box !== 'string' || box.length > 100000 || !own0 || !own0.pk) return;
+        return openBack(x.bk, own0.pk, x.lk, box).then(function (frag) {
+          var a = parseFragment(frag);   /* a stranger's words until read by the same careful reader, and only an answer to this very gift */
+          if (a && a.k === 'a' && a.re === x.id) {
+            var had = load().some(function (y) { return y.role === 'got' && y.id === a.id; });
+            if (!had) { remember({ id: a.id, role: 'got', k: 'a', link: a.link, lk: '', to: a.to, fr: a.fr, core: a.s[0], d: a.d, at: Date.now(), fresh: true }); landed.push(a); }
+          }
+          tookBack(x.id, r.back);
+        }, function () { tookBack(x.id, r.back); });   /* one that will not open is set aside, never shown broken */
+      }).catch(function () {});
+    }, Promise.resolve()).then(function () { return landed; });
+  }).then(function (landed) {
+    gathering = false;
+    if (landed && landed.length && cur && cur.id === 's-home') { showHome(true); say(landed.length > 1 ? 'Lights have come back to you.' : 'A light has come back to you' + (landed[0].fr ? ' from ' + landed[0].fr : '') + '.'); }
+  }, function () { gathering = false; });
+}
+function tookBack(id, back) {
+  var list = load(); list.forEach(function (x) { if (x.role === 'sent' && x.id === id && x.bg.indexOf(back) < 0) x.bg = x.bg.concat(back).slice(-8); }); store(list);
+}
 function forget(e) { store(load().filter(function (x) { return !(x.id === e.id && x.role === e.role); })); }
 function loadName() { return line(lsGet(NAMEKEY) || '', 40); }
 function saveName(n) { if (n) lsSet(NAMEKEY, n); }
@@ -1076,13 +1178,14 @@ function pickPhoto() { var f = $('file'); f.value = ''; f.click(); }
 /* ── 12 · Making a gift ────────────────────────────────────────────────────────────────────── */
 function newDraft() {
   /* Build 251 · the sign-off starts open: "With love from all that I am." was Karl's own, for his mother */
-  D = { id: newId(), to: '', fr: loadName(), s: ['love'], m: '', sg: '', kp: 1, w: '', photo: null, bytes: null, face: null, step: 's-who' };
+  D = { id: newId(), to: '', fr: loadName(), s: ['love'], m: '', sg: '', kp: 1, w: '', pk: '', bk: '', photo: null, bytes: null, face: null, step: 's-who' };
+  makeKeys(D);
   applyDraftAura();
 }
 function applyDraftAura() { var a = Scene.aura('draft'); setLayers(a, D.s); a.face = D.face || null; a.pearl = false; }
 function saveDraft() {
   if (!D) return;
-  var o = { id: D.id, to: D.to, fr: D.fr, s: D.s, m: D.m, sg: D.sg, kp: D.kp, w: D.w || '', photo: D.photo, step: D.step, at: Date.now() };
+  var o = { id: D.id, to: D.to, fr: D.fr, s: D.s, m: D.m, sg: D.sg, kp: D.kp, w: D.w || '', pk: D.pk || '', bk: D.bk || '', photo: D.photo, step: D.step, at: Date.now() };
   try { sessionStorage.setItem(DRAFTKEY, JSON.stringify(o)); } catch (e) {}
 }
 function readDraft() {
@@ -1090,10 +1193,11 @@ function readDraft() {
   try { o = JSON.parse(sessionStorage.getItem(DRAFTKEY) || 'null'); } catch (e) { o = null; }
   if (!o || typeof o !== 'object' || !(Date.now() - (+o.at || 0) < 2 * 3600e3)) return null;
   var d = { id: (typeof o.id === 'string' && IDRE.test(o.id)) ? o.id : newId(), to: line(o.to, 40), fr: line(o.fr, 40), s: [], m: block(o.m, 1500),
-    sg: (line(o.sg, 80) === 'With love from all that I am.' ? '' : line(o.sg, 80)), kp: 1, w: waitOf(o.w), photo: null, bytes: null, face: null,
+    sg: (line(o.sg, 80) === 'With love from all that I am.' ? '' : line(o.sg, 80)), kp: 1, w: waitOf(o.w), pk: '', bk: '', photo: null, bytes: null, face: null,
     step: o.step === 's-after' ? 's-ready' : (typeof o.step === 'string' && MAKING.test(o.step)) ? o.step : 's-who' };
   if (Array.isArray(o.s)) o.s.forEach(function (k) { if (isSense(k) && d.s.indexOf(k) < 0 && d.s.length < 3) d.s.push(k); });
   if (!d.s.length) d.s = ['love'];
+  if (typeof o.pk === 'string' && PKRE.test(o.pk) && typeof o.bk === 'string' && BKRE.test(o.bk)) { d.pk = o.pk; d.bk = o.bk; }
   if (typeof o.photo === 'string') {
     try { var b = bytesFromB64u(o.photo); if (b.length > 3 && b.length <= 30000 && b[0] === 0xFF && b[1] === 0xD8) { d.photo = o.photo; d.bytes = b; } } catch (e) {}
   }
@@ -1134,7 +1238,7 @@ function buildGrid(box, arr, max, hintEl, onChange) {
   refresh();
 }
 function count() { var n = Array.from($('msg').value).length; $('msgCount').textContent = n > 1100 ? (n + ' of 1500') : ''; }
-function draftGift() { return { k: 'g', id: D.id, to: D.to, fr: D.fr, s: D.s.slice(), m: D.m, sg: D.sg, kp: 1, d: today(), re: '', w: stillWaits(D) ? D.w : '' }; }
+function draftGift() { return { k: 'g', id: D.id, to: D.to, fr: D.fr, s: D.s.slice(), m: D.m, sg: D.sg, kp: 1, d: today(), re: '', w: stillWaits(D) ? D.w : '', pk: D.pk && D.bk ? D.pk : '' }; }
 function draftFragment() { return makeFragment(draftGift(), D.photo, D.bytes); }
 /* The gift is locked and handed to the keeper the moment it is ready, so that "Send it" can open the
    phone's share sheet straight away: phones only allow that in the very instant of a tap. */
@@ -1398,14 +1502,18 @@ function giftShared(r, frag, url, lk) {
     $('readyStatus').textContent = 'Your phone would not copy it. The link is below.';
     return;
   }
-  remember({ id: D.id, role: 'sent', k: 'g', link: frag, lk: lk || '', to: D.to, fr: D.fr, core: D.s[0], d: today(), at: Date.now() });
+  remember({ id: D.id, role: 'sent', k: 'g', link: frag, lk: lk || '', to: D.to, fr: D.fr, core: D.s[0], d: today(), at: Date.now(), bk: D.bk || '' });
   clearDraft();
   if (r === 'copied') {
     $('readyStatus').textContent = 'Copied. Paste it into a message' + (D.to ? ' to ' + D.to : '') + '.';
     say($('readyStatus').textContent);
     return;
   }
+  var hasBack = !!(D.bk && lk);
   sentScreen({ k: 'g', to: D.to, s: D.s, face: D.face }, '', false, false);
+  if (hasBack) backDoorReady().then(function (ok) {   /* said only once the keeper is known to have the door */
+    if (ok && cur && cur.id === 's-sent') $('sentLine').textContent += ' If a light comes back, it will be waiting for you on this page.';
+  });
 }
 $('send').addEventListener('click', function () {
   if (SEAL.busy || !D.readyFrag) return;
@@ -1463,7 +1571,7 @@ function fillReveal(g) {
     + (g.photo ? ', shining around ' + (fr ? poss(fr) + ' image' : 'an image') : ''));
   $('absorbLine').textContent = (fr ? poss(fr) + ' light' : 'This light') + ', shared with you…';
   $('recLine').textContent = (fr ? poss(fr) + ' light' : 'This light') + ' now shines with yours.';
-  $('recKeep').textContent = previewing ? 'In a preview, nothing is kept.' : 'It stays in your Aurasense on this device. Open it again any time at aurasense.app/gift.';
+  $('recKeep').textContent = previewing ? 'In a preview, nothing is kept.' : 'It stays on this device, and in the message it came in. Open it again any time.';
   $('pairAnchor').setAttribute('aria-label', lightOf(fr) + ' and yours, shining together');
   /* Build 252 · said plainly before the tap, and only once the keeper is known to have the door */
   var rsub = $('receive').querySelector('.sub'), RBASE = 'and its light is shared with yours';
@@ -1494,7 +1602,7 @@ function doorWords() {
   var n = new Date(), eve = (n.getMonth() === 11 && n.getDate() === 31 && n.getHours() >= 18) || (n.getMonth() === 0 && n.getDate() === 1 && n.getHours() < 12);
   if (!eve) return;
   $('recKick').textContent = 'At midnight, sense your place';
-  $('recDoor').textContent = 'Be still for one breath. What do you hear, smell and feel, right where you are? Leave it as a light on the living map.';
+  $('recDoor').textContent = 'Be still for one breath. What do you sense; feel, hear, something new..? Leave it as a light on the living map.';
   $('recGo').textContent = 'Share how it feels here';
 }
 function openGift(g, preview) {
@@ -1694,6 +1802,7 @@ function picButtons() {
 }
 function aButton() {
   var b = $('asend'), to = answerTo(), st = $('aStatus');
+  if (LAND.busy) { b.disabled = true; b.textContent = 'Sending…'; st.textContent = ''; return; }
   if (ALOCK.waiting) {
     var ready = ALOCK.sig === answerSig() && (ALOCK.hash || ALOCK.failed);
     b.disabled = !ready;
@@ -1709,7 +1818,7 @@ function aButton() {
 function aPrepare(delay) {
   clearTimeout(ALOCK.timer);
   aButton();
-  if (!G || !AN.s.length || previewing) return;
+  if (!G || !AN.s.length || previewing || LAND.on) return;   /* when it lands by itself, nothing else needs making ready */
   var sig = answerSig();
   if (ALOCK.sig === sig && (ALOCK.busy || ALOCK.hash || ALOCK.failed)) return;
   ALOCK.timer = setTimeout(aLock, delay || 0);
@@ -1733,6 +1842,49 @@ $('amsg').addEventListener('input', answerChanged);
 $('aname').addEventListener('input', answerChanged);
 $('amsg').addEventListener('blur', function () { aPrepare(0); });
 $('aname').addEventListener('blur', function () { aPrepare(0); });
+/* Build 260 · it lands by itself when it can; otherwise the phone is asked, as before */
+var LAND = { on: false, busy: false };
+function nextWords() {
+  var to = answerTo();
+  $('aNext').textContent = LAND.on ? 'One tap, and it lands with ' + (to || 'them') + ' by itself.'
+    : 'Your phone will then ask how to send it. Choose Messages or Mail' + (to ? ', then ' + to : '') + '.';
+}
+function landIt() {
+  var g = G, a = answerObj(), pic = APIC.on && APIC.bytes, frag = makeFragment(a, pic ? APIC.b64u : null, pic ? APIC.bytes : null);
+  if (LAND.busy) return;
+  LAND.busy = true; saveName(a.fr); aButton();
+  sealBack(g.pk, g.lk, frag).then(function (box) { return keeper('gift_back_put', { p_gift: g.lk, p_box: box }); }).then(function (ok) {
+    if (ok !== true) throw new Error('back');
+    LAND.busy = false;
+    remember({ id: a.id, role: 'sent', k: 'a', link: frag, lk: '', to: a.to, fr: a.fr, core: a.s[0], d: a.d, at: Date.now() });
+    if (G !== g || !cur || cur.id !== 's-answer') return;
+    a.face = (APIC.on && APIC.face) ? APIC.face : null;
+    landedScreen(a, frag);
+  }).catch(function () {
+    LAND = { on: false, busy: false };
+    if (G !== g || !cur || cur.id !== 's-answer') return;
+    nextWords(); aPrepare(0);
+    $('aStatus').textContent = 'It could not land by itself just now. Tap once more, and your phone will ask how to send it.';
+    say($('aStatus').textContent);
+  });
+}
+var TELL = null;
+function landedScreen(a, frag) {
+  TELL = { a: a, url: base() + '#' + frag };
+  sentScreen(a, '', false, false);
+  $('sentTitle').textContent = 'It has landed.';
+  $('sentLine').textContent = 'Your light is waiting on ' + (a.to ? poss(a.to) : 'their') + ' gift page.';
+  $('sentTell').textContent = 'Tell ' + (a.to || 'them') + ' it’s there'; $('sentTell').hidden = false;
+  if (canLock()) { var t = TELL; lockGift(frag).then(function (r) { t.url = base() + '#' + r.hash; }, function () {}); }   /* the message carries the light itself, by a short link */
+}
+$('sentTell').addEventListener('click', function () {
+  if (!TELL) return;
+  var a = TELL.a, b = this;
+  shareLink(TELL.url, 'My light, sent back', (a.to ? a.to + ', my' : 'My') + ' light has come back to you. You can open it here too. (Nothing to sign up or pay for.)', function (r) {
+    if (r === 'shared') { b.hidden = true; say('Told.'); }
+    else if (r === 'copied') { $('sentLine').textContent = 'Copied. Paste it into a message' + (a.to ? ' to ' + a.to : '') + '.'; say($('sentLine').textContent); }
+  });
+});
 function openAnswer() {
   if (!G) return;
   AN.s = []; AN.id = newId();
@@ -1746,8 +1898,9 @@ function openAnswer() {
   buildGrid($('grid2'), AN.s, 2, $('answerHint'), function () { answerLight(); aPrepare(0); });
   $('amsg').value = ''; $('aname').value = loadName() || G.to || '';
   var to = answerTo();
-  $('aNext').textContent = 'Your phone will then ask how to send it. Choose Messages or Mail' + (to ? ', then ' + to : '') + '.';
-  picButtons(); aButton();
+  LAND = { on: false, busy: false };
+  nextWords(); picButtons(); aButton();
+  if (canLand(G)) (function (g) { backDoorReady().then(function (ok) { if (ok && G === g && !LAND.busy) { LAND.on = true; nextWords(); aButton(); } }); })(G);
   go('s-answer');
 }
 $('aPic').addEventListener('click', function () {
@@ -1864,6 +2017,7 @@ $('asend').addEventListener('click', function () {
   if (!G) return;
   if (!AN.s.length) { $('aStatus').textContent = 'Choose how it feels first.'; return; }
   if (previewing) { $('aStatus').textContent = 'In a preview, nothing is sent.'; return; }
+  if (LAND.on) { landIt(); return; }
   var sig = answerSig();
   /* ready: it travels now, in this same tap */
   if (ALOCK.sig === sig && ALOCK.hash) { sendAnswer(ALOCK.a, ALOCK.frag, base() + '#' + ALOCK.hash, ALOCK.name, false); return; }
@@ -1895,6 +2049,7 @@ function sentScreen(o, url, showLink, copied, long) {
     : copied ? 'Paste it into a message' + who + '.'
     : o.k === 'a' ? 'Your light is on its way' + who + '.' + (long ? ' If it does not arrive whole by text message, send it by email.' : '')
     : 'Your light is on its way' + who + '. When it is received, it will shine with theirs.';
+  $('sentTell').hidden = true;
   $('sentLink').value = url || ''; $('sentLink').hidden = !showLink; $('sentLinkLabel').hidden = !showLink;
   /* Build 250 · Karl, 7 Dec: "Once sent back the option to send to another friend also should be there ... so it becomes
      shareable in a continuous chain." Said plainly, and offered after receiving too. */
@@ -1902,7 +2057,7 @@ function sentScreen(o, url, showLink, copied, long) {
   $('sentMake').appendChild(el('span', 'sub', 'Pass the light on'));
   go('s-sent');
 }
-$('sentMake').addEventListener('click', function () { newDraft(); clearHash(); enter('s-who'); });
+$('sentMake').addEventListener('click', function () { TELL = null; newDraft(); clearHash(); enter('s-who'); });
 $('passOn').addEventListener('click', function () { stopCamera(); newDraft(); clearHash(); enter('s-who'); });
 $('sentHome').addEventListener('click', goHome);
 $('brokenHome').addEventListener('click', goHome);
@@ -1951,7 +2106,7 @@ function openLocked(h, name, key) {
 }
 
 /* ── 15 · Home, and what this device keeps ─────────────────────────────────────────────────── */
-function showHome() {
+function showHome(gathered) {
   G = null; previewing = false; $('previewBar').hidden = true; document.body.classList.remove('previewing');
   var ul = $('keptList'); empty(ul);
   var list = load().slice().reverse(), waitSeen = {};
@@ -1962,6 +2117,7 @@ function showHome() {
     var title = x.role === 'sent' ? ('To ' + (x.to || 'someone close')) : x.k === 'a' ? ('An answer from ' + (x.fr || 'someone close')) : ('From ' + (x.fr || 'someone close'));
     txt.appendChild(el('b', null, title));
     txt.appendChild(el('span', null, (niceDate(x.d) || '') + (x.dissolved ? (x.d ? ' · ' : '') + 'received' : '')));
+    if (x.fresh) { txt.appendChild(el('span', 'seen', 'New: this light came back to you')); }   /* Build 260 */
     if (x.role === 'sent' && x.lk) {   /* Build 252 · its arrival, once known */
       var sn = el('span', 'seen', x.seen ? seenText(x.seen) : ''); sn.hidden = !x.seen;
       txt.appendChild(sn); if (!x.seen) waitSeen[x.lk] = sn;
@@ -1978,7 +2134,12 @@ function showHome() {
   var ch = whenChoices(), hw = $('homeWaits');   /* Build 259 · said only while there is such a moment to wait for */
   hw.hidden = ch.length < 2;
   hw.textContent = ch.length > 2 ? 'It can wait to be opened on Christmas morning, or at midnight as the year turns.' : ch.length > 1 ? 'It can wait to be opened at midnight, as the year turns.' : '';
-  go('s-home');
+  var fr = list.filter(function (x) { return x.fresh && x.link; })[0], hb = $('homeBack');   /* Build 260 · the newest light that came back, first on the page */
+  hb.hidden = !fr;
+  if (fr) { hb.textContent = 'A light has come back' + (fr.fr ? ' from ' + fr.fr : ''); hb.appendChild(el('span', 'sub', 'Open it')); hb.onclick = function () { location.hash = fr.link; }; }
+  $('make').className = fr ? 'btn second' : 'btn primary';
+  if (!(gathered && cur && cur.id === 's-home')) go('s-home');
+  if (!gathered) gatherBacks();
   var names = Object.keys(waitSeen);
   if (names.length && KEEPER) askSeen(names).then(function (found) {
     keepSeen(found);
@@ -2000,7 +2161,7 @@ function route() {
   if (!booted) {
     var d = readDraft();
     if (d) {
-      D = d;
+      D = d; makeKeys(D);
       if (D.bytes) faceFromBytes(D.bytes, function (c) { if (D === d) { D.face = c; applyDraftAura(); } });
       applyDraftAura(); enter(D.step);
       return;

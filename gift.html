@@ -229,6 +229,8 @@ noscript a{color:var(--warm)}
     <h1>The Aura Gift</h1>
     <p class="lead">Send the gift of your light to someone close: a living message of how you feel, shining around your image or by itself.</p>
     <p class="felt">A greeting card says it. A post shows it. Your light lets them feel it, and answer with their own.</p>
+    <!-- Build 260 · a light that came back is met first -->
+    <button type="button" class="btn primary" id="homeBack" hidden></button>
     <button type="button" class="btn primary" id="make">Make a gift</button>
     <p class="quiet" id="homeWaits" hidden></p>
     <div id="kept" hidden>
@@ -456,6 +458,7 @@ noscript a{color:var(--warm)}
     <p class="lead" id="sentLine"></p>
     <label class="f" for="sentLink" id="sentLinkLabel" hidden>The link. Copy it by hand and paste it into a message:</label>
     <textarea class="t linkbox" id="sentLink" readonly hidden></textarea>
+    <button type="button" class="btn second" id="sentTell" hidden></button>
     <button type="button" class="btn primary" id="sentMake">Make a gift of your own</button>
     <!-- Build 249 · Karl, 7 Dec 2026: "this is the chance to encourage someone to Aurasense right after" -->
     <div class="door" id="doorSent">
