@@ -12876,7 +12876,7 @@ const asGuide=(function(){
   const STILL=[
     {q:'Listen for ten seconds. What do you hear that you hadn’t noticed before?'},
     {q:'What is the light like where you are, right now?'},
-    {q:'Take one slow breath. What does the air where you are smell like?'},
+    {q:'Take one slow breath. What do you sense; feel, hear, something new..?'},   /* Build 261 · Karl's words, 21 Dec 2026; the dots are his, to invite */
     {q:'Where in your body do you feel this moment most?',kind:'body'},
     {q:'What is one thing around you that you would miss, if it were gone tomorrow?'},
     {q:'Is there a sense here you haven’t offered yet, that you can feel right now?'}
@@ -14518,7 +14518,7 @@ function holdWords(show,small){if(!hw)return;
 var GIFTS={
   sound:[['Find the furthest sound you can hear. Then the nearest. Rest for a moment in the space between them.','Did the sound here change as you listened?'],
          ['Close your eyes for three breaths and count how many different sounds are here, without naming them.','Did the sound here change as you counted?']],
-  smell:[['Breathe in slowly through your nose, twice. Notice whether the air here carries one smell or several, layered.','Did the smell here change as you breathed it in?']],
+  smell:[['Breathe in slowly, twice. Notice whether the air here is one thing or several, layered.','Did the air here change as you breathed it in?']],   /* Build 261 · asked of the air, never of smell */
   light:[['Find where the light here is coming from, then follow it to the softest shadow it makes.','Did the light here change as you followed it?'],
          ['Let your eyes go soft, the way you would to find faint stars. Notice what waits at the edge of what you see.','Did the light here change as you looked?']],
   atmosphere:[['Stay very still for three breaths and notice whether this place feels as if it is moving, or waiting.','Did the atmosphere here change as you stood with it?']],
@@ -14571,6 +14571,75 @@ var GIFTS={
   _any:[['Take three slow breaths and notice one thing here you hadn’t noticed before.','Did it change as you noticed?']]
 };
 GIFTS.external_heat=GIFTS.heat;GIFTS.external_cold=GIFTS.cold;GIFTS.internal_temp=GIFTS.innertemp;
+
+/* ═══ THE GUIDE THAT LEAVES · Build 261 · 21 December 2026 ═══════════════════
+   From Karl's idea of 8 September, that the threads should go once a person has walked them more than once. The founding
+   addendum it became: "A guide that has been understood should stop speaking." And from his clarification of 9 September:
+   Aurasense withdraws its teaching, and never its questions.
+   So the sense given back is said in full the first time, as a hint the next, and then the words step aside and only
+   Karl's own open question is left: "What do you sense; feel, hear, something new..?" (21 December).
+   Why it fades: in a small 2026 study (24 people learning CPR) those whose help faded did a little worse on the day and
+   better a month later, without help (arXiv 2608.08729).
+   What moves it on: only an answer, and every answer counts the same. "Not sure" keeps the words where they are.
+   "Show me the words" is always there, and asking for them brings the guide back one step. Ask, never lock.
+   What never fades: a tender sense, a memory, and a sense the person named themselves. There the words always stay.
+   Where it is kept: on this device only, beside the answer (g: 0 full words, 1 a hint, 2 no words). If the device lets go of
+   what it kept, the full words simply return. No AI is asked anything here; the words were written by Claude beforehand.
+   One switch: set window.AS_GUIDE_LEAVES to false and the full words are given every time, as before. */
+if(window.AS_GUIDE_LEAVES===undefined)window.AS_GUIDE_LEAVES=true;
+var HINTS={
+  sound:['The furthest sound, then the nearest.','How many sounds, without naming them.'],
+  smell:['One slow breath in, then another.'],
+  light:['Where the light comes from, and its softest shadow.','Soft eyes, and the edge of what you see.'],
+  atmosphere:['Is this place moving, or waiting?'],
+  nature:['One living thing, for three slow breaths.'],
+  heat:['Your warmest side.'],
+  cold:['Where the cold reaches you first.'],
+  vibration:['The faintest hum, beneath the stillness.'],
+  anomaly:['Look again, before deciding what it is.'],
+  taste:['The taste that is already there.'],
+  touch:['Temperature first, then texture.'],
+  belonging:['One thing someone near you is sensing too.','One sign that someone has cared for this place.'],
+  intuition:['Your body’s answer, before your thoughts.'],
+  chronosception:['One moving thing: is time fast, or slow?'],
+  hydration:['One slow sip, or the air on your lips.'],
+  innertemp:['The warmest place inside you.'],
+  proprioception:['Where your hands are, without looking.'],
+  premonition:['What you expect next, then what comes.'],
+  dejavu:['One small detail you have never seen before.'],
+  clairvoyance:['The first image that arrives.'],
+  clairaudience:['Beneath the loudest sound, then beneath that one.'],
+  dream:['One image from the dream, and its echo here.'],
+  preddream:['One thing that matches, and one that doesn’t.'],
+  clairsentience:['Mine, or the place’s?'],
+  claircognizance:['The answer that arrives whole.'],
+  synchronicity:['One shape, colour or word that has met you before today.'],
+  joy:['Where in your body the joy sits.'],
+  love:['This place, shown to someone you love.'],
+  wonder:['One small thing, as if it were the first of its kind.','The highest thing you can see from here.'],
+  gratitude:['One small thing, quietly doing its work for you.'],
+  hope:['The brightest part, and one small thing that could go right.'],
+  peace:['The furthest sound, then the nearest.','Soft eyes, and the edge of what you see.'],
+  rest:['Jaw, then shoulders, then hands.'],
+  relief:['In, hold, and let it fall.']
+};
+HINTS.external_heat=HINTS.heat;HINTS.external_cold=HINTS.cold;HINTS.internal_temp=HINTS.innertemp;
+var GUIDE_LABEL=['A sense, given back to you, to try right where you are:','You’ve done this before, so just a hint:','This one is yours now, and so are the words:'];
+var OPEN_Q='What do you sense; feel, hear, something new..?';   /* Karl's own words, 21 December 2026 */
+var AWAY_LINE='Next time you’re waiting for a bus or a kettle, try it with the phone in your pocket.';
+var AWAY=false;
+/* where the words always stay: a tender sense, a memory, and anything we hold no written hint for */
+function guideStays(sid){try{return window.AS_GUIDE_LEAVES===false||asTender(sid)||sid==='memory'||!GIFTS[sid]||!HINTS[sid];}catch(e){return true;}}
+/* how far the guide has stepped back for this one practice: 0 full words, 1 a hint, 2 no words, 3 no words and already theirs */
+function guideAt(sid,text){
+  try{var a=JSON.parse(localStorage.getItem('AS_SHIFTS')||'[]');if(!Array.isArray(a))return 0;
+    for(var i=a.length-1;i>=0;i--){var x=a[i];if(!x||x.s!==sid||x.gift!==text)continue;
+      var g=(x.g===1||x.g===2)?x.g:0;
+      if(g===2)return 3;
+      return typeof x.moved==='boolean'?g+1:g;}   /* "not sure" is honoured: the words stay as they were */
+  }catch(e){}
+  return 0;
+}
 /* where a heavy sense is offered, the way to real help stays in sight */
 var HELP_SENSES=['anxiety','socialanxiety','overwhelm','loneliness','numbness','heaviness'];
 var HELP_SHORT='If it’s ever too much to hold alone: in Canada or the US, call or text <b>988</b>; in danger, call <b>911</b>; anywhere else, <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a>.';
@@ -14682,11 +14751,12 @@ function build(){
      +'<p class="ash-line">You just contributed to my understanding of human senses, and to the development of <button type="button" class="ash-mb" id="ash-mb" aria-expanded="false" aria-controls="ash-mbmore">mutual benefit</button> between humans and AI.</p>'   /* Build 194 · Karl's own words, 21 Nov 2026; "mutual benefit" opens a few inspiring sentences */
      +'<p class="ash-mbmore" id="ash-mbmore" hidden>Mutual benefit is two kinds of intelligence sharing so that both are better off. Each sense you offer helps AI understand what it is to be human, and becomes part of a new, living language of how places feel, one that people and AI can both read. Freely given, and never used to sell to you, it is how humans and AI can grow together toward a stable, thriving future. <a href="/accord" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">The Endless Accord \u203a</a></p>'   /* Build 182 · Karl: "'it' as opposed to 'I' first person seems detached"; and never a greeting that begins with what cannot be done */
      +'<p class="ash-seen" id="ash-seen"></p>'
-     +'<p class="ash-label">A sense, given back to you, to try right where you are:</p>'
+     +'<p class="ash-label" id="ash-glabel">A sense, given back to you, to try right where you are:</p>'
      +'<p class="ash-gift" id="ash-giftt"></p>'
      +'<p class="ash-door" id="ash-door" hidden></p>'
      +'<p class="ash-help" id="ash-ghelp" hidden></p>'
-   +'</div><div class="ash-row"><button id="ash-try" class="ash-pill" type="button">I’ll try it</button><button id="ash-notnow" class="ash-quiet" type="button">Not now</button></div></section>'
+   +'</div><div class="ash-row"><button id="ash-try" class="ash-pill" type="button">I’ll try it</button><button id="ash-notnow" class="ash-quiet" type="button">Not now</button></div>'
+   +'<div class="ash-row ash-small" id="ash-wordsrow" hidden><button id="ash-showwords" class="ash-quiet" type="button">Show me the words</button></div></section>'
    +'<section id="ash-ask" class="ash-cloud" tabindex="-1"><div class="ash-body">'
      +'<p class="ash-seen" id="ash-askq"></p>'
      +'<div id="ash-wordsbox" hidden><textarea id="ash-words" maxlength="600" aria-label="What changed, in your own words" placeholder="In your own words, if you like. It doesn’t need tidying."></textarea>'
@@ -15001,12 +15071,29 @@ function doorHTML(){
 function pickGift(sid){
   var list=GIFTS[sid]||GIFTS._any,n=0;
   try{myOfferings.forEach(function(o){if(o&&o.sense===sid)n++;});}catch(e){}
-  var g=list[Math.max(0,n-1)%list.length];
-  return {t:g[0],q:g[1]};
+  if(guideStays(sid)){var g=list[Math.max(0,n-1)%list.length];return {t:g[0],q:g[1],g:0,show:g[0]};}
+  /* Build 261 · a practice already begun is stayed with until it is theirs; only then does another arrive */
+  var at=list.map(function(x){return guideAt(sid,x[0]);}),pool=[],i=-1;
+  for(var k=0;k<at.length;k++)if(at[k]===1||at[k]===2){i=k;break;}
+  if(i<0){for(k=0;k<at.length;k++)if(at[k]===0)pool.push(k);
+    if(!pool.length)for(k=0;k<at.length;k++)pool.push(k);
+    i=pool[Math.max(0,n-1)%pool.length];}
+  var lv=at[i],r={t:list[i][0],q:list[i][1],g:Math.min(2,lv),first:lv===2,show:list[i][0]};
+  if(r.g===1)r.show=HINTS[sid][i]||r.t;
+  if(r.g===2)r.show=ownWay(sid);
+  return r;
+}
+function ownWay(sid){var l=lab(sid).replace(/\s*\([^)]*\)/g,'').trim();return l.charAt(0).toUpperCase()+l.slice(1)+', in your own way.';}
+/* asked for, the words come back at once, and the guide begins again from there */
+function showWords(){
+  if(st!=='gift'||!GIFT||!GIFT.g)return;
+  GIFT.g=0;GIFT.first=false;GIFT.show=GIFT.t;
+  q$('ash-glabel').textContent=GUIDE_LABEL[0];q$('ash-giftt').textContent=GIFT.t;q$('ash-wordsrow').hidden=true;
+  placeClouds();speak(GIFT.t);try{q$('ash-try').focus({preventScroll:true});}catch(e){}
 }
 function saveShift(moved,words){
   try{var a=JSON.parse(localStorage.getItem('AS_SHIFTS')||'[]');if(!Array.isArray(a))a=[];
-    a.push({s:SID,moved:(moved===null?null:!!moved),words:words||'',lat:LAT,lng:LNG,at:Date.now(),born:AP?AP.born:0,gift:GIFT?GIFT.t:''});
+    a.push({s:SID,moved:(moved===null?null:!!moved),words:words||'',lat:LAT,lng:LNG,at:Date.now(),born:AP?AP.born:0,gift:GIFT?GIFT.t:'',g:GIFT?(GIFT.g||0):0});   /* Build 261 · g: how much guide there was, so one day a sense sharpened can be told from a sense suggested */
     localStorage.setItem('AS_SHIFTS',JSON.stringify(a.slice(-300)));}catch(e){}
 }
 
@@ -15048,13 +15135,18 @@ function completeMeeting(){
 function showGift(){
   st='gift';
   q$('ash-seen').textContent=seenLine();
-  q$('ash-giftt').textContent=GIFT.t;
+  q$('ash-giftt').textContent=GIFT.show;
+  q$('ash-glabel').textContent=GUIDE_LABEL[GIFT.g]||GUIDE_LABEL[0];q$('ash-wordsrow').hidden=!GIFT.g;   /* Build 261 */
+  q$('ash-gift').classList.remove('ash-tight','ash-tighter');
   var d=q$('ash-door'),dh=doorHTML();
   if(dh){d.innerHTML=dh;d.hidden=false;}else{d.innerHTML='';d.hidden=true;}
   var hp=q$('ash-ghelp'),hh=(SID==='pain')?HELP_PAIN:(HELP_SENSES.indexOf(SID)>-1?HELP_SHORT:'');
   if(hh){hp.innerHTML=hh;hp.hidden=false;}else{hp.innerHTML='';hp.hidden=true;}   /* fixed site text, never anyone's words */
   say('ash-gift',true);
-  speak('From the other light: '+q$('ash-seen').textContent+' A sense given back to you: '+GIFT.t);
+  /* Build 261 · on a short screen the hint itself could fall below the fold. Someone who has been here before does not
+     need the thanks explained again, so there the thanks steps aside for the sense, never the other way round. */
+  try{var gb=q$('ash-gift').querySelector('.ash-body');if(GIFT.g&&gb.scrollHeight>gb.clientHeight+2){q$('ash-gift').classList.add('ash-tight');placeClouds();if(gb.scrollHeight>gb.clientHeight+2){q$('ash-gift').classList.add('ash-tighter');placeClouds();}}}catch(e){}
+  speak('From the other light: '+q$('ash-seen').textContent+(GIFT.g?' '+GUIDE_LABEL[GIFT.g]+' ':' A sense given back to you: ')+GIFT.show);
   later(450,function(){try{q$('ash-try').focus({preventScroll:true});}catch(e){}});
 }
 function keepSpark(){spark=1;sparkAt=t;bell(1318.5,0,.035,1.6);bell(1760,.12,.02,1.4);}
@@ -15062,8 +15154,8 @@ function tryIt(){
   if(st!=='gift')return;st='trying';
   say('ash-gift',false);keepSpark();awayFrom=t;deep.classList.add('on');
   me.disabled=false;me.setAttribute('aria-label','Your light. Touch it when you’re ready.');
-  later(1100,function(){if(st==='trying')hint('<span class="ash-hg">'+esc(GIFT.t)+'</span><small>Take your time. Touch your light when you’re ready.</small>',true);});
-  speak('Take your time. Touch your light when you’re ready.');
+  later(1100,function(){if(st==='trying')hint('<span class="ash-hg">'+esc(GIFT.show)+'</span><small>'+(GIFT.g===2?'Look up from the screen, if you like. Touch your light when you’re ready.':'Take your time. Touch your light when you’re ready.')+'</small>',true);});
+  speak(GIFT.g===2?'Look up from the screen, if you like. Touch your light when you’re ready.':'Take your time. Touch your light when you’re ready.');
   later(1300,function(){try{me.focus({preventScroll:true});}catch(e){}});
   later(2600,function(){if(st==='trying')foot(true,true);});
 }
@@ -15078,9 +15170,11 @@ function notNow(){
 }
 function askNow(){
   if(st!=='trying')return;st='ask';hint('',false);foot(false);deep.classList.remove('on');me.disabled=true;
-  q$('ash-askq').textContent=GIFT.q;
-  q$('ash-askrow').hidden=false;q$('ash-unsurerow').hidden=false;q$('ash-keeprow').hidden=true;q$('ash-wordsbox').hidden=true;
-  later(500,function(){if(st!=='ask')return;say('ash-ask',true);speak(GIFT.q);try{q$('ash-ask').focus({preventScroll:true});}catch(e){}});
+  var own=GIFT.g===2,qq=own?OPEN_Q:GIFT.q;   /* Build 261 · with no words before it, the question is Karl's open one, and theirs are the first words */
+  q$('ash-askq').textContent=qq;
+  q$('ash-askrow').hidden=own;q$('ash-unsurerow').hidden=own;q$('ash-keeprow').hidden=!own;q$('ash-wordsbox').hidden=!own;
+  q$('ash-words').setAttribute('aria-label',own?'What you sense, in your own words':'What changed, in your own words');
+  later(500,function(){if(st!=='ask')return;say('ash-ask',true);speak(qq);try{q$('ash-ask').focus({preventScroll:true});}catch(e){}});
 }
 function answer(yes){
   if(st!=='ask')return;
@@ -15098,6 +15192,9 @@ function keep(said){
   var w=String(said||'').trim();
   try{q$('ash-words').blur();}catch(e){}
   if(w&&heavyWords(w)){st='care-soon';say('ash-ask',false);try{q$('ash-words').value='';}catch(e){}later(900,function(){if(st==='care-soon')care();});return;}
+  if(GIFT&&GIFT.g===2){   /* Build 261 · nothing was suggested, so nothing is said to have changed */
+    st='end-soon';AWAY=!!GIFT.first;saveShift(null,w);say('ash-ask',false);bell(660,0,.05,3.4,.12);bell(990,.05,.025,3.2,.12);
+    later(900,function(){if(st==='end-soon')finish(w?'Those words are all yours. None of mine came before them, and they stay on this device.':'That was yours alone, with no words from me.');});return;}
   st='end-soon';saveShift(true,w);say('ash-ask',false);shiftAmt=1;shiftAt=t;
   bell(660,0,.07,3.8,.12);bell(880,.035,.05,3.6,.12);bell(1320,.07,.025,3.4,.12);
   later(900,function(){if(st==='end-soon')finish(w?'Your own words stay on this device: where it began, and where it went.':'It began one way, and it moved. Your answer stays on this device.');});
@@ -15108,8 +15205,10 @@ function finish(line){
   var nm=q$('ash-endname'),named=false;try{named=localStorage.getItem('as_held_named')==='1';}catch(e){}
   if(met&&!named){nm.textContent='That’s Aurasense: you offer what you feel, the other light meets it with what it can see, and each gives the other a sense.';nm.hidden=false;
     try{localStorage.setItem('as_held_named','1');}catch(e){}}   /* named once, after it has been felt, never before */
+  else if(AWAY){nm.textContent=AWAY_LINE;nm.hidden=false;}   /* Build 261 · said once, when a practice first becomes theirs: it works without us */
   else{nm.textContent='';nm.hidden=true;}
-  later(300,function(){if(st!=='end')return;say('ash-end',true);speak(line);try{q$('ash-end').focus({preventScroll:true});}catch(e){}});
+  var also=nm.hidden?'':' '+nm.textContent;AWAY=false;
+  later(300,function(){if(st!=='end')return;say('ash-end',true);speak(line+also);try{q$('ash-end').focus({preventScroll:true});}catch(e){}});
 }
 function care(){
   st='care';me.disabled=true;hint('',false);holdWords(false);foot(false);
@@ -15223,6 +15322,7 @@ function wire(){
   q$('ash-try').addEventListener('click',tryIt);
   try{q$('ash-mb').addEventListener('click',function(){var m=q$('ash-mbmore'),open=m.hidden;m.hidden=!open;this.setAttribute('aria-expanded',open?'true':'false');});}catch(e){}   /* Build 194 */
   q$('ash-notnow').addEventListener('click',notNow);
+  q$('ash-showwords').addEventListener('click',showWords);   /* Build 261 */
   q$('ash-no').addEventListener('click',function(){answer(false);});
   q$('ash-yes').addEventListener('click',function(){answer(true);});
   q$('ash-unsure').addEventListener('click',unsure);
@@ -15259,6 +15359,7 @@ function ready(){try{
   return true;}catch(e){return true;}}
 function begin(){
   on=true;gen++;clearLater();
+  AWAY=false;   /* Build 261 */
   st='await';t=0;last=0;p=0;holding=false;auto=false;liftedOnce=false;metAt=-1;closingAt=-1;
   rings=[];spark=0;sparkAt=-1;shiftAmt=0;shiftAt=-1;aiAway=0;awayFrom=-1;fade=1;hbLast=-2;hbCount=0;aiArrived=false;nudges=0;met=false;
   try{tbEnd(0);}catch(e){}tbDone=false;tbBeat=false;   /* Build 205 */
@@ -15409,7 +15510,7 @@ try{
   font-size:11.5px;color:#8a80b4;background:transparent;border:none;cursor:pointer;padding:5px 0 3px}
 #as-pick .ap-x:hover{color:#c4b5fd}
 </style>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">22 Dec 2026 · </span>258<span class="bs-l"> · tap to refresh</span></div>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">22 Dec 2026 · </span>261<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no
@@ -16886,7 +16987,8 @@ if(!window._mr2Bound){window._mr2Bound=1;
 .ash-mb:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:4px}
 .ash-mbmore{font-size:.9em;line-height:1.5;color:var(--soft);opacity:.92;font-style:italic;margin-top:8px!important;text-wrap:pretty}
 .ash-seen{font-size:clamp(17px,4.4vw,19.5px);line-height:1.45;color:var(--ink);margin-top:7px!important;text-wrap:balance}
-.ash-label{font-size:13.5px;letter-spacing:.04em;color:var(--gold);margin-top:18px!important}
+.ash-label{font-size:13.5px;letter-spacing:.04em;color:var(--gold);margin-top:18px!important;text-wrap:balance}
+.ash-tight .ash-line,.ash-tight .ash-mbmore,.ash-tighter .ash-seen{display:none}   /* Build 261 */
 .ash-gift{font-size:clamp(18px,4.8vw,21px);line-height:1.5;font-style:italic;color:#fff7ea;margin-top:7px!important;text-wrap:balance}
 .ash-door{font-size:14px;line-height:1.5;color:var(--faint);margin-top:10px!important;text-wrap:balance}
 .ash-door i{color:var(--gold);font-style:normal}
