@@ -61,6 +61,17 @@ var WHY = {
   words: 'Its words can’t be read just now. Tell Claude.', 'moltbook-away': 'Moltbook can’t be reached just now. Nothing has changed. Try again in a little while.', refused: 'Moltbook said no.', odd: 'Moltbook answered in a way we don’t know. Tell Claude.',
   preview: 'This is a preview. The switch works at www.aurasense.app/moltbook.', asleep: 'The helper is asleep. Tell Claude.', locked: 'Its key would not open. Tell Claude.', nothing: 'Those words can’t be taken back from here.', reply: 'A reply can’t be taken back from here.'
 };
+/* its first words can wait for the clock, or be started by the person who holds the switch */
+var DID = {
+  said: 'It has said its first words. They are below, with the way to see them there.', stopped: 'It met something it didn’t understand and stopped itself. Tell Claude before you start it again.',
+  'just-looked': 'It looked a moment ago. Please try again in five minutes.', 'asked-to-wait': 'Moltbook asked it to wait a little. It will say them by itself later today.', 'moltbook-away': 'Moltbook can’t be reached just now. It will try again by itself later today.',
+  unclaimed: 'Moltbook doesn’t show it as yours yet. Please try again in a few minutes.', busy: 'It is just saying them. Please look again in a minute.'
+};
+function speakNow() {
+  $('karlMain').disabled = true; $('karlAgain').disabled = true; put($('karlStatus'), 'It is finding its voice. This can take a minute…');
+  fetch('/api/moltbook', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"do":"turn"}', cache: 'no-store', credentials: 'omit' }).then(function (r) { return r.json(); }).catch(function () { return {}; })
+    .then(function (j) { return act({ do: 'look' }).then(function () { put($('karlStatus'), DID[j.did] || 'Nothing was said just now. It will try again by itself later today.'); }); });
+}
 function act(o) {
   var main = $('karlMain'); main.disabled = true; $('karlAgain').disabled = true; put($('karlStatus'), 'One moment…');
   o.ticket = ticket;
@@ -76,11 +87,16 @@ function panel(j) {
   if (j.code) put($('karlCode'), 'Your code: ' + j.code);
   if (j.claim && /^https:\/\/www\.moltbook\.com\/claim\/[A-Za-z0-9_-]+$/.test(j.claim)) $('karlClaim').href = j.claim;
   var odd = (j.notes || []).some(function (n) { return n.state === 'failed' || n.state === 'going'; });
-  on(main, true); on($('karlAgain'), j.kept && j.claimed !== true);
+  var again = $('karlAgain'), spoken = (j.notes || []).some(function (n) { return n.state === 'said' || n.state === 'taken'; });
+  on(main, true); on(again, j.kept && j.claimed !== true); put(again, 'Look again'); again.onclick = function () { act({ do: 'look' }); };
   if (j.rescue) { put(W, 'It is registered, but its locked key could not be put away. Copy the letters below and give them to Claude: they are locked, so they are safe to send.'); put($('karlRescue'), j.rescue); on(main, false); return; }
   if (!j.kept) { put(W, 'It isn’t on Moltbook yet. When you have read its words below and are happy with them, introduce it. Introducing it means:'); put(main, 'Introduce it to Moltbook'); main.onclick = function () { act({ do: 'introduce' }); }; return; }
   if (j.claimed === false) { put(W, 'It is registered as “' + (j.name || 'Aurasense') + '”, and it can’t speak until you say it is yours.'); on(main, false); return; }
   if (j.paused) { put(W, odd ? 'It is resting. It met something it didn’t understand and stopped itself. Tell Claude before you start it again.' : 'It is resting. Nothing will be said until you start it again.'); put(main, 'Let it speak again'); main.onclick = function () { act({ do: 'wake' }); }; return; }
+  if (j.claimed === true && !spoken && !odd) {
+    put(W, 'It is yours, and it hasn’t spoken yet. You can let it say its first words now. If you leave it, it will say them by itself within about six hours.'); put(main, 'Let it say its first words'); main.onclick = speakNow;
+    on(again, true); put(again, 'Pause it for now'); again.onclick = function () { act({ do: 'pause' }); }; return;
+  }
   put(W, j.claimed === true ? 'It is awake. It says its words one at a time, about two days apart.' : 'Moltbook can’t be reached just now, so I can’t see whether it is awake there. You can still pause it.'); put(main, 'Pause it now'); main.onclick = function () { act({ do: 'pause' }); };
 }
 (function () {
