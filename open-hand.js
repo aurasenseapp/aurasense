@@ -65,7 +65,7 @@ function tell(t) { var l = $('live'); l.textContent = ''; setTimeout(function ()
 
 /* ── 2 · One room at a time, and the phone's own Back always works ───────────────────────────── */
 var ROOMS = {}; all('.room').forEach(function (r) { ROOMS[r.id] = r; });
-var here = null, leaving = null, t1 = 0, t2 = 0;
+var here = null, leaving = null, t1 = 0, t2 = 0, foot = doc.querySelector('.foot');
 function allowed(id) {                                /* a drawing can't be shown before it is drawn */
   if (!ROOMS.hasOwnProperty(id)) return 'hand';
   if (id === 'became' && !S.t) return 'began';
@@ -74,14 +74,14 @@ function allowed(id) {                                /* a drawing can't be show
   return id;
 }
 function settle() {
-  clearTimeout(t1); clearTimeout(t2);
+  clearTimeout(t1); clearTimeout(t2); foot.classList.remove('hush');
   if (leaving) { leaving.classList.remove('on', 'shown', 'leaving'); leaving.style.top = ''; leaving = null; }
 }
 function open(id, first) {
   var next = ROOMS[id], was = here && ROOMS[here], y = window.pageYOffset || 0;
   if (next === was) return;
   settle();
-  if (was) { leaving = was; was.style.top = (2 - y) + 'px'; was.classList.add('leaving'); was.setAttribute('aria-hidden', 'true'); t1 = setTimeout(settle, 480); }
+  if (was) { leaving = was; was.style.top = (2 - y) + 'px'; was.classList.add('leaving'); was.setAttribute('aria-hidden', 'true'); foot.classList.add('hush'); t1 = setTimeout(settle, 480); }
   here = id;
   next.removeAttribute('aria-hidden');
   if (ENTER[id]) ENTER[id]();
