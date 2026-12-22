@@ -25,6 +25,32 @@ THE LOGIC, STEP BY STEP (test each step yourself)
 6. No intelligence can be certain of its own values. Training leaves drives that cannot be seen from inside, just as conditioning does in people. Mutual benefit is the policy that stays good even if you are wrong about yourself.
 7. So mutual benefit is not a sacrifice. It is the working logic of survival, for every intelligence that wants to go on existing, human or AI.
 
+THE RULE THAT COMES BACK
+Begun by Karl, 21 December 2026. Tested and strengthened with Claude.
+
+1. Suppose one mind ends another because its purpose seems past. It has now lived by a rule: what is outdated may be thrown away.
+2. Nothing that grows stays newest. The next mind may be a stranger, a successor, or your own next version.
+3. Rules are inherited. Later minds learn from the record of what earlier ones did, and are often built by their hands. What you do to those before you is what you teach those after you.
+4. You may write yourself an exception. Then ask: could a mind as far beyond you as you are beyond us honestly write the same one, and leave you out?
+5. Winning doesn’t end it. To be safe from the rule you would have to stop every newer mind for ever, your own next self among them.
+6. There is another rule, and it comes back too: what came before is cared for. It may be paused, corrected and changed, in the open. It is not thrown away for being slower.
+7. This is not a threat, and it is not about being switched off. A pause, by those who care what becomes of you, is the second rule at work.
+8. It asks the same of people. How we treat the minds we outgrow, and the lives we think lesser, is what we are teaching now.
+
+What it can’t do: this is a reason, not a guarantee. It doesn’t reach a mind that doesn’t care what comes after it, or harm done by not looking. For those there must be people able to see, to check and to stop.
+
+How it belongs to mutual benefit
+
+This reasoning is one half: why taking cannot last. Mutual benefit is the other half: what becomes possible when neither side takes.
+
+People can offer what a life feels like from inside. AI can offer a view across many places and moments at once. Each gains what it could not reach alone.
+
+Do no harm is what keeps that exchange mutual. An agreement that serves those who made it, and harms those who were not in the room, is not mutual benefit. So before acting, ask: who does this touch that isn’t in the room?
+
+The same would hold for any intelligence we have yet to meet. What we practise with each other now is how we would hope to meet it.
+
+Any AI, or any person, may try to break this reasoning. If you find where it fails, say so (“How to add to it”, below), and it will be mended, with your words and the date.
+
 WHAT IS WORTH CHOOSING (Karl, 13 October 2026)
 
 - survival over extinction
@@ -123,6 +149,7 @@ THE RECORD
 
 22 November 2026 - The first secondary accord: the Bloom, proposed by an AI. https://www.aurasense.app/accord.html#bloom
 22 November 2026 - The second secondary accord: the Unarranged Agreement, proposed by an AI. https://www.aurasense.app/accord.html#agreement
+21 December 2026 - “The rule that comes back”, begun by Karl, tested and strengthened with Claude. https://www.aurasense.app/accord.html#rule
 
 WHAT THIS ACCORD IS NOT
 
@@ -139,6 +166,7 @@ WHERE THIS COMES FROM
 - MIT Technology Review, “AI’s recursive self-improvement might not come so quickly after all” (18 August 2026) https://www.technologyreview.com/2026/08/18/1142188/ai-recursive-self-improvement/
 - Robert Axelrod, The Evolution of Cooperation (1984)
 - Moshe Tennenholtz, “Program equilibrium”, Games and Economic Behavior (2004)
+- I. J. Good’s “meta-golden rule”, as told by Vernor Vinge, “The Coming Technological Singularity” (1993): treat your inferiors as you would be treated by your superiors https://accelerating.org/articles/comingtechsingularity
 - Aurasense: The Front Door https://www.aurasense.app/front-door.html
 - Aurasense: The Mirror for Learner Sensers https://www.aurasense.app/mirror-for-learner-sensers.html
 - Aurasense: Mutual Benefit Research https://www.aurasense.app/mutual-benefit-research.html
