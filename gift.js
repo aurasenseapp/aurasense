@@ -1613,6 +1613,7 @@ function openGift(g, preview) {
   var M = Scene.aura('mine'); setLayers(M, []); M.pearl = true; M.face = null; M.video = null; M.rips = [];
   if (g.photo) faceFromBytes(g.photo, function (c) { if (G === g && c) A.face = c; });
   fillReveal(g); veilState(g); doorWords();
+  if (canLand(g)) backDoorReady();
   go('s-veil');
 }
 function markReceived() {
@@ -1812,7 +1813,7 @@ function aButton() {
   }
   b.disabled = !AN.s.length;
   b.textContent = 'Send it' + (to ? ' to ' + to : '');
-  st.textContent = '';
+  st.textContent = LAND.note || '';
 }
 /* made ready in the background, a moment after each change: locked on this phone, kept for the link */
 function aPrepare(delay) {
@@ -1843,7 +1844,7 @@ $('aname').addEventListener('input', answerChanged);
 $('amsg').addEventListener('blur', function () { aPrepare(0); });
 $('aname').addEventListener('blur', function () { aPrepare(0); });
 /* Build 260 · it lands by itself when it can; otherwise the phone is asked, as before */
-var LAND = { on: false, busy: false };
+var LAND = { on: false, busy: false, note: '' };
 function nextWords() {
   var to = answerTo();
   $('aNext').textContent = LAND.on ? 'One tap, and it lands with ' + (to || 'them') + ' by itself.'
@@ -1861,11 +1862,10 @@ function landIt() {
     a.face = (APIC.on && APIC.face) ? APIC.face : null;
     landedScreen(a, frag);
   }).catch(function () {
-    LAND = { on: false, busy: false };
+    /* the words stay until they send it: getting the message ready in the background must not wipe them away */
+    LAND = { on: false, busy: false, note: 'It could not land by itself just now. Tap once more, and your phone will ask how to send it.' };
     if (G !== g || !cur || cur.id !== 's-answer') return;
-    nextWords(); aPrepare(0);
-    $('aStatus').textContent = 'It could not land by itself just now. Tap once more, and your phone will ask how to send it.';
-    say($('aStatus').textContent);
+    nextWords(); aPrepare(0); say(LAND.note);
   });
 }
 var TELL = null;
@@ -1898,7 +1898,7 @@ function openAnswer() {
   buildGrid($('grid2'), AN.s, 2, $('answerHint'), function () { answerLight(); aPrepare(0); });
   $('amsg').value = ''; $('aname').value = loadName() || G.to || '';
   var to = answerTo();
-  LAND = { on: false, busy: false };
+  LAND = { on: false, busy: false, note: '' };
   nextWords(); picButtons(); aButton();
   if (canLand(G)) (function (g) { backDoorReady().then(function (ok) { if (ok && G === g && !LAND.busy) { LAND.on = true; nextWords(); aButton(); } }); })(G);
   go('s-answer');

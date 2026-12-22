@@ -73,7 +73,7 @@ with sync_playwright() as pw:
     # the keeper has not learned the doors yet: exactly as before
     MODE['back']='missing'; G2=ctx(b); g=page(G2); s2=give(g); g.wait_for_timeout(500); T('nothing promised','waiting for you' not in tx(g,'#sentLine')); R2=ctx(b,**RM); r=page(R2); receive(r,s2['url']); T('old words','Your phone will then ask' in tx(r,'#aNext')); r.locator('#grid2 .sense').first.click(); r.wait_for_timeout(900); r.click('#asend'); r.wait_for_selector('#s-sent.shown',timeout=9000); T('old way still sends',r.evaluate('window.__n')==1 and tx(r,'#sentTitle')=='Sent.'); T('no tell',not vis(r,'#sentTell'))
     # the keeper goes away in the very moment of sending
-    MODE['back']='down'; R3=ctx(b,**RM); r=page(R3); receive(r,s['url']); r.locator('#grid2 .sense').first.click(); r.click('#asend'); r.wait_for_selector('#aStatus:has-text("could not land")',timeout=9000); T('said plainly','Your phone will then ask' in tx(r,'#aNext')); r.wait_for_timeout(900); r.click('#asend'); r.wait_for_selector('#s-sent.shown',timeout=9000); T('falls back to a message',r.evaluate('window.__n')==1)
+    MODE['back']='down'; R3=ctx(b,**RM); r=page(R3); receive(r,s['url']); r.locator('#grid2 .sense').first.click(); r.click('#asend'); r.wait_for_selector('#aStatus:has-text("could not land")',timeout=9000); r.wait_for_timeout(2500); T('and the words stay','could not land' in tx(r,'#aStatus'),tx(r,'#aStatus')); T('said plainly','Your phone will then ask' in tx(r,'#aNext')); r.wait_for_timeout(900); r.click('#asend'); r.wait_for_selector('#s-sent.shown',timeout=9000); T('falls back to a message',r.evaluate('window.__n')==1)
     # a gift made before today has no return address
     MODE['back']='ok'; R4=ctx(b,**RM); r=page(R4); 
     old=r.evaluate; 
