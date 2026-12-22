@@ -95,8 +95,9 @@
 <meta property="og:description" content="A living map of how places feel, made from what people sense there. Free to sense. Free to share.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.aurasense.app/">
-<link href="https://api.mapbox.com/mapbox-gl-js/v3.9.0/mapbox-gl.css" rel="stylesheet">
-<script src="https://api.mapbox.com/mapbox-gl-js/v3.9.0/mapbox-gl.js"></script>
+<!-- Build 258 · nothing from outside may hold back the first light: the map's own files now wait their turn, below. -->
+<link rel="preconnect" href="https://api.mapbox.com">
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.9.0/mapbox-gl.css" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 .as-breathe{transform-box:fill-box;transform-origin:center;animation:as-br 6s ease-in-out infinite}
@@ -1969,8 +1970,18 @@ html.as-arriving,html.as-arriving body{touch-action:none!important;
    So the frame simply begins in the Seeking's own daylight instead. It is
    cleared to see-through well before the cloud thins, so the world is still
    revealed rather than swapped in. */
-#seekFrame{background:#fbfaff}
-#seekFrame.opened{background:transparent}
+/* Build 258 · 22 Dec 2026 · Karl: "There's a black white page when I open Aurasense.app for some time, then the seeking
+   appears." The frame now stands over a first light of our own (#as-dawn): the Seeking's own opening sky and its two
+   lights, in the same places, drawn before any other file is asked for. So the Seeking continues it, and nothing snaps. */
+html.as-arriving{background:#fbfaff}
+#as-dawn{position:fixed;inset:0;z-index:3999;pointer-events:none;overflow:hidden;opacity:1;transition:opacity 1.2s ease;
+  background:radial-gradient(122% 92% at 50% 30%,#ffffff 0%,#fbfaff 42%,#f0ebfa 76%,#e3dcf3 100%)}
+#as-dawn i{position:absolute;top:62%;left:50%;width:15vmin;height:15vmin;margin:-7.5vmin 0 0 -7.5vmin;border-radius:50%;
+  animation:asDawn 6s ease-in-out infinite}
+#as-dawn i:first-child{transform:translate3d(-38vw,0,0);background:radial-gradient(circle,#ffffff 4%,#c3aaf9 42%,rgba(167,139,250,0) 74%)}
+#as-dawn i:last-child{transform:translate3d(38vw,0,0);background:radial-gradient(circle,#ffffff 4%,#ffb0cb 42%,rgba(255,159,192,0) 74%)}
+@keyframes asDawn{0%,100%{opacity:1}50%{opacity:.72}}
+@media (prefers-reduced-motion:reduce){#as-dawn i{animation:none}}
 @media (max-width:600px){
   #locality-btn{top:90px;right:12px;padding:7px 9px;font-size:0}
   #locality-btn::before{font-size:17px}
@@ -2286,11 +2297,6 @@ html.as-arriving,html.as-arriving body{touch-action:none!important;
   #aura-views-menu{min-width:200px}
 }
 </style>
-<script src="gate-config.js"></script>
-<script src="/as-bloom.js"></script>
-<!-- Build 225 · the sign-in library pinned to one checked version, so a change elsewhere cannot alter Aurasense overnight.
-     If that copy ever fails to arrive, the newest version of the same family is fetched instead, so sign-in keeps working. -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.appendChild(s);})()"></script>
 <script>
 /* ═══ THE HEIGHT A PHONE CAN ACTUALLY SEE ═══ 29 Aug 2026 ═══
    Four attempts at this failed because I kept asking CSS for the height, and
@@ -2372,6 +2378,63 @@ window.AS_SEEK_ALWAYS=true;
 <meta name="twitter:image" content="https://aurasense.app/share-come-to-your-senses.jpg">
 </head>
 <body>
+<!-- Build 258 · THE SEEKING COMES FIRST. It used to be asked for at the very foot of this page, after the whole map had
+     arrived. It now begins here, and the map gathers itself quietly behind it. -->
+<div id="as-dawn" aria-hidden="true"><i></i><i></i></div>
+<!-- ═══ THE SEEKING, CARRIED IN FRONT ═══ 25 Aug 2026
+     It is not pasted into this page — it is its own page, laid over this one.
+     Both files keep their own names, so nothing here can be overwritten by
+     anything there. Two functions called `tick` in one document is how this app
+     was broken in August; embedding makes that impossible.
+     Its background is see-through, so when its cloud thins the world beneath is
+     ALREADY THERE. Nothing has to be swapped in. -->
+<script>
+/* Build 206 · a postcard's link is read at once, before anything else opens, so that both the Seeking and the map can
+   thank the person who followed it. Only a plain sense word and plain place words are kept; the address is tidied. */
+(function(){try{
+  var q=new URLSearchParams(location.search);
+  if(!['felt','near','in','at'].some(function(k){return q.has(k);}))return;
+  var felt=String(q.get('felt')||'').toLowerCase().slice(0,40),okp=/^[\p{L}\p{M}' .,\-]{1,60}$/u;
+  var inn=String(q.get('in')||q.get('near')||'').replace(/\s+/g,' ').trim().slice(0,60),at=String(q.get('at')||'').replace(/\s+/g,' ').trim().slice(0,40);
+  ['felt','near','in','at'].forEach(function(k){q.delete(k);});var qs=q.toString();
+  try{history.replaceState(history.state,'',location.pathname+(qs?'?'+qs:'')+location.hash);}catch(e){}   /* tidied, whatever it carried */
+  if(!felt||!/^[a-z][a-z-]{1,39}$/.test(felt))return;
+  if(!okp.test(inn))inn='';if(!okp.test(at))at='';
+  sessionStorage.setItem('as_card_raw',JSON.stringify({felt:felt,inn:inn,at:at}));
+  sessionStorage.removeItem('as_card_done');sessionStorage.removeItem('as_card_seen');
+}catch(e){}})();
+/* Build 233 · an Accord postcard's link: only an event's own name (letters, numbers, dashes) and, for a live event,
+   two plain numbers for where it was. Nothing else is read; nothing is ever shown from the link itself; the address is tidied. */
+(function(){try{
+  var q=new URLSearchParams(location.search);if(!q.has('ev'))return;
+  var ev=String(q.get('ev')||'').slice(0,64),ll=String(q.get('ll')||'');
+  q.delete('ev');q.delete('ll');var qs=q.toString();
+  try{history.replaceState(history.state,'',location.pathname+(qs?'?'+qs:'')+location.hash);}catch(e){}
+  if(!/^[a-z0-9][a-z0-9_-]{0,63}$/i.test(ev))return;
+  var m=/^(-?\d{1,2}(?:\.\d{1,4})?),(-?\d{1,3}(?:\.\d{1,4})?)$/.exec(ll),pt=null;
+  if(m){var la=+m[1],ln=+m[2];if(Math.abs(la)<=90&&Math.abs(ln)<=180)pt=[la,ln];}
+  sessionStorage.setItem('as_ev_raw',JSON.stringify({ev:ev,ll:pt}));
+}catch(e){}})();
+</script>
+<iframe id="seekFrame" src="seeking.html?embed=1" title="the Seeking" allow="geolocation; autoplay"></iframe>
+<script>
+/* Anything the Seeking says before the map is ready to listen is kept, in order, and given to it the moment it is. */
+(function(){
+  var f=document.getElementById('seekFrame'),w=document.getElementById('as-dawn');
+  if(!document.documentElement.classList.contains('as-arriving')){f.parentNode.removeChild(f);w.parentNode.removeChild(w);return;}
+  document.body.classList.add('seeking');
+  window.AS_SEEK_MAIL=[];
+  window.addEventListener('message',function(ev){
+    if(window.AS_SEEK_MAIL&&ev.source===f.contentWindow&&ev.data&&ev.data.aurasense)window.AS_SEEK_MAIL.push({data:ev.data,source:ev.source});
+  });
+})();
+</script>
+<script src="gate-config.js"></script>
+<script src="/as-bloom.js"></script>
+<!-- Build 225 · the sign-in library pinned to one checked version, so a change elsewhere cannot alter Aurasense overnight.
+     If that copy ever fails to arrive, the newest version of the same family is fetched instead, so sign-in keeps working. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.appendChild(s);})()"></script>
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.9.0/mapbox-gl.js"></script>
 <div id="map"></div>
 <!-- ═══ THE CLOUD RIM · 5 Sep 2026 ═══════════════════════════════════════════
      Karl's hypnogogic spec: the cloud from the Seeking does not leave when the
@@ -15327,42 +15390,6 @@ try{
 
 });
 </script>
-<!-- ═══ THE SEEKING, CARRIED IN FRONT ═══ 25 Aug 2026
-     It is not pasted into this page — it is its own page, laid over this one.
-     Both files keep their own names, so nothing here can be overwritten by
-     anything there. Two functions called `tick` in one document is how this app
-     was broken in August; embedding makes that impossible.
-     Its background is see-through, so when its cloud thins the world beneath is
-     ALREADY THERE. Nothing has to be swapped in. -->
-<script>
-/* Build 206 · a postcard's link is read at once, before anything else opens, so that both the Seeking and the map can
-   thank the person who followed it. Only a plain sense word and plain place words are kept; the address is tidied. */
-(function(){try{
-  var q=new URLSearchParams(location.search);
-  if(!['felt','near','in','at'].some(function(k){return q.has(k);}))return;
-  var felt=String(q.get('felt')||'').toLowerCase().slice(0,40),okp=/^[\p{L}\p{M}' .,\-]{1,60}$/u;
-  var inn=String(q.get('in')||q.get('near')||'').replace(/\s+/g,' ').trim().slice(0,60),at=String(q.get('at')||'').replace(/\s+/g,' ').trim().slice(0,40);
-  ['felt','near','in','at'].forEach(function(k){q.delete(k);});var qs=q.toString();
-  try{history.replaceState(history.state,'',location.pathname+(qs?'?'+qs:'')+location.hash);}catch(e){}   /* tidied, whatever it carried */
-  if(!felt||!/^[a-z][a-z-]{1,39}$/.test(felt))return;
-  if(!okp.test(inn))inn='';if(!okp.test(at))at='';
-  sessionStorage.setItem('as_card_raw',JSON.stringify({felt:felt,inn:inn,at:at}));
-  sessionStorage.removeItem('as_card_done');sessionStorage.removeItem('as_card_seen');
-}catch(e){}})();
-/* Build 233 · an Accord postcard's link: only an event's own name (letters, numbers, dashes) and, for a live event,
-   two plain numbers for where it was. Nothing else is read; nothing is ever shown from the link itself; the address is tidied. */
-(function(){try{
-  var q=new URLSearchParams(location.search);if(!q.has('ev'))return;
-  var ev=String(q.get('ev')||'').slice(0,64),ll=String(q.get('ll')||'');
-  q.delete('ev');q.delete('ll');var qs=q.toString();
-  try{history.replaceState(history.state,'',location.pathname+(qs?'?'+qs:'')+location.hash);}catch(e){}
-  if(!/^[a-z0-9][a-z0-9_-]{0,63}$/i.test(ev))return;
-  var m=/^(-?\d{1,2}(?:\.\d{1,4})?),(-?\d{1,3}(?:\.\d{1,4})?)$/.exec(ll),pt=null;
-  if(m){var la=+m[1],ln=+m[2];if(Math.abs(la)<=90&&Math.abs(ln)<=180)pt=[la,ln];}
-  sessionStorage.setItem('as_ev_raw',JSON.stringify({ev:ev,ll:pt}));
-}catch(e){}})();
-</script>
-<iframe id="seekFrame" src="seeking.html?embed=1" title="the Seeking" allow="geolocation; autoplay"></iframe>
 <style>
 /* 3 Sep 2026 - the small list a person taps their own place from. */
 #as-pick{position:fixed;left:50%;transform:translateX(-50%) translateY(-8px);top:84px;
@@ -15382,7 +15409,7 @@ try{
   font-size:11.5px;color:#8a80b4;background:transparent;border:none;cursor:pointer;padding:5px 0 3px}
 #as-pick .ap-x:hover{color:#c4b5fd}
 </style>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">21 Dec 2026 · </span>257<span class="bs-l"> · tap to refresh</span></div>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">22 Dec 2026 · </span>258<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no
@@ -16001,11 +16028,13 @@ body:has(#myaura-page.show) #build-stamp:hover{opacity:1}
       },true);
     }catch(e){}
   }
-  /* the daylight is handed back well before the cloud thins */
-  fr.addEventListener('load',function(){
-    setTimeout(function(){ try{ fr.classList.add('opened'); }catch(e){} },1200);
-  });
-  setTimeout(function(){ try{ fr.classList.add('opened'); }catch(e){} },2600);
+  /* Build 258 · the first light steps aside once the Seeking is really there (its own sky is drawn), never before */
+  (function(){
+    var dawn=document.getElementById('as-dawn'); if(!dawn)return;
+    function there(){ try{ return fr.contentDocument.body.classList.contains('embedded')&&fr.contentDocument.readyState!=='loading'; }catch(e){ return false; } }
+    function gone(){ if(!dawn)return; var d=dawn; dawn=null; d.style.opacity='0'; setTimeout(function(){ try{d.parentNode.removeChild(d);}catch(e){} },1300); }
+    (function look(){ if(!dawn)return; if(there()||!document.body.classList.contains('seeking')){ setTimeout(gone,900); return; } setTimeout(look,300); })();
+  })();
   fr.addEventListener('load',steadyTheSeeking);
   setTimeout(steadyTheSeeking,300);
   setTimeout(steadyTheSeeking,1400);
@@ -16199,7 +16228,7 @@ body:has(#myaura-page.show) #build-stamp:hover{opacity:1}
             name:f.text||raw, full:f.place_name||raw};
   }
 
-  window.addEventListener('message',async function(ev){
+  async function heard(ev){
     const d=ev.data; if(!d||!d.aurasense)return;
 
     /* the place is being named — the world comes up behind the cloud */
@@ -16225,7 +16254,11 @@ body:has(#myaura-page.show) #build-stamp:hover{opacity:1}
       /* the page returns a breath after the light lands, not before */
       setTimeout(arrived,900);
     },spot.kind);
-  });
+  }
+  /* Build 258 · whatever was said while the map was still arriving is answered once the WHOLE page is here (some feelings are
+     only added near its foot), so no light is ever lost */
+  function listen(){ var kept=window.AS_SEEK_MAIL||[]; window.AS_SEEK_MAIL=null; window.addEventListener('message',heard); kept.forEach(function(m){ heard(m); }); }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){ setTimeout(listen,0); }); else listen();
 })();
 
 </script>
