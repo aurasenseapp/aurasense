@@ -707,10 +707,11 @@ body.calm .glow,body.calm .inp-glow{animation:none!important}
 #we-modal.show{opacity:1}
 #we-t{font-size:16px;color:#fff4de;letter-spacing:.03em;text-shadow:0 0 16px rgba(255,214,166,.55)}
 #we-s{font-size:11.5px;color:#b3a6d6;margin-top:8px;line-height:1.6}
-#we-title,#we-note,#we-door{width:100%;margin-top:11px;background:rgba(8,7,18,.75);border:1px solid rgba(196,181,253,.35);border-radius:12px;padding:11px 12px;color:#f4eeff;font-size:16px;outline:none;font-family:inherit}
+#we-title,#we-note,#we-door,#we-src{width:100%;margin-top:11px;background:rgba(8,7,18,.75);border:1px solid rgba(196,181,253,.35);border-radius:12px;padding:11px 12px;color:#f4eeff;font-size:16px;outline:none;font-family:inherit}
 #we-note,#we-door{min-height:56px;resize:vertical;font-size:14.5px;line-height:1.5}
 #we-row2{display:flex;gap:8px;margin-top:11px}
 #we-row2 select{flex:1;background:rgba(8,7,18,.85);border:1px solid rgba(196,181,253,.35);border-radius:11px;padding:10px;color:#e9e0ff;font-size:12.5px;font-family:inherit}
+#we-true{font-size:15px;line-height:1.5;color:#ffe6b0;margin:10px 0 4px}
 #we-where{font-size:10.5px;color:#8d82b8;margin-top:9px}
 #we-row{display:flex;gap:8px;margin-top:12px}
 #we-go{flex:1;padding:13px 10px;border-radius:12px;font-size:13.5px;font-family:inherit;color:#fff6e6;border:1px solid rgba(255,230,176,.7);background:linear-gradient(135deg,rgba(255,214,166,.3),rgba(196,181,253,.24));cursor:pointer}
@@ -2474,7 +2475,7 @@ window.AS_SEEK_ALWAYS=true;
     <div id="wev-d"></div>
     <div id="wev-c"></div>
     <button id="wev-send">✦ Answer with an aura of compassion</button>
-    <div id="wev-accord">When many people answer the same situation, an Aura Accord gathers their lights into one shared aura. This opens once you keep your light ✧</div>
+    <div id="wev-accord">When many people answer the same situation, an Aura Accord gathers their lights into one shared aura ✧</div>
   </div>
   <div id="locality-tip">Set your home (only you see this)</div>
   <button id="mobile-offer">✦ Offer an aurasense</button>
@@ -11432,6 +11433,15 @@ function wevOpenPanel(i){
       if(ev._url){const a=document.createElement('a');a.href=ev._url;a.target='_blank';a.rel='noopener noreferrer nofollow';a.textContent='Read the full story \u2197';a.style.cssText='color:inherit;text-decoration:underline';sr.appendChild(a);}
       sr.style.display='block';
     }
+    else if(sr&&ev._db){   /* Build 257 · a raised event: its source is named, and opens only once three people have witnessed it */
+      sr.textContent='';sr.style.fontSize='15px';sr.style.opacity='.9';
+      if(ev._src){const _h=new URL(ev._src).hostname.replace(/^www\./,'');
+        sr.appendChild(document.createTextNode('Source given by the person who raised it: '));
+        if(ev._status==='unverified')sr.appendChild(document.createTextNode(_h));
+        else{const a=document.createElement('a');a.href=ev._src;a.target='_blank';a.rel='noopener noreferrer nofollow ugc';a.textContent=_h+' \u2197';a.style.cssText='color:inherit;text-decoration:underline';sr.appendChild(a);}
+      }else sr.textContent='No source was given.';
+      sr.style.display='block';
+    }
     else if(sr){sr.style.fontSize='13.5px';sr.style.opacity='.8';   /* Build 231 · readable, and never inherited large */
       if(ev.src){sr.textContent='Source: '+ev.src+(ev.gathered?' \u00b7 gathered '+new Date(ev.gathered+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}):'');sr.style.display='block';}else sr.style.display='none';}
   }catch(e){}
@@ -12328,7 +12338,8 @@ document.addEventListener('click',async function(e){
           const ev=WORLD_EVENTS[wevOpenId];if(ev)accRender(ev);try{gpSave();}catch(e){}
         }else{
           send.disabled=false;send.textContent='Offer to the Accord \u2727';
-          showMsg('The Gate is resting a moment \u2014 nothing of yours was lost; try again soon.');
+          const _m=String((r&&r.error&&r.error.message)||'');
+          showMsg(/no links/.test(_m)?'Please leave web addresses out of your line, then offer it again.':/Too many/.test(_m)?'That is a great many answers very quickly. Rest a moment, and offer again.':'The Gate is resting a moment \u2014 nothing of yours was lost; try again soon.');
         }
       }catch(err){send.disabled=false;send.textContent='Offer to the Accord \u2727';showMsg('The Gate is resting a moment \u2014 try again soon.');}
       return;
@@ -13547,10 +13558,13 @@ function raOpen(){
     if(dx<-50)raSet(raStep+1);else if(dx>50)raSet(raStep-1);},{passive:true});
 }
 document.addEventListener('click',function(e){try{if(e.target&&e.target.closest&&e.target.closest('#ra-open')){e.preventDefault();raOpen();}}catch(_){}});
+/* Build 257 · a source someone gave with an event: only a plain https address, or nothing */
+function evSource(u){try{const x=new URL(String(u||''));return x.protocol==='https:'&&!x.username&&!x.password&&x.hostname.indexOf('.')>0&&x.href.length<=400?x.href:'';}catch(e){return '';}}
 async function gateLoadEvents(){
   if(!GATE_CONFIGURED||!gate.on)return;
   try{
-    const r=await gate.db.from('world_events').select('id,created_at,title,note,doorway,type,fam,lat,lng,status,witness_count').order('created_at',{ascending:false}).limit(120);
+    let r=await gate.db.from('world_events').select('id,created_at,title,note,doorway,type,fam,lat,lng,status,witness_count,source_url').order('created_at',{ascending:false}).limit(120);
+    if(r&&r.error)r=await gate.db.from('world_events').select('id,created_at,title,note,doorway,type,fam,lat,lng,status,witness_count').order('created_at',{ascending:false}).limit(120);   /* Build 257 · an older database has no source to give */
     if(!r||r.error||!Array.isArray(r.data)){if(r&&r.error)console.warn('[gate] events',r.error.message||r.error);return;}
     let counts={};
     try{const c=await gate.db.from('world_event_counts').select('id,answers,witnesses');if(c&&!c.error&&Array.isArray(c.data))c.data.forEach(x=>{counts[x.id]={a:x.answers||0,w:x.witnesses||0};});}catch(e){}
@@ -13559,7 +13573,7 @@ async function gateLoadEvents(){
       if(!row||!row.id||typeof row.lat!=='number'||typeof row.lng!=='number')return;
       if(WORLD_EVENTS.some(ev=>ev._db===row.id))return;
       const cc=counts[row.id]||{a:0,w:row.witness_count||0};
-      WORLD_EVENTS.push({title:String(row.title||'').slice(0,90),note:String(row.note||'').slice(0,240),doorway:String(row.doorway||'').slice(0,200),type:row.type||'need',fam:row.fam||'news',lat:row.lat,lng:row.lng,compassion:cc.a,_db:row.id,_status:row.status||'unverified',_wit:cc.w});
+      WORLD_EVENTS.push({title:String(row.title||'').slice(0,90),note:String(row.note||'').slice(0,240),doorway:String(row.doorway||'').slice(0,200),type:row.type||'need',fam:row.fam||'news',lat:row.lat,lng:row.lng,compassion:cc.a,_src:evSource(row.source_url),_db:row.id,_status:row.status||'unverified',_wit:cc.w});
       added++;
     });
     if(added){try{const s3=map.getSource('wevents');if(s3)s3.setData(wevGeo());}catch(e){}try{if(typeof wevWeaveRefresh==='function')wevWeaveRefresh();}catch(e){}}
@@ -13570,13 +13584,17 @@ async function wevWitness(){
   try{
     const ev=WORLD_EVENTS[wevOpenId];if(!ev||!ev._db)return;
     if(!gate||!gate.on){showMsg('Witnessing opens with the Gate.');return;}
+    if(!gate.user){   /* Build 257 · only people witness, each with a kept light, so one program can never be three people */
+      showMsg('Witnessing needs a kept light, so that three witnesses are three people. Just an email, no password.',7000,'witness','#ffe6b0');
+      setTimeout(function(){try{gpModal();}catch(e){}},1200);return;
+    }
     const r=await gate.db.rpc('witness_event',{p_event:ev._db,p_session:gate.sid});
     if(r&&!r.error&&typeof r.data==='number'){
       ev._wit=r.data;if(r.data>=3&&ev._status==='unverified')ev._status='witnessed';
       const wb=document.getElementById('wev-wit');if(wb)wb.textContent='\ud83d\udc41 I witness this is real \u00b7 '+ev._wit+' of 3';
       try{const s3=map.getSource('wevents');if(s3)s3.setData(wevGeo());}catch(e){}
       showMsg(ev._wit>=3?'Three witnesses \u2014 this now stands in the world\u2019s light.':'Your witnessing stands with it \u2014 '+ev._wit+' of 3.',5200,'witness','#ffe6b0');
-    }else if(r&&r.error){showMsg('The Gate is resting a moment \u2014 try again soon.');}
+    }else if(r&&r.error){showMsg(/your own event/.test(String(r.error.message||''))?'You raised this one, so its witnesses need to be other people.':'The Gate is resting a moment \u2014 try again soon.');}
   }catch(e){}
 }
 // THE RAISE DOOR \u2014 a senser can raise a true world event where the map is looking.
@@ -13594,8 +13612,10 @@ function openRaiseEvent(){
       +'<input id="we-title" maxlength="80" placeholder="What is happening \u2014 in a few words" autocomplete="off">'
       +'<textarea id="we-note" maxlength="220" placeholder="A little more \u2014 what a senser arriving here should know"></textarea>'
       +'<textarea id="we-door" maxlength="180" placeholder="The doorway \u2014 how compassion, hope or joining helps here"></textarea>'
+      +'<input id="we-src" type="url" inputmode="url" maxlength="400" placeholder="Where can others check this? A link, if you have one" aria-label="A link where others can check this, if you have one" autocomplete="off" autocapitalize="off" spellcheck="false">'
       +'<div id="we-row2"><select id="we-type">'+topts+'</select><select id="we-fam">'+fopts+'</select></div>'
       +'<div id="we-where">It will stand at '+c0.lat.toFixed(3)+', '+c0.lng.toFixed(3)+' \u2014 move the map first if that isn\u2019t the place.</div>'
+      +'<div id="we-true">If this isn\u2019t true, people near here may be frightened by something that never happened.</div>'
       +'<div id="we-row"><button id="we-go" type="button">\u2691 Raise it, truly</button><button id="we-x" type="button">not now</button></div>';
     document.body.appendChild(d);
     requestAnimationFrame(()=>{back.classList.add('show');d.classList.add('show');});
@@ -13609,11 +13629,16 @@ function openRaiseEvent(){
       const ty=d.querySelector('#we-type').value,fa=d.querySelector('#we-fam').value;
       if(ti.length<6){showMsg('A few true words for the title first \u2727');return;}
       if(typeof guardOK==='function'&&!guardOK(ti+' '+no+' '+dw))return;
+      const _sv=(d.querySelector('#we-src').value||'').trim(),_su=_sv?evSource(/^[a-z]+:/i.test(_sv)?_sv:'https://'+_sv):'';
+      if(_sv&&!_su){showMsg('That link could not be read. It should begin with https://, or you can leave it empty.');return;}
       const cc=map.getCenter();
       try{
-        const r=await gate.db.from('world_events').insert({title:ti,note:no,doorway:dw,type:ty,fam:fa,lat:cc.lat,lng:cc.lng,submitter:gate.sid}).select('id');
+        const _row={title:ti,note:no,doorway:dw,type:ty,fam:fa,lat:cc.lat,lng:cc.lng,submitter:gate.sid};
+        if(_su)_row.source_url=_su;
+        let r=await gate.db.from('world_events').insert(_row).select('id');
+        if(r&&r.error&&/links belong/.test(String(r.error.message||''))){showMsg('Please put the link in its own box, and keep the words free of web addresses.');return;}
         if(r&&!r.error&&r.data&&r.data[0]){
-          WORLD_EVENTS.push({title:ti,note:no,doorway:dw,type:ty,fam:fa,lat:cc.lat,lng:cc.lng,compassion:0,_db:r.data[0].id,_status:'unverified',_wit:0});
+          WORLD_EVENTS.push({title:ti,note:no,doorway:dw,type:ty,fam:fa,lat:cc.lat,lng:cc.lng,compassion:0,_src:_su,_db:r.data[0].id,_status:'unverified',_wit:0});
           try{const s3=map.getSource('wevents');if(s3)s3.setData(wevGeo());}catch(e){}
           close();
           showMsg('Raised \u2014 it stands dim and honest until three sensers witness it. Thank you for carrying something true.',7200,'witness','#ffe6b0');
@@ -14220,6 +14245,12 @@ function offerUndoOffer(ap,ms){
   tick();
   undoTimer=setInterval(tick,120);
 }
+async function gateTakeBack(id){
+  try{const r=await gate.db.rpc('take_back_light',{p_id:id,p_session:String(gate.sid||gateSid())});
+    if(r&&r.error)console.warn('[gate] take back:',r.error.message||r.error);
+    return !!(r&&!r.error&&r.data===true);
+  }catch(e){console.warn('[gate] take back',e);return false;}
+}
 async function undoTakeBack(){
   const ap=undoTarget;
   if(!ap){undoHide();return;}
@@ -14240,14 +14271,14 @@ async function undoTakeBack(){
     if(typeof auraSyncMap==='function')auraSyncMap();
   }catch(e){}
   // and, honestly, out of the Gate
-  let gateSaid='';
+  let _out=true;
   try{
     if(ap.gateId&&typeof gate!=='undefined'&&gate.on&&gate.db){
-      const r=await gate.db.from('offerings').delete().eq('id',ap.gateId);
-      gateSaid=(r&&r.error)?' It is gone from here, though the Gate kept its copy — I will tell Karl.':'';
-      if(r&&r.error)console.warn('[gate] undo delete refused:',r.error.message||r.error);
+      /* Build 257 · truly taken back. The old request was quietly ignored by the database, so a light left this
+         screen and stayed on the shared map. Now the database removes it, and only its giver can ask. */
+      _out=await gateTakeBack(ap.gateId);
     }
-  }catch(e){console.warn('[gate] undo delete',e);}
+  }catch(e){_out=false;console.warn('[gate] undo delete',e);}
   // Say exactly which light went, so nobody is left wondering whether the right one was taken.
   let _what='';
   try{
@@ -14256,7 +14287,8 @@ async function undoTakeBack(){
     const where=(ap.field&&ap.field.name)?(' at '+ap.field.name):(ap.place?(' at '+ap.place):'');
     _what=' Withdrawn: '+(s2?s2.label:'your offering')+(w?(' \u2014 \u201c'+w.slice(0,60)+(w.length>60?'\u2026':'')+'\u201d'):' \u2014 offered wordlessly')+where+'.';
   }catch(e){}
-  try{showMsg('\u21a9 Taken back.'+_what+' The light is out, and nothing was kept against your wish.'+gateSaid,8000,'witness','#e9ddff');}catch(e){}
+  try{showMsg(_out?('\u21a9 Taken back.'+_what+' The light is out, and nothing was kept against your wish.')
+    :('\u21a9 It is off your screen, but the shared map has not let it go yet.'+_what+' Write to hello@aurasense.app and it will be removed.'),_out?8000:12000,'witness','#e9ddff');}catch(e){}
 }
 (function wireUndo(){
   const b=document.getElementById('undo-btn'),x=document.getElementById('undo-x');
@@ -14271,7 +14303,7 @@ async function gateSaveOffering(o){
     // keep the row's own id so an undo can take it back out of the Gate, not merely off this screen
     try{if(r&&r.data&&r.data[0]&&r.data[0].id&&o._ap)o._ap.gateId=r.data[0].id;}catch(_){}
     /* 9 Oct 2026 · taken back while it was still on its way: it is taken out again at once */
-    try{if(o._ap&&o._ap._gone&&o._ap.gateId){gate.db.from('offerings').delete().eq('id',o._ap.gateId).then(function(){},function(){});}}catch(_){}
+    try{if(o._ap&&o._ap._gone&&o._ap.gateId){gateTakeBack(o._ap.gateId);}}catch(_){}
     if(r&&r.error){
       if(/spot/i.test(String(r.error.message||r.error))&&!window.AS_NO_SPOT_COL){window.AS_NO_SPOT_COL=true;return gateSaveOffering(o);}   /* Build 191: an older database */
       if(gateTooFast(r.error)){console.warn('[gate] flood guard');gateRest();return;}   // refused, not lost at sea \u2014 never queue a retry storm
@@ -15349,7 +15381,7 @@ try{
   font-size:11.5px;color:#8a80b4;background:transparent;border:none;cursor:pointer;padding:5px 0 3px}
 #as-pick .ap-x:hover{color:#c4b5fd}
 </style>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">21 Dec 2026 · </span>255<span class="bs-l"> · tap to refresh</span></div>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">21 Dec 2026 · </span>257<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no
