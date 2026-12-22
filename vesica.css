@@ -73,11 +73,28 @@ p{margin:0}
 .verdict.match{color:var(--rose)}
 .verdict.miss{color:var(--quiet)}
 .meaning{font-family:var(--serif);font-size:1.4rem;line-height:1.4;text-align:center;margin:4px 0}
-.lights{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-items:end;margin:6px 0 2px}
+.lights{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-items:start;margin:6px 0 2px}
 .light{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:.78rem;color:var(--quiet);line-height:1.3}
 .orb{border-radius:50%;background:radial-gradient(circle,rgba(255,244,250,.95) 0%,rgba(239,230,255,.45) 45%,rgba(239,230,255,0) 72%)}
 .orb.hit{background:radial-gradient(circle,#fff 0%,rgba(255,184,211,.8) 42%,rgba(240,139,180,0) 72%)}
 .light b{font-weight:500;color:var(--ink);font-size:.95rem}
+
+/* Build 263 · a person's own AI, and the AIs' count: rings instead of lights, always apart */
+.choice[aria-pressed="true"]{background:rgba(143,124,245,.3);border-color:var(--violet)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chip{min-height:46px;border-radius:23px;border:1px solid rgba(243,238,250,.34);background:rgba(14,11,24,.4);cursor:pointer;font-size:1rem;padding:8px 18px}
+.chip:hover{background:rgba(143,124,245,.18);border-color:var(--violet)}
+.chip[disabled]{opacity:.55;cursor:default}
+#s-ai .sealed{white-space:pre-wrap;max-height:15rem;overflow:auto}
+#s-ai .slow .ask{margin:6px 0 10px}
+.mine{display:flex;flex-direction:column;align-items:center;gap:6px;margin:2px 0}
+.two{width:150px;height:auto;overflow:visible}
+.glow2{animation:glow2 6s ease-in-out infinite}
+@keyframes glow2{0%,100%{opacity:.82}50%{opacity:1}}
+.both{font-family:var(--serif);font-size:1.25rem;text-align:center;color:var(--rose)}
+.ais{display:flex;flex-direction:column;gap:10px;margin-top:8px;padding-top:16px;border-top:1px solid rgba(243,238,250,.14)}
+.orb.ring{background:radial-gradient(circle,rgba(185,172,255,.14) 0%,rgba(185,172,255,.05) 60%,rgba(185,172,255,0) 74%);border:1.5px solid rgba(185,172,255,.6)}
+.orb.ring.hit{border-color:#ffd1e3;border-width:2.5px;background:radial-gradient(circle,rgba(255,209,227,.3) 0%,rgba(255,209,227,.08) 60%,rgba(255,209,227,0) 74%)}
 
 /* Days already opened */
 .days{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:12px;margin-top:6px}
@@ -98,7 +115,7 @@ p{margin:0}
 .hidden{display:none !important}
 
 @media (prefers-reduced-motion:reduce){
-  .breath,.orbwait,.beat{animation:none}
+  .breath,.orbwait,.beat,.glow2{animation:none}
   .screen.on,.screen.on.leaving{transform:none !important;filter:none !important;transition:opacity .6s ease}
   .mv{transition:opacity 1.2s ease,stroke 1.2s ease,fill 1.2s ease}
 }

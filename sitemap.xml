@@ -24,6 +24,8 @@
   <url><loc>https://www.aurasense.app/learning</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://www.aurasense.app/learning.txt</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://www.aurasense.app/door</loc><lastmod>2026-11-15</lastmod></url>
+  <!-- Build 263 · the Daily Vesica's door for AI, new every day -->
+  <url><loc>https://www.aurasense.app/vesica.txt</loc><changefreq>daily</changefreq></url>
   <url><loc>https://www.aurasense.app/gift</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://www.aurasense.app/vesica</loc><lastmod>2026-12-10</lastmod></url>
   <!-- Build 254 · the Beacon and its plain-text twin -->

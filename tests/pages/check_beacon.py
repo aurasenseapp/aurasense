@@ -19,7 +19,7 @@ def exists(href):
     """Cloudflare serves /name from name.html, so a clean address counts if either file is there."""
     path = href.split('#')[0].split('?')[0].lstrip('/')
     if path == '': return True
-    return any(os.path.isfile(os.path.join(ROOT, p)) for p in (path, path + '.html'))
+    return any(os.path.isfile(os.path.join(ROOT, p)) for p in (path, path + '.html', 'functions/' + path + '.js'))   # Build 263: /vesica.txt is written fresh by a helper
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
