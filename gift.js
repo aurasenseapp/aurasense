@@ -135,6 +135,7 @@ var IDRE = /^[A-Za-z0-9_-]{8,24}$/, DATERE = /^\d{4}-\d{2}-\d{2}$/, MAXLINK = 60
 function makeFragment(g, photoB64u, photoBytes) {
   var o = { v: 1, k: g.k, id: g.id, to: g.to, fr: g.fr, s: g.s, m: g.m, sg: g.sg, kp: g.kp, d: g.d };
   if (g.re) o.re = g.re;
+  if (g.w) o.w = g.w;   /* Build 259 · the moment it waits for, locked inside with everything else */
   if (photoBytes && photoB64u) { o.pl = photoBytes.length; o.ph = fnv(photoBytes); }
   var f = '1.' + b64uFromBytes(utf8(JSON.stringify(o)));
   if (photoBytes && photoB64u) f += '.' + photoB64u;
@@ -155,7 +156,7 @@ function parseFragment(h) {
   var g = {
     k: k, id: id, to: line(o.to, 40), fr: line(o.fr, 40), m: block(o.m, k === 'a' ? 600 : 1500), sg: line(o.sg, 80),
     kp: 1, d: (typeof o.d === 'string' && DATERE.test(o.d) && niceDate(o.d)) ? o.d : '',
-    re: (typeof o.re === 'string' && IDRE.test(o.re)) ? o.re : '', s: [], photo: null, photoBroken: false, link: h
+    re: (typeof o.re === 'string' && IDRE.test(o.re)) ? o.re : '', w: k === 'g' ? waitOf(o.w) : '', s: [], photo: null, photoBroken: false, link: h
   };
   if (Array.isArray(o.s)) for (var i = 0; i < o.s.length && g.s.length < 3; i++) if (isSense(o.s[i]) && g.s.indexOf(o.s[i]) < 0) g.s.push(o.s[i]);
   if (!g.s.length) return null;
@@ -239,6 +240,43 @@ function niceDate(s) {
   var p = s.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
   if (isNaN(d.getTime()) || d.getFullYear() !== +p[0] || d.getMonth() !== +p[1] - 1 || d.getDate() !== +p[2]) return '';
   try { return d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return s; }
+}
+/* ── 3c · A gift that waits · Build 259 · 21 December 2026 ────────────────────────────────────
+   Karl's yes, 6 December: a gift "veiled until the moment the giver chooses". His words for the turn of
+   the year, from June: "At sunset tonight, sense your place"; now, "At midnight, sense your place".
+   · The giver may choose a moment: Christmas morning, midnight as the year turns, or one of their own.
+   · The moment is a day and a time wherever the RECEIVER is, so one midnight arrives place by place.
+   · It asks, it never locks. Like the label on a wrapped gift ("not till Christmas"), it says what the giver
+     would love, and the receiver may still open it. Nobody is held up by a kindness, and nobody who cannot
+     wait (illness, distance, a phone being handed back) is shut out.
+   · Anything that is not a real moment within the coming year is set aside, and the gift simply opens.
+   · The moment is locked inside the gift. Aurasense never learns it.                                  */
+var WAITRE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/, WAITMAX = 300 * 864e5;   /* gifts are kept one year: leave weeks to open it */
+function two(n) { return ('0' + n).slice(-2); }
+function waitTime(w) {
+  var m = WAITRE.exec(w || ''); if (!m) return 0;
+  var d = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+  if (isNaN(d.getTime()) || d.getFullYear() !== +m[1] || d.getMonth() !== +m[2] - 1 || d.getDate() !== +m[3] || +m[4] > 23 || +m[5] > 59) return 0;
+  return d.getTime();
+}
+function waitOf(w) { var t = typeof w === 'string' ? waitTime(w) : 0; return (t && t < Date.now() + 366 * 864e5) ? w : ''; }
+function stillWaits(g) { return !!(g && g.w && waitTime(g.w) > Date.now()); }
+function whenWords(w) {
+  var m = WAITRE.exec(w), t = waitTime(w); if (!t) return '';
+  if (/-12-25T07:00$/.test(w)) return 'on Christmas morning';
+  if (/-01-01T00:00$/.test(w)) return 'at midnight, as ' + m[1] + ' begins';
+  var d = new Date(t), day, hour;
+  try { day = d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }); hour = d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); }
+  catch (e) { day = m[1] + '-' + m[2] + '-' + m[3]; hour = m[4] + ':' + m[5]; }
+  return 'on ' + day + ' at ' + hour;
+}
+function howFar(ms) {
+  var min = Math.ceil(ms / 6e4), hr = Math.round(ms / 36e5), a = new Date(), b = new Date(Date.now() + ms);
+  if (min <= 1) return 'less than a minute away';
+  if (min < 90) return min + ' minutes from now';
+  if (hr < 24) return 'about ' + hr + ' hours from now';
+  var days = Math.round((new Date(b.getFullYear(), b.getMonth(), b.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
+  return days <= 1 ? 'tomorrow' : days + ' days from now';
 }
 function poss(n) { return n + '’s'; }
 function lightOf(n) { return n ? poss(n) + ' light' : 'This light'; }
@@ -1038,13 +1076,13 @@ function pickPhoto() { var f = $('file'); f.value = ''; f.click(); }
 /* ── 12 · Making a gift ────────────────────────────────────────────────────────────────────── */
 function newDraft() {
   /* Build 251 · the sign-off starts open: "With love from all that I am." was Karl's own, for his mother */
-  D = { id: newId(), to: '', fr: loadName(), s: ['love'], m: '', sg: '', kp: 1, photo: null, bytes: null, face: null, step: 's-who' };
+  D = { id: newId(), to: '', fr: loadName(), s: ['love'], m: '', sg: '', kp: 1, w: '', photo: null, bytes: null, face: null, step: 's-who' };
   applyDraftAura();
 }
 function applyDraftAura() { var a = Scene.aura('draft'); setLayers(a, D.s); a.face = D.face || null; a.pearl = false; }
 function saveDraft() {
   if (!D) return;
-  var o = { id: D.id, to: D.to, fr: D.fr, s: D.s, m: D.m, sg: D.sg, kp: D.kp, photo: D.photo, step: D.step, at: Date.now() };
+  var o = { id: D.id, to: D.to, fr: D.fr, s: D.s, m: D.m, sg: D.sg, kp: D.kp, w: D.w || '', photo: D.photo, step: D.step, at: Date.now() };
   try { sessionStorage.setItem(DRAFTKEY, JSON.stringify(o)); } catch (e) {}
 }
 function readDraft() {
@@ -1052,7 +1090,7 @@ function readDraft() {
   try { o = JSON.parse(sessionStorage.getItem(DRAFTKEY) || 'null'); } catch (e) { o = null; }
   if (!o || typeof o !== 'object' || !(Date.now() - (+o.at || 0) < 2 * 3600e3)) return null;
   var d = { id: (typeof o.id === 'string' && IDRE.test(o.id)) ? o.id : newId(), to: line(o.to, 40), fr: line(o.fr, 40), s: [], m: block(o.m, 1500),
-    sg: (line(o.sg, 80) === 'With love from all that I am.' ? '' : line(o.sg, 80)), kp: 1, photo: null, bytes: null, face: null,
+    sg: (line(o.sg, 80) === 'With love from all that I am.' ? '' : line(o.sg, 80)), kp: 1, w: waitOf(o.w), photo: null, bytes: null, face: null,
     step: o.step === 's-after' ? 's-ready' : (typeof o.step === 'string' && MAKING.test(o.step)) ? o.step : 's-who' };
   if (Array.isArray(o.s)) o.s.forEach(function (k) { if (isSense(k) && d.s.indexOf(k) < 0 && d.s.length < 3) d.s.push(k); });
   if (!d.s.length) d.s = ['love'];
@@ -1096,7 +1134,7 @@ function buildGrid(box, arr, max, hintEl, onChange) {
   refresh();
 }
 function count() { var n = Array.from($('msg').value).length; $('msgCount').textContent = n > 1100 ? (n + ' of 1500') : ''; }
-function draftGift() { return { k: 'g', id: D.id, to: D.to, fr: D.fr, s: D.s.slice(), m: D.m, sg: D.sg, kp: 1, d: today(), re: '' }; }
+function draftGift() { return { k: 'g', id: D.id, to: D.to, fr: D.fr, s: D.s.slice(), m: D.m, sg: D.sg, kp: 1, d: today(), re: '', w: stillWaits(D) ? D.w : '' }; }
 function draftFragment() { return makeFragment(draftGift(), D.photo, D.bytes); }
 /* The gift is locked and handed to the keeper the moment it is ready, so that "Send it" can open the
    phone's share sheet straight away: phones only allow that in the very instant of a tap. */
@@ -1116,6 +1154,15 @@ function sealReady() {
     SEAL.busy = false; SEAL.failed = true; readyButtons();
   });
 }
+/* Build 259 · turning a day-and-time wheel makes many small changes: only the settled one is locked and kept.
+   Until then nothing can be sent, so an older moment can never travel by mistake. */
+var sealTimer = null;
+function sealSoon() {
+  clearTimeout(sealTimer);
+  SEAL = { frag: '', hash: '', name: '', busy: true, failed: false, n: SEAL.n + 1 };
+  readyButtons();
+  sealTimer = setTimeout(function () { SEAL.busy = false; sealReady(); }, 900);
+}
 function readyButtons() {
   $('send').disabled = SEAL.busy; $('copy').disabled = SEAL.busy;
   $('readyRetry').hidden = !SEAL.failed;
@@ -1127,15 +1174,18 @@ function readyLink() {
   var locked = SEAL.frag === D.readyFrag && !!SEAL.hash;
   return { url: base() + '#' + (locked ? SEAL.hash : D.readyFrag), lk: locked ? SEAL.name : '' };
 }
-function fillReady() {
+function fillReady(soon) {
+  clearTimeout(sealTimer);
   var bits = ['For ' + (D.to || 'someone close'), D.s.map(function (k) { return SENSES[k].label; }).join(', '),
     D.bytes ? 'shining around your image' : 'shining by itself', 'theirs to keep'];
+  if (stillWaits(D)) bits.push('waiting to be opened ' + whenWords(D.w)); else D.w = '';
   $('readySum').textContent = bits.join(' · ');
+  whenLabel();
   $('readyStatus').textContent = '';
   $('readyLink').hidden = true; $('readyLinkLabel').hidden = true;
   applyDraftAura();
   D.readyFrag = draftFragment();
-  sealReady();
+  if (soon) sealSoon(); else sealReady();
 }
 function enter(id) {
   if (id === 's-who') $('to').value = D.to;
@@ -1144,14 +1194,102 @@ function enter(id) {
     $('sensesNext').disabled = !D.s.length;
   }
   if (id === 's-words') {
-    $('msg').value = D.m; $('sg').value = D.sg; $('fr').value = D.fr; $('wordsNote').textContent = ''; count();
+    $('msg').value = D.m; $('sg').value = D.sg; $('fr').value = D.fr; $('wordsNote').textContent = ''; count(); fillLines(); careCheck();
     $('wordsInvite').textContent = 'Share something real of you, for ' + (D.to || 'them') + ' to feel.';
   }
   if (id === 's-face') showFacePart(D.bytes ? 'have' : 'choose', true);
-  if (id === 's-ready') fillReady();
+  if (id === 's-ready') { whenClose(); fillReady(); }
   go(id);
 }
 function keepWords() { D.m = block($('msg').value, 1500); D.sg = line($('sg').value, 80); D.fr = line($('fr').value, 40); }
+/* Build 259 · when it opens: as soon as it arrives, unless the giver chooses a moment */
+function whenChoices() {
+  var n = new Date(), y = n.getFullYear(), out = [{ w: '', b: 'As soon as it arrives', s: '' }];
+  if (n.getMonth() === 11 && n.getDate() < 25) out.push({ w: y + '-12-25T07:00', b: 'On Christmas morning', s: 'From 7 in the morning, wherever they are' });
+  if (n.getMonth() === 11) out.push({ w: (y + 1) + '-01-01T00:00', b: 'At midnight, as the year turns', s: 'The first moment of ' + (y + 1) + ', wherever they are' });
+  return out;
+}
+function whenLabel() {
+  var b = $('whenBtn'); b.textContent = D && D.w ? 'Change when it opens' : 'Choose when it opens';
+}
+function whenClose() { $('whenBox').hidden = true; $('whenBtn').setAttribute('aria-expanded', 'false'); }
+function whenDraw(own) {
+  var box = $('whenList'), cs = whenChoices(), known = cs.some(function (c) { return c.w === D.w; }), mine = own || !known;
+  empty(box);
+  cs.forEach(function (c) {
+    var b = el('button', 'choice'); b.type = 'button';
+    b.appendChild(el('b', null, c.b)); if (c.s) b.appendChild(el('span', null, c.s));
+    b.setAttribute('aria-pressed', !mine && c.w === D.w ? 'true' : 'false');
+    b.addEventListener('click', function () { whenSet(c.w); whenDraw(false); say(c.b + '.'); });
+    box.appendChild(b);
+  });
+  var o = el('button', 'choice'); o.type = 'button';
+  o.appendChild(el('b', null, 'At a moment you choose')); o.appendChild(el('span', null, mine && D.w ? whenWords(D.w).replace(/^on /, '') : 'A birthday, an anniversary, a hard day'));
+  o.setAttribute('aria-pressed', mine ? 'true' : 'false');
+  o.addEventListener('click', function () { whenDraw(true); try { $('whenAt').focus(); } catch (e) {} });
+  box.appendChild(o);
+  $('whenOwn').hidden = !mine; $('whenNote').textContent = '';
+  if (mine && D.w) $('whenAt').value = D.w;
+}
+function whenSet(w) {
+  if (D.w === w) return;
+  D.w = w; saveDraft(); fillReady(true);
+}
+$('whenBtn').addEventListener('click', function () {
+  if (!D) return;
+  if (!$('whenBox').hidden) { whenClose(); return; }
+  var f = $('whenAt'), a = new Date(Date.now() + 6e4), z = new Date(Date.now() + WAITMAX);
+  function iso(d) { return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()) + 'T' + two(d.getHours()) + ':' + two(d.getMinutes()); }
+  f.min = iso(a); f.max = iso(z);
+  whenDraw(false);
+  $('whenBox').hidden = false; this.setAttribute('aria-expanded', 'true');
+});
+$('whenAt').addEventListener('change', function () {
+  var w = this.value.slice(0, 16), t = waitTime(w), n = $('whenNote');
+  if (!t) { n.textContent = ''; return; }
+  if (t <= Date.now()) { n.textContent = 'That moment has passed. Please choose one still to come.'; say(n.textContent); return; }
+  if (t > Date.now() + WAITMAX) { n.textContent = 'A gift can wait up to ten months. Please choose a nearer day.'; say(n.textContent); return; }
+  n.textContent = 'It will wait to be opened ' + whenWords(w) + '.';
+  whenSet(w); say(n.textContent);
+});
+
+/* Build 259 · a first line, only as the year turns (1 December to 6 January). Karl's principles of 7 December: a starting
+   point, never finished words; the giver's own words sit equal; each says only what the giver feels or does, never
+   what the gift does; plain and warm, no greeting-card phrases; a short list. Not everyone keeps Christmas, and for
+   many this is the hardest time of the year, so two of the lines are for those people. */
+function yearLines() {
+  var n = new Date(), mo = n.getMonth(), da = n.getDate();
+  if (!(mo === 11 || (mo === 0 && da <= 6))) return [];
+  return [
+    mo === 11 && da <= 25 ? 'My light, with you this Christmas.' : 'My light, for your new year.',
+    'I can’t be there this year, so here is my light.',
+    'If this time of year is hard, I’m with you in it.',
+    'Of everything this year, I’m glad of you.',
+    'As the year turns, I’m thinking of you.'
+  ];
+}
+function fillLines() {
+  var L = yearLines(), box = $('lines');
+  $('linesBox').hidden = !L.length; $('linesNote').textContent = ''; empty(box);
+  L.forEach(function (w) {
+    var b = el('button', null, w); b.type = 'button';
+    b.addEventListener('click', function () {
+      var f = $('msg'), v = f.value, t = v.trim(), next;
+      if (!t || L.indexOf(t) >= 0) next = w + ' ';                       /* nothing of their own yet: this line begins it */
+      else if (v.indexOf(w) >= 0) next = v;                              /* already there */
+      else next = w + '\n\n' + v;                                        /* their own words are never replaced */
+      if (Array.from(next).length > 1500) { $('linesNote').textContent = 'Your words already fill the gift.'; return; }
+      f.value = next; count(); keepWords(); saveDraft();
+      $('linesNote').textContent = 'Now a word of your own, if you like.';
+      try { f.focus(); f.setSelectionRange(next.length, next.length); } catch (e) {}
+      say('Added: ' + w + ' You can change it.');
+    });
+    box.appendChild(b);
+  });
+}
+/* ONE LIST for all of Aurasense (Build 170): copied exactly from functions/api/mirror.js. Noticed on this phone only. */
+var HEAVY = /\b(?:kill(?:ing)? my ?self|kms|unalive\w*|suicid\w*|end(?:ing)? (?:my (?:own )?life|it all)|(?:want(?:ing)?|wanna|going|ready|need) to end it(?: all| now| tonight| today)?(?!\s*(?:with|on|before|after|between|for|by|at|in|amicably|properly|early|there|here|so|because|but)\b)|take my (?:own )?life|(?:want(?:ing)?|wanna) (?:to )?die|(?:don'?t|do not|dont) want to (?:live|be here|be alive|exist|wake up(?=\s*(?:again|anymore|any more|tomorrow|ever|[.!?…]|$)))|wish (?:i|i'd) (?:was|were|had been) dead|wish i'?d never been born|hurt(?:ing)? my ?self|harm(?:ing)? my ?self|self[- ]?harm\w*|no reason to (?:live|go on)|better off (?:dead|without me))\b/i;
+function careCheck() { $('care').hidden = !HEAVY.test(String($('msg').value || '').replace(/[‘’ʼ]/g, "'")); }
 /* Build 251 · gentle suggestions for the sign-off: a tap fills the field, which stays the giver's to change */
 (function () {
   var box = $('sgs'), SUG = ['With love', 'With love and light', 'Warmly', 'Thinking of you', 'Always'];
@@ -1168,7 +1306,7 @@ $('whoBack').addEventListener('click', function () { D.to = line($('to').value, 
 $('to').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('whoNext').click(); } });
 $('sensesNext').addEventListener('click', function () { if (D.s.length) enter('s-words'); });
 $('sensesBack').addEventListener('click', function () { enter('s-who'); });
-$('msg').addEventListener('input', count);
+$('msg').addEventListener('input', function () { count(); careCheck(); $('linesNote').textContent = ''; });
 $('wordsNext').addEventListener('click', function () {
   keepWords();
   if (!D.fr) { $('wordsNote').textContent = 'Add your name, so they know who it is from.'; say($('wordsNote').textContent); $('fr').focus(); return; }
@@ -1272,7 +1410,8 @@ function giftShared(r, frag, url, lk) {
 $('send').addEventListener('click', function () {
   if (SEAL.busy || !D.readyFrag) return;
   var frag = D.readyFrag, L = readyLink();
-  var text = (D.to ? D.to + ', I' : 'I') + '’m sending you the gift of my light, for you to feel. Open it in a quiet moment. (Nothing to sign up or pay for.)';
+  var text = (D.to ? D.to + ', I' : 'I') + '’m sending you the gift of my light, for you to feel. '
+    + (stillWaits(D) ? 'I’d love you to open it ' + whenWords(D.w) + '.' : 'Open it in a quiet moment.') + ' (Nothing to sign up or pay for.)';
   shareLink(L.url, 'The gift of my light', text, function (r) { giftShared(r, frag, L.url, L.lk); });
 });
 $('copy').addEventListener('click', function () {
@@ -1336,6 +1475,28 @@ function fillReveal(g) {
   $('passOn').hidden = !!previewing;   /* Build 250 · in a giver's own preview, passing it on would only confuse */
   $('asend').textContent = 'Send it' + (fr ? ' to ' + fr : '');
 }
+/* Build 259 · the veil of a gift that waits: what the giver would love, how far away it is, and a quiet way to open it anyway */
+var waitTimer = null;
+function veilState(g) {
+  clearTimeout(waitTimer);
+  var w = stillWaits(g);
+  $('open').hidden = w; $('veilBack').hidden = !w; $('openEarly').hidden = !w; $('veilWait').hidden = !w;
+  if (!w) return;
+  $('veilWait').textContent = (g.fr || 'The person who sent it') + ' would love you to open it ' + whenWords(g.w) + ', ' + howFar(waitTime(g.w) - Date.now()) + '.';
+  waitTimer = setTimeout(function () {
+    if (G !== g) return;
+    var was = stillWaits(g); veilState(g);
+    if (!was && cur && cur.id === 's-veil') { Scene.aura('gift').pulse = 1; say('It is time. Your gift can be opened.'); }
+  }, Math.min(15000, Math.max(250, waitTime(g.w) - Date.now() + 60)));
+}
+/* "At midnight, sense your place": in the hours around the turn of the year, the door after a gift opens onto that moment */
+function doorWords() {
+  var n = new Date(), eve = (n.getMonth() === 11 && n.getDate() === 31 && n.getHours() >= 18) || (n.getMonth() === 0 && n.getDate() === 1 && n.getHours() < 12);
+  if (!eve) return;
+  $('recKick').textContent = 'At midnight, sense your place';
+  $('recDoor').textContent = 'Be still for one breath. What do you hear, smell and feel, right where you are? Leave it as a light on the living map.';
+  $('recGo').textContent = 'Share how it feels here';
+}
 function openGift(g, preview) {
   stopCamera(); Scene.cancelAbsorb();
   G = g; previewing = !!preview;
@@ -1343,7 +1504,7 @@ function openGift(g, preview) {
   var A = Scene.aura('gift'); setLayers(A, g.s); A.face = null; A.veil = 1; A.veilTarget = 1; A.fade = 0; A.pearl = false;
   var M = Scene.aura('mine'); setLayers(M, []); M.pearl = true; M.face = null; M.video = null; M.rips = [];
   if (g.photo) faceFromBytes(g.photo, function (c) { if (G === g && c) A.face = c; });
-  fillReveal(g);
+  fillReveal(g); veilState(g); doorWords();
   go('s-veil');
 }
 function markReceived() {
@@ -1467,7 +1628,8 @@ function beginAbsorb() {
   }, stillOn ? 350 : 800);
 }
 $('snap').addEventListener('click', function () { if (snapNow) snapNow(); });
-$('open').addEventListener('click', function () { go('s-reveal'); });
+$('open').addEventListener('click', function () { clearTimeout(waitTimer); go('s-reveal'); });
+$('openEarly').addEventListener('click', function () { clearTimeout(waitTimer); go('s-reveal'); });   /* the receiver's own choice, with no question asked */
 $('receive').addEventListener('click', function () { wakeSound(); tellSeen(G); if (canCamera()) go('s-see'); else beginAbsorb(); });
 $('camYes').addEventListener('click', function () {
   var b = this; b.disabled = true; wakeSound();
@@ -1813,6 +1975,9 @@ function showHome() {
     li.appendChild(b); li.appendChild(f); ul.appendChild(li);
   });
   $('kept').hidden = !list.length;
+  var ch = whenChoices(), hw = $('homeWaits');   /* Build 259 · said only while there is such a moment to wait for */
+  hw.hidden = ch.length < 2;
+  hw.textContent = ch.length > 2 ? 'It can wait to be opened on Christmas morning, or at midnight as the year turns.' : ch.length > 1 ? 'It can wait to be opened at midnight, as the year turns.' : '';
   go('s-home');
   var names = Object.keys(waitSeen);
   if (names.length && KEEPER) askSeen(names).then(function (found) {
