@@ -1,0 +1,63 @@
+# Is the door open?  Build 259 · 21 December 2026
+#
+# Looks at aurasense.app once an hour, the way a visitor would, and goes red only when a page is truly
+# not there. GitHub then writes to the owner by itself, so nothing new has to be signed up for or paid for.
+# (Deferred on 29 August "until real public launch"; Aurasense opened on 21 November.)
+#
+# THREE THINGS IT IS CAREFUL ABOUT
+# 1. IT NEVER CRIES WOLF. Each page gets three tries, a minute apart. A red mark that means nothing gets
+#    ignored, and that is how a silent failure begins (the lesson in keep-gate-awake.yml).
+# 2. BEING CHECKED FOR A ROBOT IS NOT BEING DOWN. If Cloudflare asks this visitor to prove it is human,
+#    the site is awake and guarded: said plainly, and not counted as a fault.
+# 3. A PAGE CAN ANSWER AND STILL BE EMPTY. So each page must also contain a few words it always has.
+#
+# It reads public pages only, sends nothing about anyone, and holds no key.
+
+name: Is the door open?
+
+on:
+  schedule:
+    - cron: "41 * * * *"      # once an hour, off the hour, when GitHub is less busy
+  workflow_dispatch: {}       # and by hand, from the Actions tab
+  pull_request:               # and once whenever this file itself is changed, to prove it works
+    paths: [".github/workflows/is-the-door-open.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Look at each door, as a visitor would
+        run: |
+          DOWN=0; GUARDED=0; OPEN=0
+          look() {   # $1 = address, $2 = words the page always has
+            for TRY in 1 2 3; do
+              CODE=$(curl -s -L -m 40 --compressed -A "Mozilla/5.0 (compatible; AurasenseDoorCheck/1.0; +https://www.aurasense.app/about)" \
+                -D head.txt -o body.txt -w "%{http_code}" "https://www.aurasense.app$1" || true)
+              if [ "$CODE" = "200" ] && grep -qi -- "$2" body.txt; then
+                echo "  open      $1  ($(wc -c < body.txt) letters)"; OPEN=$((OPEN+1)); return 0
+              fi
+              if grep -qi "^cf-mitigated:" head.txt 2>/dev/null; then
+                echo "  guarded   $1  (Cloudflare asked this visitor to prove it is human; the site is awake)"; GUARDED=$((GUARDED+1)); return 0
+              fi
+              echo "  try $TRY     $1  answered $CODE"
+              [ "$TRY" -lt 3 ] && sleep 60
+            done
+            echo "  DOWN      $1"; DOWN=$((DOWN+1))
+          }
+          look /m        "aurasense"
+          look /seeking  "how does it feel"
+          look /gift     "the gift of my light"
+          look /vesica   "daily vesica"
+          look /about    "living map"
+          look /beacon   "standing question"
+          echo ""
+          echo "Open: $OPEN · guarded: $GUARDED · down: $DOWN"
+          if [ "$DOWN" -gt 0 ]; then
+            echo "At least one door did not open after three tries. First look: https://www.cloudflarestatus.com"
+            echo "Then the newest build in Cloudflare Pages; the one before it can be put back in one tap."
+            exit 1
+          fi

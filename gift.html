@@ -101,6 +101,16 @@ p{margin:.5rem 0}
 .sgs{display:flex;flex-wrap:wrap;gap:.45rem;margin:.55rem 0 .3rem}
 .sgs button{font:inherit;font-size:.98rem;color:var(--ink);background:rgba(20,16,34,.7);border:1.5px solid rgba(244,238,251,.32);border-radius:999px;min-height:44px;padding:.45rem .95rem;cursor:pointer}
 .sgs button:hover,.sgs button:focus-visible{border-color:var(--warm);outline:none}
+/* Build 259 · a first line for the turning of the year, and a gift that waits */
+.lines button{text-align:left;border-radius:22px;line-height:1.35}
+.f.lab{margin:1.1rem 0 .1rem;color:var(--soft);font-size:1.02rem}
+.nudge{color:var(--warm);font-size:1rem;margin:.35rem 0 0;min-height:1.5em}
+.nudge:empty{display:none}
+.care{margin:1rem 0 .4rem;padding:.9rem 1.05rem;border-radius:18px;border:1px solid rgba(255,217,160,.6);background:rgba(20,16,34,.75);font-size:1.02rem;line-height:1.5}
+.care p{margin:.2rem 0}.care a{color:var(--warm)}
+#whenBox .choice{margin:.5rem 0}
+#whenBox .t{margin:.2rem 0 .4rem;min-height:52px;color-scheme:dark}
+.waits{text-align:center;color:var(--warm);font-size:1.14rem;line-height:1.5;margin:.5rem 0 .2rem}
 /* Build 249 · a gentle door into Aurasense, right after a gift */
 .door{margin:1.6rem 0 .4rem;padding:1.2rem 1.1rem .5rem;border-radius:26px;background:rgba(20,16,34,.55);border:1px solid rgba(244,238,251,.2);text-align:center}
 .door .btn{margin:.9rem 0 .5rem}
@@ -220,6 +230,7 @@ noscript a{color:var(--warm)}
     <p class="lead">Send the gift of your light to someone close: a living message of how you feel, shining around your image or by itself.</p>
     <p class="felt">A greeting card says it. A post shows it. Your light lets them feel it, and answer with their own.</p>
     <button type="button" class="btn primary" id="make">Make a gift</button>
+    <p class="quiet" id="homeWaits" hidden></p>
     <div id="kept" hidden>
       <h2>Kept on this device</h2>
       <ul class="kept" id="keptList"></ul>
@@ -257,6 +268,16 @@ noscript a{color:var(--warm)}
     <label class="f" for="msg">A wish, a memory, a poem: whatever you mean</label>
     <textarea class="t" id="msg" maxlength="1500" rows="8" autocapitalize="sentences"></textarea>
     <p class="count" id="msgCount" aria-hidden="true"></p>
+    <!-- Build 259 · heavy words show a way to a real person. Noticed on this phone only; nothing is sent, and the gift can still be sent -->
+    <div class="care" id="care" role="note" hidden>
+      <p><strong>You don't have to hold it alone.</strong> If you are thinking of ending your life, or you are in danger, please reach someone now. In Canada or the US, call or text <a href="tel:988">988</a>. In the UK, call <a href="tel:116123">116 123</a>. In immediate danger, call your local emergency number. Anywhere else, <a href="https://findahelpline.com" target="_blank" rel="noopener noreferrer">findahelpline.com</a> lists people to talk to.</p>
+    </div>
+    <!-- Build 259 · a few first lines, only as the year turns: each one stays the giver's to change -->
+    <div id="linesBox" hidden>
+      <p class="f lab" id="linesLab">A first line, if it helps</p>
+      <div class="sgs lines" id="lines" role="group" aria-labelledby="linesLab"></div>
+      <p class="nudge" id="linesNote" role="status"></p>
+    </div>
     <label class="f" for="sg">How you sign it, if you like</label>
     <input class="t" id="sg" type="text" maxlength="80" autocomplete="off" autocapitalize="sentences" placeholder="Your own words, or tap one below">
     <!-- Build 251 · Karl, 7 Dec: "With love from all that I am" was just for his mum; left open, with suggestions -->
@@ -307,6 +328,17 @@ noscript a{color:var(--warm)}
     <div class="anchor a-lg" data-aura="draft" role="img" aria-label="Your light" id="readyAnchor"></div>
     <h1>Ready to send</h1>
     <p class="quiet" id="readySum"></p>
+    <!-- Build 259 · a gift that waits (Karl's yes, 6 Dec 2026): the giver may choose the moment it opens -->
+    <button type="button" class="btn third" id="whenBtn" aria-expanded="false" aria-controls="whenBox">Choose when it opens</button>
+    <div id="whenBox" hidden>
+      <div id="whenList" role="group" aria-label="When it opens"></div>
+      <div id="whenOwn" hidden>
+        <label class="f" for="whenAt">The day and time, where they are</label>
+        <input class="t" id="whenAt" type="datetime-local">
+        <p class="note" id="whenNote" role="status"></p>
+      </div>
+      <p class="small">Like a wrapped gift, the label asks them to wait. They can still open it sooner if they need to.</p>
+    </div>
     <button type="button" class="btn primary" id="send">Send it</button>
     <button type="button" class="btn second" id="preview">See it as they will</button>
     <button type="button" class="btn second" id="copy">Copy the link</button>
@@ -324,7 +356,10 @@ noscript a{color:var(--warm)}
     <p class="kicker" id="veilKicker" hidden></p>
     <h1 id="veilFor">For you</h1>
     <p class="lead" id="veilFrom"></p>
+    <p class="waits" id="veilWait" hidden></p>
     <button type="button" class="btn primary" id="open">Open it</button>
+    <p class="quiet" id="veilBack" hidden>Its light will wait. Come back to this message then.</p>
+    <button type="button" class="btn third" id="openEarly" hidden>Open it now instead</button>
     <p class="small">Aurasense is a way of sharing how things feel.</p>
   </section>
 
@@ -386,9 +421,9 @@ noscript a{color:var(--warm)}
     <!-- Build 249 · Karl, 7 Dec 2026: "this is the chance to encourage someone to Aurasense right after" -->
     <div class="door" id="doorRec">
       <span class="doorLight" aria-hidden="true"></span>
-      <p class="doorKick">Come to your senses</p>
-      <p class="doorLine">This gift is one small part of Aurasense, where people share how places truly feel, glowing as light on a living map of the world.</p>
-      <a class="btn second" href="/m">Come and see Aurasense</a>
+      <p class="doorKick" id="recKick">Come to your senses</p>
+      <p class="doorLine" id="recDoor">This gift is one small part of Aurasense, where people share how places truly feel, glowing as light on a living map of the world.</p>
+      <a class="btn second" href="/m" id="recGo">Come and see Aurasense</a>
       <p class="small">Free to explore. It opens gently.</p>
     </div>
   </section>
