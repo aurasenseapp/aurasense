@@ -2,7 +2,8 @@
 import json, os, re, subprocess, sys, time, urllib.request
 SITE = 'https://www.aurasense.app/'
 FRONT = {'index.html', 'index-mapbox.html', 'seeking.html', 'as-bloom.js'}          # all of these are the front page to a visitor
-PART = {'gift.js': 'gift', 'vesica.js': 'vesica', 'vesica.css': 'vesica', 'beacon.css': 'beacon', 'ideas.js': 'ideas'}
+PART = {'gift.js': 'gift', 'vesica.js': 'vesica', 'vesica.css': 'vesica', 'beacon.css': 'beacon', 'ideas.js': 'ideas',
+        'open-hand.js': 'open-hand', 'open-hand.css': 'open-hand'}
 
 def pages(changed, listed, everything=False):
     """The addresses to send: only ones the sitemap already lists."""
