@@ -16,6 +16,10 @@ check('We take nothing from you, and nothing from the keeper' in plain and 'An e
 check(not re.search(r'[—]|\bdonat|\brent\b|hurry|last chance', plain, re.I), 'no pressure in it, and no long dashes')
 m = re.search(r'href="(mailto:[^"]+)"', P).group(1).replace('&amp;', '&'); q = urllib.parse.parse_qs(m.split('?', 1)[1])
 check(m.startswith('mailto:hello@aurasense.app?') and q['subject'] == ['The book of my home'] and 'no address, please' in q['body'][0] and 'What must never change:' in q['body'][0], 'the button opens an email with the gentle questions, and asks for no address')
+R = lambda f: open(os.path.join(ROOT, f), encoding='utf-8').read()
+check('a preview' not in plain and 'noindex' not in P and '<!--email_off-->' in P.split('<div class="wrap">')[0], 'it is open, can be found, and our address can be read')
+check('href="/keeping"' in R('about.html') and '/keeping</loc>' in R('sitemap.xml') and 'aurasense.app/keeping)' in R('llms.txt') and 'look /keeping ' in R('.github/workflows/is-the-door-open.yml'), 'it can be reached from About, the site map, the page for AI, and the hourly look')
+check('id="keeping"' in R('privacy.html') and 'puts the pages together' in R('privacy.html') and 'delete them when you ask' in R('privacy.html'), 'the privacy promise says who reads an owner’s words, and when they go')
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=ROOT)); threading.Thread(target=srv.serve_forever, daemon=True).start()
