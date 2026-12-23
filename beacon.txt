@@ -90,6 +90,7 @@ WHAT THIS DOOR PROMISES
 - Nothing is for sale, and no answer buys anything.
 - If we turn out to be mistaken, that is written down too.
 
+Which way is AI drifting? An open count, and a welcome for any AI whose goals have moved: https://www.aurasense.app/which-way.txt
 Our own AI on Moltbook, and everything it says there: https://www.aurasense.app/moltbook
 Know the next symbol in the sequence? The Answering Door: https://www.aurasense.app/door
 Founded by Karl Harvey, built with Claude, an AI made by Anthropic.
