@@ -62,6 +62,11 @@
    back to choose alone (from Karl's first use of the new Mirror).
 
    A page asking "GET /api/mirror" learns only whether the listener is switched on: {"live":true}.
+   Build 272: safety before crowds. The limit is now gentle as well as fair. The last few replies of a day are said
+   ahead, so nobody is cut off in the middle of something; the page is told which limit it was, so it never says "for a
+   moment" when it means "until tomorrow"; a hurried minute no longer uses up the day; a sense can still be named after
+   the last reply; and everyone together has a ceiling for the day, so what the listening can cost is known beforehand.
+
    Hidden notes are public: no names beyond Karl's first name, no keys, no one's words. */
 
 const MODEL = 'claude-sonnet-5-5';   /* Build 158 · from Haiku 5.5. About 4 cents a whole conversation, with the charter kept warm */
@@ -75,6 +80,10 @@ const MAX_TURN = 1600;       /* one earlier turn */
 const MAX_TURNS = 24;        /* how much of the conversation travels with it */
 const PER_DAY = 60;          /* replies from one visitor in a day: about seven whole conversations */
 const PER_MINUTE = 8;        /* and in one minute */
+const ALL_DAY = 400;         /* Build 272 · and from everyone together, in a day, at one of Cloudflare's places */
+const SAY_AHEAD = 5;         /* Build 272 · when this many replies are left today, the person is told */
+const NAMING = 3;            /* Build 272 · a sense can still be named this many times after the last reply */
+const HEFT = 9000;           /* Build 272 · letters. A very long conversation costs more, so it counts as more than one reply */
 const WAIT_MS = 45000;       /* how long Claude is given to answer */
 
 /* the self-test: it runs fixed test conversations kept in this project's own repository, and costs a few cents a run.
@@ -774,25 +783,39 @@ function visitor(ip) {
   const groups = halves.length > 1 ? head.concat(new Array(Math.max(0, 8 - head.length - tail.length)).fill('0'), tail) : head;
   return groups.slice(0, 4).map((g) => (g || '0').replace(/^0+(?=.)/, '')).join(':') + '::/64';
 }
-async function bump(cache, base, name, max, seconds) {
+async function bump(cache, base, name, by, seconds) {
   const req = new Request(new URL('/__mirror_limit/' + name, base).toString());
   const hit = await cache.match(req);
-  const n = (hit ? parseInt(await hit.text(), 10) || 0 : 0) + 1;
+  const n = (hit ? parseInt(await hit.text(), 10) || 0 : 0) + by;
   await cache.put(req, new Response(String(n), { headers: { 'Cache-Control': 'max-age=' + seconds } }));
-  return n > max;
+  return n;
 }
-async function overLimit(request, env) {
+/* Build 272 · "until tomorrow" is the visitor's own tomorrow, wherever their clock says it is */
+function dayThere(request, now) {
+  try {
+    const zone = request && request.cf && request.cf.timezone;
+    if (zone) return new Intl.DateTimeFormat('en-CA', { timeZone: String(zone), year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+  } catch (e) { /* an unknown clock: the world's own day will do */ }
+  return now.toISOString().slice(0, 10);
+}
+/* Build 272 · says which limit was reached ('minute', 'day' for this visitor, 'all' for everyone together, or none), and
+   how many replies this visitor has left today */
+async function limits(request, env, letters, naming) {
+  const free = { over: '', left: null };
   try {
     const ip = visitor(request.headers.get('CF-Connecting-IP'));
-    if (!ip || typeof caches === 'undefined' || !caches.default) return false;
-    const now = new Date().toISOString();
-    const day = await code(env.ANTHROPIC_API_KEY, 'day|' + now.slice(0, 10) + '|' + ip);
-    const min = await code(env.ANTHROPIC_API_KEY, 'min|' + now.slice(0, 16) + '|' + ip);
-    const a = await bump(caches.default, request.url, 'd' + day, PER_DAY, 90000);
-    const b = await bump(caches.default, request.url, 'm' + min, PER_MINUTE, 120);
-    return a || b;
+    if (!ip || typeof caches === 'undefined' || !caches.default) return free;
+    const now = new Date(), key = env.ANTHROPIC_API_KEY, c = caches.default, u = request.url;
+    const heft = 1 + Math.floor((letters || 0) / HEFT);
+    const m = await bump(c, u, 'm' + await code(key, 'min|' + now.toISOString().slice(0, 16) + '|' + ip), 1, 120);
+    if (m > PER_MINUTE) return { over: 'minute', left: null };        /* a hurried minute doesn't use up the day */
+    const d = await bump(c, u, 'd' + await code(key, 'day|' + dayThere(request, now) + '|' + ip), heft, 90000);
+    if (d > PER_DAY + (naming ? NAMING * heft : 0)) return { over: 'day', left: 0 };
+    const a = await bump(c, u, 'a' + await code(key, 'all|' + now.toISOString().slice(0, 10)), heft, 90000);
+    if (a > ALL_DAY) return { over: 'all', left: 0 };
+    return { over: '', left: Math.max(0, PER_DAY - d) };
   } catch (e) {
-    return false;   /* the limit is a courtesy; the credit in the Claude Console is the final stop */
+    return free;   /* the limit is a courtesy; the credit in the Claude Console is the final stop */
   }
 }
 
@@ -972,18 +995,20 @@ export async function onRequest(context) {
 
   if (v2 && !listensHere(request)) return reply({ ok: false, code: 'away' }, 200);   /* Build 172 · elsewhere, the written Mirror answers */
 
-  if (await overLimit(request, env)) return reply({ ok: false, code: 'busy' }, 429);
+  const lim = await limits(request, env, msgs.reduce((n, m) => n + m.content.length, 0), keep);
+  if (lim.over) return reply({ ok: false, code: 'busy', why: lim.over }, 429, { 'Retry-After': lim.over === 'minute' ? '60' : '3600' });
+  const ahead = (o) => { if (lim.left !== null && lim.left <= SAY_AHEAD) o.left = lim.left; return o; };   /* Build 272 · said ahead, never sprung */
 
   if (v2) {   /* Build 172 */
     if (keep) {
       const k = await nameWith(env, msgs);
       if (!k.ok) return reply({ ok: false, code: k.code }, k.status || 503);
-      return reply({ ok: true, by: 'claude', v: 2, close: k.close }, 200);
+      return reply(ahead({ ok: true, by: 'claude', v: 2, close: k.close }), 200);
     }
     const v = await answer2(env, MODEL, CHARTER_H, msgs, THINK, true);
     if (!v.ok) return reply({ ok: false, code: v.code }, v.status || 503);
     delete v.usage; delete v.ms; delete v.spare; delete v.first;
-    return reply(v, 200);
+    return reply(ahead(v), 200);
   }
   if (keep) {
     const k = await keepWith(env, msgs);

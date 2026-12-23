@@ -239,6 +239,8 @@ function refreshNote(){
   else if(M.rest==='away'||(M.settled&&M.live&&!M.listen))n.appendChild(document.createTextNode('Claude listens in Canada first. Here the written Mirror asks instead, and nothing leaves this page. Not a person, and not a therapist.'));
   else if(M.rest==='choice'){n.appendChild(document.createTextNode('The written Mirror is asking, and nothing leaves this page. Not a person, and not a therapist. '));
     if(M.live&&M.listen)n.appendChild(btn('lnk','Let Claude listen',function(){M.rest='';consent(function(){setWho('Claude will listen from your next words.');},function(){M.rest='choice';refreshNote();});}));}
+  else if(M.rest==='day'){n.appendChild(document.createTextNode('Claude rests here until tomorrow, so the written Mirror asks instead. Not a person, and not a therapist. '));   /* Build 272 */
+    var hp=el('a','','If you’d like to talk with a person');hp.href='https://findahelpline.com/';hp.target='_blank';hp.rel='noopener noreferrer';n.appendChild(hp);}
   else if(M.rest||(M.settled&&!M.live))n.appendChild(document.createTextNode('Claude is resting, so the written Mirror asks instead. Nothing leaves this page. Not a person, and not a therapist.'));
   else n.appendChild(document.createTextNode('The Mirror is not a person, and not a therapist.'));
   var k=list('as_mirror_senses').length;
@@ -312,11 +314,20 @@ function post(body){
     .then(function(v){clearTimeout(timer);return v;},function(){clearTimeout(timer);return {ok:false,code:'upstream'};});
 }
 /* why Claude is not answering, in plain words; the written Mirror always carries on */
-function resting(code){
+function resting(code,why){
   if(code==='away'){M.rest='away';return 'Claude listens in Canada first, so the written Mirror carries on.';}
+  /* Build 272 · which limit it was is said truly: a moment, or until tomorrow. Nobody is ever told they said too much. */
+  if(code==='busy'&&why==='day'){M.rest='day';return 'Claude has listened to all it can from here today, and rests until tomorrow. The written Mirror carries on, and what you found today is yours.';}
+  if(code==='busy'&&why==='all'){M.rest='day';return 'Claude has listened to a great many people today, and rests until tomorrow. The written Mirror carries on.';}
   if(code==='busy')return 'The Mirror has heard a great deal just now, so the written Mirror carries on for a moment.';
   if(code==='upstream'||code==='jumbled'||code==='empty')return 'Claude missed that, so the written Mirror carries on for now.';
   M.rest='rest';return 'Claude is resting, so the written Mirror carries on.';
+}
+/* Build 272 · the last few replies of a day are said ahead, so nobody is cut off in the middle of something */
+function ahead(left){
+  if(typeof left!=='number'||left>5)return '';
+  if(left<1){M.rest='day';return 'That was Claude’s last reply here today. It listens again tomorrow. The written Mirror carries on, and you can still name what you sensed.';}
+  return 'Claude can listen for '+(left===1?'one more reply':['','','two','three','four','five'][left]+' more replies')+' here today. After that, the written Mirror carries on.';
 }
 function listen(raw){
   var my=++M.gen;busy('Listening…');
@@ -324,11 +335,11 @@ function listen(raw){
     if(my!==M.gen){finish();return;}
     finish();
     if(v.care===true){care(v.by==='claude'?'Claude heard something heavy, so the Mirror points to real help.':'');return;}
-    if(v.ok!==true){var why=resting(String(v.code||''));written(raw);setWho(why);return;}
+    if(v.ok!==true){var why=resting(String(v.code||''),String(v.why||''));written(raw);setWho(why);return;}
     var out={reflect:str(v.reflect,480),learned:str(v.learned,240),aspire:str(v.aspire,360).replace(/^[“"]+|[”"]+$/g,''),question:str(v.question,300),ready:v.ready===true};
     if(!out.reflect&&!out.question){written(raw);setWho(resting('empty'));return;}
     M.turns.push({role:'user',content:raw});
-    addReply(out,'ai');setWho('');refreshNote();
+    addReply(out,'ai');setWho(ahead(v.left));refreshNote();
   });
 }
 
@@ -401,7 +412,7 @@ function meet(ws){var a=M.alpha,i,j;if(!a)return null;for(i=0;i<ws.length;i++)fo
 function nameSense(){
   if(M.busy||M.careOn||!M.replies)return;
   var my=++M.gen;busy('Finding the nearest word…');
-  var ask=claudeOn()?post({v:2,keep:true,turns:M.turns.slice(-24)}):Promise.resolve({ok:false,code:'written'});
+  var ask=claudeOn()||(M.rest==='day'&&M.live&&M.listen&&M.choice==='claude')?post({v:2,keep:true,turns:M.turns.slice(-24)}):Promise.resolve({ok:false,code:'written'});   /* Build 272 · a sense can still be named after the last reply */
   Promise.all([ask,loadAlpha()]).then(function(r){
     if(my!==M.gen){finish();return;}
     finish();var v=r[0],c=null;
@@ -417,7 +428,7 @@ function nameSense(){
     if(c.fits==='one')ws=ws.slice(0,1);
     M.pick={words:ws,fresh:c.fits==='new'||(!c.fits&&c.name==='new'),working:c.working||''};
     M.offered={words:ws.slice(),fresh:M.pick.fresh};
-    setWho(c.by==='rules'&&v&&v.code!=='written'?resting(String(v.code||'')):'');
+    setWho(c.by==='rules'&&v&&v.code!=='written'?resting(String(v.code||''),String(v.why||'')):'');
     closeShow();
   });
 }
