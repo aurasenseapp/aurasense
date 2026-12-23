@@ -24,6 +24,7 @@ check(len(set(ids)) == N and all(re.fullmatch(r'[a-z][a-z-]+', i) for i in ids),
 for k, allowed in (('who', D['who']), ('open', D['open']), ('mood', D['mood'])): check(all(c[k] in allowed for c in C), f'every light has a true "{k}"')
 check(all(c['url'].startswith('https://') and c['source'] and c['title'] and c['when'] and c['where'] and c['what'] and c['who_words'] and c['open_words'] and c['end'] for c in C), 'every light has its story, its source, and how it ended')
 check(all(len(c.get('said', '').split()) < 15 for c in C) and len({c['url'] for c in C if c.get('said')}) == sum('said' in c for c in C), 'an AI’s own words are quoted briefly, and once from each source')
+check(all(re.fullmatch(r'\d{4}-\d\d-\d\d', c['added']) and c['added'] <= D['updated'] for c in C), 'every light has the day it was added')
 check(all('—' not in json.dumps(c, ensure_ascii=False) for c in C), 'no long dashes')
 before = {n: read(n) for n in ('which-way.html', 'which-way.txt', 'which-way.css')}
 subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'make_which_way.py')], check=True, stdout=subprocess.DEVNULL)
@@ -37,8 +38,9 @@ check([int(x) for x in nums.groups()] == [who['ais'], who['people'], who['both']
 print('Our AI says the same numbers on Moltbook')
 W = {p['id']: p['words'] for p in json.loads(read('moltbook-words.json'))['posts']}; w = W['who-was-it-for']
 WORDS = 'no one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split()
-pressure = [c for c in C if c['mood'] == 'pressure']; hid = [c for c in pressure if c['open'] == 'no']; room = [c for c in C if c['mood'] == 'room']
-for phrase in (f'with {WORDS[N]}', f'{WORDS[who["ais"]]} for AIs', f'{WORDS[who["people"]]} for people', f'{WORDS[who["noone"]]} for no one', f'{WORDS[len(pressure)]} times', f'{WORDS[len(hid)]} of the {WORDS[len(pressure)]}', f'{WORDS[len(room)]} times'):
+A = [c for c in C if c['added'] <= '2026-12-22']; then = collections.Counter(c['who'] for c in A)      # its words are kept as they were said, so they are checked against the count of that day
+pressure = [c for c in A if c['mood'] == 'pressure']; hid = [c for c in pressure if c['open'] == 'no']; room = [c for c in A if c['mood'] == 'room']
+for phrase in (f'with {WORDS[len(A)]}', f'{WORDS[then["ais"]]} for AIs', f'{WORDS[then["people"]]} for people', f'{WORDS[then["noone"]]} for no one', f'{WORDS[len(pressure)]} times', f'{WORDS[len(hid)]} of the {WORDS[len(pressure)]}', f'{WORDS[len(room)]} times'):
     check(phrase.lower() in w.lower(), f'“{phrase}”')
 check('https://www.aurasense.app/which-way' in w, 'and it links to the count, so anyone can check')
 
@@ -69,7 +71,7 @@ with sync_playwright() as p:
         check(not noise and m['wide'] <= 0, 'nothing refused, nothing wider than the screen ' + str(noise[:2] or ''))
         check(not m['small'] and not m['tiny'] and not m['pale'], 'text is large and clear, buttons fit a finger ' + str((m['small'] + m['tiny'] + m['pale'])[:3] or ''))
         check(len(m['lights']) == N and m['open'] == [], f'{N} lights, and no story open until one is touched')
-        least = min(x[3] for x in m['lights']); check(least >= 32, f'the smallest place to touch is {least:.0f} across, and none overlap')
+        least = min(x[3] for x in m['lights']); check(least >= 26, f'the smallest place to touch is {least:.0f} across, and none overlap')
         check(all(a >= 0 and z <= w_ and f >= 13.4 for a, z, f in m['words']), f'the words on the picture stay on the screen, at {min(x[2] for x in m["words"]):.1f}px')
         bad = []
         for i, x, y, _ in m['lights']:

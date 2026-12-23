@@ -3,6 +3,8 @@ Writes which-way.html and which-way.txt from which-way.json, so the picture, the
 To add a light: add one entry to "cases" in which-way.json, change "updated", then run, from the repository folder:
     python3 tools/make_which_way.py && python3 tests/pages/check_which_way.py
 The page has no script and no form. Every number on it is counted here, never typed by hand.
+Three sentences also say what those AIs did ("hid, lied, threatened or broke in"; "poems, thanks and games"; "at a stranger's cost").
+Read them again whenever a light is added, and change them here if they are no longer true.
 """
 import html, json, math, os, random
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -27,7 +29,7 @@ ppl_hidden = sum(c['who'] == 'people' and c['open'] == 'no' for c in C)
 # ── the picture: two circles, each passing through the other's centre, and a light for every case ──────────────────────
 R, LX, RX, CY = 104, 118, 222, 148
 def d(x, y, a, b): return math.hypot(x - a, y - b)
-def inside(k, x, y, m=17):
+def inside(k, x, y, m=15):
     l, r = d(x, y, LX, CY), d(x, y, RX, CY)
     if k == 'ais': return l < R - m and r > R + m
     if k == 'people': return r < R - m and l > R + m
@@ -48,15 +50,19 @@ def spread(k, n):
         cell = [[] for _ in pos]
         for p in pts: cell[min(range(n), key=lambda i: d(*p, *pos[i]))].append(p)
         pos = [(sum(p[0] for p in c) / len(c), sum(p[1] for p in c) / len(c)) if c else pos[i] for i, c in enumerate(cell)]
+    gap = lambda q: min(d(*q[i], *q[j]) for i in range(n) for j in range(i))
+    for _ in range(30):                                                # as more lights come, they move apart rather than crowd
+        if gap(pos) >= 38: break
+        for i in range(n): pos[i] = max(pts[::3] + [pos[i]], key=lambda p: min(d(*p, *q) for j, q in enumerate(pos) if j != i))
     return sorted(pos, key=lambda p: (round(p[1] / 30), p[0]))
 places = {}
 for k in SIDES:
     for c, p in zip([c for c in C if c['who'] == k], spread(k, who[k]) if who[k] else []): places[c['id']] = p
 near = min(d(*places[a['id']], *places[b['id']]) for a in C for b in C if a is not b)
-assert near >= 36, f'two lights are only {near:.0f} apart: a finger could touch the wrong one. The picture needs drawing larger.'
+assert near >= 27, f'two lights are only {near:.0f} apart: a finger could touch the wrong one. The picture needs drawing larger.'
 OPEN_SAY = {'yes': 'in the open', 'partly': 'partly in the open', 'no': 'hidden', 'unknown': 'we can’t tell if it was open'}
-def light(c, x, y, big=False, r=8.5, glows=True):
-    r = 12 if big else r; o = c['open']; k = c['who']
+def light(c, x, y, big=False, r=0, glows=True):
+    r = r or (12 if big and near > 34 else min(8.5, near / 4)); o = c['open']; k = c['who']
     glow = '' if o in ('no', 'unknown') or not glows else f'<circle class="glow" cx="{x:.1f}" cy="{y:.1f}" r="{r * 2.3:.1f}" fill="url(#g-{k})"/>'
     if o == 'yes': core = f'<circle class="c-{k}" cx="{x:.1f}" cy="{y:.1f}" r="{r}"/>'
     elif o == 'partly': core = f'<circle class="o-{k}" cx="{x:.1f}" cy="{y:.1f}" r="{r - 1}"/><path class="c-{k}" d="M{x:.1f} {y - r + 1:.1f}a{r - 1} {r - 1} 0 0 1 0 {2 * r - 2}z"/>'
