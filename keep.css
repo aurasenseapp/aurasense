@@ -1,0 +1,14 @@
+/* WHAT THIS PHONE KEEPS · Build 267 · the Beacon's look, and only what this page adds */
+.thing{gap:12px}
+.thing .meta{color:var(--soft)}
+.two{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:center}
+.two .text,.thing>.text{padding:0;text-align:left}
+.text.let{color:var(--quiet)}
+.text.sure{color:#ffd2c4}
+.thing .inside{display:flex;flex-direction:column;gap:18px;padding:6px 0 4px}
+.bit{display:flex;flex-direction:column;gap:4px;padding-top:14px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.bit .ask{font-size:17px;color:var(--soft);font-style:italic}
+.bit p{white-space:pre-wrap}
+.found{border-color:rgba(255,211,154,.5);background:rgba(255,211,154,.07)}
+.btn.sure{border-color:#ffb4a0;color:#ffd2c4}
+input.off-screen{width:1px;height:1px;opacity:0}

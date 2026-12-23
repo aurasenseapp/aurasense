@@ -2430,6 +2430,7 @@ window.AS_SEEK_ALWAYS=true;
 })();
 </script>
 <script src="gate-config.js"></script>
+<script src="/kept.js"></script>
 <script src="/as-bloom.js"></script>
 <!-- Build 225 · the sign-in library pinned to one checked version, so a change elsewhere cannot alter Aurasense overnight.
      If that copy ever fails to arrive, the newest version of the same family is fetched instead, so sign-in keeps working. -->
@@ -3009,6 +3010,12 @@ window.AS_SEEK_ALWAYS=true;
   <button class="qz-back" id="ls-back">← Back to My Aura</button>
   <div id="ls-inner">
     <div id="ls-title">Your life story</div>
+    <!-- Build 267 · a story already begun is met first, and never written over -->
+    <div id="ls-resume" class="hide">
+      <div id="ls-re-q" class="ls-circle as-bare" role="status"></div>
+      <div class="ls-re-acts"><button type="button" id="ls-goon" class="ls-navbtn ls-primary">Go on with my story</button><button type="button" id="ls-anew" class="ls-navbtn">Begin another one</button></div>
+      <div id="ls-re-older"></div>
+    </div>
     <div id="ls-setup">
       <div id="ls-intro">A life story, drawn out gently — one question at a time, each shaped by your last answer. Write as much or as little as you like. At the end, your words are woven into a readable story you can keep, edit, and one day offer to your aura.</div>
       <input id="ls-name" placeholder="Your name or a pseudonym (optional)"/>
@@ -3021,6 +3028,7 @@ window.AS_SEEK_ALWAYS=true;
       <div id="ls-progress"></div>
       <div id="ls-question" class="as-bare"></div>
       <textarea id="ls-answer" placeholder="Take your time. There are no wrong answers."></textarea>
+      <p id="ls-kept" class="ls-kept" role="status"></p>
       <div id="ls-nav"><button id="ls-prev" class="ls-navbtn">← Back</button><button id="ls-next" class="ls-navbtn ls-primary">Next →</button></div>
     </div>
     <div id="ls-story">
@@ -3028,6 +3036,9 @@ window.AS_SEEK_ALWAYS=true;
       <textarea id="ls-story-text"></textarea>
       <div id="ls-story-note">Offering your story to your aura is a powerful gift of energy. One day you may also offer it to other Sensers — anonymously, under a pseudonym, or (by arrangement) in your own name. Where a story is taken, it is $2 — half of which is always yours.</div>
       <div id="ls-story-actions"><button id="ls-reweave" class="ls-navbtn">↻ Re-weave</button><button id="ls-offer" class="ls-navbtn ls-primary">✦ Offer this to my aura</button></div>
+      <button type="button" id="ls-toq" class="ls-quiet">← Back to the questions</button>
+      <p id="ls-story-kept" class="ls-kept"></p>
+      <a id="ls-copy" class="ls-navbtn ls-copy" href="/keep" target="_blank" rel="noopener">Keep a copy</a>
     </div>
   </div>
 </div>
@@ -8448,6 +8459,7 @@ var MAC_DOORS=[
    {l:'See where this path leads',p:'Conscious Trajectory',sel:'.mj-i[data-mj="traj"]'},
    {l:'Walk the Living Path',p:'Moments only you can see, kept on this device',sel:'#lp-open'},   /* Build 233 · Karl, 5 Dec: "I'd like to catalogue the living path" */
    {l:'Save your aura',p:'Kept with your email, on any device',sel:'#gp-open'},   /* Build 223 · it never downloaded anything: it keeps your aura with your email (Karl, 1 Dec: "without a satisfactory experience, confirmation or download process notable") */
+   {l:'Keep a copy for yourself',p:'What this phone keeps, in one small file',sel:'',href:'/keep'},   /* Build 267 */
    {l:'Choose what Aurasense tells you',p:'Turn any of it off, any time',sel:'.mj-i[data-mj="notify"]'}]},
  /* Build 215 · Karl: "The Gift will belong under send from your aura", and "it makes much more sense to offer one's
     aura from there too. As the gift and postcard as options." What leaves a person is now all this door holds.
@@ -9457,7 +9469,7 @@ if(rgCreate)rgCreate.addEventListener('click',()=>{
   const _em=((document.getElementById('rg-email')||{}).value||'').trim();
   const _kn=document.getElementById('rg-keep-note');
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(_em)){
-    if(_kn)_kn.textContent='An email is asked for here \u2014 without it your aura would vanish when this visit ends. It is never shown, never joined to your auras \u2727';
+    if(_kn)_kn.textContent='An email is asked for here: it brings your aura back to you on any device, even if this one forgets. It is never shown, never joined to your auras \u2727';
     const _ee=document.getElementById('rg-email');if(_ee){_ee.focus();try{_ee.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}}
     return;
   }
@@ -10275,7 +10287,7 @@ function opRenderAll(){
     const wa=opWord(o.a),wb=opWord(o.b);
     const lock='<div class="op-lock" style="--ja:'+((wa&&wa.c)||'#c4b5fd')+';--jb:'+((wb&&wb.c)||'#c4b5fd')+'">'+(wa?alphaGlyph(wa,58):'')+'<span class="op-j"></span>'+(wb?alphaGlyph(wb,58):'')+'</div>';
     const done=opState[i];
-    const row=done?('<div class="op-done">Your <b style="color:'+done.c+'">'+done.w+'</b> light is offered to this Opening \u2014 held with it \u2727</div>')
+    const row=done?('<div class="op-done">Your <b style="color:'+done.c+'">'+escT(done.w)+'</b> light is offered to this Opening \u2014 held with it \u2727</div>')
       :('<div class="op-res" data-i="'+i+'">'+o.r.map(n=>{const w=opWord(n);return w?('<button type="button" class="as-bare" data-w="'+w.w+'" style="--rc:'+w.c+'">'+alphaGlyph(w,20)+' '+w.w+'</button>'):'';}).join('')+'</div>');
     return '<div class="op-card as-bare">'+lock+'<div class="op-q">'+o.q+'</div><div class="op-a">'+o.t+'</div>'+row+'</div>';
   }).join('');
@@ -10892,12 +10904,26 @@ function closeTrajectory(){const p=document.getElementById('trajectory-page');if
   });
 })();
 // ---- Life Story ----
-let lsState={name:'',age:'',focus:'',qs:[],idx:0,answers:[]};
+let lsState={name:'',age:'',focus:'',qs:[],idx:0,answers:[],text:'',was:'',own:false,began:0,at:0},lsOlder=[],hereOk=true;
+/* Build 267 · the story is truly kept, on this phone only: each answer as it is typed, the woven story as it is changed,
+   and any story told before it. "Begin another one" never writes over the first. */
+function lsHas(x){return !!(window.AS_KEPT&&window.AS_KEPT.told(x));}
+function lsPlain(x){return {began:x.began||0,at:x.at||0,name:x.name||'',age:String(x.age||''),focus:x.focus||'',qs:(x.qs||[]).map(q=>q.prev?{t:q.t,prev:true}:{t:q.t}),idx:x.idx|0,answers:(x.answers||[]).map(a=>a||''),text:x.text||'',was:x.was||'',own:!!x.own};}
+function lsAll(){return (lsHas(lsState)?[lsPlain(lsState)]:[]).concat(lsOlder.filter(lsHas).map(lsPlain));}
+function lsTake(a){a=(a||[]).slice();lsState=a.shift()||{name:'',age:'',focus:'',qs:[],idx:0,answers:[],text:'',was:'',own:false,began:0,at:0};lsOlder=a;}
+function lsTouch(){lsState.at=Date.now();if(!lsState.began)lsState.began=lsState.at;try{hereSoon();}catch(e){}}
+function lsKeptLine(){try{
+  const apple=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1),ph=/iPhone|iPod|Android.+Mobile/i.test(navigator.userAgent)?'phone':'device';
+  const no='This browser isn\u2019t keeping what you write (a private window does that). Please copy your words before you leave.';
+  const a=document.getElementById('ls-kept'),b=document.getElementById('ls-story-kept');
+  if(a)a.textContent=!lsHas(lsState)?'':hereOk?'Kept on this '+ph+' as you write.':no;
+  if(b)b.textContent=hereOk?'Kept on this '+ph+' only. Nobody at Aurasense can read it.'+(apple?' If you don\u2019t open Aurasense for about a week, an iPhone may clear what it has kept. A copy is safe from that.':''):no;
+}catch(e){}}
 function lsSnippet(t){t=(t||'').trim();if(!t)return 'that';const w=t.split(/\s+/);return w.slice(0,7).join(' ')+(w.length>7?'\u2026':'');}
 function lsAgeBracket(a){a=parseInt(a,10);if(!a||a<0)return 'unknown';if(a<20)return 'young';if(a<35)return 'early';if(a<55)return 'mid';if(a<70)return 'later';return 'elder';}
 function lsBuildQuestions(name,age,focus){
-  const N=name||'you',br=lsAgeBracket(age),Q=[];
-  Q.push({t:'Where does your story begin, '+N+'? Take me to the place and time you first remember \u2014 what did it look, sound and feel like?'});
+  const br=lsAgeBracket(age),Q=[];
+  Q.push({t:'Where does your story begin'+(name?', '+name:'')+'? Take me to the place and time you first remember \u2014 what did it look, sound and feel like?'});
   Q.push({t:'Who shaped you most in those early years \u2014 and what did they give you, for better or worse?'});
   const F={
     'Childhood':[{t:'What did you love most as a child \u2014 the thing you could lose hours to?'},{t:'Was there a moment childhood ended for you? What happened?',prev:true},{t:'What do you wish the adults around you had understood?'}],
@@ -10910,7 +10936,7 @@ function lsBuildQuestions(name,age,focus){
     'The whole journey':[{t:'Tell me about a turning point: a day after which things were never quite the same.'},{t:'What have you loved most across the whole of it?',prev:true},{t:'What surprised you about how your life has gone?'}]
   };
   (F[focus]||F['The whole journey']).forEach(q=>Q.push(q));
-  if(br==='young'||br==='early')Q.push({t:'Who do you hope to become, '+N+'? What life are you reaching for?'});
+  if(br==='young'||br==='early')Q.push({t:'Who do you hope to become'+(name?', '+name:'')+'? What life are you reaching for?'});
   else if(br==='mid')Q.push({t:'You are somewhere in the middle of the story. What matters now that did not used to?'});
   else if(br==='later'||br==='elder')Q.push({t:'With the long view you have now, what do you most want remembered?'});
   else Q.push({t:'What matters to you now, more than it once did?'});
@@ -10925,7 +10951,7 @@ function lsWeave(){
   const title=(name?name+' \u2014 ':'')+(focus||'A Life');
   const openers=['It begins, as these things do, in a particular place.','Some stories start quietly. This one does too.','Before everything else, there was a place and a time.'];
   const links=['','In time, ','What came next stays close. ','Looking back, ','Then there was this. ','Somewhere along the way, ','And so, ','What followed shaped the rest. ','Still, ','Through it all, '];
-  let out='# '+title+'\n\n';
+  let out=title+'\n\n';
   out+=openers[Math.floor(Math.random()*openers.length)]+' '+ans[0]+'\n\n';
   for(let i=1;i<ans.length;i++){out+=links[i%links.length]+ans[i]+'\n\n';}
   out+='\u2014\n\nThat is the shape of it, for now: '+(focus?focus.toLowerCase():'a life')+', held in your own words. The bones are here \u2014 the rest can be shaped by hand.';
@@ -10933,9 +10959,30 @@ function lsWeave(){
 }
 function openLifeStory(){const p=document.getElementById('lifestory-page');if(!p)return;try{lsShowSetup();}catch(e){}p.classList.add('show');p.style.display='block';p.style.opacity='1';p.style.pointerEvents='auto';p.style.zIndex='1900';try{if(typeof closeMyAuraPage==='function')closeMyAuraPage();}catch(e){}}
 function closeLifeStory(){const p=document.getElementById('lifestory-page');if(p){p.classList.remove('show');p.style.display='none';p.style.opacity='0';p.style.pointerEvents='none';}if(typeof openMyAuraPage==='function')openMyAuraPage();}
-function lsShowSetup(){const s=document.getElementById('ls-setup');if(s)s.classList.remove('hide');const q=document.getElementById('ls-quiz');if(q)q.classList.remove('show');const st=document.getElementById('ls-story');if(st)st.classList.remove('show');}
-function lsRenderFocus(){const f=document.getElementById('ls-focus');if(!f)return;const opts=['Childhood','Love & relationships','Work & purpose','Adventure','Struggle & growth','Family','A turning point','The whole journey'];f.innerHTML=opts.map(o=>'<button class="ls-chip" data-f="'+o+'">'+o+'</button>').join('');f.querySelectorAll('.ls-chip').forEach(c=>c.addEventListener('click',()=>{f.querySelectorAll('.ls-chip').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');lsState.focus=c.getAttribute('data-f');}));}
-function lsSaveCurrent(){const ta=document.getElementById('ls-answer');if(ta)lsState.answers[lsState.idx]=ta.value;}
+function lsShowResume(){
+  const r=document.getElementById('ls-resume'),q=document.getElementById('ls-re-q'),g=document.getElementById('ls-goon'),o=document.getElementById('ls-re-older');if(!r||!q||!g||!o)return false;
+  if(!lsHas(lsState)&&lsOlder.length)lsState=lsOlder.shift();
+  if(!lsHas(lsState)){r.classList.add('hide');return false;}
+  const done=lsState.answers.filter(a=>(a||'').trim()).length,woven=!!(lsState.text||'').trim();
+  q.textContent='';const t=document.createElement('span');t.textContent=woven?'Welcome back. Your story is here, as you left it.':'Welcome back. Your story is here, where you left it.';q.appendChild(t);
+  if(!woven&&lsState.qs.length){const n=document.createElement('small');n.textContent=done+' of '+lsState.qs.length+' questions answered';q.appendChild(n);}
+  g.textContent=woven?'Read my story':'Go on with my story';
+  o.textContent='';if(lsOlder.some(lsHas)){const h=document.createElement('p');h.className='ls-kept';h.textContent='Stories you began before:';o.appendChild(h);
+    lsOlder.forEach((x,i)=>{if(!lsHas(x))return;const b=document.createElement('button');b.type='button';b.className='ls-chip';let d='';try{d=new Date(x.at).toLocaleDateString('en-GB',{day:'numeric',month:'long'});}catch(e){}
+      b.textContent=(x.name?x.name+', ':'')+(x.focus||'A life')+(d?' \u00b7 '+d:'');b.addEventListener('click',()=>{const cur=lsPlain(lsState);lsState=lsOlder.splice(i,1)[0];if(lsHas(cur))lsOlder.unshift(cur);hereSoon();lsGoOn();});o.appendChild(b);});}
+  ['ls-setup'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.add('hide');});['ls-quiz','ls-story'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.remove('show');});
+  r.classList.remove('hide');return true;
+}
+function lsGoOn(){
+  const r=document.getElementById('ls-resume');if(r)r.classList.add('hide');const s=document.getElementById('ls-setup');if(s)s.classList.add('hide');
+  if((lsState.text||'').trim()||!lsState.qs.length){lsShowStory();return;}
+  let i=lsState.answers.findIndex(a=>!(a||'').trim());if(i<0)i=Math.max(0,lsState.qs.length-1);
+  lsState.idx=i;const st=document.getElementById('ls-story');if(st)st.classList.remove('show');const q=document.getElementById('ls-quiz');if(q)q.classList.add('show');lsShowQuestion();
+}
+function lsShowSetup(anew){if(!anew&&lsShowResume())return;const _r=document.getElementById('ls-resume');if(_r)_r.classList.add('hide');const s=document.getElementById('ls-setup');if(s)s.classList.remove('hide');const q=document.getElementById('ls-quiz');if(q)q.classList.remove('show');const st=document.getElementById('ls-story');if(st)st.classList.remove('show');}
+let lsPick='';
+function lsRenderFocus(){const f=document.getElementById('ls-focus');if(!f)return;const opts=['Childhood','Love & relationships','Work & purpose','Adventure','Struggle & growth','Family','A turning point','The whole journey'];f.innerHTML=opts.map(o=>'<button class="ls-chip" data-f="'+o+'">'+o+'</button>').join('');f.querySelectorAll('.ls-chip').forEach(c=>c.addEventListener('click',()=>{f.querySelectorAll('.ls-chip').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');lsPick=c.getAttribute('data-f');}));}
+function lsSaveCurrent(){const ta=document.getElementById('ls-answer');if(ta&&lsState.qs.length&&(lsState.answers[lsState.idx]||'')!==ta.value){lsState.answers[lsState.idx]=ta.value;lsTouch();}}
 /* 4 Oct 2026 · each life-story question falls into the cloud, and the next rises from it */
 function lsShowQuestion(){asTurn(document.getElementById('ls-question'),lsShowQuestionNow,':scope');}
 function lsShowQuestionNow(){
@@ -10944,11 +10991,14 @@ function lsShowQuestionNow(){
   if(q.prev){text='You wrote about \u201c'+lsSnippet(lsState.answers[lsState.idx-1])+'\u201d. '+text;}
   const qe=document.getElementById('ls-question');if(qe)qe.textContent=text;
   const pe=document.getElementById('ls-progress');if(pe)pe.textContent='Question '+(lsState.idx+1)+' of '+lsState.qs.length;
-  const ta=document.getElementById('ls-answer');if(ta){ta.value=lsState.answers[lsState.idx]||'';ta.focus();}
+  const ta=document.getElementById('ls-answer');if(ta){ta.value=lsState.answers[lsState.idx]||'';ta.focus();}lsKeptLine();
   const pv=document.getElementById('ls-prev');if(pv)pv.style.visibility=lsState.idx===0?'hidden':'visible';
   const nx=document.getElementById('ls-next');if(nx)nx.textContent=(lsState.idx===lsState.qs.length-1)?'Weave my story \u2726':'Next \u2192';
 }
 function lsBegin(){
+  if(lsHas(lsState))lsOlder.unshift(lsPlain(lsState));   /* Build 267 · the story before this one is set beside it, never lost */
+  lsState={name:'',age:'',focus:lsPick,qs:[],idx:0,answers:[],text:'',was:'',own:false,began:0,at:0};lsPick='';
+  document.querySelectorAll('#ls-focus .ls-chip.sel').forEach(c=>c.classList.remove('sel'));
   lsState.name=(document.getElementById('ls-name')||{}).value?document.getElementById('ls-name').value.trim():'';
   lsState.age=(document.getElementById('ls-age')||{}).value?document.getElementById('ls-age').value.trim():'';
   if(!lsState.focus)lsState.focus='The whole journey';
@@ -10959,8 +11009,16 @@ function lsBegin(){
   const st=document.getElementById('ls-story');if(st)st.classList.remove('show');
   lsShowQuestion();
 }
-function lsShowStory(){const q=document.getElementById('ls-quiz');if(q)q.classList.remove('show');const st=document.getElementById('ls-story');if(st)st.classList.add('show');const t=document.getElementById('ls-story-text');if(t)t.value=lsWeave();}
-function lsNext(){lsSaveCurrent();if(lsState.idx<lsState.qs.length-1){lsState.idx++;lsShowQuestion();}else{lsShowStory();}}
+function lsShowStory(){const q=document.getElementById('ls-quiz');if(q)q.classList.remove('show');const st=document.getElementById('ls-story');if(st)st.classList.add('show');const t=document.getElementById('ls-story-text');if(!(lsState.text||'').trim()){lsState.text=lsWeave();lsState.own=false;lsTouch();}if(t)t.value=lsState.text;lsKeptLine();lsWeaveSay();}
+function lsWeaveSay(){const b=document.getElementById('ls-reweave');if(b){b._sure=false;b.textContent='\u21bb Re-weave';}}
+/* weaving again brings in new answers. Someone's own changes to the story are never replaced without asking, and can be brought back. */
+function lsReweave(b){
+  const t=document.getElementById('ls-story-text');if(!t)return;
+  if(b._back){b._back=false;const now=lsState.text;lsState.text=lsState.was;lsState.was=now;lsState.own=true;t.value=lsState.text;lsTouch();lsWeaveSay();return;}
+  if(lsState.own&&!b._sure){b._sure=true;b.textContent='Replace my own changes?';setTimeout(()=>{if(b._sure)lsWeaveSay();},7000);return;}
+  const had=lsState.own;lsState.was=lsState.text;lsState.text=lsWeave();lsState.own=false;t.value=lsState.text;lsTouch();lsWeaveSay();if(had){b._back=true;b.textContent='Bring my own words back';}
+}
+function lsNext(){lsSaveCurrent();if(lsState.idx<lsState.qs.length-1){lsState.idx++;lsShowQuestion();}else{if(!lsState.own)lsState.text='';lsShowStory();}}
 function lsPrev(){lsSaveCurrent();if(lsState.idx>0){lsState.idx--;lsShowQuestion();}}
 (function(){
   lsRenderFocus();
@@ -10969,7 +11027,12 @@ function lsPrev(){lsSaveCurrent();if(lsState.idx>0){lsState.idx--;lsShowQuestion
   const begin=document.getElementById('ls-begin');if(begin)begin.addEventListener('click',lsBegin);
   const next=document.getElementById('ls-next');if(next)next.addEventListener('click',lsNext);
   const prev=document.getElementById('ls-prev');if(prev)prev.addEventListener('click',lsPrev);
-  const rw=document.getElementById('ls-reweave');if(rw)rw.addEventListener('click',()=>{const t=document.getElementById('ls-story-text');if(t)t.value=lsWeave();});
+  const rw=document.getElementById('ls-reweave');if(rw)rw.addEventListener('click',()=>lsReweave(rw));
+  const _by=(id,f)=>{const e=document.getElementById(id);if(e)e.addEventListener('click',f);};   /* Build 267 */
+  _by('ls-goon',lsGoOn);_by('ls-anew',()=>{lsShowSetup(true);try{document.getElementById('ls-setup').__asPath.go(0,true);}catch(e){}});
+  _by('ls-toq',()=>{const st=document.getElementById('ls-story');if(st)st.classList.remove('show');const q=document.getElementById('ls-quiz');if(q)q.classList.add('show');lsShowQuestion();});
+  const _an=document.getElementById('ls-answer');if(_an)_an.addEventListener('input',()=>{lsSaveCurrent();lsKeptLine();});
+  const _tx=document.getElementById('ls-story-text');if(_tx)_tx.addEventListener('input',()=>{lsState.text=_tx.value;lsState.own=true;const b=document.getElementById('ls-reweave');if(b){b._back=false;}lsWeaveSay();lsTouch();lsKeptLine();});
   const offer=document.getElementById('ls-offer');
   if(offer)offer.addEventListener('click',()=>{
     if(myProfile){myProfile.auraBoost=(myProfile.auraBoost||0)+5;myProfile.lifeStory=(document.getElementById('ls-story-text')||{}).value||'';}
@@ -11346,6 +11409,7 @@ function lpOpenSheet(){
     d.appendChild(b);});
   const row=lpEl('div','lp-row');d.appendChild(row);
   lpBtn(row,'✧ Place a new light',lpStartPlace);
+  if(LP.length)lpBtn(row,'Keep a copy',function(){try{window.open('/keep','_blank','noopener');}catch(e){location.href='/keep';}},true);   /* Build 267 */
   lpBtn(row,'Close',lpClose,true);
   lpShow(d);
 }
@@ -12442,24 +12506,24 @@ gate.user=null;let _gpT=null,_gpQuiet=false;
 const GP_DEVICE_ONLY=['realname','address','mood','spiritual','lifeStory','qzMeta','qzDone','qzColors'];
 function gpBlob(){let prof={};try{prof=JSON.parse(JSON.stringify(myProfile||{}));}catch(e){}GP_DEVICE_ONLY.forEach(function(k){delete prof[k];});return {v:1,profile:prof,colors:(myAuraColors||[]).slice(-400),ops:(typeof opState!=='undefined'?opState:{}),seenAlpha:!!window.AS_SEEN_ALPHA};}
 function gpSave(now){if(!gate.on||!gate.user)return;if(_gpT)clearTimeout(_gpT);const go=async()=>{try{await gate.db.from('profiles').upsert({id:gate.user.id,handle:(myProfile&&myProfile.handle)||null,ground:null,aura:gpBlob()});}catch(e){}};if(now)go();else _gpT=setTimeout(go,2500);}
-function gpRestore(row){try{if(!row)return;if(row.handle&&!(myProfile&&myProfile.handle))myProfile.handle=row.handle;if(row.ground&&!(myProfile&&myProfile.address))myProfile.address=row.ground;const a=row.aura||{};if(a.profile&&typeof a.profile==='object')Object.assign(myProfile,a.profile);if(Array.isArray(a.colors)&&a.colors.length>myAuraColors.length){myAuraColors.length=0;a.colors.forEach(c=>myAuraColors.push(c));}if(a.ops&&typeof opState!=='undefined')Object.assign(opState,a.ops);if(a.seenAlpha){window.AS_SEEN_ALPHA=true;try{localStorage.setItem('aurasense_seen_alpha','1');}catch(e){}}try{menuRefresh();}catch(e){}try{const mp=document.getElementById('myaura-page');if(mp&&mp.classList.contains('show'))maBuildLayers();}catch(e){}if(!_gpQuiet)showMsg('Your kept light has returned to you \u2014 aura, journey, and all \u2727',6200,'witness','#9bd8c0');}catch(e){}}
+function gpRestore(row){try{if(!row)return;if(row.handle&&!(myProfile&&myProfile.handle))myProfile.handle=row.handle;if(row.ground&&!(myProfile&&myProfile.address))myProfile.address=row.ground;const a=row.aura||{};if(a.profile&&typeof a.profile==='object')Object.assign(myProfile,a.profile);if(window.AS_KEPT&&myProfile.quest&&!Object.keys(questState.done||{}).length){questState.done=window.AS_KEPT.PARTS.soul(myProfile.quest);try{questRenderPath();}catch(e){}}if(Array.isArray(a.colors)&&a.colors.length>myAuraColors.length){myAuraColors.length=0;a.colors.forEach(c=>myAuraColors.push(c));}if(a.ops&&typeof opState!=='undefined')Object.assign(opState,a.ops);if(a.seenAlpha){window.AS_SEEN_ALPHA=true;try{localStorage.setItem('aurasense_seen_alpha','1');}catch(e){}}try{menuRefresh();}catch(e){}try{const mp=document.getElementById('myaura-page');if(mp&&mp.classList.contains('show'))maBuildLayers();}catch(e){}if(!_gpQuiet)showMsg('Your kept light has returned to you \u2014 aura, journey, and all \u2727',6200,'witness','#9bd8c0');}catch(e){}}
 async function gpLoadProfile(){if(!gate.on||!gate.user)return;try{const r=await gate.db.from('profiles').select('id,handle,ground,aura,updated_at').eq('id',gate.user.id).maybeSingle();if(r&&!r.error&&r.data){gpRestore(r.data);gpSave();}else gpSave(true);}catch(e){}}   /* the save after restoring rewrites the kept copy without anything device-only */
 function gpDoor(){try{const b=document.getElementById('gp-open');if(!b)return;if(gate.user){const em=(gate.user.email||'').replace(/(.{2}).+(@.*)/,'$1\u2026$2');b.innerHTML='<b>\u25c7 Your light is kept</b><span class="s">'+escT(em)+'</span>';}else b.innerHTML='<b>\u25c7 Keep my light</b><span class="s">Carry this aura beyond today, on any device</span>';}catch(e){}}
-function gpInit(){if(!gate.on||!gate.db||!gate.db.auth)return;try{gate.db.auth.onAuthStateChange((_e,s)=>{gate.user=(s&&s.user)||null;gpDoor();});gate.db.auth.getSession().then(r=>{const s=r&&r.data&&r.data.session;gate.user=(s&&s.user)||null;gpDoor();if(gate.user)gpLoadProfile();}).catch(()=>{});}catch(e){}}
+function gpInit(){if(!gate.on||!gate.db||!gate.db.auth)return;try{gate.db.auth.onAuthStateChange((_e,s)=>{gate.user=(s&&s.user)||null;gpDoor();});gate.db.auth.getSession().then(r=>{const s=r&&r.data&&r.data.session;gate.user=(s&&s.user)||null;gpDoor();if(gate.user){hereUser(gate.user.id);gpLoadProfile();}}).catch(()=>{});}catch(e){}}
 async function gpSendCode(email,note){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){if(note)note.textContent='A whole email address first \u2014 the code needs somewhere to land \u2727';return false;}if(!asAgeOk()){asAgeAsk(function(){if(note)note.textContent='Thank you. Now send your code \u2727';},'Keeping a light carries your aura with you, and Aurasense reaches into feelings and wellbeing, so it is for people 18 and over. Asked once, and remembered only on this device.');if(note)note.textContent='Kept lights are for people 18 and over \u2014 one question first \u2727';return false;}if(!gate.on||!gate.db.auth){if(note)note.textContent='The Gate is not keeping lights just yet \u2014 soon \u2727';return false;}try{const r=await gate.db.auth.signInWithOtp({email:email,options:{shouldCreateUser:true}});if(r&&r.error){var _busy=(r.error.status===429)||/rate|limit|too many|seconds/i.test(String(r.error.message||''));try{console.warn('[gate] code not sent:',r.error.status,r.error.message);}catch(_){}if(note)note.textContent=_busy?'Many codes are being asked for just now, so the next one may take a little while. Your aura is safe on this device meanwhile, and nothing is lost by trying again later \u2727':'Your code could not be sent just now. Your aura is safe on this device \u2014 please try again in a little while \u2727';return false;}if(note){var _sent='\u2713 Sent to '+email+'. Look in your inbox (and in spam or junk, the first time), then type the code from your email into the box.';note.textContent=_sent;/* Build 183: a kind word if the code is slow */setTimeout(function(){try{if(note.textContent===_sent)note.textContent=_sent+' Not arrived yet? Codes can take a few minutes, and sometimes land in spam or junk. Your aura is safe on this device meanwhile.';}catch(e){}},45000);}return true;}catch(e){try{console.warn('[gate] code not sent:',e);}catch(_){}if(note)note.textContent='Your code could not be sent just now. Your aura is safe on this device \u2014 please try again in a little while \u2727';return false;}}
 /* Build 223 · Karl, 1 Dec: "It wasn't clear that a code was sent from what is seen. I hit it a second time from that
    screen out of the confusion it caused me." The button itself now says it was sent, and rests for a minute
    (Supabase allows one code a minute), so a second press can't send a second email. */
 function gpSentBtn(btn){try{if(!btn)return;btn.disabled=true;btn.textContent='\u2713 Sent \u00b7 check your email';clearTimeout(btn._gpT);btn._gpT=setTimeout(function(){try{btn.disabled=false;btn.textContent='Send a fresh code \u2727';}catch(e){}},60000);}catch(e){}}
-async function gpVerify(email,code,note,done){if(!code||code.replace(/\D/g,'').length<6){if(note)note.textContent='The whole code from your email \u2014 check once more \u2727';return;}try{const r=await gate.db.auth.verifyOtp({email:email,token:code.replace(/\D/g,''),type:'email'});if(r&&r.error){if(note)note.textContent='That code did not open \u2014 check it, or send a fresh one.';return;}gate.user=(r&&r.data&&r.data.user)||gate.user;_gpQuiet=true;await gpLoadProfile();_gpQuiet=false;gpSave(true);gpDoor();if(note)note.textContent='\u2713 Kept. This light now travels with you \u2014 any device, this same aura.';if(done)done();}catch(e){if(note)note.textContent='That code did not open \u2014 check it, or send a fresh one.';}}
+async function gpVerify(email,code,note,done){if(!code||code.replace(/\D/g,'').length<6){if(note)note.textContent='The whole code from your email \u2014 check once more \u2727';return;}try{const r=await gate.db.auth.verifyOtp({email:email,token:code.replace(/\D/g,''),type:'email'});if(r&&r.error){if(note)note.textContent='That code did not open \u2014 check it, or send a fresh one.';return;}gate.user=(r&&r.data&&r.data.user)||gate.user;_gpQuiet=true;if(gate.user)hereUser(gate.user.id);await gpLoadProfile();_gpQuiet=false;gpSave(true);gpDoor();if(note)note.textContent='\u2713 Kept. This light now travels with you \u2014 any device, this same aura.';if(done)done();}catch(e){if(note)note.textContent='That code did not open \u2014 check it, or send a fresh one.';}}
 function gpModal(){if(document.getElementById('gp-modal'))return;const back=document.createElement('div');back.id='gp-back';document.body.appendChild(back);const d=document.createElement('div');d.id='gp-modal';
-if(gate.user){d.innerHTML='<div class="gp-t">\u25c7 Your light is kept</div>'+'<div class="gp-s">Signed as <b>'+escT(gate.user.email||'')+'</b>. Your aura, its colours and your Openings ride with it \u2014 any device, the same light. What is most personal stays on this device only: your life story, your inner readings, your real name and street, your mood and spiritual choices, and your Mirror and well notes.</div>'+'<button id="gp-now" type="button">Save my light now \u2727</button>'+'<button id="gp-out" type="button">Set this light down (sign out)</button>'+'<div class="gp-note" id="gp-note"></div>'+'<button class="gp-x" id="gp-x" type="button">close</button>';}
-else{d.innerHTML='<div class="gp-t">\u25c7 Keep my light</div>'+'<div class="gp-s">Just your email, and the code we send to it \u2014 no password, ever. Your email is never shown and never joins your auras; it only lets this same light return to you anywhere. Your life story, readings, real name and street never leave this device.</div>'+'<div class="gp-s" style="opacity:.78;font-size:12.5px">Keeping your light means agreeing to <a href="/terms.html" target="_blank" rel="noopener">the terms</a> and <a href="/privacy.html" target="_blank" rel="noopener">the privacy promise</a>. Both are short and both are in plain words.</div>'+'<input id="gp-em" type="email" placeholder="you@somewhere" maxlength="120" autocomplete="email">'+'<button id="gp-send" type="button">Send my code \u2727</button>'+'<div id="gp-c-row" style="display:none"><input id="gp-code" type="text" inputmode="numeric" placeholder="the code from your email" maxlength="8" autocomplete="one-time-code"><button id="gp-go" type="button">Keep my light</button></div>'+'<div class="gp-note" id="gp-note" role="status" aria-live="polite"></div>'+'<div id="gp-kept" style="display:none"><div class="gp-t">\u25c7 Your light is kept \u2713</div><div class="gp-s">It travels with you now. On any phone or computer, open Aurasense, press <b>Keep my light</b> and use this same email: your aura returns, the same light.</div><div class="gp-s">What is most personal still stays on this device only: your life story, your inner readings, your real name and street.</div><button id="gp-done" type="button">Back to my aura \u2727</button></div>'+'<button class="gp-x" id="gp-x" type="button">not now</button>';}
+if(gate.user){d.innerHTML='<div class="gp-t">\u25c7 Your light is kept</div>'+'<div class="gp-s">Signed as <b>'+escT(gate.user.email||'')+'</b>. Your aura, its colours and your Openings ride with it \u2014 any device, the same light. What is most personal stays on this device only: your life story, your inner readings, your real name and street, your mood and spiritual choices, and your Mirror and well notes. To keep those safe too, <a href="/keep" target="_blank" rel="noopener">keep a copy</a>.</div>'+'<button id="gp-now" type="button">Save my light now \u2727</button>'+'<button id="gp-out" type="button">Set this light down (sign out)</button>'+'<div class="gp-note" id="gp-note"></div>'+'<button class="gp-x" id="gp-x" type="button">close</button>';}
+else{d.innerHTML='<div class="gp-t">\u25c7 Keep my light</div>'+'<div class="gp-s">Just your email, and the code we send to it \u2014 no password, ever. Your email is never shown and never joins your auras; it only lets this same light return to you anywhere. Your life story, readings, real name and street never leave this device.</div>'+'<div class="gp-s" style="opacity:.78;font-size:12.5px">Keeping your light means agreeing to <a href="/terms.html" target="_blank" rel="noopener">the terms</a> and <a href="/privacy.html" target="_blank" rel="noopener">the privacy promise</a>. Both are short and both are in plain words.</div>'+'<input id="gp-em" type="email" placeholder="you@somewhere" maxlength="120" autocomplete="email">'+'<button id="gp-send" type="button">Send my code \u2727</button>'+'<div id="gp-c-row" style="display:none"><input id="gp-code" type="text" inputmode="numeric" placeholder="the code from your email" maxlength="8" autocomplete="one-time-code"><button id="gp-go" type="button">Keep my light</button></div>'+'<div class="gp-note" id="gp-note" role="status" aria-live="polite"></div>'+'<div id="gp-kept" style="display:none"><div class="gp-t">\u25c7 Your light is kept \u2713</div><div class="gp-s">It travels with you now. On any phone or computer, open Aurasense, press <b>Keep my light</b> and use this same email: your aura returns, the same light.</div><div class="gp-s">What is most personal still stays on this device only: your life story, your inner readings, your real name and street. To keep those safe too, <a href="/keep" target="_blank" rel="noopener">keep a copy</a>.</div><button id="gp-done" type="button">Back to my aura \u2727</button></div>'+'<button class="gp-x" id="gp-x" type="button">not now</button>';}
 document.body.appendChild(d);requestAnimationFrame(()=>{back.classList.add('show');d.classList.add('show');});const close=()=>{back.classList.remove('show');d.classList.remove('show');setTimeout(()=>{try{back.remove();d.remove();}catch(e){}},600);};back.addEventListener('click',close);d.querySelector('#gp-x').addEventListener('click',close);const note=d.querySelector('#gp-note');const sn=d.querySelector('#gp-send');if(sn)sn.addEventListener('click',async()=>{if(sn.disabled)return;sn.disabled=true;const ok=await gpSendCode((d.querySelector('#gp-em').value||'').trim(),note);if(ok){gpSentBtn(sn);d.querySelector('#gp-c-row').style.display='';try{d.querySelector('#gp-code').focus({preventScroll:true});}catch(e){}}else sn.disabled=false;});const go=d.querySelector('#gp-go');if(go)go.addEventListener('click',()=>gpVerify((d.querySelector('#gp-em').value||'').trim(),(d.querySelector('#gp-code').value||''),note,()=>{
   /* Build 223 · Karl: the code "seems to have been accepted but it took me back to the my aura main aura again without a
      satisfactory experience, confirmation". The panel now becomes the moment itself, and stays until they choose to go. */
   try{const k=d.querySelector('#gp-kept');Array.prototype.forEach.call(d.children,function(c){if(c!==k)c.style.display='none';});k.style.display='block';const dn=d.querySelector('#gp-done');if(dn){dn.addEventListener('click',close);dn.focus({preventScroll:true});}}catch(e){setTimeout(close,1600);}
-}));const nw=d.querySelector('#gp-now');if(nw)nw.addEventListener('click',()=>{gpSave(true);if(note)note.textContent='\u2713 Held.';});const out=d.querySelector('#gp-out');if(out)out.addEventListener('click',async()=>{try{await gate.db.auth.signOut();}catch(e){}gate.user=null;gpDoor();close();showMsg('Set down \u2014 this visit walks light again. Your kept aura waits where you left it \u2727',5600);});}
+}));const nw=d.querySelector('#gp-now');if(nw)nw.addEventListener('click',()=>{gpSave(true);if(note)note.textContent='\u2713 Held.';});const out=d.querySelector('#gp-out');if(out)out.addEventListener('click',async()=>{try{await gate.db.auth.signOut();}catch(e){}gate.user=null;hereDown();gpDoor();close();showMsg('Set down \u2014 this visit walks light again. Your kept aura waits where you left it \u2727',5600);});}
 document.addEventListener('click',function(e){try{if(e.target&&e.target.closest&&e.target.closest('#gp-open')){e.preventDefault();gpModal();return;}if(e.target&&e.target.closest&&e.target.closest('#rg-keep')){const kb=e.target.closest('#rg-keep');if(kb.disabled)return;kb.disabled=true;const n=document.getElementById('rg-keep-note');const em=(document.getElementById('rg-email')||{value:''}).value.trim();gpSendCode(em,n).then(ok=>{if(ok){gpSentBtn(kb);const cr=document.getElementById('rg-code-row');if(cr)cr.style.display='';try{const ci=document.getElementById('rg-code');if(ci)ci.focus({preventScroll:true});}catch(_){}}else kb.disabled=false;});return;}if(e.target&&e.target.closest&&e.target.closest('#rg-verify')){const n=document.getElementById('rg-keep-note');const em=(document.getElementById('rg-email')||{value:''}).value.trim();const cd=(document.getElementById('rg-code')||{value:''}).value;gpVerify(em,cd,n);return;}if(e.target&&e.target.closest&&e.target.closest('#rg-create')){setTimeout(()=>{try{gpSave();}catch(_){}},1400);}}catch(_){}});
 // THE MIRROR'S VOICE \u2014 the third heartbeat, bones. Page-aware guidance in the Mirror's grammar:
 // it never instructs, never scores; it says where you are, what is possible here, and asks one open question.
@@ -14375,7 +14439,9 @@ const AS_REST_WHY={person:['it may point to someone, or to a home','it pointed t
 function asRestingSoon(){setTimeout(async function(){
   try{
     if(!gate.on)return;const r=await gate.db.rpc('my_resting',{p_session:String(gate.sid||gateSid())});
-    if(!r||r.error||!Array.isArray(r.data)||!r.data.length)return;
+    if(!r||r.error||!Array.isArray(r.data))return;
+    for(const _s of asOlderSids()){try{const m=await gate.db.rpc('my_resting',{p_session:_s});if(m&&!m.error&&Array.isArray(m.data))r.data=r.data.concat(m.data);}catch(e){}}
+    if(!r.data.length)return;
     let told={};try{told=JSON.parse(localStorage.getItem('as_rest_told')||'{}')||{};}catch(e){}
     const x=r.data.find(v=>v&&AS_UUID.test(String(v.id))&&told[v.id]!==v.rest);
     const mine=x&&auraPoints.find(p=>p.gateId===x.id);
@@ -14404,8 +14470,10 @@ function asRestingSay(x,p){
   requestAnimationFrame(()=>w.classList.add('on'));const close=()=>{w.classList.remove('on');setTimeout(()=>{try{w.remove();}catch(e){}},900);};
   k.addEventListener('click',close);w.addEventListener('keydown',e=>{if(e.key==='Escape')close();});setTimeout(()=>{try{k.focus({preventScroll:true});}catch(e){}},80);
 }
+/* Build 267 · when a copy is brought back, the numbers this person's earlier lights were left with come back too */
+function asOlderSids(){try{const a=JSON.parse(localStorage.getItem('as_sids')||'[]');return (Array.isArray(a)?a:[]).filter(x=>window.AS_KEPT&&window.AS_KEPT.SID.test(String(x))&&x!==gate.sid).slice(-6);}catch(e){return [];}}
 async function gateTakeBack(id){
-  try{const r=await gate.db.rpc('take_back_light',{p_id:id,p_session:String(gate.sid||gateSid())});
+  try{const r=await gate.db.rpc('take_back_light',{p_id:id,p_session:String((window.AS_SID_OF||{})[id]||gate.sid||gateSid())});
     if(r&&r.error)console.warn('[gate] take back:',r.error.message||r.error);
     return !!(r&&!r.error&&r.data===true);
   }catch(e){console.warn('[gate] take back',e);return false;}
@@ -14484,6 +14552,8 @@ async function gateLoadOfferings(){
     // can knock on another senser's door.
     let mineRows=[];
     try{const m=await gate.db.rpc('my_offerings',{p_session:gate.sid});if(m&&!m.error&&Array.isArray(m.data))mineRows=m.data;}catch(e){console.warn('[gate] mine',e);}
+    window.AS_SID_OF={};
+    for(const _s of asOlderSids()){try{const m=await gate.db.rpc('my_offerings',{p_session:_s});if(m&&!m.error&&Array.isArray(m.data))m.data.forEach(r=>{if(r&&r.id&&!mineRows.some(x=>x&&x.id===r.id)){mineRows.push(r);window.AS_SID_OF[r.id]=_s;}});}catch(e){}}
     try{const s2=await gate.db.auth.getSession();if(s2&&s2.data&&s2.data.session){const m2=await gate.db.rpc('my_lights');if(m2&&!m2.error&&Array.isArray(m2.data)){const seen={};mineRows.forEach(r=>{if(r&&r.id)seen[r.id]=1;});m2.data.forEach(r=>{if(r&&r.id&&!seen[r.id])mineRows.push(r);});}}}catch(e){}
     const mineIds={};mineRows.forEach(r=>{if(r&&r.id)mineIds[r.id]=1;});window.AS_MINE_IDS=mineIds;   /* Build 266 */
 
@@ -14550,6 +14620,83 @@ async function gateLoadOfferings(){
     }catch(e){}},1800);
   }catch(e){console.warn('[gate] load',e);}
 }
+/* ═══ KEPT ON THIS PHONE · Build 267 · 23 December 2026 ═══════════════════════════════════════════════
+   What was promised: a life story, check-ins, inner readings, a real name and street are "kept on your own device".
+   What was true: they lived in the open page, and went when it closed. Now they are kept as they are made, in this
+   browser alone, and never sent anywhere. kept.js decides what may be kept and checks it as it is read back;
+   aurasense.app/keep shows it, copies it and forgets it.
+   · Two open pages never write over each other's news: each part is written only by the page that changed it.
+   · A light that is set down (signed out) takes its things off the view. They wait, and come back when it does.
+   · If the browser will not keep anything, the life story says so, plainly. */
+const HERE='as_here',HERE_PARTS=window.AS_KEPT?Object.keys(window.AS_KEPT.PARTS):[];
+let hereOn=false,hereUid='',hereAt=0,hereBase={},hereT=0;
+function hereRead(k){try{return window.AS_KEPT.here(JSON.parse(localStorage.getItem(k||HERE)||'null'));}catch(e){return null;}}
+function hereMem(){
+  const F=window.AS_KEPT.full,prof={},p=myProfile||{};Object.keys(p).forEach(k=>{if(k!=='quest'&&k!=='lifeStory'&&F(p[k]))prof[k]=p[k];});
+  const o={prof:prof,stories:lsAll(),well:window.wellNotes||[],mirror:window.mirrorNotes||[],syncs:mySyncs.map(x=>{const c=Object.assign({},x);delete c.bornAt;return c;}),given:myGiven,soul:questState.done||{},soulAt:questState.doneAt||{},ops:opState||{}};
+  const out={};HERE_PARTS.forEach(k=>{if(F(o[k]))out[k]=o[k];});return out;
+}
+const hereJ=v=>v===undefined?'':JSON.stringify(v);
+function hereTake(st,parts){
+  st=st||{};parts.forEach(k=>{const v=st[k];
+    if(k==='prof')myProfile=Object.assign({handle:'',realname:'',address:'',personality:[],mood:[],sensory:[],spiritual:[],interests:[]},v||{});
+    else if(k==='stories')lsTake(v);
+    else if(k==='well')window.wellNotes=(v||[]).slice();
+    else if(k==='mirror')window.mirrorNotes=(v||[]).slice();
+    else if(k==='syncs')mySyncs=(v||[]).map(x=>Object.assign({bornAt:0},x));
+    else if(k==='given')myGiven=(v||[]).slice();
+    else if(k==='soul')questState.done=Object.assign({},v||{});
+    else if(k==='soulAt')questState.doneAt=Object.assign({},v||{});
+    else if(k==='ops')opState=Object.assign({},v||{});});
+  if(Object.keys(questState.done||{}).length)myProfile.quest=questState.done;
+  const m=hereMem();parts.forEach(k=>{hereBase[k]=hereJ(m[k]);});
+}
+function hereShow(){   /* what came back is shown where it belongs */
+  try{questRenderPath();}catch(e){}try{menuRefresh();}catch(e){}try{refreshRegisteredState();}catch(e){}
+  try{const l=document.getElementById('my-aura-label');if(l&&myProfile.handle)l.textContent=myProfile.handle;}catch(e){}
+  try{const m=document.getElementById('myaura-page');if(m&&m.classList.contains('show'))maBuildLayers();}catch(e){}
+  try{const y=document.getElementById('sync-page');if(y&&y.classList.contains('show'))swRender();}catch(e){}
+}
+function hereSync(){
+  if(!hereOn)return;clearTimeout(hereT);
+  try{
+    const cur=hereMem(),st=hereRead(),at=st?st.at:0,moved=at!==hereAt,out={},base={},theirs=[];let dirty=false;
+    HERE_PARTS.forEach(k=>{const c=hereJ(cur[k]);base[k]=c;
+      if(c!==(hereBase[k]||'')){dirty=true;if(cur[k]!==undefined)out[k]=cur[k];}
+      else if(moved){const t=st?st[k]:undefined;if(t!==undefined)out[k]=t;if(hereJ(t)!==c)theirs.push(k);}
+      else if(cur[k]!==undefined)out[k]=cur[k];});
+    if(dirty){const t=Math.max(Date.now(),hereAt+1);
+      if(Object.keys(out).length){localStorage.setItem(HERE,JSON.stringify(Object.assign({v:1,at:t,uid:hereUid},out)));hereAt=t;}else{localStorage.removeItem(HERE);hereAt=0;}
+      Object.keys(base).forEach(k=>{if(theirs.indexOf(k)<0)hereBase[k]=base[k];});}
+    else if(moved)hereAt=at;
+    if(theirs.length){hereTake(st,theirs);hereShow();}
+    hereOk=true;
+  }catch(e){hereOk=false;}
+}
+function hereSoon(){clearTimeout(hereT);hereT=setTimeout(()=>{hereSync();lsKeptLine();},350);}
+const hereAside=u=>HERE+'_'+String(u).slice(0,8);
+function hereUser(uid){try{
+  uid=String(uid||'');if(!uid||!hereOn||uid===hereUid)return;hereSync();
+  const was=hereRead(),mine=hereRead(hereAside(uid));
+  if(hereUid){   /* another light's things are on this phone: they step aside, whole, and wait for it */
+    if(was)localStorage.setItem(hereAside(hereUid),JSON.stringify(was));localStorage.removeItem(HERE);hereUid=uid;hereTake(mine,HERE_PARTS);}
+  else{hereUid=uid;if(mine)hereTake(window.AS_KEPT.joinHere(was,mine),HERE_PARTS);}
+  if(mine)localStorage.removeItem(hereAside(uid));
+  hereBase={};hereAt=(hereRead()||{at:0}).at;HERE_PARTS.forEach(k=>{hereBase[k]='?';});hereSync();hereShow();
+}catch(e){}}
+function hereDown(){try{   /* the light is set down: its things leave the view, and wait on this phone for it */
+  if(!hereOn||!hereUid)return;hereSync();const was=hereRead();if(was)localStorage.setItem(hereAside(hereUid),JSON.stringify(was));
+  localStorage.removeItem(HERE);hereUid='';hereAt=0;hereTake({},HERE_PARTS);hereShow();
+}catch(e){}}
+(function hereBegin(){
+  if(!window.AS_KEPT)return;
+  try{const st=hereRead();hereUid=st?st.uid:'';hereAt=st?st.at:0;hereTake(st,HERE_PARTS);if(st)hereShow();}catch(e){}
+  hereOn=true;try{localStorage.setItem('as_try','1');localStorage.removeItem('as_try');}catch(e){hereOk=false;}
+  document.addEventListener('click',hereSoon,true);
+  window.addEventListener('pagehide',hereSync);document.addEventListener('visibilitychange',hereSync);
+  window.addEventListener('storage',e=>{if(e.key===HERE)hereSync();});
+  setInterval(()=>{if(!document.hidden)hereSync();},4000);
+})();
 (function gateInit(){
   if(!GATE_CONFIGURED){console.log('[gate] resting — paste GATE_URL and GATE_ANON_KEY (see GATE-SETUP.md) and the Gate opens');return;}
   if(typeof window.supabase==='undefined'||!window.supabase.createClient){console.warn('[gate] supabase-js not loaded');return;}
@@ -15607,7 +15754,7 @@ try{
   font-size:11.5px;color:#8a80b4;background:transparent;border:none;cursor:pointer;padding:5px 0 3px}
 #as-pick .ap-x:hover{color:#c4b5fd}
 </style>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">23 Dec 2026 · </span>266<span class="bs-l"> · tap to refresh</span></div>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">23 Dec 2026 · </span>267<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no
@@ -17889,6 +18036,19 @@ body.as-held #wev-list,body.as-held #wev-list-btn{opacity:.3;transition:opacity 
 /* ═══ the life story: each question in a breathing circle ═══ */
 #lifestory-page #ls-question{position:relative;width:min(76vw,38vh,380px);aspect-ratio:1;margin:10px auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 11%;box-sizing:border-box;background:radial-gradient(circle at 50% 42%,rgba(255,252,247,.97) 0%,rgba(255,247,240,.9) 52%,rgba(255,240,232,.55) 72%,rgba(255,236,226,0) 100%)!important;border:0!important;animation:qzcBreathe 6s ease-in-out infinite;color:#3b2a3a;font-size:clamp(1rem,3.4vw,1.2rem);line-height:1.5}
 #lifestory-page #ls-question::before{content:"";position:absolute;inset:-6%;border-radius:50%;z-index:-1;background:conic-gradient(rgba(233,181,106,.3),rgba(220,210,242,.42),rgba(243,201,192,.36),rgba(201,220,244,.42),rgba(233,181,106,.3));filter:blur(24px)}
+/* Build 267 · a story met again */
+#lifestory-page #ls-re-q{position:relative;width:min(76vw,38vh,380px);aspect-ratio:1;margin:18px auto 22px;border-radius:50%;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;text-align:center;padding:0 12%;box-sizing:border-box;background:radial-gradient(circle at 50% 42%,rgba(255,252,247,.97) 0%,rgba(255,247,240,.9) 52%,rgba(255,240,232,.55) 72%,rgba(255,236,226,0) 100%)!important;border:0!important;animation:qzcBreathe 6s ease-in-out infinite;color:#3b2a3a;font-size:clamp(1.05rem,4vw,1.25rem);line-height:1.5}
+#lifestory-page #ls-re-q small{font-size:15px;color:#6d586a}
+#lifestory-page .ls-re-acts{display:flex;flex-direction:column;gap:12px;max-width:320px;margin:0 auto}
+#lifestory-page .ls-re-acts .ls-navbtn{flex:none;min-height:50px;font-size:16px;font-family:var(--serif)}
+#lifestory-page #ls-re-older{margin:20px auto 0;max-width:420px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#lifestory-page #ls-re-older .ls-kept{flex:0 0 100%}#lifestory-page #ls-re-older .ls-chip{min-height:44px;font-size:15px;font-family:var(--serif);padding:8px 16px;border-radius:22px}
+#lifestory-page .ls-kept{margin:10px 4px 0;font-size:15px;line-height:1.55;color:#6d586a;text-align:center}
+#lifestory-page .ls-kept:empty{display:none}
+#lifestory-page .ls-quiet{display:block;margin:12px auto 0;min-height:44px;background:none;border:0;color:#6d586a;font-family:var(--serif);font-size:15px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#lifestory-page .ls-copy{display:flex;align-items:center;justify-content:center;max-width:320px;min-height:50px;margin:12px auto 0;box-sizing:border-box;font-size:16px;font-family:var(--serif);text-decoration:none}
+#ls-resume.hide{display:none}
+@media (prefers-reduced-motion:reduce){#lifestory-page #ls-re-q{animation:none}}
 #lifestory-page #ls-progress{text-align:center;color:#7a6577;font-size:13px;letter-spacing:.04em}
 @media (prefers-reduced-motion:reduce){#lifestory-page #ls-question{animation:none}}
 /* ═══ any list, one at a time ═══ */
