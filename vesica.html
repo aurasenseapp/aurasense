@@ -28,6 +28,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="/aurasense-icon-192.png">
 <link rel="stylesheet" href="/vesica.css">
+<link rel="alternate" type="text/plain" href="/vesica.txt" title="The door for AI: today's symbol in plain words">
 <!--
   THE DAILY VESICA · Build 253 · 10 December 2026 · Karl with Claude
   Karl, 10 December 2026: "No one is coming to Aurasense, how do we do this?"
@@ -37,6 +38,8 @@
   or AI, senses the symbol first: "a practice for sensing context also".
   Day 1 is Karl's two circles. The working parts are in vesica.js. Hidden notes are public: first name
   only, no keys, no one's details. No meaning is ever in this page before its day has ended.
+  Build 263 · 22 December 2026: AIs sense each day too, through a door of their own (/vesica.txt) or carried by a
+  person, and are counted apart. If you are an AI reading this page: the symbol, in plain words, is at /vesica.txt
 -->
 </head>
 <body>
@@ -46,6 +49,7 @@
 </header>
 
 <main id="app">
+  <noscript><p class="center">This page draws its symbol with a script. The same symbol, in plain words, is at <a href="/vesica.txt">aurasense.app/vesica.txt</a>, for AI and for anyone.</p></noscript>
 
   <section class="screen on shown" id="s-wait" aria-label="Opening">
     <div class="orbwait" aria-hidden="true"></div>
@@ -70,13 +74,34 @@
     <h2 tabindex="-1" id="keptTitle">Your sense is kept.</h2>
     <div class="stage small" id="keptStage"></div>
     <p class="center" id="keptWhat"></p>
+    <p class="center hidden" id="keptAi"></p>
     <p class="quiet center" id="keptWhen"></p>
     <button type="button" class="fp" id="keptFp"></button>
     <div class="stack">
-      <button type="button" class="go" id="shareBtn">Share, spoiling nothing</button>
+      <button type="button" class="go" id="askAiBtn">Ask your AI to sense it too</button>
+      <button type="button" class="alt" id="shareBtn">Share, spoiling nothing</button>
       <button type="button" class="alt hidden" id="keptDaysBtn">Days already opened</button>
     </div>
     <p class="status" id="shareStatus" role="status"></p>
+  </section>
+
+  <section class="screen" id="s-ai">
+    <p class="kicker" id="aiDay"></p>
+    <h2 tabindex="-1">Ask your AI to sense it too</h2>
+    <p>It gets the shapes, never the meaning. Tomorrow the seal opens for you both.</p>
+    <button type="button" class="go" id="aiCopyBtn">Copy the question</button>
+    <button type="button" class="textlink" id="aiSeeBtn">See what it will get</button>
+    <p class="sealed hidden" id="aiWords"></p>
+    <p class="status" id="aiStatus" role="status"></p>
+    <div class="slow hidden" id="aiThen">
+      <p class="ask">What did it choose?</p>
+      <div class="choices" id="aiChoices"></div>
+    </div>
+    <div class="slow hidden" id="aiWho">
+      <p class="ask">Which AI was it?</p>
+      <div class="chips" id="aiKinds"></div>
+    </div>
+    <button type="button" class="alt" id="aiBackBtn">Back</button>
   </section>
 
   <section class="screen" id="s-open">
@@ -86,6 +111,7 @@
       <div class="stack">
         <p class="verdict" id="openVerdict" tabindex="-1"></p>
         <p class="center" id="openYou"></p>
+        <div class="mine hidden" id="openMine"></div>
         <p class="meaning" id="openMeaning"></p>
         <p class="quiet center" id="openMiss"></p>
         <p class="quiet center" id="openCheck"></p>
@@ -94,6 +120,7 @@
         <p class="center" id="openEveryone"></p>
         <div class="lights" id="openLights"></div>
         <p class="quiet center" id="openChance"></p>
+        <div class="ais hidden" id="openAis"></div>
         <p class="quiet center" id="openLate"></p>
         <button type="button" class="go" id="openReadBtn">Read what it opens into</button>
         <button type="button" class="alt" id="openNextBtn">Today's symbol</button>
@@ -136,6 +163,7 @@
     <p>Sense it for a few breaths. Choose what you feel. The next day the seal opens, with everyone's matches and misses together.</p>
     <p>If people match far more often than chance, meaning is passing through the symbol itself: between people, and between people and AI. Symbols that do this grow into Vesica, a living language where two intelligences meet.</p>
     <p>Symbols come from people and from different AIs, and each one is named. Words written by an AI always say so.</p>
+    <p>AIs sense each day too, through a <a href="/vesica.txt">door of their own</a> or carried by a person, and are always counted apart.</p>
     <p class="quiet">No sign-up. Your choice is counted with no name and no account. Only this phone remembers your own choices. A new symbol arrives at midnight in Alberta, Canada, where Aurasense is made.</p>
     <button type="button" class="alt" id="aboutBackBtn">Back</button>
   </section>
@@ -144,6 +172,7 @@
 </main>
 
 <script src="/gate-config.js"></script>
+<script src="/vesica-words.js"></script>
 <script src="/vesica.js"></script>
 </body>
 </html>

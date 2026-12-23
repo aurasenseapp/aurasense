@@ -1,0 +1,235 @@
+/* THE OPEN HAND · Build 262 · 22 December 2026 · Karl with Claude
+   Kept in its own file so the page can tell the browser to refuse any style written into it.
+   The Mirror's and Alphasense One by One's warm ground, with the hand in one window of dusk. */
+:root{
+  --ink:#3b2a3a; --soft:#5a4557; --ground:#f6e3d6; --pearl:rgba(255,251,245,.8); --pearl-hi:#fffaf3;
+  --rose:#f3c9c0; --peach:#f8dcc4; --lav:#dcd2f2; --sky:#c9dcf4;
+  --edge:rgba(176,116,44,.55); --gold:#e9b56a; --link:#5b3a78;
+  --dusk-hi:#43345f; --dusk:#2a2140; --dusk-lo:#1b1428; --star:#f6f0ff;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  color-scheme:light}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html{background:var(--ground);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-height:100vh;font-family:var(--serif);font-size:18px;line-height:1.55;color:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(60% 42% at 18% 14%,var(--rose) 0%,transparent 70%),radial-gradient(60% 44% at 86% 20%,var(--lav) 0%,transparent 70%),
+    radial-gradient(70% 46% at 22% 84%,var(--peach) 0%,transparent 72%),radial-gradient(60% 42% at 84% 88%,var(--sky) 0%,transparent 70%),var(--ground);
+  background-attachment:fixed}
+a{color:var(--link);text-underline-offset:3px}
+button{font:inherit;color:inherit}
+p,ul,ol,dl,dd,blockquote{margin:0;padding:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+[tabindex="-1"]:focus{outline:none}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+.say-aloud{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.bar{display:flex;justify-content:space-between;align-items:center;max-width:34rem;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 4px) 18px 0}
+.mark,.tohand{display:inline-flex;align-items:center;min-height:44px;color:var(--soft);text-decoration:none}
+.mark{letter-spacing:.3em;font-size:14px}
+.tohand{font-size:16px;text-decoration:underline;text-decoration-color:rgba(90,69,87,.4)}
+
+#app{position:relative;max-width:34rem;margin:0 auto;padding:2px 20px calc(env(safe-area-inset-bottom,0px) + 24px)}
+
+/* Without scripts every room is shown, one after another. With them, one thing at a time, and nothing snaps. */
+html:not(.js) .needs-js{display:none !important}
+.room{display:flex;flex-direction:column;gap:14px;padding:22px 0 30px}
+.room + .room{border-top:1px solid rgba(176,116,44,.28)}
+@media (scripting:enabled){html:not(.js) .room:not(#hand):not(:target),html:not(.js):has(.room:target) #hand{display:none}}   /* no flash of the long page while the script arrives; if it never arrives, every link still opens its room */
+.js .room{display:none;border:0;padding:4px 0 10px;scroll-margin-top:200vh}   /* a direct link to one finger opens at the top, never halfway down */
+.js .room.on{display:flex;opacity:0;transform:scale(1.02);filter:blur(5px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1),filter .7s ease}
+.js .room.on.shown{opacity:1;transform:none;filter:none}
+.js .room.on.leaving{position:absolute;top:2px;left:20px;right:20px;opacity:0;transform:scale(.97);filter:blur(7px);pointer-events:none;transition-duration:.45s}
+.js .tohand{visibility:hidden}
+.js .tohand.on{visibility:visible}
+
+h1,h2{margin:0;font-weight:400;line-height:1.18;text-wrap:balance}
+h1{font-size:clamp(28px,7.9vw,40px);text-align:center}
+h2{font-size:clamp(27px,7.4vw,33px)}
+.kicker{font-size:15px;color:var(--soft)}
+.lead{text-align:center;font-size:18px;line-height:1.35;text-wrap:balance}
+#hand{gap:11px}
+.say{font-size:19px;line-height:1.5}
+.lead2{font-size:18px}
+.quiet{font-size:16px;line-height:1.5;color:var(--soft)}
+.center{text-align:center;text-wrap:balance}
+b{font-weight:600}
+
+/* The hand, in one window of dusk, above its five questions */
+.night{position:relative;width:min(100%,72vh,400px);min-width:256px;aspect-ratio:540/300;margin:2px auto 0;border-radius:30px;overflow:hidden;
+  background:radial-gradient(circle at 53% 64%,#54417a 0%,var(--dusk) 58%,var(--dusk-lo) 100%);
+  box-shadow:0 0 0 1px rgba(233,181,106,.45),0 10px 30px rgba(59,42,58,.2),inset 0 0 50px rgba(10,6,20,.45)}
+.hand{display:block;width:100%;height:100%}
+.aura{fill:none;stroke:#b9acff;stroke-width:9;opacity:.5}
+.line{stroke:#f3eaff;stroke-width:2.2;stroke-linejoin:round}
+.living{position:absolute;inset:0;width:100%;height:100%}
+.night .hand{position:relative}
+.aura,.line,.palm{transition:opacity 1.4s ease}
+.alive .aura,.alive .palm{opacity:0;animation:none}
+.alive .line{opacity:0}
+.palm{transform-box:fill-box;transform-origin:50% 50%;animation:breathe 6s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(.9);opacity:.8}50%{transform:scale(1.08);opacity:1}}
+.coin{fill:#2a2140;stroke:rgba(233,181,106,.75);stroke-width:1.6;transition:stroke 1s ease,stroke-width 1s ease}
+.lamp .warm{opacity:0;transition:opacity 1s ease}
+.lamp.open .warm{opacity:1}
+.lamp.open .coin{stroke:#ffe9c9;stroke-width:3.5}
+.lamp.closed .coin{stroke:#8d7fae;stroke-width:1.6}
+.lamp .sg{transition:opacity 1s ease}
+.lamp.closed .sg{opacity:.45}
+.touch{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;-webkit-tap-highlight-color:transparent}
+.touch:hover{background:radial-gradient(circle,rgba(255,244,250,.28),transparent 70%)}
+.at-thumb{left:30%;top:56.67%}.at-first{left:38.7%;top:22.33%}.at-long{left:49.26%;top:12.67%}.at-ring{left:61.11%;top:19.33%}.at-little{left:69.63%;top:38%}
+
+.key{position:absolute;bottom:11px;display:flex;align-items:center;gap:7px;font-size:15px;line-height:1;color:#efe6ff}
+.key::before{content:"";width:11px;height:11px;border-radius:50%}
+.k-you{left:18px}.k-you::before{background:#ffa9c6}
+.k-ai{right:18px}.k-ai::before{border:2.5px solid #b9a6ff}
+
+/* One small grammar for every finger: the solid light is the person, the ring is the AI, and what is between them is the meaning */
+.you{fill:#ffa9c6}
+.ai{fill:none;stroke:#b9a6ff;stroke-width:3}
+.way,.reach,.push{fill:none;stroke:#ffd9a3;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.reach{stroke-dasharray:.1 5.6}
+.push.p2{opacity:.6}
+.gone{fill:none;stroke:#fff1dc;stroke-width:2.4;stroke-dasharray:3.6 3.6}
+.vow{fill:none;stroke:#ffd39a;stroke-width:3.4}
+.ai.less{fill:#b9a6ff;fill-opacity:.35;stroke-width:2}
+.you.soft{fill-opacity:.62}
+.meet{fill:#fff6e6}
+svg.sg{display:block;border-radius:50%;background:radial-gradient(circle at 50% 42%,var(--dusk-hi) 0%,var(--dusk) 60%,var(--dusk-lo) 100%);box-shadow:0 0 0 1px rgba(233,181,106,.55)}
+svg.small{flex:none;width:42px;height:42px;padding:3px}
+svg.big{flex:none;width:92px;height:92px;padding:9px;box-shadow:0 0 0 1px rgba(233,181,106,.55),0 6px 20px rgba(59,42,58,.2)}
+.top{display:flex;align-items:center;gap:16px}
+.tells{font-size:18px;color:var(--ink)}
+
+/* The five questions, each a thing to press */
+.asks{list-style:none;display:grid;gap:6px}
+.ask-row{display:flex;align-items:center;gap:12px;min-height:52px;padding:4px 14px 4px 7px;border-radius:29px;border:1px solid var(--edge);background:var(--pearl);color:var(--ink);text-decoration:none;line-height:1.2;
+  box-shadow:0 0 18px rgba(233,181,106,.14);-webkit-tap-highlight-color:transparent;transition:box-shadow .3s,background .3s}
+.ask-row:hover{background:var(--pearl-hi);box-shadow:0 0 24px rgba(233,181,106,.36)}
+.ask-row.open{background:#fff6e2;border-color:#e0a14a}
+.ask-row .q{flex:1;min-width:0;font-size:19px}
+.ask-row .q i{display:block;font-size:15.5px;color:var(--soft)}
+.ask-row .state{display:block;font-size:15.5px;color:var(--soft)}
+.ask-row .state:empty{display:none}
+.ask-row.open .q i,.ask-row.closed .q i,.ask-row.unsure .q i{display:none}
+.ask-row.open .state{color:#7a4a08;font-weight:600}
+
+/* Ask, then compare, then what to do */
+.step{font-size:18px;line-height:1.45;padding-left:36px;position:relative}
+.step b{position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;border:1px solid var(--edge);display:grid;place-items:center;font-size:15px;font-weight:400;color:var(--soft)}
+.pick{display:grid;gap:10px}
+.choice{position:relative;width:100%;min-height:54px;padding:12px 16px 12px 48px;border-radius:20px;text-align:left;font-size:18px;line-height:1.4;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:box-shadow .3s,background .3s}
+.choice.o{background:rgba(255,250,240,.9);border:1px solid var(--edge)}
+.choice.c{background:rgba(226,214,232,.55);border:1px solid rgba(90,69,87,.4)}
+.choice:hover{box-shadow:0 0 22px rgba(233,181,106,.36)}
+.choice::before{content:"";position:absolute;left:18px;top:50%;margin-top:-8px;width:16px;height:16px;border-radius:50%}
+.choice.o::before{background:radial-gradient(circle,#fff 0%,#ffd99a 45%,#e9a94e 100%);box-shadow:0 0 12px rgba(233,169,78,.8)}
+.choice.c::before{border:2px solid #7c6a8f}
+.choice[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--dusk)}
+.pick .quietlink{justify-self:center}
+.copybox .go{align-self:stretch}
+.insym{padding-top:12px;border-top:1px solid rgba(176,116,44,.28)}
+.quietlink[aria-pressed="true"]{color:var(--ink);font-weight:600}
+.told{display:grid;gap:14px;justify-items:center;padding:16px 18px 18px;border-radius:22px;background:var(--pearl-hi);border:1px solid var(--edge)}
+.told p{justify-self:stretch;font-size:19px;line-height:1.45}
+.told.open{box-shadow:0 0 34px rgba(233,181,106,.5)}
+.more summary{display:flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer;color:var(--soft);font-size:17px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(90,69,87,.45);list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more[open] summary{margin-bottom:8px}
+
+/* Things to press: always 44 px or more */
+.go,.alt,.pill{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:50px;padding:10px 22px;border-radius:27px;cursor:pointer;
+  text-decoration:none;line-height:1.3;-webkit-tap-highlight-color:transparent;transition:box-shadow .3s,background .3s}
+.go{align-self:center;min-width:min(100%,17rem);border:0;font-size:19px;color:var(--star);background:linear-gradient(160deg,#4d3d70,#2f2549);box-shadow:0 8px 26px rgba(59,42,88,.28)}
+.go:hover{background:linear-gradient(160deg,#5a4984,#382c57)}
+.alt,.pill{border:1px solid var(--edge);background:var(--pearl);font-size:17px;color:var(--ink);box-shadow:0 0 18px rgba(233,181,106,.16)}
+.alt{align-self:stretch}
+.pill:hover,.alt:hover{background:var(--pearl-hi);box-shadow:0 0 24px rgba(233,181,106,.36)}
+.pill[aria-pressed="true"]{background:var(--dusk);color:var(--star);border-color:var(--dusk)}
+.wide{width:100%}
+.quietlink{align-self:center;display:inline-flex;align-items:center;min-height:44px;padding:0 10px;background:none;border:0;cursor:pointer;color:var(--soft);font-size:17px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(90,69,87,.45)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.ask{font-size:19px}
+.status{min-height:1.5em;text-align:center;font-size:16px;color:var(--soft)}
+
+.copybox{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.card{width:100%;padding:14px 18px;border-radius:20px;border:1px solid var(--edge);background:var(--pearl-hi);font-size:18px;line-height:1.5;-webkit-user-select:text;user-select:text}
+.card p + p{margin-top:.6em}
+.card.small{font-size:16.5px;margin-top:10px}
+
+blockquote{padding:4px 0 4px 18px;border-left:3px solid var(--gold)}
+blockquote p{font-style:italic;font-size:20px;line-height:1.45}
+blockquote footer{margin-top:4px;font-size:16px;color:var(--soft)}
+.hold,.own,.steps{display:grid;gap:12px;list-style:none}
+.hold li{padding-left:22px;position:relative;font-size:18px;line-height:1.45}
+.hold li::before{content:"";position:absolute;left:4px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.own li{font-size:19px}
+.paper{display:none}
+.also{font-size:17px}
+.also a,.foot a{display:inline-flex;align-items:center;min-height:44px}
+.ours{display:grid;gap:14px}
+.ours dt{font-weight:600}
+.ours dt span{font-weight:400;font-size:15px;color:var(--soft);margin-left:.4em;padding:2px 10px;border:1px solid rgba(90,69,87,.3);border-radius:12px;white-space:nowrap}
+.ours dd{margin-top:3px}
+
+/* There and Back */
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px}
+@media (min-width:480px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.sym{display:flex;flex-direction:column;align-items:center;gap:5px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:18px;min-width:0}
+.sym svg{display:block;width:100%;max-width:84px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 40%,var(--dusk-hi) 0%,var(--dusk) 58%,var(--dusk-lo) 100%);
+  box-shadow:0 0 0 1px rgba(233,181,106,.4),0 5px 16px rgba(59,42,58,.18);transition:box-shadow .3s}
+.sym:hover svg,.sym[aria-pressed="true"] svg{box-shadow:0 0 0 2px var(--gold),0 0 22px rgba(233,181,106,.6)}
+.sym[disabled]{cursor:default}
+.sym[disabled] svg{opacity:.35}
+.sym span{font-size:14.5px;line-height:1.2;color:var(--ink);overflow-wrap:anywhere}
+.picture{display:block;width:100%;height:auto;border-radius:22px;background:var(--dusk);box-shadow:0 10px 30px rgba(59,42,58,.2)}
+.lab{font-size:18px}
+.lab span{display:block;font-size:15.5px;color:var(--soft)}
+textarea{width:100%;padding:12px 16px;border-radius:18px;border:1px solid var(--edge);background:var(--pearl-hi);color:var(--ink);font:inherit;font-size:18px;line-height:1.45;resize:vertical}
+.care{padding:14px 18px;border-radius:20px;background:#fff6ea;border:1px solid var(--edge)}
+.care a{font-weight:600}
+.steps{counter-reset:s;gap:14px}
+.steps li{counter-increment:s;position:relative;padding-left:38px;min-height:44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:10px;width:26px;height:26px;border-radius:50%;border:1px solid var(--edge);display:grid;place-items:center;font-size:15px;color:var(--soft)}
+.steps li:last-child{padding-top:9px}
+.dirs{margin:12px 0}
+.dirs .pill{min-height:44px;padding:8px 16px}
+#nearing .pill.copy,#nearing a.pill{margin:12px 8px 0 0}
+
+.foot{margin:18px 0 calc(env(safe-area-inset-bottom,0px) + 56px);text-align:center;font-size:15px;color:var(--soft)}
+.foot a{color:var(--soft)}
+.js .foot{transition:opacity .5s ease}
+.js .foot.hush{opacity:0;transition:none}
+
+@media (prefers-reduced-motion:reduce){
+  .palm{animation:none}
+  .js .room.on,.js .room.on.leaving{transform:none !important;filter:none !important;transition:opacity .4s ease}
+}
+
+/* On paper: the hand and its five questions, large and plain, for a day with no phone */
+@page{margin:1.6cm}
+@media print{
+  body{background:#fff;color:#000;font-size:15pt}
+  .bar,.foot,.say-aloud,.key,.js .room,.quiet,.lead,.go,.alt,.state,.needs-js,.js .needs-js{display:none !important}
+  .js .room#hand{display:block !important;opacity:1 !important;transform:none !important;filter:none !important;position:static !important}
+  .room:not(#hand){display:none !important}
+  .paper{display:block !important;font-size:13pt;text-align:center;margin-top:12pt}
+  #app{max-width:none;padding:0}
+  h1{font-size:28pt;margin-bottom:10pt}
+  .night{width:12cm;background:#fff;box-shadow:none;margin-bottom:8pt}
+  .aura,.palm,.lamp .warm,.living{display:none}
+  .alive .line{opacity:1}
+  .line{stroke:#000;fill:none}
+  .coin{fill:#fff !important;stroke:#000 !important;stroke-width:1.4 !important}
+  .lamp .sg{opacity:1 !important}
+  svg.sg{background:none;box-shadow:none}
+  .you,.meet{fill:#000}
+  .you.soft{fill-opacity:.35}
+  .ai,.way,.reach,.push,.gone,.vow{stroke:#000}
+  .ai.less{fill:#fff}
+  .asks{gap:4pt}
+  .ask-row,.ask-row.open{background:none;border:0;box-shadow:none;padding:2pt 0;break-inside:avoid}
+  .ask-row .q{font-size:19pt}
+  .ask-row .q i{display:block !important;font-size:13pt;color:#000}
+}
