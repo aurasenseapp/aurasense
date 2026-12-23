@@ -1,5 +1,5 @@
 /* THE KEEPING · Build 265 · 22 December 2026 · Karl with Claude
-   The Beacon's look (beacon.css), a house with its light on, and one page of paper. */
+   The Beacon's look (beacon.css), a quiet house under the moon, and one page of paper. */
 body{background:#0a0918}
 .wrap{padding-top:0}
 .top{gap:14px}
@@ -23,8 +23,8 @@ strong{font-weight:600;color:var(--bright)}
 @media (min-width:640px){.scene{width:100%;height:auto;aspect-ratio:390/262;margin:0;border-radius:0 0 26px 26px}.top h1{font-size:44px}}
 @media (max-width:370px){.scene{width:calc(100% + 36px);margin:0 -18px;height:220px}.top h1{font-size:35px}}
 @media (prefers-reduced-motion:no-preference){
-  .window,.glow{animation:lamp 7s ease-in-out infinite}
+  .moon{animation:glow 9s ease-in-out infinite}
   .smoke{animation:drift 11s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
 }
-@keyframes lamp{0%,100%{opacity:1}50%{opacity:.78}}
+@keyframes glow{0%,100%{opacity:1}50%{opacity:.7}}
 @keyframes drift{0%,100%{transform:skewX(0)}50%{transform:skewX(9deg)}}
