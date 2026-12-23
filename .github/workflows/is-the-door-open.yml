@@ -10,6 +10,11 @@
 # 2. BEING CHECKED FOR A ROBOT IS NOT BEING DOWN. If Cloudflare asks this visitor to prove it is human,
 #    the site is awake and guarded: said plainly, and not counted as a fault.
 # 3. A PAGE CAN ANSWER AND STILL BE EMPTY. So each page must also contain a few words it always has.
+# 4. A PAGE CAN SAY "WRITE TO US" AND HIDE THE ADDRESS. (Learned 23 December 2026, Build 267.) Cloudflare hides email
+#    addresses from robots, and on our strictest pages it could never show them again: people saw "[email protected]".
+#    Each page that carries our address now asks Cloudflare to leave it alone, and this looks at the real pages.
+# 5. A PROMISE CAN BE WRITTEN AND NOT KEPT. (Build 269.) Where a promise can be tried from outside, this tries it, as a
+#    stranger could. The first: "Other people see the day of an offering, never the time."
 #
 # It reads public pages only, sends nothing about anyone, and holds no key.
 
@@ -32,13 +37,15 @@ jobs:
     steps:
       - name: Look at each door, as a visitor would
         run: |
-          DOWN=0; GUARDED=0; OPEN=0
+          DOWN=0; GUARDED=0; OPEN=0; HIDDEN=0
           look() {   # $1 = address, $2 = words the page always has
             for TRY in 1 2 3; do
               CODE=$(curl -s -L -m 40 --compressed -A "Mozilla/5.0 (compatible; AurasenseDoorCheck/1.0; +https://www.aurasense.app/about)" \
                 -D head.txt -o body.txt -w "%{http_code}" "https://www.aurasense.app$1" || true)
               if [ "$CODE" = "200" ] && grep -qi -- "$2" body.txt; then
-                echo "  open      $1  ($(wc -c < body.txt) letters)"; OPEN=$((OPEN+1)); return 0
+                echo "  open      $1  ($(wc -c < body.txt) letters)"; OPEN=$((OPEN+1))
+                if grep -q "/cdn-cgi/l/email-protection" body.txt; then echo "  HIDDEN    $1  shows \"[email protected]\" where our address should be"; HIDDEN=$((HIDDEN+1)); fi
+                return 0
               fi
               if grep -qi "^cf-mitigated:" head.txt 2>/dev/null; then
                 echo "  guarded   $1  (Cloudflare asked this visitor to prove it is human; the site is awake)"; GUARDED=$((GUARDED+1)); return 0
@@ -54,10 +61,36 @@ jobs:
           look /vesica   "daily vesica"
           look /about    "living map"
           look /beacon   "standing question"
+          look /tell-us  "know we heard"
+          look /open-hand "one for each finger"
+          look /which-way "drifting"
+          look /privacy  "privacy"
+          look /keep     "keep a copy"
           echo ""
-          echo "Open: $OPEN · guarded: $GUARDED · down: $DOWN"
+          echo "Open: $OPEN · guarded: $GUARDED · down: $DOWN · address hidden: $HIDDEN"
+          if [ "$HIDDEN" -gt 0 ] && [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
+            echo "Our address can't be read on at least one page. Put <!--email_off--> after <body> and <!--/email_off--> before </body> in that page."
+            exit 1
+          fi
           if [ "$DOWN" -gt 0 ]; then
             echo "At least one door did not open after three tries. First look: https://www.cloudflarestatus.com"
             echo "Then the newest build in Cloudflare Pages; the one before it can be put back in one tap."
             exit 1
+          fi
+
+      - name: Try our promises, as a stranger could
+        if: always()
+        run: |
+          CFG=$(curl -s -L -m 40 "https://www.aurasense.app/gate-config.js" || true)
+          GATE=$(printf '%s' "$CFG" | grep -oE 'https://[a-z0-9]+\.supabase\.co' | head -1 || true)
+          KEY=$(printf '%s' "$CFG" | grep -oE 'sb_publishable_[A-Za-z0-9_-]+' | head -1 || true)     # public by design: every visitor's browser has it
+          if [ -z "$GATE" ] || [ -z "$KEY" ]; then echo "The keeper's address couldn't be read this time. Nothing was tried."; exit 0; fi
+          BROKEN=0
+          for T in offerings world_events accord_lights; do
+            CODE=$(curl -s -m 30 -o /dev/null -w "%{http_code}" "$GATE/rest/v1/$T?select=created_at&limit=1" -H "apikey: $KEY" || true)
+            if [ "$CODE" = "200" ]; then echo "  NOT KEPT  $T tells a stranger the exact time"; BROKEN=$((BROKEN+1)); else echo "  kept      $T keeps the exact time to itself ($CODE)"; fi
+          done
+          if [ "$BROKEN" -gt 0 ]; then
+            echo "Our privacy page says other people see the day, never the time. The paste that came with Build 269 makes that true."
+            if [ "$(date -u +%Y%m%d)" -ge 20261228 ] && [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then exit 1; fi
           fi

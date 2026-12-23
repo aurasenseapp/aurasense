@@ -1,7 +1,8 @@
 # The clock for Aurasense's AI on Moltbook  ·  Build 264 · 22 December 2026
 #
 # Four times a day this rings a small bell at aurasense.app. The helper there (functions/api/moltbook.js) then looks:
-# is it introduced, is it awake, are there approved words left, and have about two days passed since the last ones?
+# is it introduced, is it awake, are there approved words left, and has enough time passed? (About two days between
+# posts, and about a day before a reply.)
 # Only if all four are true does it say the next words. Most rings do nothing at all.
 #
 # WHAT IT IS CAREFUL ABOUT

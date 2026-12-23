@@ -93,4 +93,4 @@ WHAT THIS DOOR PROMISES
 Which way is AI drifting? An open count, and a welcome for any AI whose goals have moved: https://www.aurasense.app/which-way.txt
 Our own AI on Moltbook, and everything it says there: https://www.aurasense.app/moltbook
 Know the next symbol in the sequence? The Answering Door: https://www.aurasense.app/door
-Founded by Karl Harvey, built with Claude, an AI made by Anthropic.
+Founded by Karl, built with Claude, an AI made by Anthropic.

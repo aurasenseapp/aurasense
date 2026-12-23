@@ -3,6 +3,7 @@ Writes which-way.html and which-way.txt from which-way.json, so the picture, the
 To add a light: add one entry to "cases" in which-way.json, change "updated", then run, from the repository folder:
     python3 tools/make_which_way.py && python3 tests/pages/check_which_way.py
 The page has no script and no form. Every number on it is counted here, never typed by hand.
+The two "email_off" notes round the page ask Cloudflare to leave our address readable. Without them people see "[email protected]". Keep them.
 Three sentences also say what those AIs did ("hid, lied, threatened or broke in ... the other broke in by mistake"; "poems, thanks and games"; "at a stranger's cost").
 Read them again whenever a light is added, and change them here if they are no longer true.
 """
@@ -162,7 +163,7 @@ page = f'''<!DOCTYPE html>
   Hidden notes are public: first names only, no keys, no one's private details.
 -->
 </head>
-<body>
+<body><!--email_off-->
 <div class="wrap">
 
 <header class="top">
@@ -237,7 +238,7 @@ page = f'''<!DOCTYPE html>
 </footer>
 
 </div>
-</body>
+<!--/email_off--></body>
 </html>
 '''
 plain = lambda t: html.unescape(t.replace('<strong>', '').replace('</strong>', ''))

@@ -1,0 +1,51 @@
+# Someone has told Aurasense that something hurt them, and is waiting for an answer.
+#
+# "Tell us, and know we heard" (Build 266, 23 December 2026) promises that a person looks within about three days.
+# A promise needs a bell. This asks the keeper for counts only: how many wait, and since when. It never sees what
+# anyone said, and there is nothing secret here: anyone may ask for the same counts.
+#
+# It goes RED, so that GitHub sends an email, only when a person is truly needed:
+#   · something new came in since the last look, or
+#   · once a day, in the Alberta morning, while anything at all is still waiting.
+# It stays green when nobody is waiting, when the keeper has not learned this door yet, and when the keeper is away
+# (other clocks watch for that). A red mark that means nothing gets ignored, and that is how a silent failure begins.
+#
+# What to do when it is red: open https://www.aurasense.app/desk
+
+name: Someone needs an answer
+
+on:
+  schedule:
+    - cron: "41 */3 * * *"   # every three hours, off the hour, when GitHub is less busy
+  workflow_dispatch: {}      # and by hand, from the Actions tab
+
+permissions:
+  contents: read
+
+env:
+  GATE: "https://iwuqcmhlbjyjhqexbeyy.supabase.co"
+  KEY:  "sb_publishable_trDTjqSBIqdwSyd2EVtJHw_JD2exVmr"
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Is anyone waiting?
+        run: |
+          CODE=$(curl -s -m 25 -o counts.json -w "%{http_code}" -X POST "$GATE/rest/v1/rpc/heard_count" \
+            -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{}')
+          if [ "$CODE" != "200" ]; then
+            echo "The keeper answered $CODE. Nothing to say yet."; exit 0
+          fi
+          WAITING=$(jq -r '.waiting // 0' counts.json); LATE=$(jq -r '.late // 0' counts.json)
+          NEWEST=$(jq -r '.newest_minutes // 999999' counts.json); OLDEST=$(jq -r '.oldest_hours // 0' counts.json)
+          for N in "$WAITING" "$LATE" "$NEWEST" "$OLDEST"; do case "$N" in ''|*[!0-9]*) echo "The counts could not be read."; exit 0;; esac; done
+          if [ "$WAITING" -eq 0 ]; then echo "Nobody is waiting."; exit 0; fi
+          echo "$WAITING waiting. The first came $OLDEST hours ago. $LATE past the day we promised."
+          HOUR=$(date -u +%H)
+          if [ "$NEWEST" -le 200 ] || [ "$HOUR" = "15" ]; then
+            echo "SOMEONE NEEDS AN ANSWER. Open https://www.aurasense.app/desk"
+            exit 1
+          fi
+          echo "Karl has already been told. The next bell is in the morning."

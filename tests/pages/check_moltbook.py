@@ -64,13 +64,18 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(tar
 def serve(root):
     s = socket.socket(); s.bind(('127.0.0.1', 0)); p = s.getsockname()[1]; s.close()
     e = subprocess.Popen(['node', os.path.join(HERE, 'pages_stand_in.mjs'), root, str(p), 'http://127.0.0.1:%d' % srv.server_port], env={**os.environ, 'PRETEND_CLAUDE_KEY': 'a-pretend-claude-key-for-tests-0123456789'}, stdout=subprocess.PIPE, text=True); e.stdout.readline(); return e, 'http://127.0.0.1:%d' % p
-node, BASE = serve(ROOT)
+# the same site, with every word due today: the dates in the real file are Karl's plan, and tests can't wait for them
+DUE = tempfile.mkdtemp(); [os.symlink(os.path.join(ROOT, f), os.path.join(DUE, f)) for f in os.listdir(ROOT) if f not in ('moltbook-words.json', '.git')]
+for x in W['posts']: x['from'] = '2026-12-22'
+json.dump(W, open(os.path.join(DUE, 'moltbook-words.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+node, BASE = serve(DUE)
 def do(o, origin=SITE, host='www.aurasense.app'):
     q = urllib.request.Request(BASE + '/api/moltbook', data=json.dumps(o).encode(), headers={'Content-Type': 'application/json', 'x-test-host': host, **({'Origin': origin} if origin else {})})
     try: r = urllib.request.urlopen(q, timeout=60)
     except urllib.error.HTTPError as e: r = e
     return json.loads(r.read().decode())
 turn = lambda **k: do({'do': 'turn'}, origin=None, **k)
+look = lambda: json.loads(urllib.request.urlopen(BASE + '/api/moltbook', timeout=30).read().decode())   # what anyone may see
 def later(h=47):
     for v in N.notes.values(): v['at'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(time.mktime(time.strptime(v['at'], '%Y-%m-%dT%H:%M:%SZ')) - time.timezone - h * 3600))
 def arrive(): N.reset(); j = do({'do': 'introduce', 'ticket': TICKET}); N.claimed = True; return j
@@ -94,7 +99,16 @@ try:
     arrive(); N.mode = 'broken'; r = turn(); N.mode = 'ok'; check(r['did'] == 'stopped' and N.paused and turn()['did'] == 'paused', 'when something is not as expected, it stops itself, and stays stopped')
     arrive(); N.minds = {'claude-haiku-5-5': (1, 2, '+'), 'claude-sonnet-5-5': (3, 4, '+'), 'claude-opus-5-5': (5, 6, '+')}; check(turn()['did'] == 'stopped' and not [x for x in N.posts.values() if x['live']], 'if the puzzle can\'t be read with certainty, it doesn\'t guess')
     arrive(); N.minds = {'claude-haiku-5-5': (1, 2, '+')}; check(turn()['did'] == 'said', 'if one mind misreads it, a third decides'); check(all('tools' not in x for x in N.asked) and KEY not in json.dumps(N.asked), 'the mind that reads puzzles has no tools, and never sees the key')
+    print('The note it leaves'); arrive(); N.mode = 'broken'; turn(); N.mode = 'ok'; j, k = look(), do({'do': 'look', 'ticket': TICKET}); check(j['paused'] and j['stopped']['why'] == 'Moltbook answered with the number 500' and j['stopped']['at'][:4] == time.strftime('%Y') and k['stopped']['id'] == W['posts'][0]['id'], 'when, why, and which words: for anyone to read, and beside the switch')
+    check(set(j) == {'ok', 'here', 'paused', 'stopped', 'said'} and N.writer not in json.dumps([j, k]) and all('words' not in n for n in N.notes.values()), 'the note holds no key, and nobody\'s words')
+    do({'do': 'wake', 'ticket': TICKET}); check(look()['stopped'] is None, 'once a person has started it again, the old reason is gone from view'); later(); r = turn(); check(r['did'] == 'said' and r['id'] == W['posts'][1]['id'], 'and the words it stopped on are never tried again')
+    do({'do': 'pause', 'ticket': TICKET}); j = look(); check(j['paused'] and j['stopped'] is None, 'paused by a person: it never says it stopped itself')
+    print('Answers don\'t wait a week'); arrive(); at = []
+    for h in range(0, 150, 6):
+        r = turn(); at += [(h, r['id'])] if r['did'] == 'said' else []; later(6)
+    kinds = [(h, bool([x for x in W['posts'] if x['id'] == i][0].get('to'))) for h, i in at]; posts, gaps = [h for h, r in kinds if not r], [b[0] - a[0] for a, b in zip(at, at[1:])]
+    check(kinds[0] == (0, False) and [r for _, r in kinds[1:4]].count(True) >= 2 and min(gaps) >= 20 and all(b - a >= 46 for a, b in zip(posts, posts[1:])), 'a reply about a day later, never two things at once, and posts still about two days apart ' + str(kinds))
     print('The words themselves'); s = open(ROOT + '/moltbook-words.json', encoding='utf-8').read(); check(all(len(x.get('title') or '') <= 300 and len(x['words']) <= 4000 for x in W['posts']) and 'an AI' in W['posts'][0]['title'] and 'Claude, made by Anthropic' in W['about'], 'it says it is an AI in its first line and on its profile')
     check(set(re.findall(r'https://([^/\s"]+)', s)) == {'www.aurasense.app'} and not re.search(r'\b(buy|price|donat\w*|sponsor|support us|\$\d)', s, re.I), 'its only links are to Aurasense, and nothing is sold or asked for')
-finally: node.terminate()
+finally: node.terminate(); shutil.rmtree(DUE, ignore_errors=True)
 print('\n%d checks, %s' % (n, 'all passed' if not bad else '%d FAILED: ' % len(bad) + '; '.join(bad))); sys.exit(1 if bad else 0)
