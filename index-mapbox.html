@@ -4967,14 +4967,54 @@ map.on('click',async function(e){
   else auraLine='No auras offered yet — be the first';
   if(typeof raiseOfferPanel==='function')raiseOfferPanel(shortAddr||streetName);
 });
+/* ═══ OUR OWN NAMES FOR PLACES · Build 272 · 23 December 2026 · Karl with Claude ═══
+   Until today a light was kept with the name of its street. Its spot was softened by about 200 metres, so that no one's
+   door is ever shown, and then the street's name told it anyway: on a short street that is a handful of homes. The name
+   also came from Mapbox, whose names may be shown but not kept.
+   Now a light is kept with its town, from our own list (/towns, made from GeoNames, CC BY 4.0), and never its street. The
+   phone works the town out by itself: it fetches the list for a square of about 500 kilometres, and tells no one where in
+   it the light is. No town in the list is smaller than a thousand people, so a name can never point at one home.
+   The street is still shown to the person who leaves a light, while they stand there. It is not kept.
+   A kept name reads "Banff · Alberta, Canada", or "near Banff · Alberta, Canada" outside a town: the dot is how the
+   rest of the map knows it is ours. */
+const AS_SQUARES={};
+function asSquare(k){
+  if(AS_SQUARES[k])return AS_SQUARES[k];
+  return AS_SQUARES[k]=fetch('/towns/'+k+'.json',{credentials:'omit'}).then(r=>{
+    if(!r.ok&&r.status!==404)throw 0;
+    return /json/.test(r.headers.get('content-type')||'')?r.json():null;          /* a square of open sea has no list of its own */
+  }).then(j=>(j&&Array.isArray(j.t)&&Array.isArray(j.r))?j:{r:[],t:[]}).catch(()=>{delete AS_SQUARES[k];return null;});
+}
+async function asOwnTown(lat,lng){
+  lat=+lat;lng=+lng;if(!isFinite(lat)||!isFinite(lng)||Math.abs(lat)>90)return null;
+  lng=((lng+180)%360+360)%360-180;
+  const dA=.55,dO=Math.min(12,.55/Math.max(.05,Math.cos(lat*Math.PI/180))),ks=new Set();   /* about 60 km each way */
+  [lat-dA,lat,lat+dA].forEach(a=>[lng-dO,lng,lng+dO].forEach(o=>{o=((o+180)%360+360)%360-180;ks.add((Math.floor(a/5)*5)+'_'+(Math.floor(o/5)*5));}));
+  const got=await Promise.race([Promise.all([...ks].map(asSquare)),new Promise(f=>setTimeout(()=>f(null),7000))]);
+  if(!got||got.some(q=>!q))return null;                                            /* half a list could name the wrong town: better none */
+  let inn=null,near=null;
+  got.forEach(q=>q.t.forEach(t=>{
+    const d=haversine(lat,lng,t[1],t[2])/1000,w=q.r[t[4]]||['',''];
+    if(d<=t[3]/10&&(!inn||d*10/t[3]<inn.q))inn={q:d*10/t[3],t:t[0],w:w};
+    if(!near||d<near.d)near={d:d,t:t[0],w:w};
+  }));
+  const p=inn||near;if(!p||(!inn&&near.d>300))return null;
+  const far=!inn&&near.d>60,region=p.w[0]||'',country=p.w[1]||'';
+  if(far)return region||country?{town:region||country,near:false,open:true,region:'',country:region?country:''}:null;   /* wide open country: its region is name enough */
+  return {town:p.t,near:!inn,open:!inn,region:region===p.t?'':region,country:country===p.t?'':country};
+}
+function asTownLabel(t){if(!t||!t.town)return null;const w=[t.region,t.country].filter(Boolean).join(', ');return (t.near?'near ':'')+t.town+(w?' \u00b7 '+w:'');}
+/* a kept name, taken apart again; null for the older kind ("Some Street, Town, Country") */
+function asKeptName(place){
+  const m=/^(near )?(.+?) \u00b7 (.+)$/.exec(String(place||'').replace(/^\s*\u{1F4CD}\s*/u,'').trim());
+  return m?{near:!!m[1],town:m[2],rest:m[3],full:m[2]+', '+m[3].split(',')[0].trim()}:null;
+}
+/* how many different places were felt: by where they are, since a town's name is shared by many of them */
+function asPlacesFelt(list){return new Set((list||[]).filter(o=>o&&o.place).map(o=>(isFinite(o.lat)&&isFinite(o.lng))?(Math.round(o.lat*300)+'|'+Math.round(o.lng*200)):o.place)).size;}
 /* Build 204 · the town (or the Mirror's area) for a spot: what a postcard may safely name */
 async function asTownFor(lat,lng){
   try{var _ma=mirrorAreaFor(lat,lng);if(_ma&&_ma.name)return _ma.name;}catch(e){}
-  try{
-    const r=await fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${lng},${lat}.json?access_token=${MAPBOX_TOKEN}&types=place,locality&limit=1`);
-    const d=await r.json();
-    if(d&&d.features&&d.features.length)return String(d.features[0].text||'');
-  }catch(e){}
+  try{const t=await asOwnTown(lat,lng);if(t)return t.town;}catch(e){}   /* Build 272 · from our own list */
   return '';
 }
 async function lookupPlace(lat,lng){
@@ -5108,12 +5148,10 @@ function drawPlaceField(c,p,col,life,i){
 // A place-name at the scale the offering was given from — town, region, nation, or the whole living Earth.
 async function scalePlaceLabel(lat,lng,scale){
   if(scale==='world')return 'the whole living Earth';
-  const tp={town:'place',region:'region,district',nation:'country'}[scale]||'place';
-  try{
-    const r=await fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${lng},${lat}.json?access_token=${MAPBOX_TOKEN}&types=${tp}&limit=1`);
-    const d=await r.json();
-    if(d&&d.features&&d.features.length){
-      const n=d.features[0].text||d.features[0].place_name.split(',')[0];
+  try{   /* Build 272 · from our own list, since this name is kept */
+    const t=await asOwnTown(lat,lng);
+    if(t){
+      const n=scale==='town'?t.town:scale==='region'?(t.region||t.town):(t.country||t.region||t.town);
       return n+(scale==='town'?' — offered to the town’s aura':scale==='region'?' — offered across the region':' — offered to the nation’s aura');
     }
   }catch(e){}
@@ -5199,10 +5237,11 @@ function submit(lat,lng,text){
   // THE CLIMB — turned off 25 Aug 2026. It was doing a second time what triggerWave (below)
   // already does: sweeping the scales out and back in the sense's colour. Two journeys where
   // there is one. The wave keeps the journey; ascentClimb stays defined but unused.
+  let _open=false;                                                                                          /* Build 272 · open country, where a home may stand alone */
   const _finishPlace=(place)=>{
     var _spot=false;try{var _ls=window.AS_LAST_SPOT;_spot=!!(_ls&&_ls.lat===lat&&_ls.lng===lng);}catch(_){}   /* Build 191 */
     if(_pinned&&_gScale==='street')_spot=true;                                                                /* Build 195: joy, pinned by choice */
-    if(typeof gateSaveOffering==='function'&&!_ap._gone)gateSaveOffering({sense:sid,text:text,priv:isPriv,lat:lat,lng:lng,place:place||null,scale:_gScale,born:Date.now(),_ap:_ap,spot:_spot});
+    if(typeof gateSaveOffering==='function'&&!_ap._gone)gateSaveOffering({sense:sid,text:text,priv:isPriv,lat:lat,lng:lng,place:place||null,scale:_gScale,born:Date.now(),_ap:_ap,spot:_spot,open:_open});
     if(!place)return;
     if(myOfferings[0])myOfferings[0].place=place;
     const first=document.getElementById('feed').firstChild;
@@ -5222,8 +5261,10 @@ function submit(lat,lng,text){
     window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;
   }catch(e){}
   if(_gScale==='street'){
-    const _named=lookupPlace(lat,lng);   /* Build 196 · one lookup names the light everywhere: its record, its landing words, its card */
-    _named.then(_finishPlace);
+    const _named=lookupPlace(lat,lng);   /* Build 196 · one lookup names the light's landing words and its first card */
+    /* Build 272 · what is kept is the town, from our own list, never the street. (The other look-up still says whether this is a public place, which keeps its spot.) */
+    const _kept=asOwnTown(lat,lng).catch(()=>null).then(t=>{_open=!t||!!t.open;return asTownLabel(t);});
+    Promise.all([_kept,Promise.race([_named.catch(()=>null),new Promise(f=>setTimeout(()=>f(null),9000))])]).then(g=>_finishPlace(g[0]));
     /* The strip rises on the same breath every time. If the place-name arrives later, it simply
        fills itself in — the senser never waits on a lookup to know their light landed. */
     try{offerUndoOffer(_ap,_held?900000:120000);}catch(e){}   /* held: the moment closes it */ // ↩ two minutes to take it back
@@ -8757,14 +8798,15 @@ function macOpenDoor(i){
     var places=[];
     try{
       (myOfferings||[]).forEach(function(o){
-        if(o&&o.sense===la.sid&&o.place&&places.indexOf(o.place)<0)places.push(o.place);
+        var pn=o&&o.place?(asKeptName(o.place)?asKeptName(o.place).town:o.place):'';   /* Build 272 · the towns by name */
+        if(o&&o.sense===la.sid&&pn&&places.indexOf(pn)<0)places.push(pn);
       });
     }catch(e){}
     var total=0; try{ total=(maLayers||[]).reduce(function(a,x){return a+(String(x.sid).indexOf('rg-')===0?0:(x.count||1));},0); }catch(e){}   /* Build 202 · answers are not offerings, so they never change a sense's share */
     var share=total?Math.round((la.count/total)*100):0;
     var safe=function(t){ return String(t==null?'':t).replace(/[<>]/g,''); };
     var where=places.length
-      ? 'You left it at '+safe(places.slice(0,3).join(', '))+(places.length>3?' and elsewhere':'')+'.'
+      ? 'You left it in '+safe(places.slice(0,3).join(', '))+(places.length>3?' and elsewhere':'')+'.'
       : 'This one came from your own reflection rather than a place.';
     c.innerHTML='<h4>'+safe(la.label)+'</h4>'+
       '<p>Offered '+(la.count>1?(la.count+' times'):'once')+'. '+
@@ -8811,7 +8853,7 @@ function maOfferingAction(act,i,btn){
     closeMyAuraPage();openSyncPage();
     const _w=ALPHA_WORDS.find(x=>x.w==='Offering');swSyms=_w?[_w.w]:[];swStripSync();
     const _a=document.getElementById('sw-a');
-    if(_a)_a.value=('My '+o.label+' offering'+(o.place?(' at '+String(o.place).split(' — ')[0].split(',')[0]):'')+(o.text?(' — “'+String(o.text).slice(0,60)+'”'):'')).slice(0,120);
+    if(_a)_a.value=('My '+o.label+' offering'+(o.place?(asKeptName(o.place)?((asKeptName(o.place).near?' near ':' in ')+asKeptName(o.place).town):(' at '+String(o.place).split(' — ')[0].split(',')[0])):'')+(o.text?(' — “'+String(o.text).slice(0,60)+'”'):'')).slice(0,120);
     const _b=document.getElementById('sw-b');if(_b){_b.value='';_b.placeholder='The echo — where life answered this offering back…';try{_b.focus();}catch(e){}}
     try{document.getElementById('sw-compose').scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}
     showMsg('Your offering waits as the first moment — add its echo when life answers ✧',4600);
@@ -9948,8 +9990,8 @@ function pcCaption(withUrl){
     const own=String(o.own||'').replace(/\s+/g,' ').trim().slice(0,40);
     let where='';
     if(own)where=' at '+own;
-    else{const pl=asPlaceParts(o.place,o.exact).full.split(/\s*,\s*/).slice(0,2).join(', ');   /* Build 206 · in the area and town */
-      if(pl&&!/living map|this spot/i.test(pl))where=' in '+pl;}
+    else{const _pp=asPlaceParts(o.place,o.exact),pl=_pp.full.split(/\s*,\s*/).slice(0,2).join(', ');   /* Build 206 · in the area and town */
+      if(pl&&!/living map|this spot/i.test(pl))where=(_pp.near?' near ':' in ')+pl;}
     return (t||'A feeling')+', felt'+where+'. I left it as a light on a living map of how places feel. What do you feel where you are?'+tail;
   }catch(e){return PC_CAPTION+tail;}
 }
@@ -10076,7 +10118,7 @@ async function lfLoadTrue(){
     lfRows=r.data.map(row=>{
       const s=SENSES.find(x=>x.id===row.sense);if(!s)return null;
       if(typeof row.lat!=='number'||typeof row.lng!=='number')return null;
-      const pl=String(row.place||'').split(',');
+      const kn=asKeptName(row.place),pl=kn?[(kn.near?'near ':'')+kn.town,kn.rest]:String(row.place||'').split(',');   /* Build 272 */
       return {sid:row.sense,label:s.label,color:s.color,
         street:(pl[0]||'').trim()||'a place on the living map',
         city:pl.slice(1).join(',').trim(),
@@ -11944,11 +11986,13 @@ function gateSid(){try{let s=localStorage.getItem('aurasense_sid');if(!s){s=(win
 var AS_TENDER=['stress','pain','anxiety','socialanxiety','overwhelm','loneliness',
                'numbness','weariness','heaviness','hunger','safety'];
 function asTender(sense){return AS_TENDER.indexOf(sense)>-1;}
-function asSoftPoint(sense,lat,lng){
+function asSoftPoint(sense,lat,lng,open){
   /* Build 191 (21 Nov 2026, the doors open): EVERY shared light is softened, not only tender ones.
      A light offered from "where I am" is often offered from home; nobody's home is ever shown. */
   if(!isFinite(lat)||!isFinite(lng))return {lat:lat,lng:lng};
-  var STEP=0.0018;                                            /* about 200 metres */
+  /* Build 272 (23 Dec 2026): in open country a farmhouse can be the only home in 200 metres, so there the area is about
+     three kilometres across. When the town can't be worked out, it is treated as open country: the kinder mistake. */
+  var STEP=open?0.027:0.0018;                                 /* about 3 km in open country, about 200 metres in a town */
   var c=Math.max(0.2,Math.cos(lat*Math.PI/180)),stepLng=STEP/c;
   var gl=Math.round(lat/STEP)*STEP,gn=Math.round(lng/stepLng)*stepLng;
   /* a small random drift inside the cell, so two lights do not stack exactly.
@@ -12007,6 +12051,7 @@ function asStreetArea(t){
 function asPlaceParts(place,exact){
   var s=String(place||'').replace(/^\s*\u{1F4CD}\s*/u,'').trim();
   if(!s)return {area:'',town:'',full:''};
+  var own=asKeptName(s);if(own)return {area:'',town:own.town,full:own.full,near:own.near};   /* Build 272 · a kept name is a town already */
   if(exact&&!/^near\s/i.test(s)){
     var ep=s.split(/\s*,\s*/).filter(Boolean);
     if(ep.length&&!asLooksLikeStreet(ep[0]))return {area:ep[0],town:ep[1]||'',full:s,pub:1};   /* a public place keeps its name */
@@ -12029,7 +12074,7 @@ function asCardPlace(place,exact){
   var pin=/^\s*\u{1F4CD}\s*/u.test(String(place))?'\u{1F4CD} ':'';
   var s=String(place).replace(/^\s*\u{1F4CD}\s*/u,'').trim();
   var P=asPlaceParts(s,exact);   /* Build 206 · an area and a town */
-  return P.full?pin+P.full:'';
+  return P.full?pin+(P.near?'near ':'')+P.full:'';
 }
 /* Build 269 · 23 Dec 2026 · THE DAY, NEVER THE TIME. A place and an exact time together can tell a stranger where someone
    was, and when to expect them there again. So another person's light carries only its day: the day by the sun, where it
@@ -12067,7 +12112,7 @@ function asPublicPoi(f){
 function asAreaField(lat,lng){var d=0.0011,c=Math.max(0.2,Math.cos(lat*Math.PI/180));return {bbox:[lng-d/c,lat-d,lng+d/c,lat+d]};}
 function gateRow(o){
   var _spot=!!o.spot&&!asTender(o.sense);
-  var _p=_spot?{lat:o.lat,lng:o.lng}:asSoftPoint(o.sense,o.lat,o.lng);
+  var _p=_spot?{lat:o.lat,lng:o.lng}:asSoftPoint(o.sense,o.lat,o.lng,o.open);
   var _pl=o.place?String(_spot?o.place:asSoftPlace(o.sense,String(o.place))).slice(0,200):null;
   var row={sense:o.sense,text:(o.priv?null:(o.text||'').slice(0,500)),priv:!!o.priv,lat:_p.lat,lng:_p.lng,place:_pl,scale:o.scale||'street',session_id:gate.sid||gateSid()};
   if(_spot&&!window.AS_NO_SPOT_COL)row.spot=true;      /* only sent when true, so an older database still takes every other light */
@@ -12225,7 +12270,7 @@ function fillSenseStrip(){
     if(!myOfferings||!myOfferings.length){el.style.display='none';return;}
     const used={};myOfferings.forEach(o=>{if(o&&o.sense)used[o.sense]=1;});
     const ids=Object.keys(used);
-    const places=new Set(myOfferings.map(o=>o&&o.place).filter(Boolean)).size;
+    const places=asPlacesFelt(myOfferings);   /* Build 272 */
     let dots='';ids.slice(0,14).forEach(id=>{const sn=SENSES.find(x=>x.id===id);if(sn)dots+='<span class="mw-dot" style="background:'+sn.color+';color:'+sn.color+'"></span>';});
     el.innerHTML='Your sensing has widened \u2014 <b>'+ids.length+'</b> of the '+SENSES.length+' senses this map now holds'
       +(places?(' \u00b7 <b>'+places+'</b> place'+(places>1?'s':'')+' felt'):'')
@@ -12619,7 +12664,7 @@ function mvFacts(){
     f.top=best?SENSES.find(x=>x.id===best):null;f.topN=best?used[best]:0;
     f.quiet=SENSES.filter(x=>!used[x.id]&&String(x.id).indexOf('ns-')!==0);
     off.forEach(o=>{const sn=SENSES.find(x=>x.id===o.sense);if(!sn)return;if(sn.realm==='internal')f.inn++;else if(sn.realm==='external')f.out++;});
-    f.places=new Set(off.map(o=>o&&o.place).filter(Boolean)).size;
+    f.places=asPlacesFelt(off);   /* Build 272 */
     let a=Infinity,b=0;off.forEach(o=>{if(o&&o.born){if(o.born<a)a=o.born;if(o.born>b)b=o.born;}});
     if(isFinite(a)&&b>a)f.days=Math.max(1,Math.round((b-a)/86400000));
     f.notes=((window.mirrorNotes||[]).length);f.well=((window.wellNotes||[]).length);
@@ -14094,15 +14139,7 @@ function mirrorSoftPoint(lat,lng){
   return {lat:+gl.toFixed(6),lng:+gn.toFixed(6)};
 }
 function mirrorArea(lat,lng){
-  var ask=(async function(){
-    try{
-      var r=await fetch('https://api.mapbox.com/geocoding/v5/mapbox.places/'+lng+','+lat+'.json?access_token='+MAPBOX_TOKEN+'&types=neighborhood,locality,place&limit=1');
-      var d=await r.json(),f=d&&d.features&&d.features[0];if(!f)return '';
-      var name=String(f.text||'').slice(0,60),town='';
-      (f.context||[]).forEach(function(cx){if(String(cx.id||'').indexOf('place')===0)town=String(cx.text||'').slice(0,60);});
-      return (town&&town!==name)?(name+', '+town):name;
-    }catch(e){return '';}
-  })();
+  var ask=asOwnTown(lat,lng).then(function(t){return t?t.town:'';}).catch(function(){return '';});   /* Build 272 · from our own list: a sense from the Mirror is never sent anywhere to be named */
   return Promise.race([ask,new Promise(function(res){setTimeout(function(){res('');},5000);})]);
 }
 function mirrorKind(words){
@@ -14200,7 +14237,7 @@ function mirrorOpenClassic(){
     let top=null;Object.keys(used).forEach(k=>{if(!top||used[k]>used[top])top=k;});
     const topS=top?SENSES.find(x=>x.id===top):null;
     const quiet=SENSES.filter(x=>!used[x.id]&&String(x.id).indexOf('ns-')!==0).slice(0,3);
-    const places=new Set(myOfferings.map(o=>o&&o.place).filter(Boolean)).size;
+    const places=asPlacesFelt(myOfferings);   /* Build 272 */
     const wn=(window.wellNotes||[]).length;
     // v2 — the Balance View: realms, the line between lights, Opening seeds. Only computed truth.
     const _realm={};SENSES.forEach(s=>{_realm[s.id]=s.realm;});

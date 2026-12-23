@@ -93,6 +93,14 @@ jobs:
             CODE=$(curl -s -m 30 -o /dev/null -w "%{http_code}" "$GATE/rest/v1/$T?select=created_at&limit=1" -H "apikey: $KEY" || true)
             if [ "$CODE" = "200" ]; then echo "  NOT KEPT  $T tells a stranger the exact time"; BROKEN=$((BROKEN+1)); else echo "  kept      $T keeps the exact time to itself ($CODE)"; fi
           done
+          # Build 272 · "the name of its town, never its street": the older kind of name has two commas in it (street, town, country)
+          STREETS=$(curl -s -m 30 "$GATE/rest/v1/offerings?select=id&place=like.*%2C*%2C*&limit=1" -H "apikey: $KEY" || true)
+          case "$STREETS" in
+            "[]") echo "  kept      no light on the map names a street";;
+            "["*) echo "  NOT KEPT  at least one light still names a street. The paste that came with Build 272 makes that true."
+                  if [ "$(date -u +%Y%m%d)" -ge 20261231 ] && [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then exit 1; fi;;
+            *)    echo "  not tried whether lights name a street (the keeper didn't say this time)";;
+          esac
           if [ "$BROKEN" -gt 0 ]; then
             echo "Our privacy page says other people see the day, never the time. The paste that came with Build 269 makes that true."
             if [ "$(date -u +%Y%m%d)" -ge 20261228 ] && [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then exit 1; fi
