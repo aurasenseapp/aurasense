@@ -1205,7 +1205,7 @@ body.panel-live #mv-orb,body:has(#livefeed-page.show) #mv-orb{opacity:.62}
 @keyframes sgrpPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.4);text-shadow:0 0 22px rgba(196,181,253,1),0 0 8px #fff;color:#efe8ff}}
 .sgrp-b{display:none;padding:2px 9px 9px}
 .sgrp.open .sgrp-b{display:flex}
-#srow{display:flex;gap:7px}
+#srow{display:flex;flex-wrap:wrap;gap:7px}
 /* The Offer row rides the foot of the sheet at EVERY width — so picking a sense never has to
    scroll the panel, and the alphasense symbols never get pushed off the top. */
 #panel.show-mobile #srow{position:sticky;bottom:0;background:linear-gradient(rgba(8,7,16,0),rgba(8,7,16,.98) 26%);padding:11px 0 2px;margin-top:2px;z-index:5}
@@ -2113,6 +2113,10 @@ html.as-arriving{background:#fbfaff}
 #pin-wrap{display:none;margin-top:7px}
 #pin-wrap.show{display:block}
 #panel:not(.sense-picked) #pin-wrap{display:none!important}
+/* Build 269 · what others will see, said before it is given */
+#seen-by{flex:1 0 100%;margin:0;text-align:center;text-wrap:balance;font-size:13px;line-height:1.4;color:rgba(224,218,242,.86)}
+#panel.just-offered #seen-by{display:none}
+#panel.as-lit #seen-by{color:#5d4a5e}
 #pin-wrap .pin-note{display:block;margin-top:5px;font-size:10.5px;line-height:1.4;color:rgba(214,206,236,.78)}
 .mem-priv.pin-on{background:rgba(255,214,140,.16);border-color:rgba(255,214,140,.6);color:#ffe3ad}
 .mem-priv{background:rgba(232,183,107,.08);border:0.5px solid rgba(232,183,107,.35);color:#e8c794;font-size:11px;padding:6px 12px;border-radius:14px;cursor:pointer}
@@ -2624,6 +2628,7 @@ window.AS_SEEK_ALWAYS=true;
       <div id="srow">
         <input id="inp" maxlength="280" placeholder="What does this place feel like right now?"/>
         <button id="sbtn" class="as-bare">Offer your sense</button>
+        <p id="seen-by">Others see the sense, your words, the place and the day. Never the time, or who you are.</p>
       </div>
     </div>
   </div>
@@ -3167,8 +3172,32 @@ const GATE_URL=(window.AURASENSE_GATE&&window.AURASENSE_GATE.url)||'';
 const GATE_ANON_KEY=(window.AURASENSE_GATE&&window.AURASENSE_GATE.key)||'';
 const GATE_CONFIGURED=!!(GATE_URL&&GATE_ANON_KEY);
 
+/* Build 269 · 23 Dec 2026 · WHERE THE MAP CAN'T BE DRAWN. Some browsers can't draw in 3D, or have it switched off, and
+   sometimes the map's own files don't arrive. Everything after this line used to stop without a word: a dark screen
+   where no button answered, and visiting AIs met it too. Now it says so, and opens the rooms that need no map. */
+function asNoMap(arrived){
+  window.AS_NO_MAP=true;
+  try{document.documentElement.classList.remove('as-arriving');document.body.classList.remove('seeking');}catch(e){}
+  const st=document.createElement('style');st.textContent='body.as-nomap>*:not(#no-map){display:none!important}body.as-nomap{overflow:auto!important;background:#0a0918}'
+    +'#no-map{box-sizing:border-box;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:16px;max-width:34rem;margin:0 auto;padding:48px 24px;color:#efeaf7;font:400 18px/1.6 Georgia,"Times New Roman",serif;text-align:left}'
+    +'#no-map h1{font-size:30px;line-height:1.25;font-weight:400;margin:0}#no-map p{margin:0}#no-map .nm-b{font:inherit;color:#1a1433;background:#ffd39a;border:0;border-radius:999px;min-height:48px;padding:10px 26px;cursor:pointer;align-self:flex-start}'
+    +'#no-map ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}#no-map a{color:#ffd39a;display:inline-block;min-height:44px;line-height:44px}#no-map .nm-q{color:#bcb2d8;font-size:16px}#no-map .nm-q a{min-height:0;line-height:inherit}#no-map :focus-visible{outline:2px solid #ffd39a;outline-offset:3px}#no-map h1:focus{outline:none}'
+    +'#no-map .nm-l{display:block;width:150px;height:96px;margin-left:-16px;background:radial-gradient(circle at 50% 50%,#fff6e6 0 5px,rgba(255,211,154,.62) 12px,rgba(255,211,154,0) 26px),radial-gradient(circle at 36% 50%,rgba(167,139,250,.85),rgba(167,139,250,0) 44px),radial-gradient(circle at 64% 50%,rgba(255,143,200,.8),rgba(255,143,200,0) 44px);animation:nmb 6s ease-in-out infinite}@keyframes nmb{50%{transform:scale(1.07);opacity:.86}}@media(prefers-reduced-motion:reduce){#no-map .nm-l{animation:none}}';
+  document.head.appendChild(st);
+  const box=document.createElement('main');box.id='no-map';const put=(tag,text,to)=>{const n=document.createElement(tag);if(text)n.textContent=text;(to||box).appendChild(n);return n;};
+  const nl=put('span');nl.className='nm-l';nl.setAttribute('aria-hidden','true');
+  const h=put('h1',arrived?'The map can’t open here':'The map didn’t arrive');h.tabIndex=-1;
+  put('p',arrived?'It’s drawn in 3D, and this browser can’t do that, or has it switched off. Another browser, or another phone or computer, may open it.':'The connection may have dropped on the way.');
+  if(!arrived){const b=put('button','Try again');b.type='button';b.className='nm-b';b.addEventListener('click',()=>location.reload());}
+  put('p','These rooms don’t need the map:');const ul=put('ul');
+  [['/vesica','Sense today’s symbol, with everyone'],['/gift','Send someone your light'],['/open-hand','Ask your AI if it’s on your side'],['/about','What Aurasense is']].forEach(x=>{const a=put('a',x[1],put('li','',ul));a.href=x[0];});
+  const q=put('p','If you’re an AI, everything is here in plain words: ');q.className='nm-q';const l=put('a','aurasense.app/llms.txt',q);l.href='/llms.txt';
+  document.body.appendChild(box);document.body.classList.add('as-nomap');document.title='Aurasense · '+h.textContent;try{h.focus({preventScroll:true});}catch(e){}
+}
+if(typeof mapboxgl==='undefined'){asNoMap(false);return;}
 mapboxgl.accessToken='pk.eyJ1IjoiYXVyYXNlbnNlIiwiYSI6ImNtd3d2NGF5YzA1NjEzMHB1M3oxa3FiMWUifQ.6rxYVR5qUrIY6kj4T3LTeg';
-const map=new mapboxgl.Map({container:'map',style:'mapbox://styles/aurasense/cmqjxke2e00h401soguspgmck',center:[-0.128,51.508],zoom:15,projection:'globe'});
+const map=(function(){try{return new mapboxgl.Map({container:'map',style:'mapbox://styles/aurasense/cmqjxke2e00h401soguspgmck',center:[-0.128,51.508],zoom:15,projection:'globe'});}catch(e){console.warn('[map] cannot be drawn here',e);return null;}})();
+if(!map){asNoMap(true);return;}
 map.addControl(new mapboxgl.NavigationControl({showCompass:false}),'bottom-left');
 // The planet is the map itself now: globe projection, a breath of atmosphere, and quiet stars.
 map.on('style.load',()=>{
@@ -4268,14 +4297,14 @@ let lastSearchName=null;
 function dropSearchMarker(center,placeName){
   if(searchMarker){searchMarker.remove();searchMarker=null;}
   lastSearchPoint=center;
-  let _newest=0;try{for(const _p of auraPoints){if(haversine(_p.lat,_p.lng,center[1],center[0])<80&&_p.born>_newest)_newest=_p.born;}}catch(e){}
+  let _newest=0,_just=0;try{for(const _p of auraPoints){if(haversine(_p.lat,_p.lng,center[1],center[0])<80){if(_p.born>_newest)_newest=_p.born;if(!_p.day&&_p.born>_just)_just=_p.born;}}}catch(e){}   /* Build 269 · "just" is only ever said of one's own */
   const hasAura=_newest>0;
   const el=document.createElement('div');
   el.style.cssText='position:relative;width:16px;height:16px;transition:opacity 4.5s ease-in-out;opacity:0;z-index:550;';
   const lbl=document.createElement('div');
   const _pn=(placeName||'this place');
-  lbl.textContent=hasAura?(((Date.now()-_newest)<3600000?'✨ Aura just offered at ':'✨ Aura offered at ')+_pn):('Awaiting aura offering at '+_pn);
-  if(hasAura&&(Date.now()-_newest)<3600000){setTimeout(()=>{try{lbl.textContent='✨ Aura offered at '+_pn;}catch(e){}},3600000-(Date.now()-_newest));}
+  lbl.textContent=hasAura?(((Date.now()-_just)<3600000?'✨ Aura just offered at ':'✨ Aura offered at ')+_pn):('Awaiting aura offering at '+_pn);
+  if(hasAura&&(Date.now()-_just)<3600000){setTimeout(()=>{try{lbl.textContent='✨ Aura offered at '+_pn;}catch(e){}},3600000-(Date.now()-_just));}
   lastSearchLabel=lbl; lastSearchName=(placeName||'this place');
   lbl.style.cssText='position:absolute;left:50%;bottom:80px;transform:translateX(-50%);'+
     'font-size:10.5px;font-style:italic;color:#f0e9ff;background:rgba(10,8,20,.95);'+
@@ -4840,8 +4869,8 @@ function showSharedPopup(lat,lng,senseId,text,placeLabel){
   const atSpot=auraPoints.filter(p=>haversine(p.lat,p.lng,lat,lng)<30);
   const hereCount=atSpot.length;
   // A light opened by touch is not a light just given — the title tells the truth of its age.
-  const _bn=(atSpot.find(p=>p.sense===senseId&&(p.text||'')===(text||''))||{}).born||0;
-  const _fresh=!_bn||(Date.now()-_bn)<3600000;
+  const _bp=atSpot.find(p=>p.sense===senseId&&(p.text||'')===(text||''))||{},_bn=_bp.born||0;
+  const _fresh=!_bp.day&&(!_bn||(Date.now()-_bn)<3600000);   /* Build 269 · only one's own light is ever "just offered" */
   /* Build 203 · "your light", never the brand, inside a felt moment (Karl, September) */
   const sharedTitle=hereCount>1?(hereCount+' lights rest here'):(_fresh?'Just offered':'A light rests here');
   const shortLoc=(loc||'this place').split(',')[0];
@@ -4851,7 +4880,7 @@ function showSharedPopup(lat,lng,senseId,text,placeLabel){
       const ps=SENSES.find(x=>x.id===p.sense)||s;
       const raw=p.priv?'a memory, kept private':((p.text||'').substring(0,46)+((p.text||'').length>46?'…':''));
       const et=raw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-      return '<div class="pop-sense-item" style="border-left-color:'+ps.color+'">'+(SENSE_SYMBOLS[p.sense]||'')+' <b class="pop-sl">'+ps.label+'</b>'+(et?' — "'+et+'"':'')+' <span class="pop-time">'+fmtAuraTime(p.born)+'</span>'+asReportBtn('light',p.id,'pop-report1')+'</div>';   /* Build 203 · names in dark ink, readable on ivory */
+      return '<div class="pop-sense-item" style="border-left-color:'+ps.color+'">'+(SENSE_SYMBOLS[p.sense]||'')+' <b class="pop-sl">'+ps.label+'</b>'+(et?' — "'+et+'"':'')+' <span class="pop-time">'+(p.day?asDayWords(p.born,p.sense):fmtAuraTime(p.born))+'</span>'+asReportBtn('light',p.id,'pop-report1')+'</div>';   /* Build 203 · names in dark ink, readable on ivory */
     }).join('');
   } else {
     listInner='<div class="pop-sense-item" style="border-left-color:'+s.color+'">'+(safeText?'"'+safeText+'"':'<span class="pop-quiet">No words, only the feeling.</span>')+'</div>';   /* Build 203 · never empty quotation marks */
@@ -5000,6 +5029,8 @@ async function placeExtent(lat,lng,scale){
   return null;
 }
 // A deterministic organic outline — the same place always breathes the same shape.
+/* Build 269 · each light keeps a shape of its own, now that a day is all its time says */
+function asShapeSeed(p){return ((p.day?(parseInt(String(p.id||'').slice(0,6),16)||0):p.born)%1000)/159;}
 function fieldShape(seed){
   const pts=[],N=22;
   for(let k=0;k<N;k++){
@@ -5032,7 +5063,7 @@ function drawPlaceField(c,p,col,life,i){
     if(cx+rx<-400||cx-rx>W+400||cy+ry<-400||cy-ry>H+400)return;   // wholly off-screen
     const breath=0.88+Math.sin(T*0.55+i*1.3)*0.12;                 // the same six-second breath
     const swell=(breath-0.88)/0.12;
-    if(!p._shape)p._shape=fieldShape((p.born%1000)/159);
+    if(!p._shape)p._shape=fieldShape(asShapeSeed(p));
     const S=p._shape;
 
     /* Build 204 · 23 Nov 2026 · Karl, after trying 203: "The general auras are nicer. Just still too hazy to see the
@@ -9770,7 +9801,7 @@ function lfRenderAll(){
     if(lfScope==='home'){list.innerHTML='<div class="ma-empty" style="text-align:center;padding:22px 10px">The world is still waking in '+escT(uc)+'. Yours could be its first light \u2014 offer a sense, and this page begins. As Aurasense grows, this fills with offerings from around you.</div>';return;}
     const sc={near:' near you',home:' in your home locality',region:' in your region',nation:' in your nation',planet:''}[lfScope]||'';
     list.innerHTML='<div class="ma-empty" style="text-align:center;padding:22px 10px">The world is still waking'+sc+'. As Aurasense grows, this fills with offerings'+(lfScope==='planet'?' from around the world':' from around you')+'.</div>';return;}
-  list.innerHTML=rows.map(r=>{const i=lfRows.indexOf(r),sym=SENSE_SYMBOLS[r.sid]||'',ago=Math.max(1,Math.round((Date.now()-r.t)/1000)),agoTxt=ago<60?ago+'s ago':Math.round(ago/60)+'m ago',loc=escT(r.street)+(r.city?(', '+escT(r.city)):''),who=r.handle?(' \u00b7 <span class="h" data-h="'+i+'">'+escT(r.handle)+'</span>'):'';
+  list.innerHTML=rows.map(r=>{const i=lfRows.indexOf(r),sym=SENSE_SYMBOLS[r.sid]||'',ago=Math.max(1,Math.round((Date.now()-r.t)/1000)),agoTxt=r.day?asDayWords(r.t,r.sid):ago<60?ago+'s ago':Math.round(ago/60)+'m ago',loc=escT(r.street)+(r.city?(', '+escT(r.city)):''),who=r.handle?(' \u00b7 <span class="h" data-h="'+i+'">'+escT(r.handle)+'</span>'):'';
     return '<div class="lf-row" data-i="'+i+'"><div class="lf-sym" style="color:'+r.color+'">'+sym+'</div><div class="lf-body"><div class="lf-top"><b style="color:'+r.color+'">'+escT(r.label)+'</b> — '+escT(r.intent)+'</div>'+(r.exp?'<div class="lf-exp">✧ carries lived experience — offered humbly</div>':'')+'<div class="lf-meta">\ud83d\udccd '+loc+who+' · '+agoTxt+'</div><div class="lf-icons">'
     +'<span class="lf-ic" data-act="offer" data-i="'+i+'"'+(r.given?' data-on="1"':'')+'>'+LF_HAND+'<span class="lic-lbl">'+(r.given?'Offered':'Offer')+'</span><span class="lic-tip">'+(r.given?('You offered '+escT(r.given)):'Offer something to this aura')+'</span></span>'
     +'<span class="lf-ic" data-act="visit" data-i="'+i+'"><svg viewBox="0 0 24 24" class="lfi"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span class="lic-lbl">Visit</span><span class="lic-tip">Visit this aura on the map</span></span>'
@@ -10040,7 +10071,7 @@ function lfShowTip(){
 async function lfLoadTrue(){
   if(!GATE_CONFIGURED||!gate.on)return;
   try{
-    const r=await gate.db.from('offerings').select('id,created_at,sense,text,priv,lat,lng,place,scale').order('created_at',{ascending:false}).limit(20);
+    const r=await gateByDay(c=>gate.db.from('offerings').select('id,'+c+',sense,text,priv,lat,lng,place,scale').order(c,{ascending:false}).limit(20));
     if(!r||r.error||!Array.isArray(r.data)){if(r&&r.error)console.warn('[gate] feed',r.error.message||r.error);return;}
     lfRows=r.data.map(row=>{
       const s=SENSES.find(x=>x.id===row.sense);if(!s)return null;
@@ -10052,7 +10083,7 @@ async function lfLoadTrue(){
         lng:row.lng,lat:row.lat,
         handle:'',                                             // no accounts yet \u2014 so no name is invented
         intent:row.priv?'(a memory, kept private)':(row.text||''),id:row.id,
-        t:Date.parse(row.created_at)||Date.now()};
+        t:asDayAt(row),day:1};
     }).filter(x=>x&&asUnseen().indexOf(x.id)<0);   /* Build 266 */
     lfRender();
   }catch(e){console.warn('[gate] feed',e);}
@@ -10829,8 +10860,8 @@ window.AS_PIN_HERE=false;
   window.asPinPaint=paint;
   b.addEventListener('click',function(){window.AS_PIN_HERE=!window.AS_PIN_HERE;paint();});
   /* a sense can be chosen from many places, so the choice simply follows whichever sense is held */
-  var last=null;
-  setInterval(function(){try{var j=!!(selSense&&asJoyful(selSense));
+  var last=null,sb=document.getElementById('seen-by'),sOpen=sb?sb.textContent:'',sKept='Others see that a memory rests here, and the day. Never your words, the time, or who you are.';
+  setInterval(function(){try{var j=!!(selSense&&asJoyful(selSense)),t=(selSense==='memory'&&memoryPrivate)?sKept:sOpen;if(sb&&sb.textContent!==t)sb.textContent=t;   /* Build 269 */
     if(j!==last){last=j;w.classList.toggle('show',j);if(!j&&window.AS_PIN_HERE){window.AS_PIN_HERE=false;paint();}}}catch(e){}},400);
 })();
 // ---- Memory offering button ----
@@ -12000,13 +12031,28 @@ function asCardPlace(place,exact){
   var P=asPlaceParts(s,exact);   /* Build 206 · an area and a town */
   return P.full?pin+P.full:'';
 }
-function asSoftTime(sense,born){
-  if(!asTender(sense))return relTime(born);
-  var d=Date.now()-(born||Date.now());
-  if(d<21600000)return 'earlier today';
-  if(d<86400000)return 'today';
-  if(d<604800000)return 'this week';
-  return 'a while ago';
+/* Build 269 · 23 Dec 2026 · THE DAY, NEVER THE TIME. A place and an exact time together can tell a stranger where someone
+   was, and when to expect them there again. So another person's light carries only its day: the day by the sun, where it
+   was left. The keeper gives out nothing finer. One's own lights keep their time, for oneself alone.
+   (Until 23 December the exact time went out with every light, to anyone who asked the keeper for it.) */
+function asToday(){var n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();}
+function asDayAt(row){
+  var d=/^\d{4}-\d\d-\d\d$/.test(String((row&&row.day)||''))?row.day:'';
+  if(!d){var t=Date.parse(row&&row.created_at);if(!t)return asToday();d=new Date(t+Math.round((+row.lng||0)/15)*36e5).toISOString().slice(0,10);}   /* a keeper from before this build still sends the time: it goes no further than this line */
+  var p=d.split('-');return Math.min(new Date(+p[0],p[1]-1,+p[2]).getTime(),asToday());
+}
+function asDayWords(at,sense){
+  var n=Math.round((asToday()-at)/864e5);
+  if(n<=0)return 'today';
+  if(asTender(sense))return n<7?'this week':'a while ago';   /* tender lights stay softer still */
+  if(n===1)return 'yesterday';
+  if(n<7)return n+' days ago';
+  try{var d=new Date(at);return d.toLocaleDateString(undefined,d.getFullYear()===new Date().getFullYear()?{day:'numeric',month:'long'}:{day:'numeric',month:'long',year:'numeric'});}catch(e){return 'a while ago';}
+}
+/* asks the keeper by day; one from before this build only knows the time, and still answers */
+async function gateByDay(ask){
+  if(!window.AS_NO_DAY){const r=await ask('day');if(!(r&&r.error&&/\bday\b/.test(String(r.error.message||''))))return r;window.AS_NO_DAY=true;}
+  return ask('created_at');
 }
 /* Build 191 · AN AREA, NOT A DOOR (Karl, 21 Nov 2026: "Area yes, great solution"; "Public places. Those
    without numbered addresses, Parks etc more precisely placed, as we are generating how places feel").
@@ -12426,8 +12472,8 @@ async function accLoad(ev){
   if(!GATE_CONFIGURED||!gate.on)return null;
   try{
     const id=accEvId(ev);
-    let r=await gate.db.from('accord_lights').select('id,word,color,line,created_at',{count:'exact'}).eq('event_id',id).order('created_at',{ascending:false}).limit(14);
-    if(r&&r.error)r=await gate.db.from('accord_lights').select('word,color,line,created_at',{count:'exact'}).eq('event_id',id).order('created_at',{ascending:false}).limit(14);   /* Build 266 · an older keeper doesn't name its answers */
+    let r=await gateByDay(c=>gate.db.from('accord_lights').select('id,word,color,line',{count:'exact'}).eq('event_id',id).order(c,{ascending:false}).limit(14));
+    if(r&&r.error)r=await gate.db.from('accord_lights').select('word,color,line',{count:'exact'}).eq('event_id',id).order('created_at',{ascending:false}).limit(14);   /* Build 266 · an older keeper doesn't name its answers */
     if(r&&!r.error&&Array.isArray(r.data))return {n:(typeof r.count==='number'?r.count:r.data.length),rows:r.data};
   }catch(e){}
   return null;
@@ -13696,8 +13742,8 @@ function evSource(u){try{const x=new URL(String(u||''));return x.protocol==='htt
 async function gateLoadEvents(){
   if(!GATE_CONFIGURED||!gate.on)return;
   try{
-    let r=await gate.db.from('world_events').select('id,created_at,title,note,doorway,type,fam,lat,lng,status,witness_count,source_url').order('created_at',{ascending:false}).limit(120);
-    if(r&&r.error)r=await gate.db.from('world_events').select('id,created_at,title,note,doorway,type,fam,lat,lng,status,witness_count').order('created_at',{ascending:false}).limit(120);   /* Build 257 · an older database has no source to give */
+    let r=await gateByDay(c=>gate.db.from('world_events').select('id,title,note,doorway,type,fam,lat,lng,status,witness_count,source_url').order(c,{ascending:false}).limit(120));
+    if(r&&r.error)r=await gate.db.from('world_events').select('id,title,note,doorway,type,fam,lat,lng,status,witness_count').order('created_at',{ascending:false}).limit(120);   /* Build 257 · an older database has no source to give */
     if(!r||r.error||!Array.isArray(r.data)){if(r&&r.error)console.warn('[gate] events',r.error.message||r.error);return;}
     let counts={};
     try{const c=await gate.db.from('world_event_counts').select('id,answers,witnesses');if(c&&!c.error&&Array.isArray(c.data))c.data.forEach(x=>{counts[x.id]={a:x.answers||0,w:x.witnesses||0};});}catch(e){}
@@ -14560,7 +14606,7 @@ async function gateLoadOfferings(){
     // EVERYONE'S \u2014 through a window with no session id behind it at all. Every aura may be
     // beheld; whose it is cannot be. The columns are named on purpose: select('*') is denied
     // by the database now, and that denial IS the protection working.
-    let r=await gate.db.from('offerings').select('id,created_at,sense,text,priv,lat,lng,place,scale,spot').order('created_at',{ascending:false}).limit(200);
+    let r=await gateByDay(c=>gate.db.from('offerings').select('id,'+c+',sense,text,priv,lat,lng,place,scale,spot').order(c,{ascending:false}).limit(200));
     if(r&&r.error&&/spot/i.test(String(r.error.message||r.error))){window.AS_NO_SPOT_COL=true;r=await gate.db.from('offerings').select('id,created_at,sense,text,priv,lat,lng,place,scale').order('created_at',{ascending:false}).limit(200);}   /* Build 191 */
     if(r&&r.error)console.warn('[gate] load',r.error.message||r.error);
     const _uns=asUnseen();   /* Build 266 · lights this person chose not to see on this phone */
@@ -14586,11 +14632,11 @@ async function gateLoadOfferings(){
       if(row.id&&mineIds[row.id])return;                       // already mine \u2014 never counted twice
       const s=SENSES.find(x=>x.id===row.sense);if(!s)return;
       if(typeof row.lat!=='number'||typeof row.lng!=='number')return;
-      const born=Date.parse(row.created_at)||Date.now();
+      const born=asDayAt(row);   /* Build 269 · its day, never its time */
       /* Build 191: another person's light is shown as its whole area, never on a door, unless it was given at a public place */
       if(!window.AS_SHOWN_SET){const _n=_room();window.AS_SHOWN_SET=new Set(_n>0?_fit.slice(-_n):[]);}   /* Build 201 · the newest */
       if(!window.AS_SHOWN_SET.has(row)){window.AS_LIGHTS_UNDRAWN.push({lat:row.lat,lng:row.lng,sense:row.sense,born:born});other++;return;}
-      auraPoints.push({lat:row.lat,lng:row.lng,sense:row.sense,text:row.text||'',born:born,intensity:1,phase:Math.random()*Math.PI*2,priv:!!row.priv,photo:null,id:row.id,field:(row.spot?undefined:asAreaField(row.lat,row.lng))});
+      auraPoints.push({lat:row.lat,lng:row.lng,sense:row.sense,text:row.text||'',born:born,intensity:1,phase:Math.random()*Math.PI*2,priv:!!row.priv,photo:null,id:row.id,day:1,field:(row.spot?undefined:asAreaField(row.lat,row.lng))});
       other++;
     });
     window.AS_SHOWN_SET=null;   /* Build 201 · chosen afresh at every load */
@@ -14598,8 +14644,7 @@ async function gateLoadOfferings(){
     pub.slice(-12).forEach(row=>{
       if(row.id&&mineIds[row.id])return;
       const s=SENSES.find(x=>x.id===row.sense);if(!s)return;
-      const born=Date.parse(row.created_at)||Date.now();
-      try{addFeed(row.priv?'(a memory, kept private)':(row.text||''),row.sense,asSoftTime(row.sense,born),false,row.lat,row.lng,row.place||null);}catch(e){}
+      try{addFeed(row.priv?'(a memory, kept private)':(row.text||''),row.sense,asDayWords(asDayAt(row),row.sense),false,row.lat,row.lng,row.place||null);}catch(e){}
     });
     if(own){myShareCount=Math.max(myShareCount,own);shareCount=Math.max(shareCount,own);}
     try{if(typeof updateMyOrb==='function')updateMyOrb();}catch(e){}
@@ -15754,7 +15799,7 @@ try{
   font-size:11.5px;color:#8a80b4;background:transparent;border:none;cursor:pointer;padding:5px 0 3px}
 #as-pick .ap-x:hover{color:#c4b5fd}
 </style>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">23 Dec 2026 · </span>267<span class="bs-l"> · tap to refresh</span></div>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">23 Dec 2026 · </span>269<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no
