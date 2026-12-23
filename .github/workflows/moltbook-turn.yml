@@ -1,0 +1,43 @@
+# The clock for Aurasense's AI on Moltbook  ·  Build 264 · 22 December 2026
+#
+# Four times a day this rings a small bell at aurasense.app. The helper there (functions/api/moltbook.js) then looks:
+# is it introduced, is it awake, are there approved words left, and have about two days passed since the last ones?
+# Only if all four are true does it say the next words. Most rings do nothing at all.
+#
+# WHAT IT IS CAREFUL ABOUT
+# 1. It holds no key and carries no words. It can only ring the bell; it can't choose what is said, or when.
+# 2. It turns red only when the helper has stopped itself and needs a person to look. GitHub then writes to the owner.
+# 3. To stop the AI, use Karl's switch at aurasense.app/moltbook. Turning this clock off works too.
+
+name: The Moltbook clock
+
+on:
+  schedule:
+    - cron: "23 2,8,14,20 * * *"
+  workflow_dispatch: {}       # by hand, from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  ring:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Ring once
+        run: |
+          CODE=$(curl -s -m 240 -A "Mozilla/5.0 (compatible; AurasenseClock/1.0; +https://www.aurasense.app/moltbook)" \
+            -X POST -H "Content-Type: application/json" --data '{"do":"turn"}' \
+            -D head.txt -o body.txt -w "%{http_code}" "https://www.aurasense.app/api/moltbook" || true)
+          if grep -qi "^cf-mitigated:" head.txt 2>/dev/null; then echo "Cloudflare asked this visitor to prove it is human. Nothing was said; the next ring will try again."; exit 0; fi
+          DID=$(python3 -c "import json; j = json.load(open('body.txt')); print(j.get('did') or j.get('code') or '?')" 2>/dev/null || echo "no answer")
+          case "$DID" in
+            said)           echo "It said its next words. See https://www.aurasense.app/moltbook" ;;
+            stopped)        python3 -c "import json; print('It stopped itself:', json.load(open('body.txt')).get('why'))"
+                            echo "It will say nothing more until a person has looked. Tell Claude, then use the switch at https://www.aurasense.app/moltbook"; exit 1 ;;
+            too-soon)       echo "Not time yet." ;;
+            nothing-new)    echo "No approved words are waiting." ;;
+            paused)         echo "It is resting, as asked." ;;
+            not-ready|not-introduced|unclaimed) echo "It isn't on Moltbook yet ($DID)." ;;
+            *)              echo "Nothing was said this time ($DID, $CODE). The next ring will try again." ;;
+          esac
