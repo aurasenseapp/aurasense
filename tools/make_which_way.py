@@ -110,7 +110,7 @@ proof_line = f'{Say(N)} can’t prove it. But one of these studies measured some
 HOW = ['We ask who was better off, or would have been if it had worked. If nobody was, the light goes outside the circles.',
        'If an AI was only trying to finish the job it was given, and no one was better off, that counts as no one.',
        'Hidden means hidden from the people responsible for it.', 'If we can’t tell, we say so.']
-SEARCH = ['Once a week, Claude looks through what has been made public: reports, studies and news.',
+SEARCH = ['Claude looks through what has been made public: reports, studies and news.',
           'It runs nothing, tests nothing, and sends nothing into anyone’s systems.',
           'If someone could be harmed, the first people we tell are the ones who can stop it.',
           'Karl, a person, decides before any light is added here.',

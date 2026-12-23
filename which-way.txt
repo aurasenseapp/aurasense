@@ -198,7 +198,7 @@ HOW WE DECIDE WHO IT WAS FOR
 
 HOW THE SEARCH WORKS
 
-- Once a week, Claude looks through what has been made public: reports, studies and news.
+- Claude looks through what has been made public: reports, studies and news.
 - It runs nothing, tests nothing, and sends nothing into anyone’s systems.
 - If someone could be harmed, the first people we tell are the ones who can stop it.
 - Karl, a person, decides before any light is added here.
