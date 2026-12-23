@@ -16,9 +16,11 @@ strong{font-weight:600;color:var(--bright)}
 .paper h3{font-size:16px;font-style:italic;color:#7a4a2a;margin-top:8px}
 .paper p{line-height:1.55}
 
-.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
-.steps li{counter-increment:s;position:relative;padding-left:50px;min-height:36px}
-.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:34px;height:34px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:18px}
+.for{color:var(--gold);font-size:18px;line-height:1.4;margin-top:2px}
+.way{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:22px}
+.way li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:16px;align-items:start}
+.way svg{width:62px;height:62px;border-radius:50%;background:rgba(185,164,255,.1);fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.way .soft{stroke:#cdbdff;stroke-width:1.8}
 
 @media (min-width:640px){.scene{width:100%;height:auto;aspect-ratio:390/262;margin:0;border-radius:0 0 26px 26px}.top h1{font-size:44px}}
 @media (max-width:370px){.scene{width:calc(100% + 36px);margin:0 -18px;height:220px}.top h1{font-size:35px}}

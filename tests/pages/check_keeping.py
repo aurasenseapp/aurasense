@@ -9,12 +9,13 @@ def check(ok, what):
 P = open(os.path.join(ROOT, 'keeping.html'), encoding='utf-8').read(); plain = re.sub(r'\s+', ' ', re.sub(r'<!--.*?-->|<[^>]+>', ' ', P, flags=re.S))
 print('What it promises')
 check("script-src 'none'" in P and '<script' not in P and '<form' not in P and ' style=' not in P, 'no script and no form: what an owner tells us goes by their own email')
-check('The first keeper waiting is Karl' in plain and 'free to choose someone else' in plain, 'it says plainly that the founder is looking, and that they can choose someone else')
+check('One person is waiting to be a keeper: Karl, who began Aurasense' in plain and 'free to choose someone else' in plain, 'it says plainly that the founder is looking, and that they can choose someone else')
+check(plain.index('For owners of a quiet home') < plain.index('Which way the wind comes') and 'You own it' in plain and 'never take a fee' in plain, 'it says who it is for before anything else (Karl, 23 December: "Owner of ... ?")')
 check('Show this page to someone you trust' in plain and 'your own lawyer' in plain and 'no closing date' in plain, 'it asks people to take their time, and to have their own help')
 check('We take nothing from you, and nothing from the keeper' in plain and 'An example, made up' in plain, 'it costs nothing, and the example says that it is one')
 check(not re.search(r'[—]|\bdonat|\brent\b|hurry|last chance', plain, re.I), 'no pressure in it, and no long dashes')
 m = re.search(r'href="(mailto:[^"]+)"', P).group(1).replace('&amp;', '&'); q = urllib.parse.parse_qs(m.split('?', 1)[1])
-check(m.startswith('mailto:hello@aurasense.app?') and q['subject'] == ['The book of my place'] and 'no address, please' in q['body'][0] and 'What must never change:' in q['body'][0], 'the button opens an email with the gentle questions, and asks for no address')
+check(m.startswith('mailto:hello@aurasense.app?') and q['subject'] == ['The book of my home'] and 'no address, please' in q['body'][0] and 'What must never change:' in q['body'][0], 'the button opens an email with the gentle questions, and asks for no address')
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=ROOT)); threading.Thread(target=srv.serve_forever, daemon=True).start()
