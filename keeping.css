@@ -1,0 +1,30 @@
+/* THE KEEPING · Build 265 · 22 December 2026 · Karl with Claude
+   The Beacon's look (beacon.css), a house with its light on, and one page of paper. */
+body{background:#0a0918}
+.wrap{padding-top:0}
+.top{gap:14px}
+.scene{display:block;width:calc(100% + 44px);margin:0 -22px;height:262px}
+.top .home{margin-top:-6px}
+.top h1{font-size:39px}
+.lead{font-size:20px;line-height:1.55}
+strong{font-weight:600;color:var(--bright)}
+
+.paper{margin:8px 0;padding:22px 22px 24px;border-radius:4px 14px 14px 4px;background:linear-gradient(90deg,#e2d2b8 0,#f4e9d6 14px,#f8f0e1 60%,#f1e5cf 100%);color:#33261b;
+  box-shadow:0 18px 40px rgba(0,0,0,.45),inset 1px 0 0 rgba(90,60,30,.35);display:flex;flex-direction:column;gap:6px}
+.paper figcaption{font-family:var(--sans);font-size:14px;color:#6b5238}
+.paper .name{font-size:25px;line-height:1.25;color:#2a1d13;margin-bottom:4px}
+.paper h3{font-size:16px;font-style:italic;color:#7a4a2a;margin-top:8px}
+.paper p{line-height:1.55}
+
+.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
+.steps li{counter-increment:s;position:relative;padding-left:50px;min-height:36px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:34px;height:34px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:18px}
+
+@media (min-width:640px){.scene{width:100%;height:auto;aspect-ratio:390/262;margin:0;border-radius:0 0 26px 26px}.top h1{font-size:44px}}
+@media (max-width:370px){.scene{width:calc(100% + 36px);margin:0 -18px;height:220px}.top h1{font-size:35px}}
+@media (prefers-reduced-motion:no-preference){
+  .window,.glow{animation:lamp 7s ease-in-out infinite}
+  .smoke{animation:drift 11s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+}
+@keyframes lamp{0%,100%{opacity:1}50%{opacity:.78}}
+@keyframes drift{0%,100%{transform:skewX(0)}50%{transform:skewX(9deg)}}
