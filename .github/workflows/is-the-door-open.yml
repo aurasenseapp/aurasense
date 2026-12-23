@@ -50,6 +50,8 @@ jobs:
               if grep -qi "^cf-mitigated:" head.txt 2>/dev/null; then
                 echo "  guarded   $1  (Cloudflare asked this visitor to prove it is human; the site is awake)"; GUARDED=$((GUARDED+1)); return 0
               fi
+              # a build that adds a page is looked at before that page is open: an address we don't have yet answers with our front page
+              if [ "$GITHUB_EVENT_NAME" = "pull_request" ] && [ "$CODE" = "200" ]; then echo "  not yet   $1  opens when this build is merged"; return 0; fi
               echo "  try $TRY     $1  answered $CODE"
               [ "$TRY" -lt 3 ] && sleep 60
             done
@@ -66,6 +68,7 @@ jobs:
           look /which-way "drifting"
           look /privacy  "privacy"
           look /keep     "keep a copy"
+          look /keeping  "quiet after you"
           echo ""
           echo "Open: $OPEN · guarded: $GUARDED · down: $DOWN · address hidden: $HIDDEN"
           if [ "$HIDDEN" -gt 0 ] && [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
