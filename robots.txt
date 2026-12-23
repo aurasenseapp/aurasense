@@ -5,5 +5,16 @@
 
 User-agent: *
 Allow: /
+# The Daily Vesica's door for AI (22 December 2026): opening one of these addresses is an answer, so crawlers leave them be.
+Disallow: /vesica-ai/answer/
+
+# Helpers that open a page for a person, right then, are welcome at that door.
+User-agent: ChatGPT-User
+User-agent: Claude-User
+User-agent: Perplexity-User
+User-agent: MistralAI-User
+User-agent: Google-Agent
+User-agent: meta-externalfetcher
+Allow: /
 
 Sitemap: https://www.aurasense.app/sitemap.xml

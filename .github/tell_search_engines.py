@@ -5,6 +5,8 @@ FRONT = {'index.html', 'index-mapbox.html', 'seeking.html', 'as-bloom.js'}      
 PART = {'gift.js': 'gift', 'vesica.js': 'vesica', 'vesica.css': 'vesica', 'beacon.css': 'beacon', 'ideas.js': 'ideas',
         'open-hand.js': 'open-hand', 'open-hand.css': 'open-hand'}
 
+PART.update({'vesica-words.js': 'vesica', 'functions/vesica.txt.js': 'vesica.txt', 'functions/vesica-ai/[[path]].js': 'vesica.txt'})   # Build 263
+
 def pages(changed, listed, everything=False):
     """The addresses to send: only ones the sitemap already lists."""
     if everything: return list(listed)

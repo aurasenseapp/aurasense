@@ -22,23 +22,27 @@
      the fingerprint that was shown before anyone chose.
    · A choice is counted with no name and no account. Only this phone remembers its own choices.
    · Nothing ranks, and there are no streaks. One symbol a day, on purpose.
+
+   Build 263 · 22 December 2026 · Karl: yes to AIs sensing each day too, counted apart and shown side by side.
+   · AIs have a door of their own, in plain text: aurasense.app/vesica.txt (functions/vesica-ai).
+   · And a person can carry the symbol to their own AI: the shapes in plain numbers, never the meaning. They sense
+     first, so the AI can't lean on them, nor they on it. Its choice is kept beside theirs on this phone, and counted
+     with the AIs, never with people.
+   · What a symbol is, how it is said and how matches are counted now live in one file, vesica-words.js, which the
+     door for AI reads too.
    ═══════════════════════════════════════════════════════════════════════════════════════════ */
 (function () {
 'use strict';
 
 /* ── 1 · Small careful helpers ─────────────────────────────────────────────────────────────── */
 var $ = function (id) { return document.getElementById(id); };
+var W = window.AS_VESICA;
+if (!W) { $('restTitle').textContent = 'Not reachable just now'; $('restText').textContent = 'A part of this page did not arrive. Please open it again.'; $('s-wait').classList.remove('on', 'shown'); $('s-rest').classList.add('on', 'shown'); return; }
 var SVGNS = 'http://www.w3.org/2000/svg';
 var DATERE = /^\d{4}-\d{2}-\d{2}$/, FPRE = /^[0-9a-f]{64}$/, TOKRE = /^[A-Za-z0-9_-]{22}$/;
 var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
-function isInt(n, lo, hi) { return typeof n === 'number' && isFinite(n) && Math.floor(n) === n && n >= lo && n <= hi; }
-function num(n, lo, hi) { return typeof n === 'number' && isFinite(n) && n >= lo && n <= hi; }
-function text(s, max) {
-  if (typeof s !== 'string') return null;
-  s = s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F‪-‮⁦-⁩]/g, '').trim();
-  return (s.length && s.length <= max) ? s : null;
-}
+var isInt = W.isInt, text = W.text;
 function isoTime(s) { return (typeof s === 'string' && s.length <= 40 && !isNaN(Date.parse(s))) ? s : null; }
 function setText(el, s) { el.textContent = s == null ? '' : String(s); }
 function show(el, on) { el.classList.toggle('hidden', !on); }
@@ -74,37 +78,9 @@ function keeper(door, body) {
   }, function () { clearTimeout(timer); var e = new Error('keeper'); e.away = true; throw e; });
 }
 
-/* ── 3 · Symbols: plain shapes and numbers, checked one by one, drawn here ─────────────────── */
-var TONES = { pearl: '#efe6ff', violet: '#b9acff', pink: '#ffb8d3', gold: '#ffe7a3', mist: '#9a8fb3', dusk: '#7d7396',
-  deep: '#5f5778', sky: '#a9d4f5', rose: '#f08bb4', iris: '#8f7cf5', leaf: '#b0e48b', amber: '#f6b26b', sea: '#aee0d8', white: '#ffffff' };
-var DRE = /^[MmLlHhVvCcSsQqTtAaZz0-9 ,.\-]{1,900}$/;
-function tone(t) { return (typeof t === 'string' && own(TONES, t)) ? TONES[t] : null; }
-function readSymbol(s) {
-  if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
-  var V = s.view;
-  if (!isInt(V, 40, 400) || !Array.isArray(s.shapes) || !s.shapes.length || s.shapes.length > 32) return null;
-  var lo = -V, hi = V * 2, out = [];
-  for (var i = 0; i < s.shapes.length; i++) {
-    var x = s.shapes[i]; if (!x || typeof x !== 'object') return null;
-    var c = tone(x.tone); if (!c) return null;
-    var w = x.w == null ? 2 : x.w, f = x.fill == null ? 0 : x.fill;
-    if (!num(w, 0.3, 16) || !num(f, 0, 1)) return null;
-    var y = { t: x.t, c: c, w: w, f: f };
-    if (x.t === 'circle' || x.t === 'dot') {
-      if (!num(x.cx, lo, hi) || !num(x.cy, lo, hi) || !num(x.r, 0.5, V)) return null;
-      y.cx = x.cx; y.cy = x.cy; y.r = x.r;
-      if (x.t === 'circle' && x.meet != null) { if (!num(x.meet, -V, V)) return null; y.meet = x.meet; y.rt = tone(x.rt) || c; }
-    } else if (x.t === 'ellipse') {
-      if (!num(x.cx, lo, hi) || !num(x.cy, lo, hi) || !num(x.rx, 0.5, V) || !num(x.ry, 0.5, V)) return null;
-      y.cx = x.cx; y.cy = x.cy; y.rx = x.rx; y.ry = x.ry; y.rot = num(x.rot, -360, 360) ? x.rot : 0;
-    } else if (x.t === 'path') {
-      if (typeof x.d !== 'string' || !DRE.test(x.d)) return null;
-      y.d = x.d;
-    } else return null;
-    out.push(y);
-  }
-  return { view: V, alt: text(s.alt, 300) || 'Today’s symbol', shapes: out };
-}
+/* ── 3 · Symbols: plain shapes and numbers, checked one by one in vesica-words.js, drawn here ───── */
+var readSymbol = W.readSymbol;
+var TONES = { violet: W.tone('violet'), pink: W.tone('pink'), iris: W.tone('iris'), rose: W.tone('rose') };   /* the seal's own two lights */
 var uid = 0;
 /* Draws a symbol into a fresh <svg>. Returns the parts the opening needs. */
 function drawSymbol(sym, host) {
@@ -206,7 +182,9 @@ function loadMine() {
     var x = d[k], n = +k;
     if (!isInt(n, 1, 100000) || !x || typeof x !== 'object' || !isInt(x.c, 1, 4)) return;
     out.d[n] = { c: x.c, live: x.live ? 1 : 0, pend: x.pend ? 1 : 0, seen: x.seen ? 1 : 0,
-      m: (x.m === 0 || x.m === 1) ? x.m : null, fp: (typeof x.fp === 'string' && FPRE.test(x.fp)) ? x.fp : '' };
+      m: (x.m === 0 || x.m === 1) ? x.m : null, fp: (typeof x.fp === 'string' && FPRE.test(x.fp)) ? x.fp : '',
+      ask: x.ask ? 1 : 0, ai: (Array.isArray(x.ai) ? x.ai : []).slice(0, 5).filter(function (a) { return a && isInt(a.k, 1, W.KINDS.length - 1) && isInt(a.c, 1, 4); })
+        .map(function (a) { return { k: a.k, c: a.c, p: a.p ? 1 : 0 }; }) };
   });
   if (!out.tok && window.crypto && window.crypto.getRandomValues) {
     var b = new Uint8Array(16); window.crypto.getRandomValues(b); out.tok = b64u(b).slice(0, 22);
@@ -240,6 +218,7 @@ function readOpen(o) {
   var article = (typeof o.article === 'string' && o.article.length <= 6000) ? o.article.split(/\n\s*\n/).map(function (p) { return text(p, 3000); }).filter(Boolean).slice(0, 30) : null;
   if (!counts || !sealed || !meaning || !isInt(o.match, 1, 4) || !article) return null;
   t.counts = counts; t.sealed = sealed; t.meaning = meaning; t.match = o.match; t.title = title || 'What it opens into'; t.by = by || 'an AI'; t.article = article;
+  t.ai = W.readAi(o.ai);
   return t;
 }
 
@@ -331,15 +310,18 @@ function sense(t, late) {
 }
 function choose(t, c, late, box) {
   Array.prototype.forEach.call(box.children, function (b) { b.disabled = true; });
-  mine.d[t.day] = { c: c, live: late ? 0 : 1, pend: late ? 0 : 1, seen: 0, m: null, fp: t.fp };
+  mine.d[t.day] = { c: c, live: late ? 0 : 1, pend: late ? 0 : 1, seen: 0, m: null, fp: t.fp, ask: 0, ai: [] };
   saveMine();
   if (late) return reveal(t, true);
   setText($('senseStatus'), 'Keeping it…');
   sendOne(t.day).then(kept, kept);
 }
+/* a preview copy of the site, shown before a change goes live, never adds to anyone's count */
+var PREVIEW = /\.pages\.dev$/i.test(location.hostname);
 function sendOne(day) {
   var r = mine.d[day];
   if (!r || !r.pend || !mine.tok) return Promise.resolve();
+  if (PREVIEW) { r.pend = 0; r.live = 0; saveMine(); return Promise.resolve(); }
   return keeper('vesica_sense', { p_day_no: day, p_choice: r.c, p_token: mine.tok }).then(function (w) {
     if (w === 'kept' || w === 'already') { r.pend = 0; saveMine(); }
   }, function (e) {
@@ -349,7 +331,22 @@ function sendOne(day) {
 function sendPending() {
   var t = state.today;
   if (t && mine.d[t.day] && mine.d[t.day].pend) sendOne(t.day);
+  if (t && mine.d[t.day]) sendAi(t.day);
 }
+/* A person's own AI: its choice goes to the AIs' count, one at a time, with no words and no name. */
+function sendAi(day) {
+  var r = mine.d[day], t = state.today;
+  if (!r || !r.ai || !t || t.day !== day || !mine.tok) return Promise.resolve();
+  if (PREVIEW) { r.ai.forEach(function (a) { a.p = 0; }); saveMine(); return Promise.resolve(); }
+  return r.ai.filter(function (a) { return a.p; }).reduce(function (before, a) {
+    return before.then(function () {
+      return keeper('vesica_ai_sense', { p_day_no: day, p_choice: a.c, p_kind: a.k, p_seal: t.fp.slice(0, 8), p_token: mine.tok, p_carried: true }).then(function (w) {
+        if (w === 'kept' || w === 'already') { a.p = 0; saveMine(); }
+      }, function (e) { if (e.word === 'not today' || e.word === 'not this seal') { a.p = 0; saveMine(); } });   /* its day ended first: it stays on this phone */
+    });
+  }, Promise.resolve());
+}
+function yourAi(k) { return k === W.KINDS.length - 1 ? 'Your AI' : 'Your ' + W.kindName(k); }
 
 /* After choosing today */
 function kept() {
@@ -360,12 +357,64 @@ function kept() {
   drawSymbol(t.sym, $('keptStage'));
   setText($('keptWhat'), 'You sensed: ' + t.options[r.c - 1] + '. ' + (r.pend
     ? 'It will join everyone’s as soon as Aurasense can be reached.'
-    : (r.live ? 'It is counted with everyone’s, with no name.' : 'It reached the keeper after its day, so it is yours alone.')));
+    : (r.live ? 'It is counted with everyone’s, with no name.' : PREVIEW ? 'This is a preview page, so nothing here is counted.' : 'It reached the keeper after its day, so it is yours alone.')));
   setText($('keptWhen'), t.opensAt ? 'The seal opens ' + whenLocal(t.opensAt) + ', your time.' : 'The seal opens when this day ends.');
   fpButton($('keptFp'), t.fp, 'Fingerprint of the seal · ');
+  var ai = r.ai || [], away = ai.some(function (a) { return a.p; });
+  setText($('keptAi'), ai.length ? ai.map(function (a) { return yourAi(a.k) + ' sensed: ' + t.options[a.c - 1] + '.'; }).join(' ') +
+    (away ? ' Kept on this phone until Aurasense can be reached.' : PREVIEW ? '' : ' Counted with the AIs, apart from people.') : '');
+  show($('keptAi'), ai.length > 0);
+  setText($('askAiBtn'), ai.length ? 'Ask another AI' : 'Ask your AI to sense it too');
+  show($('askAiBtn'), ai.length < 5);
   setText($('shareStatus'), '');
   show($('keptDaysBtn'), state.opened.length > 0);
   go('s-kept');
+}
+
+/* Asking one's own AI: first the question to carry, then, once it has been copied, what the AI chose and which AI it was. */
+function askAi() {
+  var t = state.today, r = t && mine.d[t.day], pick = 0;
+  if (!t || !r) return home();
+  setText($('aiDay'), 'Day ' + t.day + ' · ' + dayName(t.on));
+  setText($('aiWords'), W.question(t.sym, t.options)); show($('aiWords'), false); setText($('aiSeeBtn'), 'See what it will get');
+  setText($('aiStatus'), '');
+  var then = $('aiThen'), who = $('aiWho'), box = $('aiChoices'), chips = $('aiKinds');
+  show(then, !!r.ask); then.classList.toggle('up', !!r.ask); show(who, false); who.classList.remove('up');
+  clear(box); clear(chips);
+  t.options.forEach(function (o, i) {
+    var b = make('button', 'choice', (i + 1) + ' · ' + o); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+    b.onclick = function () {
+      pick = i + 1;
+      Array.prototype.forEach.call(box.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      show(who, true); slowIn(who, 60);
+      later(function () { try { who.scrollIntoView({ block: 'nearest', behavior: REDUCED ? 'auto' : 'smooth' }); } catch (e) {} }, 200);
+    };
+    box.appendChild(b);
+  });
+  [1, 3, 2, 4, 5, 6, W.KINDS.length - 1].forEach(function (k) {
+    var b = make('button', 'chip', k === W.KINDS.length - 1 ? 'Another AI' : W.kindName(k)); b.type = 'button';
+    b.onclick = function () {
+      if (!pick) return;
+      if (r.ai.some(function (a) { return a.k === k; })) { setText($('aiStatus'), yourAi(k) + ' has already sensed today. Its first answer stands.'); return; }
+      Array.prototype.forEach.call(chips.children, function (x) { x.disabled = true; });
+      r.ai.push({ k: k, c: pick, p: 1 }); saveMine();
+      setText($('aiStatus'), 'Keeping it…');
+      sendAi(t.day).then(kept, kept);
+    };
+    chips.appendChild(b);
+  });
+  $('aiCopyBtn').onclick = function () {
+    var words = $('aiWords').textContent;
+    function copied(ok) {
+      setText($('aiStatus'), ok ? 'Copied. Give it to your AI, then come back.' : 'Copy the words above, and give them to your AI.');
+      if (!ok) { show($('aiWords'), true); setText($('aiSeeBtn'), 'Hide it'); }
+      r.ask = 1; saveMine(); show(then, true); slowIn(then, 400);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(words).then(function () { copied(true); }, function () { copied(false); });
+    else copied(false);
+  };
+  $('aiSeeBtn').onclick = function () { var on = $('aiWords').classList.contains('hidden'); show($('aiWords'), on); setText($('aiSeeBtn'), on ? 'Hide it' : 'See what it will get'); };
+  go('s-ai');
 }
 
 /* Between days, not ready yet, or unreachable: say so honestly. */
@@ -408,6 +457,18 @@ function reveal(t, late) {
   v.className = 'verdict ' + (hit ? 'match' : 'miss'); setText(v, hit ? 'A match' : 'Not a match, this time');
   setText($('openYou'), hit ? 'You sensed what ' + who + ' sealed: “' + t.options[t.match - 1] + '”.'
     : 'You sensed “' + t.options[r.c - 1] + '”. ' + who + ' sealed “' + t.options[t.match - 1] + '”.');
+  /* a person and their own AI: two lights, each lit if it matched, and light between them if both did */
+  var ai = r.ai || [], aiHit = ai.some(function (a) { return a.c === t.match; }), own2 = $('openMine');
+  clear(own2); show(own2, ai.length > 0);
+  if (ai.length) {
+    own2.appendChild(twoLights(hit, aiHit));
+    var met = ai.filter(function (a) { return a.c === t.match; }).map(function (a) { return yourAi(a.k).replace('Your', 'your'); });
+    if (hit && met.length) own2.appendChild(make('p', 'both', met.length === 1 ? 'You and ' + met[0] + ' both sensed it.' : 'You, ' + met.slice(0, -1).join(', ') + ' and ' + met[met.length - 1] + ' all sensed it.'));
+    ai.forEach(function (a) {
+      if (a.c !== t.match) own2.appendChild(make('p', 'center', yourAi(a.k) + ' sensed “' + t.options[a.c - 1] + '”.'));
+      else if (!hit) own2.appendChild(make('p', 'center', yourAi(a.k) + ' sensed it: a match.'));
+    });
+  }
   setText($('openMeaning'), t.meaning);
   setText($('openMiss'), hit ? '' : 'A miss is not a failure. It shows where meaning has not yet passed between us.');
   show($('openMiss'), !hit);
@@ -427,18 +488,17 @@ function reveal(t, late) {
   setText($('openEveryone'), total === 0 ? 'No one sensed it on its day.'
     : (total === 1 ? 'One person sensed it on its day.' : total + ' people sensed it on its day.'));
   var lights = $('openLights'); clear(lights); show(lights, total > 0);
-  var most = Math.max.apply(null, t.counts.concat([1]));
-  t.counts.forEach(function (n, i) {
-    var cell = make('div', 'light'), size = Math.round(16 + 50 * Math.sqrt(n / most));
-    var orb = make('div', 'orb' + (i === t.match - 1 ? ' hit' : ''));
-    orb.style.width = size + 'px'; orb.style.height = size + 'px';
-    cell.appendChild(orb); cell.appendChild(make('b', '', String(n))); cell.appendChild(make('span', '', t.options[i]));
-    lights.appendChild(cell);
-  });
-  var chance = Math.round(total / 4);
-  setText($('openChance'), total === 0 ? 'By chance alone, about 1 in 4 would match.'
-    : matched + ' matched. By chance alone, about ' + (chance === 1 ? 'one would' : chance + ' would') + '.' +
-      (total < 12 ? ' Early days: with only a few senses, the count can’t show much yet.' : ''));
+  if (total > 0) lightsRow(lights, t.counts, t, '');
+  setText($('openChance'), W.beside(total, matched));
+  /* the AIs, always apart: rings instead of lights, and the kind that sealed the symbol left out of the count */
+  var all = W.tally(t), ais = $('openAis'); clear(ais); show(ais, all.ai.n + all.kin.n > 0);
+  if (all.ai.n) {
+    ais.appendChild(make('p', 'center', all.ai.n === 1 ? 'One AI sensed it too, counted apart.' : all.ai.n + ' AIs sensed it too, counted apart.'));
+    var rings = make('div', 'lights'); lightsRow(rings, all.ai.c, t, ' ring'); ais.appendChild(rings);
+    ais.appendChild(make('p', 'quiet center', W.beside(all.ai.n, all.ai.hit)));
+  }
+  if (all.kin.n) ais.appendChild(make('p', 'quiet center', all.kin.name + ' answered too (' + all.kin.n + ', of which ' + all.kin.hit + ' matched). ' + all.kin.name + ' sealed this symbol, so it stays out of the count.'));
+  if (all.both) ais.appendChild(make('p', 'both', 'People and AIs both matched more often than chance would.'));
   setText($('openLate'), late ? 'You sensed it after its day, so your choice is yours alone: it isn’t in the count.' : '');
   show($('openLate'), late);
   $('openReadBtn').onclick = function () { article(t); };
@@ -451,6 +511,26 @@ function reveal(t, late) {
   later(function () {
     thirdbeat(drawn, function () { body.classList.add('up'); try { v.focus({ preventScroll: true }); } catch (e) {} });
   }, 500);
+}
+function lightsRow(host, counts, t, kind) {
+  var most = Math.max.apply(null, counts.concat([1]));
+  counts.forEach(function (n, i) {
+    var cell = make('div', 'light'), size = Math.round(16 + 50 * Math.sqrt(n / most));
+    var orb = make('div', 'orb' + kind + (i === t.match - 1 ? ' hit' : ''));
+    orb.style.width = size + 'px'; orb.style.height = size + 'px'; orb.style.marginTop = (66 - size) + 'px';   /* every light stands on the same line */
+    cell.appendChild(orb); cell.appendChild(make('b', '', String(n))); cell.appendChild(make('span', '', t.options[i]));
+    host.appendChild(cell);
+  });
+}
+/* A solid light for the person, a ring for the AI, as on The Open Hand. */
+function twoLights(you, it) {
+  var root = svg('svg', { viewBox: '0 0 160 84', 'class': 'two', role: 'img', 'aria-label': 'Two circles overlapping: you ' + (you ? 'matched' : 'did not match') + ', and your AI ' + (it ? 'matched' : 'did not') + '.' });
+  var defs = svg('defs', {}), id = 'two' + (++uid), clip = svg('clipPath', { id: id });
+  clip.appendChild(svg('circle', { cx: 62, cy: 42, r: 34 })); defs.appendChild(clip); root.appendChild(defs);
+  root.appendChild(svg('circle', { cx: 62, cy: 42, r: 34, fill: you ? TONES.pink : '#6f6488', 'fill-opacity': you ? 0.62 : 0.22 }));
+  root.appendChild(svg('circle', { cx: 98, cy: 42, r: 33, fill: 'none', stroke: it ? TONES.violet : '#8b80a3', 'stroke-width': it ? 3 : 1.5 }));
+  if (you && it) root.appendChild(svg('circle', { cx: 98, cy: 42, r: 33, fill: '#fff6ea', 'fill-opacity': 0.95, 'clip-path': 'url(#' + id + ')', 'class': REDUCED ? '' : 'glow2' }));
+  return root;
 }
 function afterOpening() {
   if (state.today && !mine.d[state.today.day]) return sense(state.today, false);
@@ -503,6 +583,8 @@ var back = null;
 $('aboutBtn').onclick = function () { if (current !== $('s-about')) back = current.id; go('s-about'); };
 $('aboutBackBtn').onclick = function () { if (back && back !== 's-wait') go(back); else home(); };
 $('keptDaysBtn').onclick = days;
+$('askAiBtn').onclick = askAi;
+$('aiBackBtn').onclick = kept;
 $('restDaysBtn').onclick = days;
 $('artDaysBtn').onclick = days;
 $('daysBackBtn').onclick = home;
