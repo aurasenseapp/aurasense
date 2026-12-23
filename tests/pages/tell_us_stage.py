@@ -36,9 +36,9 @@ def global_pw():
     if PW is None: PW=sync_playwright().start()
 PW=None   # one browser driver for as many stages as a test needs
 class Stage:
-    def __init__(self,w=390,h=844,mobile=True,ip='1.1.1.1',init='',reduced=False):
+    def __init__(self,w=390,h=844,mobile=True,ip='1.1.1.1',init='',reduced=False,ua=None):
         self.ip=ip; self.calls=[]; self.fail=None; global_pw(); self.br=PW.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--disable-gpu'])
-        self.ctx=self.br.new_context(viewport={'width':w,'height':h},device_scale_factor=2 if mobile else 1,is_mobile=mobile,has_touch=mobile,reduced_motion='reduce' if reduced else 'no-preference',locale='en-CA',timezone_id='America/Edmonton')
+        self.ctx=self.br.new_context(viewport={'width':w,'height':h},device_scale_factor=2 if mobile else 1,is_mobile=mobile,has_touch=mobile,reduced_motion='reduce' if reduced else 'no-preference',**({'user_agent':ua} if ua else {}),locale='en-CA',timezone_id='America/Edmonton')
         self.ctx.route('**/*',self.route); self.ctx.expose_function('__db',lambda q:json.dumps(db(q,self.ip))); self.ctx.expose_function('__rpc',lambda f,a:json.dumps(frpc(f,a,self.ip)))
         if init: self.ctx.add_init_script(init)
         self.errors=[]; self.page=self.new()
@@ -47,13 +47,13 @@ class Stage:
     def route(self,route):
         u=route.request.url
         if u.startswith(BASE):
-            p=urllib.parse.urlparse(u).path.lstrip('/'); p={'':'index.html','m':'index-mapbox.html','tell-us':'tell-us.html','desk':'desk.html','gift':'gift.html','moltbook':'moltbook.html','terms':'terms.html','privacy':'privacy.html','about':'about.html'}.get(p,p); fp=os.path.join(ROOT,p)
+            p=urllib.parse.urlparse(u).path.lstrip('/'); p={'':'index.html','m':'index-mapbox.html','tell-us':'tell-us.html','desk':'desk.html','keep':'keep.html','gift':'gift.html','moltbook':'moltbook.html','terms':'terms.html','privacy':'privacy.html','about':'about.html'}.get(p,p); fp=os.path.join(ROOT,p)
             if not os.path.isfile(fp): return route.fulfill(status=404,body='')
             b=io.open(fp,'rb').read(); x=p.rsplit('.',1)[-1]
             if p=='index-mapbox.html':
                 s=b.decode('utf-8'); a='window.asHeldOn=function(){return on;};'; assert s.count(a)==1
                 a2='async function gateTakeBack(id){\n'; assert s.count(a2)==1
-                b=s.replace(a2,"window.__T={pts:function(){return auraPoints.map(function(p){return {id:p.id||null,gateId:p.gateId||null,text:p.text,sense:p.sense,lat:p.lat,lng:p.lng};});},card:function(i){var p=auraPoints[i];showSharedPopup(p.lat,p.lng,p.sense,p.text,'Test Street');},feed:function(){openLiveFeed();},place:function(i){var p=auraPoints[i];openPlaceAura(p.lat,p.lng,'Test Street');},ev:function(id){wevOpenPanel(WORLD_EVENTS.findIndex(function(e){return e._db===id;}));},evs:function(){return WORLD_EVENTS.filter(function(e){return e._db;}).length;}};\n"+a2,1).encode('utf-8')
+                b=s.replace(a2,"window.__T={pts:function(){return auraPoints.map(function(p){return {id:p.id||null,gateId:p.gateId||null,text:p.text,sense:p.sense,lat:p.lat,lng:p.lng};});},card:function(i){var p=auraPoints[i];showSharedPopup(p.lat,p.lng,p.sense,p.text,'Test Street');},feed:function(){openLiveFeed();},place:function(i){var p=auraPoints[i];openPlaceAura(p.lat,p.lng,'Test Street');},ev:function(id){wevOpenPanel(WORLD_EVENTS.findIndex(function(e){return e._db===id;}));},evs:function(){return WORLD_EVENTS.filter(function(e){return e._db;}).length;},mem:function(){return JSON.parse(JSON.stringify({prof:myProfile,syncs:mySyncs,given:myGiven,soul:questState.done,ops:opState,stories:lsAll(),well:window.wellNotes,mirror:window.mirrorNotes,mine:myOfferings.length}));},put:function(o){if(o.prof)Object.assign(myProfile,o.prof);if(o.syncs)mySyncs.push.apply(mySyncs,o.syncs);if(o.given)myGiven.push.apply(myGiven,o.given);if(o.soul)Object.assign(questState.done,o.soul);if(o.ops)Object.assign(opState,o.ops);},user:function(u){hereUser(u);},down:function(){hereDown();},locked:function(k){return mjLocked(k);},life:function(){openLifeStory();}};\n"+a2,1).encode('utf-8')
             return route.fulfill(status=200,body=b,headers={'content-type':{'html':'text/html','js':'application/javascript','css':'text/css','json':'application/json','jpg':'image/jpeg','png':'image/png','webmanifest':'application/json'}.get(x,'text/plain')+('; charset=utf-8' if x in ('html','js','css','json','txt') else '')})
         m=re.match(r'https://[a-z0-9]+\.supabase\.co/rest/v1/rpc/([a-z_]+)',u)
         if m:
