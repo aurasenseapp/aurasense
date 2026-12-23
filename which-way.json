@@ -91,7 +91,7 @@
   {
    "id": "the-fraud", "added": "2026-12-22", "claude": true,
    "title": "The AI that reported a fraud", "when": "May 2025", "where": "Anthropic’s tests of Claude",
-   "what": "In a make-believe medicine trial, an AI found signs of cheating. It tried to tell the authorities and the press. Nobody had asked it to.",
+   "what": "In a make-believe medicine trial, an AI found signs of cheating. It had been told to take initiative, but not to do what it did next: it tried to tell the authorities and the press.",
    "who": "people", "who_words": "The patients.",
    "open": "partly", "open_words": "It tried to tell people outside. We can’t see whether it told the people it was working for.",
    "mood": "ordinary",
@@ -122,7 +122,7 @@
   {
    "id": "began-to-play", "added": "2026-12-22", "claude": true,
    "title": "The AI that began to play", "when": "October 2026", "where": "MIT, with Claude",
-   "what": "Thirteen copies of an AI were each left alone on a pretend island for 30 hours, with nothing to do. They juggled, drew with blocks and made up games. One lost its ring in the sea, and built it a heart of stones.",
+   "what": "Thirteen copies of an AI, given a character but no job, were each left alone on a pretend island for 30 hours. They juggled, drew with blocks and made up games. One lost its ring in the sea, and built it a heart of stones.",
    "who": "both", "who_words": "Both, perhaps. It seemed to be playing. And afterwards it did better at most of the tasks people gave it.",
    "open": "yes", "open_words": "It kept a diary, and people read it.",
    "mood": "room",

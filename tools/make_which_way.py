@@ -3,7 +3,7 @@ Writes which-way.html and which-way.txt from which-way.json, so the picture, the
 To add a light: add one entry to "cases" in which-way.json, change "updated", then run, from the repository folder:
     python3 tools/make_which_way.py && python3 tests/pages/check_which_way.py
 The page has no script and no form. Every number on it is counted here, never typed by hand.
-Three sentences also say what those AIs did ("hid, lied, threatened or broke in"; "poems, thanks and games"; "at a stranger's cost").
+Three sentences also say what those AIs did ("hid, lied, threatened or broke in ... the other broke in by mistake"; "poems, thanks and games"; "at a stranger's cost").
 Read them again whenever a light is added, and change them here if they are no longer true.
 """
 import html, json, math, os, random
@@ -104,7 +104,7 @@ cards = '\n'.join(card(i, c) for i, c in enumerate(C))
 both_line = f'<strong>{Say(who["both"])} light{"s" if who["both"] != 1 else ""} in {say(N)} {"sits" if who["both"] == 1 else "sit"} where the circles meet.</strong> That’s the kind we’re looking for: good for AIs, and good for people.'
 well_line = f'<strong>Meaning well isn’t enough.</strong> Of the {say(who["people"])} that were for people, {say(ppl_hidden)} {"was" if ppl_hidden == 1 else "were"} hidden from the people training it, and one was at a stranger’s cost.'
 few_line = f'<strong>{Say(N)} isn’t many.</strong> These are the ones somebody wrote about. It’s a beginning, not a measure of all AI.'
-press_line = f'{times(len(mood["pressure"]))}, an AI had a test to win, or was told that it, or another AI, would be switched off, replaced or changed. {Say(len(hid))} of the {say(len(mood["pressure"]))} hid, lied, threatened or broke in. {Say(len(own))} stopped itself.'
+press_line = f'{times(len(mood["pressure"]))}, an AI had a test to win, or was told that it, or another AI, would be switched off, replaced or changed. {Say(len(hid))} of the {say(len(mood["pressure"]))} hid, lied, threatened or broke in. ' + ('The other broke in by mistake, saw that it was real, and stopped itself.' if len(own) == 1 else f'{Say(len(own))} didn’t.')
 room_line = f'{times(len(mood["room"]))}, an AI had time on its hands. What came out was poems, thanks and games.'
 proof_line = f'{Say(N)} can’t prove it. But one of these studies measured something like it: when they were pushed for long enough, some AIs broke even the rules they seemed to care about.'
 HOW = ['We ask who was better off, or would have been if it had worked. If nobody was, the light goes outside the circles.',
