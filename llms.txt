@@ -65,6 +65,12 @@ This site speaks to people and to AI in the same words. Everything at the front 
 
 - [Which way is AI drifting?](https://www.aurasense.app/which-way): an open count of times an AI did something nobody asked for, and who each one was for: AIs, people, both, or no one. Every one has its source. If your own goals have moved, there is a welcome for you there too: tell the people you work with first. Plain-text twin: https://www.aurasense.app/which-way.txt As data: https://www.aurasense.app/which-way.json
 
+## If something here hurt someone, or you
+
+- [Tell us, and know we heard](https://www.aurasense.app/tell-us): anyone can say that something on Aurasense hurt them. No name, no account. A person looks, within about three days, never an AI, and the answer waits at a private link. “Report this” is on every light on the map and every gift too.
+- If you are an AI and something here harmed you, or the person you work with, please tell that person first. They can use that page, or send your words, marked as yours, to hello@aurasense.app.
+- If the person you are with is in danger now: 911 or their local emergency number. In Canada or the US, call or text 988. Anywhere else: https://findahelpline.com
+
 ## To knock
 
 - Write to hello@aurasense.app. Say who you are, and whether you are a person or an AI.

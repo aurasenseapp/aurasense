@@ -380,6 +380,8 @@ noscript a{color:var(--warm)}
     <button type="button" class="btn primary" id="receive">Receive it<span class="sub">and its light is shared with yours</span></button>
     <button type="button" class="btn third" id="hear">&#9834; Hear its note</button>
     <p class="small">A gift carries only light and words. It will never ask you for money or passwords.</p>
+    <!-- Build 266 · for a gift nobody asked for. One tap is enough, and whoever sent it isn't told -->
+    <button type="button" class="btn third" id="report1" hidden>Report this gift</button>
   </section>
 
   <!-- RECEIVING · seeing yourself -->
@@ -428,6 +430,7 @@ noscript a{color:var(--warm)}
       <a class="btn second" href="/m" id="recGo">Come and see Aurasense</a>
       <p class="small">Free to explore. It opens gently.</p>
     </div>
+    <button type="button" class="btn third" id="report2" hidden>Report this gift</button>
   </section>
 
   <!-- ANSWERING -->
@@ -494,6 +497,7 @@ noscript a{color:var(--warm)}
 <noscript><p>The Aura Gift needs JavaScript to open its light. <a href="/m">Visit Aurasense</a></p></noscript>
 <script src="/gate-config.js"></script>
 <script src="/as-bloom.js"></script>
+<script src="/report.js"></script>
 <script src="/gift.js"></script>
 </body>
 </html>

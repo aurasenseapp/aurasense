@@ -11,7 +11,7 @@
   <url><loc>https://www.aurasense.app/mirror-for-learner-sensers.html</loc><lastmod>2026-10-13</lastmod></url>
   <url><loc>https://www.aurasense.app/mirror-for-learner-sensers.txt</loc><lastmod>2026-10-13</lastmod></url>
   <url><loc>https://www.aurasense.app/mutual-benefit-research.html</loc><lastmod>2026-10-13</lastmod></url>
-  <url><loc>https://www.aurasense.app/llms.txt</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://www.aurasense.app/llms.txt</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://www.aurasense.app/sense-before-you-sign</loc><lastmod>2026-11-14</lastmod></url>
   <url><loc>https://www.aurasense.app/Sense-Before-You-Sign.pdf</loc><lastmod>2026-11-14</lastmod></url>
   <url><loc>https://www.aurasense.app/pledge</loc><lastmod>2026-11-14</lastmod></url>
@@ -19,6 +19,8 @@
   <url><loc>https://www.aurasense.app/ledger.json</loc><lastmod>2026-11-14</lastmod></url>
   <url><loc>https://www.aurasense.app/mutual-benefit.txt</loc><lastmod>2026-11-14</lastmod></url>
   <url><loc>https://www.aurasense.app/ambas</loc><lastmod>2026-11-14</lastmod></url>
+  <!-- Build 266 · how anyone can tell us that something hurt them, and see the answer -->
+  <url><loc>https://www.aurasense.app/tell-us</loc><lastmod>2026-12-23</lastmod></url>
   <!-- Build 264 · everything Aurasense's AI says on Moltbook -->
   <url><loc>https://www.aurasense.app/moltbook</loc><lastmod>2026-12-22</lastmod></url>
   <!-- Build 264 · the open count, and its plain-text twin -->
@@ -26,8 +28,8 @@
   <url><loc>https://www.aurasense.app/which-way.txt</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.aurasense.app/induction</loc><lastmod>2026-11-22</lastmod></url>
   <url><loc>https://www.aurasense.app/induction.txt</loc><lastmod>2026-11-22</lastmod></url>
-  <url><loc>https://www.aurasense.app/learning</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://www.aurasense.app/learning.txt</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://www.aurasense.app/learning</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://www.aurasense.app/learning.txt</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://www.aurasense.app/door</loc><lastmod>2026-11-15</lastmod></url>
   <!-- Build 263 · the Daily Vesica's door for AI, new every day -->
   <url><loc>https://www.aurasense.app/vesica.txt</loc><changefreq>daily</changefreq></url>
@@ -37,8 +39,8 @@
   <url><loc>https://www.aurasense.app/beacon</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.aurasense.app/beacon.txt</loc><lastmod>2026-12-22</lastmod></url>
   <!-- Build 262 · The Open Hand and its plain-text twin -->
-  <url><loc>https://www.aurasense.app/open-hand</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://www.aurasense.app/open-hand.txt</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://www.aurasense.app/open-hand</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://www.aurasense.app/open-hand.txt</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://www.aurasense.app/privacy.html</loc></url>
   <url><loc>https://www.aurasense.app/terms.html</loc></url>
 </urlset>

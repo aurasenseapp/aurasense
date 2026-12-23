@@ -1582,6 +1582,15 @@ function fillReveal(g) {
   $('sendBack').textContent = 'Send your light back' + (fr ? ' to ' + fr : '');
   $('passOn').hidden = !!previewing;   /* Build 250 · in a giver's own preview, passing it on would only confuse */
   $('asend').textContent = 'Send it' + (fr ? ' to ' + fr : '');
+  /* Build 266 · "Report this gift": never in a giver's own preview, and never on a gift this phone sent */
+  $('report1').textContent = $('report2').textContent = ans ? 'Report this answer' : 'Report this gift';
+  $('report1').hidden = $('report2').hidden = !window.AS_REPORT || !!previewing || ownBox(g.lk) || load().some(function (x) { return x.role === 'sent' && x.id === g.id; });
+}
+function reportGift() {
+  var g = G; if (!g || !window.AS_REPORT) return;
+  var told = false, away = function () { if (told) goHome(); };   /* once reported, nobody has to look at it again: it closes with the sheet */
+  window.AS_REPORT.open({ what: 'gift', back: g.k === 'a', target: g.k === 'g' && typeof g.lk === 'string' && BOXRE.test(g.lk) ? g.lk : null, label: g.fr ? 'From ' + g.fr : '',
+    onSent: function () { told = true; }, onUndo: function () { told = false; }, onClose: away, onForget: function () { forget({ id: g.id, role: 'got' }); told = true; say('Forgotten on this device.'); } });
 }
 /* Build 259 · the veil of a gift that waits: what the giver would love, how far away it is, and a quiet way to open it anyway */
 var waitTimer = null;
@@ -1927,6 +1936,7 @@ $('afile').addEventListener('change', function () {
   img.src = url;
 });
 $('sendBack').addEventListener('click', openAnswer);
+$('report1').addEventListener('click', reportGift); $('report2').addEventListener('click', reportGift);   /* Build 266 */
 
 /* ── Build 245 · Keep a picture of the two lights ──────────────────────────────────────────────
    Karl: "let her keep a picture of the two lights and the flower, saved to her own phone."
@@ -2069,7 +2079,7 @@ var BROKEN_T = "This gift didn't arrive whole", BROKEN_L = 'Its link may have be
 function brokenScreen(gone) {
   stopCamera(); Scene.cancelAbsorb(); G = null;
   $('brokenTitle').textContent = gone ? 'This gift could not be found' : BROKEN_T;
-  $('brokenLine').textContent = gone ? 'Ask the person who sent it to send it again.' : BROKEN_L;
+  $('brokenLine').textContent = gone ? 'It may have been let go, or it may be resting while a person looks at it. If you were expecting it, ask the person who sent it.' : BROKEN_L;   /* Build 266 · never sends anyone back to a person they have just reported */
   go('s-broken');
 }
 /* a locked gift on its way: unlocked here, on this device */
