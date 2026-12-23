@@ -106,4 +106,4 @@ WHERE THIS COMES FROM
 - The ring finger, and the hand itself, are older than any study.
 The five questions are a proposal. Very few people have tried them yet. If one is wrong, please tell us: hello@aurasense.app
 
-Founded by Karl Harvey, built with Claude, an AI made by Anthropic.
+Founded by Karl, built with Claude, an AI made by Anthropic.
