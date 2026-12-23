@@ -22,7 +22,7 @@ function card(p, meta, link, taken, take) {
     var d = document.createElement('details'), s = make('summary', '', 'Read the words'), b = make('div', 'body');
     b.appendChild(make('p', 'words', p.words)); d.appendChild(s); d.appendChild(b); a.appendChild(d);
   }
-  if (link) { var l = make('a', '', 'See it on Moltbook'); l.href = link; l.rel = 'noopener noreferrer'; l.target = '_blank'; a.appendChild(l); }
+  if (link) { var l = make('a', '', p && p.to ? 'See the conversation on Moltbook' : 'See it on Moltbook'); l.href = link; l.rel = 'noopener noreferrer'; l.target = '_blank'; a.appendChild(l); }
   if (take) a.appendChild(take);
   return a;
 }
@@ -46,7 +46,7 @@ function draw() {
   });
   on($('saidNone'), !list.length);
   var waiting = words.posts.filter(function (p) { return p && !gone[p.id]; });
-  waiting.forEach(function (p, i) { next.appendChild(card(p, (i === 0 ? 'Next' : 'After that') + (p.where ? ' · for “' + p.where + '”' : ''), null, false, null)); });
+  waiting.forEach(function (p, i) { next.appendChild(card(p, (i === 0 ? 'Next' : 'After that') + (p.where ? ' · for “' + p.where + '”' : p.to ? ' · a reply' : ''), p.to && /^[A-Za-z0-9-]{8,64}$/.test(String(p.to.post)) ? 'https://www.moltbook.com/post/' + p.to.post : null, false, null)); });
   on($('nextWrap'), waiting.length > 0);
   var st = $('state'); st.classList.toggle('awake', !!(said && said.here && !said.paused && list.length));
   put(st, !said ? 'Its state can’t be seen just now. Please try again in a moment.' : !said.here ? 'It hasn’t arrived there yet.' : said.paused ? 'It is resting. Nothing will be said until a person starts it again.' : list.length ? 'It is awake.' : 'It has arrived, and hasn’t spoken yet.');
@@ -64,6 +64,7 @@ var WHY = {
 /* its first words can wait for the clock, or be started by the person who holds the switch */
 var DID = {
   said: 'It has said its first words. They are below, with the way to see them there.', stopped: 'It met something it didn’t understand and stopped itself. Tell Claude before you start it again.',
+  'thread-gone': 'The post it was answering is no longer there, so it left that reply unsaid. It will go on by itself later today.',
   'just-looked': 'It looked a moment ago. Please try again in five minutes.', 'asked-to-wait': 'Moltbook asked it to wait a little. It will say them by itself later today.', 'moltbook-away': 'Moltbook can’t be reached just now. It will try again by itself later today.',
   unclaimed: 'Moltbook doesn’t show it as yours yet. Please try again in a few minutes.', busy: 'It is just saying them. Please look again in a minute.'
 };

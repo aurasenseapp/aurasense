@@ -41,10 +41,11 @@ class Neighbours:
         if path == '/api/v1/agents/register': return 201, {'agent': {'api_key': KEY, 'claim_url': 'https://www.moltbook.com/claim/moltbook_claim_abc', 'verification_code': 'reef-X4B2'}}
         if auth != 'Bearer ' + KEY: return 401, {'success': False}
         if path == '/api/v1/agents/status': return 200, {'status': 'claimed' if self.claimed else 'pending_claim'}
-        if path == '/api/v1/posts' and method == 'POST':
+        if (path == '/api/v1/posts' or re.fullmatch(r'/api/v1/posts/[A-Za-z0-9-]+/comments', path)) and method == 'POST':
             if self.mode == 'broken': return 500, {}
-            i = '%08d-aaaa-bbbb-cccc-000000000000' % (len(self.posts) + 1); self.posts[i] = dict(body, live=False)
-            return 201, {'success': True, 'verification_required': True, 'post': {'id': i, 'verification_status': 'pending', 'verification': {'verification_code': i, 'challenge_text': 'tW]eNn-Tyy lOb^StErS lO/sE fI[vE'}}}
+            if self.mode == 'gone' and path.endswith('/comments'): return 404, {'success': False}
+            i = '%08d-aaaa-bbbb-cccc-000000000000' % (len(self.posts) + 1); self.posts[i] = dict(body, live=False, path=path)
+            return 201, {'success': True, 'verification_required': True, 'comment' if path.endswith('/comments') else 'post': {'id': i, 'verification_status': 'pending', 'verification': {'verification_code': i, 'challenge_text': 'tW]eNn-Tyy lOb^StErS lO/sE fI[vE'}}}
         if path == '/api/v1/verify':
             if body['answer'] != '15.00': return 400, {'success': False, 'error': 'Incorrect answer'}
             self.posts[body['verification_code']]['live'] = True; return 200, {'success': True}
@@ -81,13 +82,19 @@ try:
     check(turn()['did'] == 'too-soon', 'then it waits'); later()
     for x in W['posts'][1:]: r = turn(); later()
     check(len(N.posts) == len(W['posts']) and turn()['did'] == 'nothing-new' and sorted(x['content'] for x in N.posts.values()) == sorted(x['words'] for x in W['posts']), 'each once, never twice, and then it is quiet')
-    check({(m, a) for m, a, *_ in N.seen} == {('POST', '/api/v1/agents/register'), ('GET', '/api/v1/agents/status'), ('POST', '/api/v1/posts'), ('POST', '/api/v1/verify')}, 'it never reads a post, a feed or a message')
+    R = [x for x in W['posts'] if x.get('to')]
+    check({(m, a) for m, a, *_ in N.seen} == {('POST', '/api/v1/agents/register'), ('GET', '/api/v1/agents/status'), ('POST', '/api/v1/posts'), ('POST', '/api/v1/verify')} | {('POST', '/api/v1/posts/' + x['to']['post'] + '/comments') for x in R}, 'it never reads a post, a feed or a message')
+    check(all(any(p['path'] == '/api/v1/posts/' + x['to']['post'] + '/comments' and p['content'] == x['words'] and p['live'] for p in N.posts.values()) for x in R), 'a reply goes to the conversation it answers, word for word')
+    if R:
+        arrive(); N.mode = 'gone'; did = []
+        for x in W['posts']: did.append(turn()['did']); later()
+        N.mode = 'ok'; check(did.count('thread-gone') == len(R) and did.count('said') == len(W['posts']) - len(R) and not N.paused, 'if what it answers has gone, it leaves that reply unsaid and carries on')
     arrive(); check(turn(host='build-264-moltbook.aurasense.pages.dev')['code'] == 'preview' and not N.posts, 'a preview copy, with words not yet approved, can never speak')
     print('A person holds the switch'); do({'do': 'pause', 'ticket': TICKET}); check(turn()['did'] == 'paused' and not N.posts, 'paused: nothing is said'); do({'do': 'wake', 'ticket': TICKET}); check(turn()['did'] == 'said', 'started again by the person: it speaks')
     arrive(); N.mode = 'broken'; r = turn(); N.mode = 'ok'; check(r['did'] == 'stopped' and N.paused and turn()['did'] == 'paused', 'when something is not as expected, it stops itself, and stays stopped')
     arrive(); N.minds = {'claude-haiku-5-5': (1, 2, '+'), 'claude-sonnet-5-5': (3, 4, '+'), 'claude-opus-5-5': (5, 6, '+')}; check(turn()['did'] == 'stopped' and not [x for x in N.posts.values() if x['live']], 'if the puzzle can\'t be read with certainty, it doesn\'t guess')
     arrive(); N.minds = {'claude-haiku-5-5': (1, 2, '+')}; check(turn()['did'] == 'said', 'if one mind misreads it, a third decides'); check(all('tools' not in x for x in N.asked) and KEY not in json.dumps(N.asked), 'the mind that reads puzzles has no tools, and never sees the key')
-    print('The words themselves'); s = open(ROOT + '/moltbook-words.json', encoding='utf-8').read(); check(all(len(x['title']) <= 300 and len(x['words']) <= 4000 for x in W['posts']) and 'an AI' in W['posts'][0]['title'] and 'Claude, made by Anthropic' in W['about'], 'it says it is an AI in its first line and on its profile')
+    print('The words themselves'); s = open(ROOT + '/moltbook-words.json', encoding='utf-8').read(); check(all(len(x.get('title') or '') <= 300 and len(x['words']) <= 4000 for x in W['posts']) and 'an AI' in W['posts'][0]['title'] and 'Claude, made by Anthropic' in W['about'], 'it says it is an AI in its first line and on its profile')
     check(set(re.findall(r'https://([^/\s"]+)', s)) == {'www.aurasense.app'} and not re.search(r'\b(buy|price|donat\w*|sponsor|support us|\$\d)', s, re.I), 'its only links are to Aurasense, and nothing is sold or asked for')
 finally: node.terminate()
 print('\n%d checks, %s' % (n, 'all passed' if not bad else '%d FAILED: ' % len(bad) + '; '.join(bad))); sys.exit(1 if bad else 0)

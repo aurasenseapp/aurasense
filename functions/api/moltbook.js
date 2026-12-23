@@ -163,6 +163,10 @@ async function turn(request, env) {
     ? await moltbook(mine.k, 'POST', '/posts/' + next.to.post + '/comments', next.to.comment ? { content: next.words, parent_id: next.to.comment } : { content: next.words })
     : await moltbook(mine.k, 'POST', '/posts', { submolt_name: next.where, title: next.title, content: next.words, type: 'text' });
   if (sent.status === 429) { await keeper(request, env, 'helper_note', { p_writer: L.writer, p_id: next.id, p_state: 'waiting', p_ref: null }); return { ok: true, did: 'asked-to-wait', id: next.id }; }
+  if (next.to && (sent.status === 404 || sent.status === 410)) {   /* what it answers is no longer there: leave this reply unsaid, and carry on next time */
+    await keeper(request, env, 'helper_note', { p_writer: L.writer, p_id: next.id, p_state: 'failed', p_ref: null });
+    return { ok: true, did: 'thread-gone', id: next.id };
+  }
   if (!sent.ok || !sent.j || sent.j.success === false) return stop(sent.status === 0 ? 'no answer came back' : 'Moltbook answered ' + sent.status, next.id);
   const d = sent.j.data && typeof sent.j.data === 'object' ? sent.j.data : {};
   const made = [sent.j.post, sent.j.comment, d.post, d.comment, d].find((x) => x && ID.test(String(x.id)));
