@@ -61,7 +61,7 @@ footer{margin-top:44px;font-size:12px;color:var(--dim);font-style:italic;line-he
 <li>We <strong>never sell</strong> your information, and we <strong>never show ads</strong>.</li>
 <li>The most personal things stay <strong>on your own device</strong> and never reach us: your well-being notes, your life story, your inner readings, and your real name and street if you give them.</li>
 <li><strong>In the Mirror, Claude, an AI, listens only if you choose to begin.</strong> Your words go to it only to shape each reply: <strong>Aurasense keeps nothing</strong>, and your words are not used to train AI.</li>
-<li>When you leave a light on the map, other people see <strong>its day, never its time</strong>, and never who left it.</li>
+<li>When you leave a light on the map, other people see <strong>its day, never its time</strong>, its town, never its street, and never who left it.</li>
 <li>Photos you attach to offerings are visible <strong>only to you</strong>.</li>
 <li>An <strong>Aura Gift</strong> is locked on your own device before it leaves. We keep only the locked gift, so its link can be short, and <strong>we can never open it</strong>: not the words, not the photo.</li>
 <li>We never analyse faces or attempt to read emotion from images.</li>
@@ -88,9 +88,10 @@ footer{margin-top:44px;font-size:12px;color:var(--dim);font-style:italic;line-he
 <h3>b) What you offer to the map</h3>
 <ul>
 <li>The senses and words you choose to place, and the location you attach to them. This is stored so the shared map can exist. Offerings on the shared map are <strong>public</strong> — please don't include private identifying details.</li>
-<li>Offerings of tender feelings, such as stress, loneliness or heaviness, are <strong>softened to about 200 metres before they leave your device</strong>, so the exact spot is never saved or sent.</li>
+<li>Every offering is <strong>softened before it leaves your device</strong>: to an area about 200 metres across in a town, and about three kilometres across in open country, where a home may stand alone. So the exact spot is never saved or sent. Two things keep their spot: a public place, such as a park or a café, and a joyful sense, if you choose to pin it. Tender feelings, such as stress, loneliness or heaviness, are always softened, wherever they are.</li>
 <li><strong>Other people see the day of an offering, never the time.</strong> A place and an exact time together can tell a stranger where someone was. The time is kept so that your own lights can tell you when you left them, and no one else is given it.</li>
-<li>To show which town or area an offering is in, its location is looked up with <strong>Mapbox</strong>, our map provider.</li>
+<li><strong>An offering is kept with the name of its town, never its street.</strong> Your own device works the town out from Aurasense’s own list. To do that, it asks us for the towns in a square about 500 kilometres wide, and never says where in it you are. No town in that list is smaller than about a thousand people, so a name can’t point at one home. (Town names: <a href="https://www.geonames.org">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.)</li>
+<li>While you look at the map, <strong>Mapbox</strong>, our map provider, draws it, and can tell you the street you are near. That is shown to you, and we don’t keep it.</li>
 <li>A random session number (never your name or email) is kept with what you offer, so you can see your own offerings and take them back.</li>
 <li><strong>A photo attached to an offering is different: it stays private to you.</strong> It exists for your own reflection — so your feeling has something to stand next to — and is never displayed publicly.</li>
 </ul>
@@ -165,13 +166,13 @@ footer{margin-top:44px;font-size:12px;color:var(--dim);font-style:italic;line-he
 <ul>
 <li><strong>Supabase</strong> — secure storage for kept lights, shared offerings, ideas sent to us, locked Aura Gifts (which we cannot open), Daily Vesica choices, what people tell us through “Report this”, and sign-in. Stored <strong>in Canada</strong> (its Canada Central region).</li>
 <li><strong>Resend</strong> — sends the sign-in code on our behalf, from mail.aurasense.app, so it receives your email address and the code. United States.</li>
-<li><strong>Mapbox</strong> — the map, and looking up the place names of offerings. United States.</li>
+<li><strong>Mapbox</strong> — the map, and telling you the street you are near while you look at it. United States.</li>
 <li><strong>Cloudflare</strong> — routing the site's address, security, hosting the site (Cloudflare Pages), and the small helper that passes your Mirror words to Claude if you choose it. A worldwide network, run from the United States.</li>
 <li><strong>Anthropic</strong> — Claude, the AI that listens in the Mirror, only if you choose it. United States.</li>
 <li><strong>Stripe</strong> — only if you choose to pay for the listening you've had. Stripe handles the payment under its own terms, and we never see your card. We see only what Stripe shows us about a payment, such as the amount, the date, and the name and email address you give it. The United States and the other countries where Stripe operates.</li>
 <li><strong>jsDelivr</strong> — delivers one piece of code the site uses to talk to its database. A worldwide network.</li>
 </ul>
-<p><strong>Outside Canada:</strong> the providers above may process technical information (such as your IP address), your email address (for the sign-in code), for Mapbox the location of an offering, and for Anthropic your Mirror words if you choose Claude, for Stripe your payment if you choose to make one, in the <strong>United States</strong> and the other countries where they operate, for the purposes named above. While it is there, it is subject to the laws of those countries. To learn more about our policies and practices for service providers outside Canada, or to ask a question about them, write to <strong>the founder (privacy lead) at hello@aurasense.app</strong>.</p>
+<p><strong>Outside Canada:</strong> the providers above may process technical information (such as your IP address), your email address (for the sign-in code), for Mapbox the part of the map you are looking at, and for Anthropic your Mirror words if you choose Claude, for Stripe your payment if you choose to make one, in the <strong>United States</strong> and the other countries where they operate, for the purposes named above. While it is there, it is subject to the laws of those countries. To learn more about our policies and practices for service providers outside Canada, or to ask a question about them, write to <strong>the founder (privacy lead) at hello@aurasense.app</strong>.</p>
 
 <h2>5 · How long we keep things</h2>
 <ul>
