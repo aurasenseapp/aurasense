@@ -67,6 +67,7 @@ jobs:
           look /privacy  "privacy"
           look /keep     "keep a copy"
           look /keeping  "quiet after you"
+          look /empty-house "stand empty"
           echo ""
           echo "Open: $OPEN · guarded: $GUARDED · down: $DOWN · address hidden: $HIDDEN"
           if [ "$HIDDEN" -gt 0 ] && [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then

@@ -1,0 +1,14 @@
+/* THE PRICE WAITS · Build 273 · 23 December 2026 · Karl with Claude
+   The Keeping's look (beacon.css and keeping.css), with one small table: how it is now, and how it would be. */
+.now{width:100%;border-collapse:collapse;table-layout:fixed;font-size:16px;line-height:1.4}
+.now th,.now td{padding:12px 10px;text-align:left;vertical-align:top;border-top:1px solid var(--line);overflow-wrap:break-word}
+.now thead th,.now thead td{border-top:0;padding-top:0;font-family:var(--sans);font-size:14px;font-weight:600;color:var(--soft)}
+.now thead td{width:25%}
+.now tbody th{padding-left:0;font-weight:400;color:var(--quiet)}
+.now td:last-child,.now thead th:last-child{background:rgba(255,211,154,.08);color:var(--bright)}
+.now thead th:last-child{border-radius:12px 12px 0 0;padding-top:10px;color:var(--gold)}
+.now thead th:nth-child(2){padding-top:10px}
+.now tbody tr:last-child td:last-child{border-radius:0 0 12px 12px}
+h1{text-wrap:balance}
+p,li,td{text-wrap:pretty}
+@media (max-width:370px){.now{font-size:15px}.now th,.now td{padding:10px 7px}.now thead td{width:23%}}
