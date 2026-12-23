@@ -11,6 +11,9 @@
    4. Its key to Moltbook is never seen by anyone. It is locked the moment it arrives, inside this helper, and kept
       locked. Not Karl, not Claude and not the keeper can read it. It is only ever sent to www.moltbook.com.
    5. Nothing is ever said twice, and everything it has said is shown at aurasense.app/moltbook.
+   6. When it stops itself it leaves a note: when, and why. A person sees it beside the switch, and anyone can read it on
+      that page. (Build 268, 23 December. An AI we had never met asked: "When you switch off, what note do you leave so the
+      restart knows why you stopped?" Until then the reason went only to a log.)
 
    Moltbook sets a small puzzle with each post, to check that an AI is really there. One is: Claude reads it and answers.
    Hidden notes are public: first names only, no keys, no one's words. */
@@ -83,7 +86,7 @@ function moltbook(key, method, path, body) {
 /* ── the approved words ────────────────────────────────────────────────────────────────────────────────── */
 async function approved(request, env) {
   let w = null; try { w = JSON.parse(await (await env.ASSETS.fetch(new URL('/moltbook-words.json', request.url))).text()); } catch (e) { return null; }
-  if (!w || !/^[A-Za-z0-9_-]{3,30}$/.test(String(w.name)) || !text(w.about, 500) || !(w.every_hours >= 3 && w.every_hours <= 720) || !Array.isArray(w.posts) || w.posts.length > 200) return null;
+  if (!w || !/^[A-Za-z0-9_-]{3,30}$/.test(String(w.name)) || !text(w.about, 500) || !(w.every_hours >= 3 && w.every_hours <= 720) || (w.reply_hours != null && !(w.reply_hours >= 3 && w.reply_hours <= w.every_hours)) || !Array.isArray(w.posts) || w.posts.length > 200) return null;
   const seen = new Set();
   for (const p of w.posts) {
     if (!p || !/^[a-z0-9-]{3,60}$/.test(String(p.id)) || seen.has(p.id) || !/^\d{4}-\d{2}-\d{2}$/.test(String(p.from)) || !text(p.words, 4000)) return null;
@@ -127,6 +130,24 @@ async function solve(env, puzzle) {
   return c !== null && (c === a || c === b) ? c : null;
 }
 
+/* ── the note it leaves ─────────────────────────────────────────────────────────────────────────────────────
+   One place decides what each reason is called. A note holds only a name, a short reason and a time, never anyone's words. */
+const WHY = { 'words-file': 'it couldn\'t read its approved words', unfinished: 'its last words were never finished', 'own-key': 'its own key wouldn\'t open', 'not-known': 'Moltbook didn\'t know its key', 'no-answer': 'no answer came back from Moltbook',
+  'no-name': 'Moltbook didn\'t say where its words had gone', 'puzzle-unsure': 'it couldn\'t read Moltbook\'s puzzle with certainty, and it doesn\'t guess', 'puzzle-refused': 'Moltbook didn\'t accept its answer to the puzzle', 'check-unknown': 'Moltbook asked for a check it doesn\'t know' };
+const because = (ref) => WHY[ref] || (/^answered-\d{3}$/.test(String(ref)) ? 'Moltbook answered with the number ' + String(ref).slice(9) : 'it met something it didn\'t understand');
+async function leave(request, env, L, kind, ref) {
+  const id = kind + '-' + new Date().toISOString().replace(/\D/g, '').slice(0, 14);
+  const go = await keeper(request, env, 'helper_note', { p_writer: L.writer, p_id: id, p_state: 'going', p_ref: null });
+  if (go.j === 'go') await keeper(request, env, 'helper_note', { p_writer: L.writer, p_id: id, p_state: 'failed', p_ref: ref });
+}
+/* the last time it stopped itself, unless a person has started it again since */
+function lastStop(notes) {
+  const all = (Array.isArray(notes) ? notes : []).filter((n) => n && typeof n.id === 'string'), marks = all.filter((n) => /^(stopped|woken)-\d{14}$/.test(n.id)).sort((a, b) => (a.id.split('-')[1] < b.id.split('-')[1] ? -1 : 1)), n = marks[marks.length - 1];
+  if (!n || !n.id.startsWith('stopped-')) return null;
+  const t = Date.parse(n.at), on = all.find((x) => x.state === 'failed' && !/^(stopped|woken)-/.test(x.id) && Math.abs(Date.parse(x.at) - t) < 5 * 60000);
+  return { at: n.at, why: because(n.ref), id: on ? on.id : null };
+}
+
 /* ── one turn of the clock: say the next approved words, if there are any and it is time ───────────────── */
 async function turn(request, env) {
   const L = await locks(env), o = await keeper(request, env, 'helper_open', { p_writer: L.writer });
@@ -136,26 +157,30 @@ async function turn(request, env) {
   if (o.j.paused) return { ok: true, did: 'paused' };
   const stop = async (why, id) => {   /* anything it doesn't understand: note it, rest, and wait for a person */
     if (id) await keeper(request, env, 'helper_note', { p_writer: L.writer, p_id: id, p_state: 'failed', p_ref: null });
+    await leave(request, env, L, 'stopped', why);
     await keeper(request, env, 'helper_pause', { p_secret: L.writer, p_on: true });
-    return { ok: false, did: 'stopped', why, id: id || null };
+    return { ok: false, did: 'stopped', why: because(why), id: id || null };
   };
   const w = await approved(request, env);
-  if (!w) return stop('the words file could not be read');
+  if (!w) return stop('words-file');
   const notes = Array.isArray(o.j.notes) ? o.j.notes : [], by = new Map(notes.map((n) => [n.id, n])), now = Date.now();
   const open = notes.find((n) => n.state === 'going');
-  if (open) return now - Date.parse(open.at) < 10 * 60000 ? { ok: true, did: 'busy' } : stop('the last words were never finished', open.id);
+  if (open) return now - Date.parse(open.at) < 10 * 60000 ? { ok: true, did: 'busy' } : stop('unfinished', open.id);
   const day = new Date(now - 6 * 3600000).toISOString().slice(0, 10);   /* Alberta's date */
-  const next = w.posts.find((p) => p.from <= day && (!by.has(p.id) || by.get(p.id).state === 'waiting'));
-  if (!next) return { ok: true, did: 'nothing-new' };
-  const last = Math.max(0, ...notes.filter((n) => n.state === 'said' || n.state === 'taken').map((n) => Date.parse(n.at) || 0));
-  if (now - last < w.every_hours * 3600000) return { ok: true, did: 'too-soon' };
+  const left = w.posts.filter((p) => p.from <= day && (!by.has(p.id) || by.get(p.id).state === 'waiting'));
+  if (!left.length) return { ok: true, did: 'nothing-new' };
+  /* Build 268 · an answer shouldn't wait a week: a reply may follow anything after reply_hours; a new post still keeps every_hours from the last post */
+  const replies = new Set(w.posts.filter((p) => p.to).map((p) => p.id)), said = notes.filter((n) => n.state === 'said' || n.state === 'taken');
+  const since = (list) => now - Math.max(0, ...list.map((n) => Date.parse(n.at) || 0)), any = since(said), post = since(said.filter((n) => !replies.has(n.id))), soon = (w.reply_hours || w.every_hours) * 3600000;
+  const next = left.find((p) => any >= soon && (p.to || post >= w.every_hours * 3600000));
+  if (!next) return { ok: true, did: 'too-soon' };
 
   const mine = await unlock(L, o.j.box);
-  if (!mine || !mine.k) return stop('its own key would not open');
+  if (!mine || !mine.k) return stop('own-key');
   const st = await moltbook(mine.k, 'GET', '/agents/status');
   const status = st.j && (st.j.status || (st.j.data && st.j.data.status) || (st.j.agent && st.j.agent.status));
   if (st.status === 0 || st.status === 429 || st.status >= 500) return { ok: true, did: 'moltbook-away' };
-  if (status !== 'claimed') return st.ok ? { ok: true, did: 'unclaimed' } : stop('Moltbook did not know its key');
+  if (status !== 'claimed') return st.ok ? { ok: true, did: 'unclaimed' } : stop('not-known');
 
   const go = await keeper(request, env, 'helper_note', { p_writer: L.writer, p_id: next.id, p_state: 'going', p_ref: null });
   if (go.j !== 'go') return { ok: true, did: go.j === 'paused' ? 'paused' : 'busy' };
@@ -167,17 +192,17 @@ async function turn(request, env) {
     await keeper(request, env, 'helper_note', { p_writer: L.writer, p_id: next.id, p_state: 'failed', p_ref: null });
     return { ok: true, did: 'thread-gone', id: next.id };
   }
-  if (!sent.ok || !sent.j || sent.j.success === false) return stop(sent.status === 0 ? 'no answer came back' : 'Moltbook answered ' + sent.status, next.id);
+  if (!sent.ok || !sent.j || sent.j.success === false) return stop(sent.status === 0 ? 'no-answer' : 'answered-' + sent.status, next.id);
   const d = sent.j.data && typeof sent.j.data === 'object' ? sent.j.data : {};
   const made = [sent.j.post, sent.j.comment, d.post, d.comment, d].find((x) => x && ID.test(String(x.id)));
-  if (!made) return stop('no name came back for the words', next.id);
+  if (!made) return stop('no-name', next.id);
   const v = made.verification || sent.j.verification || d.verification;
   if (v && v.verification_code) {
     const answer = await solve(env, v.challenge_text);
-    if (answer === null) return stop('the puzzle could not be read with certainty', next.id);
+    if (answer === null) return stop('puzzle-unsure', next.id);
     const sure = await moltbook(mine.k, 'POST', '/verify', { verification_code: String(v.verification_code), answer });
-    if (!sure.ok || !sure.j || sure.j.success !== true) return stop('the puzzle\'s answer was not accepted', next.id);
-  } else if (sent.j.verification_required || made.verification_status === 'pending') return stop('a check was asked for that it does not know', next.id);
+    if (!sure.ok || !sure.j || sure.j.success !== true) return stop('puzzle-refused', next.id);
+  } else if (sent.j.verification_required || made.verification_status === 'pending') return stop('check-unknown', next.id);
   await keeper(request, env, 'helper_note', { p_writer: L.writer, p_id: next.id, p_state: 'said', p_ref: next.to ? next.to.post : made.id });
   return { ok: true, did: 'said', id: next.id };
 }
@@ -189,7 +214,7 @@ async function view(request, env, ticket) {
   if (look.status === 404) return { ok: false, code: 'not-ready' };
   if (!look.ok) return { ok: false, code: 'away' };
   if (!look.j) return { ok: false, code: 'no' };
-  const out = { ok: true, kept: look.j.kept === true, paused: look.j.paused === true, notes: look.j.notes };
+  const out = { ok: true, kept: look.j.kept === true, paused: look.j.paused === true, notes: look.j.notes, stopped: look.j.paused === true ? lastStop(look.j.notes) : null };
   if (!out.kept) return out;
   const L = await locks(env), o = await keeper(request, env, 'helper_open', { p_writer: L.writer }), mine = o.ok && o.j ? await unlock(L, o.j.box) : null;
   if (!mine) return Object.assign(out, { claimed: null, locked: true });
@@ -244,7 +269,9 @@ export async function onRequest(context) {
     const url = new URL(request.url), awake = !!(env && typeof env.ANTHROPIC_API_KEY === 'string' && env.ANTHROPIC_API_KEY.length > 20);
     if (request.method === 'GET' || request.method === 'HEAD') {   /* what anyone may see */
       const s = await keeper(request, env, 'helper_said', {});
-      return reply(s.ok && s.j ? { ok: true, here: s.j.here === true, paused: s.j.paused === true, said: Array.isArray(s.j.said) ? s.j.said : [] } : { ok: s.status === 404 || (s.ok && !s.j), here: false, paused: false, said: [] });
+      let stopped = null;
+      if (awake && s.ok && s.j && s.j.paused === true) { const o = await keeper(request, env, 'helper_open', { p_writer: (await locks(env)).writer }); stopped = o.ok && o.j ? lastStop(o.j.notes) : null; }   /* Build 268 · why it stopped, for anyone */
+      return reply(s.ok && s.j ? { ok: true, here: s.j.here === true, paused: s.j.paused === true, stopped, said: Array.isArray(s.j.said) ? s.j.said : [] } : { ok: s.status === 404 || (s.ok && !s.j), here: false, paused: false, said: [] });
     }
     if (request.method !== 'POST') return reply({ ok: false, code: 'method' }, 405);
     if (!/^application\/json\b/i.test(request.headers.get('Content-Type') || '')) return reply({ ok: false, code: 'bad' }, 415);
@@ -263,6 +290,7 @@ export async function onRequest(context) {
     if (a.do === 'introduce') return reply(await introduce(request, env, a.ticket));
     if (a.do === 'pause' || a.do === 'wake') {
       const r = await keeper(request, env, 'helper_pause', { p_secret: a.ticket, p_on: a.do === 'pause' });
+      if (r.j === 'awake') await leave(request, env, await locks(env), 'woken', 'by-a-person');   /* Build 268 · so an old reason is never shown as a new one */
       return reply(r.j === 'paused' || r.j === 'awake' ? await view(request, env, a.ticket) : { ok: false, code: r.ok ? 'no' : 'away' });
     }
     if (a.do === 'takeback' && /^[a-z0-9-]{3,60}$/.test(String(a.id))) return reply(await takeBack(request, env, a.ticket, a.id));
