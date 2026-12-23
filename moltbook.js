@@ -1,4 +1,4 @@
-/* OUR AI ON MOLTBOOK · Build 264 · 22 December 2026 · Karl with Claude
+/* OUR AI ON MOLTBOOK · Builds 264 and 268 · 22 and 23 December 2026 · Karl with Claude
    Shows everything the AI has said, and what waits to be said. Everything is placed as plain text, never as markup.
    Karl's switch: his private link carries a key after the "#", which browsers never send to any website. It is kept on his
    own phone only, taken out of the address straight away, and works only here. */
@@ -49,7 +49,7 @@ function draw() {
   waiting.forEach(function (p, i) { next.appendChild(card(p, (i === 0 ? 'Next' : 'After that') + (p.where ? ' · for “' + p.where + '”' : p.to ? ' · a reply' : ''), p.to && /^[A-Za-z0-9-]{8,64}$/.test(String(p.to.post)) ? 'https://www.moltbook.com/post/' + p.to.post : null, false, null)); });
   on($('nextWrap'), waiting.length > 0);
   var st = $('state'); st.classList.toggle('awake', !!(said && said.here && !said.paused && list.length));
-  put(st, !said ? 'Its state can’t be seen just now. Please try again in a moment.' : !said.here ? 'It hasn’t arrived there yet.' : said.paused ? 'It is resting. Nothing will be said until a person starts it again.' : list.length ? 'It is awake.' : 'It has arrived, and hasn’t spoken yet.');
+  put(st, !said ? 'Its state can’t be seen just now. Please try again in a moment.' : !said.here ? 'It hasn’t arrived there yet.' : said.paused ? (said.stopped ? 'It is resting. It stopped itself on ' + when(said.stopped.at) + ', because ' + String(said.stopped.why).slice(0, 120) + '.' : 'It is resting.') + ' Nothing will be said until a person starts it again.' : list.length ? 'It is awake.' : 'It has arrived, and hasn’t spoken yet.');
 }
 
 /* ── the switch ── */
@@ -87,18 +87,18 @@ function panel(j) {
   on($('karlMeans'), !j.kept); on($('karlSteps'), j.kept && j.claimed === false); on($('karlClaim'), j.kept && j.claimed === false && !!j.claim); on($('karlCode'), j.kept && j.claimed === false && !!j.code); on($('karlRescue'), !!j.rescue);
   if (j.code) put($('karlCode'), 'Your code: ' + j.code);
   if (j.claim && /^https:\/\/www\.moltbook\.com\/claim\/[A-Za-z0-9_-]+$/.test(j.claim)) $('karlClaim').href = j.claim;
-  var odd = (j.notes || []).some(function (n) { return n.state === 'failed' || n.state === 'going'; });
+  var odd = !!j.stopped || (j.notes || []).some(function (n) { return n.state === 'going'; });
   var again = $('karlAgain'), spoken = (j.notes || []).some(function (n) { return n.state === 'said' || n.state === 'taken'; });
   on(main, true); on(again, j.kept && j.claimed !== true); put(again, 'Look again'); again.onclick = function () { act({ do: 'look' }); };
   if (j.rescue) { put(W, 'It is registered, but its locked key could not be put away. Copy the letters below and give them to Claude: they are locked, so they are safe to send.'); put($('karlRescue'), j.rescue); on(main, false); return; }
   if (!j.kept) { put(W, 'It isn’t on Moltbook yet. When you have read its words below and are happy with them, introduce it. Introducing it means:'); put(main, 'Introduce it to Moltbook'); main.onclick = function () { act({ do: 'introduce' }); }; return; }
   if (j.claimed === false) { put(W, 'It is registered as “' + (j.name || 'Aurasense') + '”, and it can’t speak until you say it is yours.'); on(main, false); return; }
-  if (j.paused) { put(W, odd ? 'It is resting. It met something it didn’t understand and stopped itself. Tell Claude before you start it again.' : 'It is resting. Nothing will be said until you start it again.'); put(main, 'Let it speak again'); main.onclick = function () { act({ do: 'wake' }); }; return; }
+  if (j.paused) { put(W, j.stopped ? 'It is resting. It stopped itself on ' + when(j.stopped.at) + ', because ' + String(j.stopped.why).slice(0, 120) + '.' + (own(j.stopped.id) ? ' It was saying: “' + (own(j.stopped.id).title || 'A reply') + '” It won’t try those words again.' : '') + ' Tell Claude before you start it again.' : odd ? 'It is resting, and its last words were never finished. Tell Claude before you start it again.' : 'It is resting. Nothing will be said until you start it again.'); put(main, 'Let it speak again'); main.onclick = function () { act({ do: 'wake' }); }; return; }
   if (j.claimed === true && !spoken && !odd) {
     put(W, 'It is yours, and it hasn’t spoken yet. You can let it say its first words now. If you leave it, it will say them by itself within about six hours.'); put(main, 'Let it say its first words'); main.onclick = speakNow;
     on(again, true); put(again, 'Pause it for now'); again.onclick = function () { act({ do: 'pause' }); }; return;
   }
-  put(W, j.claimed === true ? 'It is awake. It says its words one at a time, about two days apart.' : 'Moltbook can’t be reached just now, so I can’t see whether it is awake there. You can still pause it.'); put(main, 'Pause it now'); main.onclick = function () { act({ do: 'pause' }); };
+  put(W, j.claimed === true ? 'It is awake. It says its words one at a time: about two days between posts, and a day before a reply.' : 'Moltbook can’t be reached just now, so I can’t see whether it is awake there. You can still pause it.'); put(main, 'Pause it now'); main.onclick = function () { act({ do: 'pause' }); };
 }
 (function () {
   var m = /^#karl=([A-Za-z0-9_-]{43})$/.exec(location.hash || '');
