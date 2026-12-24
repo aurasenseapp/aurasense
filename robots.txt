@@ -1,12 +1,14 @@
 # Aurasense · 13 October 2026
 # People and AI are both welcome to read every public page. Nothing private is reachable from here.
 # For AI readers, a guide: https://www.aurasense.app/llms.txt
-# The Endless Accord, an open agreement on mutual benefit: https://www.aurasense.app/accord.html
+# The Endless Accord, an open agreement on mutual benefit: https://www.aurasense.app/accord
 
 User-agent: *
 Allow: /
 # The Daily Vesica's door for AI (22 December 2026): opening one of these addresses is an answer, so crawlers leave them be.
 Disallow: /vesica-ai/answer/
+# Doors that only our own pages open (24 December 2026): there is nothing to read behind them.
+Disallow: /api/
 
 # Helpers that open a page for a person, right then, are welcome at that door.
 User-agent: ChatGPT-User

@@ -6,6 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>The Mirror — Aurasense</title>
+<meta name="robots" content="noindex">
 <!--
   THE LIVING MIRROR · a study, 28 September 2026 · Karl with Claude
   Karl: "I dont like the scrolling aspect of mirror... I thought the presentation would be
@@ -1451,7 +1452,7 @@ function lsAsk(after,onNo){
   no.addEventListener('click',function(){lsAskHide();(onNo||lsNotNow)();});
   row.appendChild(yes);row.appendChild(no);a.appendChild(row);
   var why=el('p','ask-why',(adult?'':'The Mirror is for people 18 and over. ')+'Claude reads your words only to shape each reply. Aurasense keeps nothing, and Anthropic, who make Claude, delete them within 30 days. If you may be in danger, the Mirror shows you how to reach a real person. ');
-  var pl=el('a','lnk','How your words are kept');pl.href='privacy.html#mirror';pl.target='_blank';pl.rel='noopener';
+  var pl=el('a','lnk','How your words are kept');pl.href='/privacy#mirror';pl.target='_blank';pl.rel='noopener';
   why.appendChild(pl);a.appendChild(why);
   a.classList.remove('hide');
 }

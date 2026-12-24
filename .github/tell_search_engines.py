@@ -12,7 +12,7 @@ def pages(changed, listed, everything=False):
     if everything: return list(listed)
     want = set()
     for f in changed:
-        if f in FRONT: want.add(SITE)
+        if f in FRONT: want.add(SITE + 'm')                                 # Build 276: the front page goes on to /m at once, so that is the address listed
         elif f in PART: want.add(SITE + PART[f])
         elif '/' not in f: want.update({SITE + f, SITE + re.sub(r'\.html$', '', f)})
     return [u for u in listed if u in want]

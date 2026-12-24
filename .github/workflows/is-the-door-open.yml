@@ -50,8 +50,8 @@ jobs:
               if grep -qi "^cf-mitigated:" head.txt 2>/dev/null; then
                 echo "  guarded   $1  (Cloudflare asked this visitor to prove it is human; the site is awake)"; GUARDED=$((GUARDED+1)); return 0
               fi
-              # a build that adds a page is looked at before that page is open: an address we don't have yet answers with our front page
-              if [ "$GITHUB_EVENT_NAME" = "pull_request" ] && [ "$CODE" = "200" ]; then echo "  not yet   $1  opens when this build is merged"; return 0; fi
+              # a build that adds a page is looked at before that page is open: an address we don't have yet has nothing behind it
+              if [ "$GITHUB_EVENT_NAME" = "pull_request" ] && { [ "$CODE" = "200" ] || [ "$CODE" = "404" ]; }; then echo "  not yet   $1  opens when this build is merged"; return 0; fi
               echo "  try $TRY     $1  answered $CODE"
               [ "$TRY" -lt 3 ] && sleep 60
             done
@@ -70,6 +70,9 @@ jobs:
           look /keep     "keep a copy"
           look /keeping  "quiet after you"
           look /empty-house "stand empty"
+          # Build 276: a lost address must say so (404), so that a missing page can never hide behind our front page again. Said, never red.
+          LOST=$(curl -s -L -m 40 -o /dev/null -w "%{http_code}" "https://www.aurasense.app/an-address-we-never-made" || true)
+          if [ "$LOST" = "404" ]; then echo "  kept      a lost address says that it is lost"; else echo "  not yet   a lost address still shows another page ($LOST)"; fi
           echo ""
           echo "Open: $OPEN · guarded: $GUARDED · down: $DOWN · address hidden: $HIDDEN"
           if [ "$HIDDEN" -gt 0 ] && [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then

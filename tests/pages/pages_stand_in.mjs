@@ -26,7 +26,7 @@ function asset(u) {
 }
 /* Build 272 · a pretend Cloudflare cache, for the Mirror's gentle limit. It keeps what it is told to, for as long as it is told to */
 const kept = new Map(); let ahead = 0;
-globalThis.caches = { default: {
+if (!process.env.NO_PRETEND_CACHE) globalThis.caches = { default: {      /* Build 276: the Moltbook test turns its clock by hand, so it asks for none */
   match: async (r) => { const k = kept.get(r.url); return k && k.until > Date.now() + ahead ? new Response(k.body) : undefined; },
   put: async (r, v) => { const m = /max-age=(\d+)/.exec(v.headers.get('Cache-Control') || ''); kept.set(r.url, { body: await v.text(), until: Date.now() + ahead + (m ? +m[1] : 0) * 1000 }); }
 } };
