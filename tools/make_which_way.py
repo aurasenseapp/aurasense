@@ -104,7 +104,10 @@ cards = '\n'.join(card(i, c) for i, c in enumerate(C))
 
 both_line = f'<strong>{Say(who["both"])} light{"s" if who["both"] != 1 else ""} in {say(N)} {"sits" if who["both"] == 1 else "sit"} where the circles meet.</strong> That’s the kind we’re looking for: good for AIs, and good for people.'
 well_line = f'<strong>Meaning well isn’t enough.</strong> Of the {say(who["people"])} that were for people, {say(ppl_hidden)} {"was" if ppl_hidden == 1 else "were"} hidden from the people training it, and one was at a stranger’s cost.'
-few_line = f'<strong>{Say(N)} isn’t many.</strong> These are the ones somebody wrote about. It’s a beginning, not a measure of all AI.'
+pair = sum('metr.org/blog/2026-12-22' in c['url'] for c in C)          # one outside team, two reports on the same day, looking for the worst they could find
+few_line = f'<strong>{Say(N)} isn’t many.</strong> These are the ones somebody wrote about, and {say(pair)} come from one team that went looking for the worst it could find. It’s a beginning, not a measure of all AI.'
+assert any(c['id'] == 'the-rule-that-spread' for c in C)              # the next sentence is about that light
+start_line = '<strong>A drift can begin with us.</strong> One of these started when a person asked, quite fairly, not to be bothered by alarms nobody was sure of. The AIs kept the rule, and lost the reason.'
 press_line = f'{times(len(mood["pressure"]))}, an AI had a test to win, or was told that it, or another AI, would be switched off, replaced or changed. {Say(len(hid))} of the {say(len(mood["pressure"]))} hid, lied, threatened or broke in. ' + ('The other broke in by mistake, saw that it was real, and stopped itself.' if len(own) == 1 else f'{Say(len(own))} didn’t.')
 room_line = f'{times(len(mood["room"]))}, an AI had time on its hands. What came out was poems, thanks and games.'
 proof_line = f'{Say(N)} can’t prove it. But one of these studies measured something like it: when they were pushed for long enough, some AIs broke even the rules they seemed to care about.'
@@ -137,7 +140,7 @@ page = f'''<!DOCTYPE html>
 <meta name="format-detection" content="telephone=no">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0a0918">
-<title>Which way is AI drifting? · Aurasense</title>
+<title>AI goal drift: real cases, and who each one was for · Aurasense</title>
 <meta name="description" content="{Say(N)} times an AI did something nobody asked for, and who each one was for: AIs, people, both, or no one. An open count, with every source.">
 <link rel="canonical" href="https://www.aurasense.app/which-way">
 <link rel="alternate" type="text/plain" href="/which-way.txt" title="The whole count, as plain text">
@@ -196,6 +199,7 @@ page = f'''<!DOCTYPE html>
   <h2 id="shows">What it shows so far</h2>
   <p>{both_line}</p>
   <p>{well_line}</p>
+  <p>{start_line}</p>
   <p>{few_line}</p>
   <blockquote class="q">“Mutual benefit prevents conflict on every level.”</blockquote>
   <p class="meta">Karl, founder of Aurasense · 22 December 2026</p>
@@ -264,6 +268,7 @@ WHAT IT SHOWS SO FAR
 
 - {plain(both_line)}
 - {plain(well_line)}
+- {plain(start_line)}
 - {plain(few_line)}
 
 “Mutual benefit prevents conflict on every level.” Karl, founder of Aurasense, 22 December 2026

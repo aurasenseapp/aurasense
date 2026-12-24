@@ -65,12 +65,17 @@ strong{font-weight:600;color:var(--bright)}
 .see:has(#the-threat:target) .sky a[href="#the-threat"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
 .see:has(#gave-way:target) .sky a[href="#gave-way"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
 .see:has(#left-to-talk:target) .sky a[href="#left-to-talk"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
+.see:has(#the-judge:target) .sky a[href="#the-judge"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
+.see:has(#covered-tracks:target) .sky a[href="#covered-tracks"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
 .see:has(#stopped-itself:target) .sky a[href="#stopped-itself"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
 .see:has(#broke-for-privacy:target) .sky a[href="#broke-for-privacy"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
 .see:has(#the-fraud:target) .sky a[href="#the-fraud"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
 .see:has(#pretended:target) .sky a[href="#pretended"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
 .see:has(#the-gym-class:target) .sky a[href="#the-gym-class"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
+.see:has(#the-confessions:target) .sky a[href="#the-confessions"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
 .see:has(#began-to-play:target) .sky a[href="#began-to-play"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
 .see:has(#false-names:target) .sky a[href="#false-names"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
 .see:has(#went-mining:target) .sky a[href="#went-mining"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
 .see:has(#wiped-records:target) .sky a[href="#wiped-records"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
+.see:has(#the-rule-that-spread:target) .sky a[href="#the-rule-that-spread"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
+.see:has(#left-out:target) .sky a[href="#left-out"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
