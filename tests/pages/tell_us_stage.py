@@ -48,6 +48,7 @@ class Stage:
         u=route.request.url
         if u.startswith(BASE):
             p=urllib.parse.urlparse(u).path.lstrip('/'); p={'':'index.html','m':'index-mapbox.html','tell-us':'tell-us.html','desk':'desk.html','keep':'keep.html','gift':'gift.html','moltbook':'moltbook.html','terms':'terms.html','privacy':'privacy.html','about':'about.html'}.get(p,p); fp=os.path.join(ROOT,p)
+            if not os.path.isfile(fp) and os.path.isfile(fp+'.html'): p+='.html'; fp+='.html'      # as Cloudflare does (Build 276)
             if not os.path.isfile(fp): return route.fulfill(status=404,body='')
             b=io.open(fp,'rb').read(); x=p.rsplit('.',1)[-1]
             if p=='index-mapbox.html':

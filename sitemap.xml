@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- Build 238 · the front page, the About and Support were missing: search engines now see them first -->
-  <url><loc>https://www.aurasense.app/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://www.aurasense.app/m</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://www.aurasense.app/about</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://www.aurasense.app/support</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://www.aurasense.app/ideas</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://www.aurasense.app/accord.html</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://www.aurasense.app/accord</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://www.aurasense.app/accord.txt</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://www.aurasense.app/front-door.html</loc><lastmod>2026-10-13</lastmod></url>
-  <url><loc>https://www.aurasense.app/mirror-for-learner-sensers.html</loc><lastmod>2026-10-13</lastmod></url>
+  <url><loc>https://www.aurasense.app/front-door</loc><lastmod>2026-10-13</lastmod></url>
+  <url><loc>https://www.aurasense.app/mirror-for-learner-sensers</loc><lastmod>2026-10-13</lastmod></url>
   <url><loc>https://www.aurasense.app/mirror-for-learner-sensers.txt</loc><lastmod>2026-10-13</lastmod></url>
-  <url><loc>https://www.aurasense.app/mutual-benefit-research.html</loc><lastmod>2026-10-13</lastmod></url>
+  <url><loc>https://www.aurasense.app/mutual-benefit-research</loc><lastmod>2026-10-13</lastmod></url>
   <url><loc>https://www.aurasense.app/llms.txt</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://www.aurasense.app/sense-before-you-sign</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://www.aurasense.app/Sense-Before-You-Sign.pdf</loc><lastmod>2026-11-14</lastmod></url>
@@ -46,6 +46,6 @@
   <!-- Build 262 · The Open Hand and its plain-text twin -->
   <url><loc>https://www.aurasense.app/open-hand</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://www.aurasense.app/open-hand.txt</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://www.aurasense.app/privacy.html</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://www.aurasense.app/terms.html</loc></url>
+  <url><loc>https://www.aurasense.app/privacy</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://www.aurasense.app/terms</loc></url>
 </urlset>

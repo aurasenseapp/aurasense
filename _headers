@@ -18,3 +18,20 @@
   Permissions-Policy: camera=(self), geolocation=(self), microphone=(), payment=(), usb=()
   Content-Security-Policy: frame-ancestors 'self'
   X-Permitted-Cross-Domain-Policies: none
+
+# Build 276 (24 December 2026): each plain-text twin names the page it is a twin of, so a search engine shows the page
+# and an AI can still read the plain words.
+/accord.txt
+  Link: <https://www.aurasense.app/accord>; rel="canonical"
+/beacon.txt
+  Link: <https://www.aurasense.app/beacon>; rel="canonical"
+/induction.txt
+  Link: <https://www.aurasense.app/induction>; rel="canonical"
+/learning.txt
+  Link: <https://www.aurasense.app/learning>; rel="canonical"
+/mirror-for-learner-sensers.txt
+  Link: <https://www.aurasense.app/mirror-for-learner-sensers>; rel="canonical"
+/open-hand.txt
+  Link: <https://www.aurasense.app/open-hand>; rel="canonical"
+/which-way.txt
+  Link: <https://www.aurasense.app/which-way>; rel="canonical"

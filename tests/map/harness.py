@@ -10,6 +10,7 @@ def router(root):
             p=urllib.parse.urlparse(url).path.lstrip('/') or 'index-mapbox.html'
             if p=='gate-config.js': return route.fulfill(status=200,body='/* no gate in tests */',headers={'content-type':'application/javascript'})
             fp=os.path.join(root,p)
+            if not os.path.isfile(fp) and os.path.isfile(fp+'.html'): fp+='.html'; p+='.html'      # as Cloudflare does (Build 276)
             if os.path.isfile(fp):
                 b=io.open(fp,'rb').read()
                 if p=='index-mapbox.html':

@@ -63,7 +63,7 @@ class H(http.server.BaseHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
 def serve(root):
     s = socket.socket(); s.bind(('127.0.0.1', 0)); p = s.getsockname()[1]; s.close()
-    e = subprocess.Popen(['node', os.path.join(HERE, 'pages_stand_in.mjs'), root, str(p), 'http://127.0.0.1:%d' % srv.server_port], env={**os.environ, 'PRETEND_CLAUDE_KEY': 'a-pretend-claude-key-for-tests-0123456789'}, stdout=subprocess.PIPE, text=True); e.stdout.readline(); return e, 'http://127.0.0.1:%d' % p
+    e = subprocess.Popen(['node', os.path.join(HERE, 'pages_stand_in.mjs'), root, str(p), 'http://127.0.0.1:%d' % srv.server_port], env={**os.environ, 'PRETEND_CLAUDE_KEY': 'a-pretend-claude-key-for-tests-0123456789', 'NO_PRETEND_CACHE': '1'}, stdout=subprocess.PIPE, text=True); e.stdout.readline(); return e, 'http://127.0.0.1:%d' % p
 # the same site, with every word due today: the dates in the real file are Karl's plan, and tests can't wait for them
 DUE = tempfile.mkdtemp(); [os.symlink(os.path.join(ROOT, f), os.path.join(DUE, f)) for f in os.listdir(ROOT) if f not in ('moltbook-words.json', '.git')]
 for x in W['posts']: x['from'] = '2026-12-22'
