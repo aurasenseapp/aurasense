@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- No scripts, no forms, nothing to fetch: a page with nothing moving underneath has nothing to break into. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<!-- Only our own two scripts may run here, and this page may talk to nobody: what someone writes about a home can't leave their phone. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="A free six-page checklist for choosing a quiet home: notice how a place sounds, looks, smells and feels before you commit to it.">
-<title>Sense Before You Sign — Aurasense</title>
+<meta name="description" content="Is it really quiet there? A free checklist to use on your phone at a viewing: what to look up, listen for and ask before you rent or buy a home. Nothing to sign up for.">
+<title>Is it a quiet home? Free checklist for renters and buyers · Aurasense</title>
 <link rel="canonical" href="https://www.aurasense.app/sense-before-you-sign">
 <!--
   SENSE BEFORE YOU SIGN · Build 171 · 14 November 2026 · Karl with Claude
@@ -15,6 +15,8 @@
   sensory overwhelm." And: "you have to live in a house for 7 days of week to realize things ... These sorts of things
   can be caught on Aurasense for a what's it really like and a good reason for people to contribute in itself."
   The checklist itself is Sense-Before-You-Sign.pdf, beside this page.
+  Build 278 · 24 December 2026: the same checklist, word for word, now lives on the page too, to use at a viewing with one hand.
+  It is written here as plain text, so it can be read and found without the script. What someone writes stays on their phone (kept.js).
   Hidden notes are public: first name only, no keys, no one's private details.
 -->
 <style>
@@ -84,6 +86,58 @@ footer{margin-top:3.2rem;padding-top:1.2rem;border-top:1px solid var(--line);fon
 footer nav{display:flex;flex-wrap:wrap;gap:.1rem 1.1rem;margin:0 0 .8rem}
 footer nav a{display:inline-block;min-height:44px;line-height:44px}
 footer p{margin:0 0 .5rem}
+[hidden]{display:none!important}.small{font-size:1.02rem}.lft{justify-content:flex-start}.js{display:none}.on .js{display:block}.on .keys.js,.on .seg.js{display:flex}
+.hero{padding-top:1rem}
+label.lab,p.lab{display:block;font-weight:600;font-size:1.02rem;margin:1.1rem 0 .35rem}
+input[type=text],textarea{width:100%;font:inherit;font-size:1.06rem;line-height:1.45;color:var(--ink);background:#fffdf9;border:1.5px solid rgba(91,58,122,.38);border-radius:14px;padding:.7rem .85rem;margin:0 0 .5rem}
+textarea{min-height:5.2rem;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+button.btn{border:0;font-family:var(--serif)}button.btn.quiet{border:1px solid var(--plum)}
+.homes{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 .4rem}
+.homes button{min-height:48px;padding:.45rem 1.05rem;border-radius:999px;border:1.5px solid rgba(91,58,122,.4);background:#fffdf9;font-size:1.02rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.homes button[aria-pressed=true]{background:var(--plum);color:#fffaf5;border-color:var(--plum)}
+.keys{align-items:center;flex-wrap:wrap;gap:.35rem 1.1rem;margin:.9rem 0;color:var(--soft)}.ky{display:inline-flex;align-items:center;gap:.45rem}
+.k{display:inline-flex;width:30px;height:30px;border-radius:50%;align-items:center;justify-content:center;font-weight:700;font-family:Arial,sans-serif}
+.k.ok{background:#2f6b57;color:#fff}.k.no{background:#e9b56a;color:#3b2a3a}
+.step{background:var(--card);border:1px solid var(--line);border-radius:20px;margin:0 0 .8rem}
+.step summary{display:flex;align-items:center;gap:.85rem;min-height:72px;padding:.75rem 1rem;cursor:pointer;list-style:none;border-radius:20px}
+.step summary::-webkit-details-marker{display:none}
+.num{flex:none;width:42px;height:42px;border-radius:50%;background:var(--lav);display:flex;align-items:center;justify-content:center;font-size:1.25rem;color:var(--plum)}
+.ti{flex:1;display:flex;flex-direction:column;line-height:1.3}.ti strong{font-size:1.16rem}.su{color:var(--soft);font-size:1.02rem}
+.st{color:var(--soft);font-size:1.02rem;text-align:right;line-height:1.3;max-width:6.4rem}
+.in,.in *,.in *::before,.in *::after{box-sizing:border-box}.in{padding:.1rem 1rem 1rem}
+.in h3{font-size:1.12rem;margin:1.5rem 0 .4rem;color:var(--plum)}
+.its,.sc{list-style:none;margin:0 0 .6rem;padding:0}
+.its li{margin:0;padding:.7rem 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:.5rem .75rem;align-items:center}
+.its li:last-child{border-bottom:0}
+.w{flex:1 1 9.5rem;line-height:1.42}
+.ch{display:flex;gap:.5rem;flex:none}
+.ch button{width:50px;height:50px;border-radius:50%;border:2px solid rgba(91,58,122,.42);background:#fffdf9;font:700 1.25rem Arial,sans-serif;color:var(--plum);padding:0}
+.ch .ok[aria-pressed=true]{background:#2f6b57;border-color:#2f6b57;color:#fff}
+.ch .no[aria-pressed=true]{background:#e9b56a;border-color:#b57a24;color:#3b2a3a}
+.its .nt{flex:1 1 100%;margin:0}
+.listen{background:#fffdf9;border:1px solid var(--line);border-radius:18px;padding:1rem;margin:.4rem 0 .8rem;text-align:center}
+.listen p{margin:0 0 .6rem}.lt{font-size:1.12rem}
+.ring{width:132px;height:132px;border-radius:50%;margin:.4rem auto .9rem;display:none;align-items:center;justify-content:center;font-size:1.5rem;color:var(--plum);
+  background:radial-gradient(circle,#fffdf9 0 57%,transparent 58%),conic-gradient(var(--plum) calc(var(--p,0)*1%),var(--lav) 0)}
+.going .ring{display:flex}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+.chips button{min-height:48px;padding:.4rem 1rem;border-radius:999px;border:1.5px solid rgba(91,58,122,.42);background:#fffdf9}
+.chips button[aria-pressed=true]{background:var(--lav);border-color:var(--plum)}
+.seg{display:flex;gap:.45rem;margin:0 0 1rem}
+.seg button{flex:1;min-height:50px;border-radius:14px;border:1.5px solid rgba(91,58,122,.42);background:#fffdf9;padding:.3rem .4rem}
+.seg button[aria-pressed=true]{background:var(--plum);color:#fffaf5;border-color:var(--plum)}
+.sc li{margin:0 0 1.1rem;display:flex;flex-direction:column;gap:.3rem}
+.sn{font-weight:600;order:0}.ends{display:flex;justify-content:space-between;max-width:300px;color:var(--soft);font-size:1.02rem;order:2}
+.dots{display:flex;justify-content:space-between;max-width:300px;order:1}
+.dots button{width:50px;height:50px;border-radius:50%;border:2px solid rgba(91,58,122,.42);background:#fffdf9;font-size:1.12rem;padding:0}
+.dots button[aria-pressed=true]{background:var(--plum);color:#fffaf5;border-color:var(--plum)}
+.tot{font-size:1.12rem}
+#cmpt table{font-size:1rem}
+#back .say{max-height:none}
+#back .row{margin:.6rem 0 .2rem}
+@media print{.top,.hero,.step,.homes,.keys,#tool>h2,#tool label,#tool>.js>input,#hhint,#kept,#cmp,#back .row,#said,main>section:not(#tool),footer,.ground{display:none!important}body,html{background:#fff}#back{border:0;background:#fff;padding:0}}
 </style>
 <!-- Build 238 · a picture when this page is shared: "Come to your senses." -->
 <meta property="og:site_name" content="Aurasense">
@@ -93,8 +147,8 @@ footer p{margin:0 0 .5rem}
 <meta property="og:image:alt" content="Come to your senses. Two soft lights overlapping, with a warm light where they meet.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://aurasense.app/share-come-to-your-senses.jpg">
-<meta property="og:title" content="Sense Before You Sign — Aurasense">
-<meta property="og:description" content="A free six-page checklist for choosing a quiet home: notice how a place sounds, looks, smells and feels before you commit to it.">
+<meta property="og:title" content="Is it really quiet there? Sense before you sign">
+<meta property="og:description" content="Is it really quiet there? A free checklist to use on your phone at a viewing: what to look up, listen for and ask before you rent or buy a home. Nothing to sign up for.">
 <meta property="og:type" content="website">
 </head>
 <body><!--email_off-->
@@ -103,28 +157,51 @@ footer p{margin:0 0 .5rem}
 <header class="top"><a class="mark" href="/" aria-label="Aurasense, home">aurasense</a></header>
 <main>
 <div class="hero">
-<div class="aura" aria-hidden="true"></div>
 <h1>Sense Before You Sign</h1>
-<p class="lead">A free checklist for choosing a quiet home. Notice how a place sounds, looks, smells and feels before you commit to it.</p>
-<div class="row"><a class="btn" href="/Sense-Before-You-Sign.pdf" download>Download the checklist</a></div>
-<p class="soft small">Six pages to print, or to keep on your phone. Free.</p>
+<p class="lead">Find out what a home is really like, before you rent it or buy it. A free checklist you can use on your phone, at the viewing.</p>
+<div class="row"><a class="btn" href="#tool">Start with a home</a></div>
+<p class="soft small"><a href="/Sense-Before-You-Sign.pdf" download>Or print it: six pages (PDF)</a></p>
 </div>
 
-<section aria-labelledby="inside">
-<h2 id="inside">What’s inside</h2>
-<ol>
-<li><strong>Before you visit:</strong> twenty minutes online that catch most surprises. Roads, rail, flight paths, planned building, light at night.</li>
-<li><strong>At the visit:</strong> every sense in turn. Sound, light, air and smell, vibration, and how your body feels after ten minutes.</li>
-<li><strong>Come back, and ask:</strong> a second visit at another hour, and the questions worth asking a landlord, a seller and a neighbour.</li>
-<li><strong>A score sheet</strong> for each home, so you can compare them honestly.</li>
-<li><strong>Extra care</strong> for people whose senses run strong: light sleepers, night workers, and anyone who feels places deeply.</li>
-</ol>
+<section id="tool" aria-labelledby="yours">
+<h2 id="yours">The home you’re looking at</h2>
+<div class="js">
+<div class="homes" id="homes" role="group" aria-label="The homes you’re looking at"></div>
+<label class="lab" for="hname">What shall we call it?</label>
+<input id="hname" type="text" maxlength="60" autocomplete="off" placeholder="The yellow house">
+<p class="small soft" id="hhint">A nickname is safer than an address. Only you will see it.</p>
+</div>
+<p class="keys js"><span class="ky"><span class="k ok" aria-hidden="true">✓</span> fine</span><span class="ky"><span class="k no" aria-hidden="true">!</span> a worry</span><span>Skip anything you like.</span></p>
+<details class="step" id="s1"><summary><span class="num" aria-hidden="true">1</span><span class="ti"><strong>Before you visit</strong><span class="su">Twenty minutes online</span></span><span class="st" id="s1-n"></span></summary><div class="in"><p>Open a map with satellite and street view, and look around the home for about a kilometre in every direction.</p><h3>What makes noise nearby</h3><ul class="its"><li data-i="a1"><span class="w">Busy roads, highways, truck or bus routes</span></li><li data-i="a2"><span class="w">Railway lines or rail yards (trains often run at night)</span></li><li data-i="a3"><span class="w">An airport, and whether the home sits under its flight paths</span></li><li data-i="a4"><span class="w">Gravel pits, quarries, factories or industrial yards</span></li><li data-i="a5"><span class="w">Bars, venues, stadiums, schools, playgrounds or dog parks</span></li><li data-i="a6"><span class="w">Hospitals or fire stations (sirens)</span></li></ul><h3>What’s planned</h3><ul class="its"><li data-i="a7"><span class="w">Empty lots or old buildings nearby that could be rebuilt</span></li><li data-i="a8"><span class="w">The city or county website: development permits and planned construction near the address</span></li><li data-i="a9"><span class="w">Search the street name with “construction”, “noise” or “complaint”</span></li></ul><h3>Light and air</h3><ul class="its"><li data-i="a10"><span class="w">A light pollution map: how bright are the nights here?</span></li><li data-i="a11"><span class="w">Large signs, car lots or sports fields lit late at night</span></li><li data-i="a12"><span class="w">Farms, wastewater plants, restaurant exhaust or wood smoke nearby</span></li><li data-i="a13"><span class="w">Which way the wind usually blows, and what it carries</span></li></ul><h3>The building itself</h3><ul class="its"><li data-i="a14"><span class="w">Detached, or shared walls? Who is above, below and beside?</span></li><li data-i="a15"><span class="w">Where the bedrooms face: the street, or the quiet side?</span></li><li data-i="a16"><span class="w">The windows: single, double or triple pane? (Ask if the listing doesn’t say)</span></li><li data-i="a17"><span class="w">Parking lots, garbage bins or loading areas under the windows</span></li></ul><p class='small soft'>Many airports publish maps of their flight paths. Many towns and counties publish maps of building permits.</p></div></details>
+<details class="step" id="s2"><summary><span class="num" aria-hidden="true">2</span><span class="ti"><strong>At the visit</strong><span class="su">Use every sense</span></span><span class="st" id="s2-n"></span></summary><div class="in"><p>Slow down. A viewing is designed to show a place at its best. Your senses are there to show you the rest.</p><h3>Sound</h3><div class="listen" id="listen" hidden><p class="lt"><strong>Two quiet minutes</strong></p><p id="lsay">Close the windows, stand still in the bedroom, and just listen.</p><div class="ring" id="ring" aria-hidden="true"><span id="left"></span></div><button type="button" class="btn quiet" id="lgo">Start listening</button><div id="heard" hidden><p id="hq">What did you hear? Touch any that fit.</p><div class="chips" role="group" aria-labelledby="hq"></div></div></div><ul class="its"><li data-i="b1"><span class="w">Windows closed: two minutes, standing still</span></li><li data-i="b2"><span class="w">A bedroom window open: listen again</span></li><li data-i="b3"><span class="w">Hums: fridge, furnace, air conditioning, pumps, power lines</span></li><li data-i="b4"><span class="w">Neighbours: footsteps, voices, TV, music, plumbing, doors</span></li><li data-i="b5"><span class="w">Knock gently on a shared wall. Does it sound hollow?</span></li><li data-i="b6"><span class="w">Record 30 seconds of sound on your phone in the empty bedroom, to compare later</span></li></ul><h3>Light</h3><ul class="its"><li data-i="b7"><span class="w">Where will streetlights, signs or headlights shine at night?</span></li><li data-i="b8"><span class="w">Neighbours’ security lights aimed at the windows?</span></li><li data-i="b9"><span class="w">Can the bedrooms be made fully dark?</span></li><li data-i="b10"><span class="w">How much daylight reaches the rooms you’ll use most?</span></li></ul><h3>Air and smell</h3><ul class="its"><li data-i="b11"><span class="w">Smoke, cannabis, cooking or chemical smells from other homes</span></li><li data-i="b12"><span class="w">Damp or mould: a musty smell, stains, peeling paint</span></li><li data-i="b13"><span class="w">Do the windows open? Does fresh air move through?</span></li><li data-i="b14"><span class="w">Scented candles or sprays can hide smells. Notice if they’re everywhere</span></li></ul><h3>Vibration</h3><ul class="its"><li data-i="b15"><span class="w">Feel the floor when a truck, bus or train passes</span></li><li data-i="b16"><span class="w">Lifts, laundry machines or garage doors on the other side of a wall</span></li></ul><h3>How it feels</h3><ul class="its"><li data-i="b17"><span class="w">After ten minutes, does your body feel calmer, or tenser than when you arrived?</span></li><li data-i="b18"><span class="w">Could you sleep well here?</span></li><li data-i="b19"><span class="w">Anything that felt wrong but you can’t yet name? Write it down anyway</span></li></ul></div></details>
+<details class="step" id="s3"><summary><span class="num" aria-hidden="true">3</span><span class="ti"><strong>Come back, and ask</strong><span class="su">A quiet Tuesday can be a loud Friday</span></span><span class="st" id="s3-n"></span></summary><div class="in"><p>Even a short drive past after dark tells you a lot.</p><div class="js"><label class="lab" for="v2">Visit 2, an evening or a weekend: what was different?</label><textarea id="v2" data-t="v2" rows="2" maxlength="600"></textarea><label class="lab" for="v3">Visit 3, after dark: what was different?</label><textarea id="v3" data-t="v3" rows="2" maxlength="600"></textarea></div><h3>Ask the landlord or seller</h3><ul class="its"><li data-i="c1"><span class="w">Is any construction planned nearby, or on this street?</span></li><li data-i="c2"><span class="w">Have there been noise complaints here?</span></li><li data-i="c3"><span class="w">Is there a quiet-hours rule? Is smoking allowed in other units or on balconies?</span></li><li data-i="c4"><span class="w">What’s above, below and beside this home?</span></li><li data-i="c5"><span class="w">When do garbage pickup and snow clearing come by?</span></li><li data-i="c6"><span class="w">Why did the last people leave?</span></li></ul><h3>Ask a neighbour, if you can</h3><ul class="its"><li data-i="c7"><span class="w">“What’s it like living here? Is it quiet at night?”</span></li><li data-i="c8"><span class="w">“Anything you wish you’d known before you moved in?”</span></li></ul><p class='small soft'>Write the answers down. They’re easy to forget once you’ve fallen for a place.</p></div></details>
+<details class="step" id="s4"><summary><span class="num" aria-hidden="true">4</span><span class="ti"><strong>Score it</strong><span class="su">Then compare it with the next one</span></span><span class="st" id="s4-n"></span></summary><div class="in"><p class='js'>Give each visit its own score. Go by the first number that comes.</p><div class="seg js" role="group" aria-label="Which visit"><button type="button" data-v="1">Visit 1</button><button type="button" data-v="2">Visit 2</button><button type="button" data-v="3">Visit 3</button></div><ul class="sc"><li data-s="snd"><span class="sn">Sound</span><span class="ends"><span>1 noisy</span><span>5 quiet</span></span></li><li data-s="lgt"><span class="sn">Light at night</span><span class="ends"><span>1 bright</span><span>5 dark</span></span></li><li data-s="air"><span class="sn">Air and smell</span><span class="ends"><span>1 poor</span><span>5 fresh</span></span></li><li data-s="vib"><span class="sn">Vibration</span><span class="ends"><span>1 a lot</span><span>5 none</span></span></li><li data-s="bod"><span class="sn">How my body felt</span><span class="ends"><span>1 tense</span><span>5 calm</span></span></li></ul><p class="tot js" id="tot" aria-live="polite"></p><div class="js"><label class="lab" for="d1">Deal-breakers I noticed</label><textarea id="d1" data-t="d1" rows="2" maxlength="600"></textarea><label class="lab" for="d2">What I loved</label><textarea id="d2" data-t="d2" rows="2" maxlength="600"></textarea><p class="lab" id="ansq">My answer</p><div class="seg" role="group" aria-labelledby="ansq"><button type="button" data-a="yes">Yes</button><button type="button" data-a="maybe">Maybe</button><button type="button" data-a="no">No</button></div><p class="small soft">Maybe means one more visit first.</p></div></div></details>
+<div class="js">
+<div id="cmp" hidden><h3>Side by side</h3><p class="small soft">Compared by each home’s worst visit, because you’d live there for all of them.</p><div id="cmpt"></div></div>
+<div class="card" id="back" hidden><h3>Read it back</h3><pre class="say" id="btext"></pre><div class="row lft"><button type="button" class="btn" id="copy">Copy my notes</button><button type="button" class="btn quiet" id="send" hidden>Send them to someone</button><button type="button" class="btn quiet" id="print">Print</button><button type="button" class="btn quiet" id="gone">Let this home go</button></div></div>
+<p id="said" aria-live="polite"></p>
+<p class="small soft" id="kept">Everything you write here stays on this phone. Nothing is sent to anyone, not even to us. An iPhone may clear it if you don’t come back for about a week, so copy your notes. <a href="/keep">See what this phone keeps</a>.</p>
+</div>
+</section>
+
+<section aria-labelledby="care">
+<h2 id="care">If sound, light or smell affect you more than most</h2>
+<ul>
+<li>Fewer shared walls means fewer surprises: a detached home, or a top-floor corner unit.</li>
+<li>Choose a bedroom on the side away from the street, the parking lot and the bins.</li>
+<li>Visit when the place is at its loudest, not only when it’s at its best.</li>
+<li>Keep headphones off during the visit, so you hear what you would live with.</li>
+<li>Bring someone you trust, to notice what you might miss, and to notice how you seem.</li>
+<li>Ask whether you may come back once more, quietly, before you decide.</li>
+<li>Trust your first sense. If something felt wrong, it is worth a second look.</li>
+</ul>
 </section>
 
 <section aria-labelledby="noview">
 <h2 id="noview">What no viewing can show you</h2>
 <p>Some things only show up once you have lived somewhere for a whole week: smoke drifting in at 2 a.m. on certain nights, the garbage truck at 7:30 on two mornings, a car alarm beneath your window at midnight.</p>
 <p><strong>The people who live there already know.</strong> Aurasense is a map of what places are really like, shared by the people who live in them, any day and any hour. It’s open now, and still new, so your street may not be on it yet. Add what you notice about your own, so the next person knows before they sign.</p>
+<div class="row lft"><a class="btn quiet" href="/m">Say how your own street feels</a></div>
 </section>
 
 <section aria-labelledby="share">
@@ -147,8 +224,10 @@ footer p{margin:0 0 .5rem}
 <footer>
 <nav aria-label="More from Aurasense"><a href="/pledge">The Pledge</a><a href="/ledger">The open ledger</a><a href="/ambas">The AMBAs</a><a href="/door">The Answering Door</a><a href="/accord">The Endless Accord</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
 <p>Aurasense is a trade name registered in Alberta, Canada. These pages were written with Claude, an AI made by Anthropic, and approved by Karl, Aurasense’s founder.</p>
-<p>To write to us: <a href="mailto:hello@aurasense.app">hello@aurasense.app</a> · Last updated 15 November 2026</p>
+<p>To write to us: <a href="mailto:hello@aurasense.app">hello@aurasense.app</a> · Last updated 24 December 2026</p>
 </footer>
 </div>
+<script src="/kept.js"></script>
+<script src="/sense-before-you-sign.js"></script>
 <!--/email_off--></body>
 </html>

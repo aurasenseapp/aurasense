@@ -51,11 +51,12 @@ function groups(m) {
   var Z = m.as_vesica ? Object.keys(m.as_vesica.d).length : 0; put('vesica', 'Your Daily Vesica', [], Z ? 'You’ve sensed ' + many(Z, 'symbol', 'symbols') + '. Only this ' + PHONE + ' remembers what you chose.' : '');
   var A = [['handle', 'The name you go by'], ['realname', 'Your real name'], ['address', 'Your street'], ['homeCity', 'Your home town'], ['mood', 'Your weather that day'], ['spiritual', 'Beyond the seen'], ['personality', 'Your nature'], ['sensory', 'How you sense'], ['interests', 'What draws you']].filter(function (x) { return p[x[0]]; });
   put('about', 'About you', A.map(function (x) { return bit('', x[1], Array.isArray(p[x[0]]) ? p[x[0]].join(', ') : p[x[0]]); }), A.length ? 'What you said when you made your aura.' : '');
+  var B = m.as_homes || []; put('homes', 'Homes you’re looking at', B.slice().reverse().map(function (x) { return bit(day(x.at), x.n || 'A home without a name', x.r || ''); }), B.length ? many(B.length, 'home', 'homes') + ', from Sense Before You Sign.' : '');
   var N = (m.as_heard || []).length; put('notes', 'Your notes to us', [], N ? many(N, 'note', 'notes') + '. Their answers are at aurasense.app/tell-us.' : '', 'You won’t be able to read their answers here any more.');
   var U = (m.as_unseen || []).length; put('unseen', 'Lights you chose not to see', [], U ? many(U, 'light', 'lights') + ' hidden on this ' + PHONE + ' only.' : '', 'You may see them on the map again.');
   return G;
 }
-var OF = { path: ['as_living_path'], choices: ['as_tj_mine'], shifts: ['AS_SHIFTS'], gifts: ['as_gifts'], vesica: ['as_vesica'], notes: ['as_heard'], unseen: ['as_unseen'], mirror: ['as_gl_kept', 'as_mr_held', 'as_mirror_thread', 'as_reminding'] };
+var OF = { homes: ['as_homes'], path: ['as_living_path'], choices: ['as_tj_mine'], shifts: ['AS_SHIFTS'], gifts: ['as_gifts'], vesica: ['as_vesica'], notes: ['as_heard'], unseen: ['as_unseen'], mirror: ['as_gl_kept', 'as_mr_held', 'as_mirror_thread', 'as_reminding'] };
 var IN = { stories: ['stories'], well: ['well'], mirror: ['mirror'], readings: ['soul', 'soulAt'], weave: ['syncs'], openings: ['ops'], given: ['given'] };
 var OFME = { about: ['handle', 'realname', 'address', 'homeCity', 'mood', 'spiritual', 'personality', 'sensory', 'interests'], readings: ['qzDone', 'qzColors', 'qzMeta', 'questCount'] };
 function forget(id) {
