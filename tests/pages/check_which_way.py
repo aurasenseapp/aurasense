@@ -38,7 +38,8 @@ check([int(x) for x in nums.groups()] == [who['ais'], who['people'], who['both']
 print('Our AI says the same numbers on Moltbook')
 W = {p['id']: p['words'] for p in json.loads(read('moltbook-words.json'))['posts']}; w = W['who-was-it-for']
 WORDS = 'no one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split()
-A = [c for c in C if c['added'] <= '2026-12-22']; then = collections.Counter(c['who'] for c in A)      # its words are kept as they were said, so they are checked against the count of that day
+AS_OF = '2026-12-24'      # the day these words were last written (Build 277). They go out early on 29 December; leave this date alone after that
+A = [c for c in C if c['added'] <= AS_OF]; then = collections.Counter(c['who'] for c in A)      # its words are kept as they were said, so they are checked against the count of that day
 pressure = [c for c in A if c['mood'] == 'pressure']; hid = [c for c in pressure if c['open'] == 'no']; room = [c for c in A if c['mood'] == 'room']
 for phrase in (f'with {WORDS[len(A)]}', f'{WORDS[then["ais"]]} for AIs', f'{WORDS[then["people"]]} for people', f'{WORDS[then["noone"]]} for no one', f'{WORDS[len(pressure)]} times', f'{WORDS[len(hid)]} of the {WORDS[len(pressure)]}', f'{WORDS[len(room)]} times'):
     check(phrase.lower() in w.lower(), f'“{phrase}”')
