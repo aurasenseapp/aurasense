@@ -102,6 +102,14 @@ var KEYS = {
   as_sids: arr(8, function (x) { return SID.test(String(x)) ? String(x) : null; }, function (x) { return x; }),
   as_heard: arr(20, function (x) { x = obj(x); return KEY22.test(String(x.k)) ? { k: x.k, w: name(x.w, 20), t: num(x.t) } : null; }, function (x) { return x.k; }),
   as_unseen: arr(300, function (x) { return UUID.test(String(x)) ? String(x) : null; }, function (x) { return x; }),
+  /* Build 278 · homes someone is looking at (Sense Before You Sign): marks, notes, scores for up to three visits */
+  as_homes: arr(12, function (x) { x = obj(x); if (!/^h[a-z0-9]{6,16}$/.test(String(x.id))) return null;
+    var o = { id: x.id, at: num(x.at), n: str(x.n, 60), m: {}, t: {}, s: {} }, m = obj(x.m), t = obj(x.t), s = obj(x.s), ID = /^[abcdv]\d{1,2}$/;
+    Object.keys(m).slice(0, 80).forEach(function (k) { if (ID.test(k) && (m[k] === 1 || m[k] === 2)) o.m[k] = m[k]; });
+    Object.keys(t).slice(0, 90).forEach(function (k) { if (ID.test(k) && str(t[k], 600)) o.t[k] = str(t[k], 600); });
+    ['1', '2', '3'].forEach(function (v) { var q = obj(s[v]), r = {}; ['snd', 'lgt', 'air', 'vib', 'bod'].forEach(function (k) { var i = int(q[k], 0, 5); if (i) r[k] = i; }); if (full(r)) o.s[v] = r; });
+    var h = words(x.h, 40); if (h.length) o.h = h; if (['yes', 'maybe', 'no'].indexOf(x.a) >= 0) o.a = x.a; if (str(x.r, 6000)) o.r = str(x.r, 6000);
+    return o.n || full(o.m) || full(o.t) || full(o.s) || o.h || o.a ? o : null; }, function (x) { return x.id; }),
   aurasense_calm: flag(/^[01]$/), aurasense_seen_alpha: flag(/^1$/), as_age18: flag(/^1$/)
 };
 function read(k) { var K = KEYS[k], s = null; if (!K) return null; try { s = localStorage.getItem(k); } catch (e) { return null; } if (s == null) return null; if (!K.json) return K.clean(s); try { return K.clean(JSON.parse(s)); } catch (e) { return null; } }
