@@ -16,7 +16,7 @@ var spot = null, town = null, view = null, seen = null, turn = 0;
 
 /* ── words for how far ── */
 function far(m) {
-  if (MILES) { var ft = m * 3.28084, mi = m / 1609.344; return ft < 60 ? 'a few steps' : ft < 1000 ? Math.round(ft / 50) * 50 + ' feet' : mi < 0.95 ? (Math.round(mi * 10) / 10).toFixed(1) + ' of a mile' : mi < 1.05 ? 'a mile' : (mi < 10 ? Math.round(mi * 10) / 10 : Math.round(mi)) + ' miles'; }
+  if (MILES) { var ft = m * 3.28084, mi = m / 1609.344; return ft < 60 ? 'a few steps' : ft < 1150 ? Math.round(ft / 50) * 50 + ' feet' : mi < 0.29 ? 'a quarter of a mile' : mi < 0.42 ? 'a third of a mile' : mi < 0.59 ? 'half a mile' : mi < 0.71 ? 'two thirds of a mile' : mi < 0.88 ? 'three quarters of a mile' : mi < 1.05 ? 'a mile' : (mi < 10 ? Math.round(mi * 10) / 10 : Math.round(mi)) + ' miles'; }
   return m < 20 ? 'a few steps' : m < 100 ? Math.round(m / 10) * 10 + ' m' : m < 975 ? Math.round(m / 50) * 50 + ' m' : m < 9950 ? (Math.round(m / 100) / 10) + ' km' : Math.round(m / 1000) + ' km';
 }
 function where(g) { return g.d < 1 ? 'right here' : far(g.d) + ' to the ' + A.way(g.x, g.y); }
@@ -43,7 +43,7 @@ function say(id, words) { $(id).textContent = words || ''; }
 function beginnings(k) { var two = (k.replace(/ /g, '') + '__').slice(0, 2); if (!names[two]) { names[two] = get('/towns/names/' + two + '.json', 'json', 1).then(function (j) { return j || { r: [], t: [] }; }); names[two].catch(function () { delete names[two]; }); } return names[two]; }
 /* a spot copied from another map, such as 51.23, -114.56 or a map link that holds it */
 function numbers(s) { var m = /(-?\d{1,2}\.\d{2,})\s*(?:,|%2C)\s*(-?\d{1,3}\.\d{2,})/i.exec(s); if (!m) return null; var a = +m[1], o = +m[2]; return Math.abs(a) <= 85 && Math.abs(o) <= 180 ? { lat: a, lng: o } : null; }
-function typed() {
+function typed(pick) {
   var v = q.value, n = numbers(v), k = plain(v.split(',')[0]), me = ++ask; say('qsay');
   if (n) { empty(opts); opts.appendChild(option('That exact spot', 'From the numbers you gave', function () { town = null; go(n, 16.2, true); })); return; }
   if (k.replace(/ /g, '').length < 2) { empty(opts); return; }
@@ -52,12 +52,13 @@ function typed() {
     if (rest) hit = hit.filter(function (t) { return plain((j.r[t[4]] || []).join(' ')).indexOf(rest) >= 0; });
     hit.sort(function (a, b) { return (plain(b[0]) === k) - (plain(a[0]) === k) || b[3] - a[3]; }); empty(opts);
     hit.slice(0, 6).forEach(function (t) { var g = (j.r[t[4]] || []).filter(Boolean).join(', '); opts.appendChild(option(t[0], g, function () { town = { name: t[0], region: g, lat: t[1], lng: t[2], reach: t[3] * 100 }; q.value = t[0] + (g ? ', ' + g : ''); empty(opts); $('street').value = ''; empty($('ways')); $('streets').hidden = false; go({ lat: t[1], lng: t[2] }, 14.6, false); })); });
+    if (pick === true && hit.length && plain(hit[0][0]) === k) { opts.querySelector('button').click(); return; }
     if (!hit.length) say('qsay', 'No town by that name in our list, which begins at about a thousand people. Try the nearest larger one, then move the map.');
   }, function () { if (me === ask) say('qsay', 'The list of towns can’t be reached just now. Please try again in a moment.'); });
 }
 function option(a, b, go) { var e = make('button', 'opt'); e.type = 'button'; e.appendChild(make('strong', '', a)); if (b) e.appendChild(make('span', '', b)); e.addEventListener('click', go); return e; }
-var wait = 0; q.addEventListener('input', function () { clearTimeout(wait); wait = setTimeout(typed, 120); });
-$('find').addEventListener('submit', function (e) { e.preventDefault(); var b = opts.querySelector('button'); if (b) b.click(); else typed(); });
+var wait = 0; q.addEventListener('input', function () { clearTimeout(wait); wait = setTimeout(function () { typed(); }, 120); });
+$('find').addEventListener('submit', function (e) { e.preventDefault(); clearTimeout(wait); typed(true); });
 $('here').addEventListener('click', function () {
   if (!navigator.geolocation) return say('qsay', 'This browser can’t tell where it is. Type a town instead.');
   say('qsay', 'Asking your phone where it is…');
@@ -155,12 +156,13 @@ function lights(at) {
 /* ── 5 · saying what it found ── */
 var SAY = {
   highway: ['hear', function (g) { return g.name || 'A highway'; }, function (g) { return g.d < 100 ? 'A highway, right beside it. Expect a steady sound, day and night.' : g.d < 600 ? 'A highway close enough to hear most of the time.' : g.d < 1800 ? 'A highway you may hear, above all at night and when the air is still.' : 'A far hum from the highway is possible on still nights.'; }, 'the highway'],
-  road: ['hear', function (g) { return g.name || 'A main road'; }, function (g) { return g.d < 60 ? 'A main road, right beside it: engines, brakes and headlights.' : g.d < 350 ? 'A main road you may hear from the windows on that side.' : 'A main road, likely soft from here, if you hear it at all.'; }, 'the main road'],
+  main: ['hear', function (g) { return g.name || 'A main road'; }, function (g) { return g.d < 60 ? 'A main road, right beside it: engines, brakes and headlights.' : g.d < 500 ? 'A main road you may hear from the windows on that side.' : 'A main road you may hear when the air is still.'; }, 'the main road'],
+  road: ['hear', function (g) { return g.name || 'A busy road'; }, function (g) { return g.d < 60 ? 'A busier road, right beside it: engines, brakes and headlights.' : g.d < 350 ? 'A busier road you may hear from the windows on that side.' : 'A busier road, likely soft from here, if you hear it at all.'; }, 'the busier road'],
   through: ['hear', function (g) { return g.name || 'A through road'; }, function () { return 'It carries more traffic than a side street.'; }, 'the through road'],
   rail: ['hear', function () { return 'A railway'; }, function (g) { return (g.d < 300 ? 'Trains will be heard here, and perhaps felt through the floor.' : g.d < 1800 ? 'You’re likely to hear trains, and their horns where a road crosses the line.' : 'Horns can carry this far on still nights.') + ' A map can’t say how many pass, or when: ask.'; }, 'the railway'],
   heritage: ['hear', function () { return 'A heritage railway'; }, function () { return 'Old trains, on the days they run.'; }, 'the heritage railway'],
   yard: ['hear', function () { return 'A rail yard or sidings'; }, function () { return 'Engines idling and wagons being joined can go on through the night.'; }, 'the rail yard'],
-  tram: ['hear', function () { return 'A tram or light rail line'; }, function () { return 'Wheels, bells and brakes, from early to late.'; }, 'the trams'],
+  tram: ['hear', function () { return 'A tram, metro or light rail line'; }, function () { return 'Wheels, bells and brakes, from early to late.'; }, 'the trams'],
   inline: ['hear', function (g) { return 'In line with a runway' + (g.name ? ' at ' + g.name : ''); }, function (g) { return g.p.long ? 'Planes may pass overhead as they land or take off. Many airports publish a map of their flight paths.' : 'Small planes may pass low overhead.'; }, 'planes: it’s in line with a runway'],
   airport: ['hear', function (g) { return g.name || 'An airport'; }, function (g) { return g.p.class === 'military' ? 'Military aircraft can be far louder than others, and hard to predict.' : 'Planes may be heard. It isn’t in line with a runway on the map, but flight paths can bend: look for the airport’s own map of them.'; }, 'planes'],
   airfield: ['hear', function (g) { return g.name || 'A small airfield'; }, function () { return 'Small planes, mostly by day and in good weather.'; }, 'small planes'],
@@ -187,12 +189,13 @@ var SAY = {
   water: ['calm', function (g) { return g.p.class === 'ocean' ? 'The sea' : g.p.class === 'river' ? 'A river' : 'A lake or pond'; }, function (g) { return g.p.class === 'ocean' ? 'Waves, salt air and a wide sky.' : 'Moving or still, it’s a place to rest your eyes.'; }],
   woods: ['calm', function () { return 'Woods'; }, function (g) { return g.d < 1 ? 'You’re among the trees.' : 'Birdsong, shade, and wind in the leaves.'; }],
   green: ['calm', function (g) { return g.name || 'A park or green'; }, function () { return 'Somewhere to breathe, on foot.'; }],
-  reserve: ['calm', function (g) { return g.name || 'Land kept for nature'; }, function () { return 'Land kept for nature.'; }],
+  stream: ['calm', function (g) { return g.name || (g.p.class === 'canal' ? 'A canal' : g.p.class === 'river' ? 'A river' : 'A stream'); }, function (g) { return g.p.class === 'canal' ? 'Still water to walk beside.' : 'Moving water: its sound can soften others.'; }],
+  reserve: ['calm', function (g) { return g.name || 'A nature reserve'; }, function () { return 'Land kept for wild things.'; }],
   wet: ['calm', function () { return 'A marsh or wetland'; }, function () { return 'Frogs and birds, and mosquitoes too.'; }]
 };
-var NONE = [['No highway', ['highway'], 5000], ['No main road', ['road', 'highway'], 1500], ['No railway', ['rail', 'yard', 'heritage'], 5000], ['No airport', ['airport', 'airfield', 'inline'], 12000], ['No quarry or gravel pit', ['quarry'], 4000], ['No industrial area', ['industry'], 2000], ['No fire station or hospital', ['fire', 'hospital'], 1000]];
+var NONE = [['No motorway or freeway', ['highway'], 5000], ['No main road', ['highway', 'main', 'road'], 1200], ['No railway', ['rail', 'yard', 'heritage'], 5000], ['No airport', ['airport', 'airfield', 'inline'], 12000], ['No quarry or gravel pit', ['quarry'], 4000], ['No industrial area', ['industry'], 2000], ['No fire station or hospital', ['fire', 'hospital'], 1000]];
 function weight(g) { return g.base * (1 - 0.85 * Math.min(1, g.d / g.far)); }
-function hm(h) { var m = Math.round(h * 60); return Math.floor(m / 60) + ' hours' + (m % 60 ? ' ' + m % 60 + ' minutes' : ''); }
+function hm(h) { var m = Math.round(h * 60); return Math.floor(m / 60) + (m >= 60 && m < 120 ? ' hour' : ' hours') + (m % 60 ? ' ' + m % 60 + (m % 60 === 1 ? ' minute' : ' minutes') : ''); }
 function sorted(got) { var o = { hear: [], see: [], air: [], calm: [] }; Object.keys(got).forEach(function (k) { if (SAY[k]) o[SAY[k][0]].push(got[k]); }); Object.keys(o).forEach(function (k) { o[k].sort(function (a, b) { return weight(b) - weight(a); }); }); return o; }
 function quiet(got) { return NONE.filter(function (n) { return n[1].every(function (k) { return !got[k] || got[k].d > n[2]; }); }).map(function (n) { return n[0] + ' within ' + far(n[2]); }); }
 function side(L) { /* where most of the sound lies, and so which rooms may be calmer */
@@ -208,15 +211,17 @@ function tell() {
   seen.shown = [];
   [['hear', 'You might hear', 7], ['see', 'You might see at night', 3], ['air', 'In the air', 3], ['calm', 'The calm side', 4]].forEach(function (G) {
     var L = F[G[0]].slice(0, G[2]), extra = G[0] === 'see' ? night() : G[0] === 'calm' ? next() : ''; if (!L.length && !extra) return;
-    list.appendChild(make('h3', '', G[1])); var ul = make('ul', 'finds');
-    L.forEach(function (g) { n++; g.n = n; seen.shown.push(g); var li = make('li'), b = make('span', 'n ' + G[0], n), w = make('span', 'w'), t = make('span', 't'); t.appendChild(make('strong', '', SAY[g.id][1](g))); t.appendChild(document.createTextNode(', ' + where(g))); w.appendChild(t); w.appendChild(make('span', 'd', SAY[g.id][2](g))); li.appendChild(b); li.appendChild(w); ul.appendChild(li); });
-    if (L.length) list.appendChild(ul); if (extra) list.appendChild(make('p', 'ex', extra)); if (G[0] === 'see' && seen.days) list.appendChild(make('p', 'ex', daylight()));
+    list.appendChild(make('h3', '', G[1])); var ul = make('ul', 'finds'), rest = F[G[0]].slice(G[2]);
+    function line(g, no) { var li = make('li'), b = make('span', no ? 'n ' + G[0] : 'n dot', no), w = make('span', 'w'), t = make('span', 't'); t.appendChild(make('strong', '', SAY[g.id][1](g))); t.appendChild(document.createTextNode(', ' + where(g))); w.appendChild(t); w.appendChild(make('span', 'd', SAY[g.id][2](g))); li.appendChild(b); li.appendChild(w); return li; }
+    L.forEach(function (g) { n++; g.n = n; seen.shown.push(g); ul.appendChild(line(g, n)); });
+    if (L.length) list.appendChild(ul);
+    if (rest.length) { var D = make('details', 'more'), U = make('ul', 'finds'); D.appendChild(make('summary', '', rest.length === 1 ? 'One more, softer or further away' : rest.length + ' more, softer or further away')); rest.forEach(function (g) { U.appendChild(line(g, '')); }); D.appendChild(U); list.appendChild(D); } if (extra) list.appendChild(make('p', 'ex', extra)); if (G[0] === 'see' && seen.days) list.appendChild(make('p', 'ex', daylight()));
   });
   var no = quiet(seen.found.got); if (no.length) { list.appendChild(make('h3', '', 'Not on the map nearby')); var u = make('ul', 'none'); no.forEach(function (x) { u.appendChild(make('li', '', x)); }); list.appendChild(u); }
   $('ring').setAttribute('aria-label', 'A circle with this spot in the middle. ' + seen.shown.map(function (g) { return SAY[g.id][1](g) + ', ' + where(g); }).join('. ') + '.'); say('did'); circle(true);
 }
 function daylight() { var d = seen.days; return d.short <= 0 ? 'In midwinter the sun doesn’t rise here, and in midsummer it doesn’t set.' : 'The shortest day has ' + hm(d.short) + ' of sun, the longest ' + hm(d.long) + '.'; }
-function text() { var F = sorted(seen.found.got), L = ['Around ' + (seen.kind === 'town' && town ? 'the middle of ' + town.name : 'the home') + ', from the map:']; seen.shown.forEach(function (g) { L.push('- ' + SAY[g.id][1](g) + ', ' + where(g) + '. ' + SAY[g.id][2](g)); }); var x = [night(), daylight(), next()].filter(Boolean), no = quiet(seen.found.got); L.push(''); L = L.concat(x); if (no.length) L.push('Not on the map nearby: ' + no.join('; ').replace(/No /g, 'no ') + '.'); L.push('', 'A map can’t hear. Go and listen. Made at www.aurasense.app/look-around from OpenStreetMap.'); return L.join('\n'); }
+function text() { var F = sorted(seen.found.got), L = ['Around ' + (seen.kind === 'town' && town ? 'the middle of ' + town.name : 'the home') + ', from the map:']; F.hear.concat(F.see, F.air, F.calm).forEach(function (g) { L.push('- ' + SAY[g.id][1](g) + ', ' + where(g) + '. ' + SAY[g.id][2](g)); }); var x = [night(), daylight(), next()].filter(Boolean), no = quiet(seen.found.got); L.push(''); L = L.concat(x); if (no.length) L.push('Not on the map nearby: ' + no.join('; ').replace(/No /g, 'no ') + '.'); L.push('', 'A map can’t hear. Go and listen. Made at www.aurasense.app/look-around from OpenStreetMap.'); return L.join('\n'); }
 
 /* ── 6 · the circle: the world as this spot would sense it, near things large and far things small ── */
 var D0 = 120, EDGE = 20000; function fish(d, R) { return R * Math.min(1, Math.log(1 + d / D0) / Math.log(1 + EDGE / D0)); }
@@ -252,7 +257,7 @@ function circle(fresh) {
 
 /* ── 7 · taking it with you ── */
 $('copy').addEventListener('click', function () { var t = text(), old = function () { var a = make('textarea'); a.value = t; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); say('did', ok ? 'Copied.' : 'It couldn’t be copied here.'); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { say('did', 'Copied. You can paste it into a message or your notes.'); }, old); else old(); });
-var CHECK = { a1: [['highway', 'road', 'through'], 'No busy road on the map within ' + far(1500)], a2: [['rail', 'yard', 'heritage', 'tram'], 'No railway on the map within ' + far(5000)], a3: [['inline', 'airport', 'airfield', 'heli'], 'No airport on the map within ' + far(12000)], a4: [['quarry', 'industry'], 'None on the map within ' + far(2000)], a5: [['bars', 'stadium', 'school', 'play', 'dogs', 'pitch'], 'None on the map within ' + far(150)], a6: [['fire', 'hospital', 'police'], 'None on the map within ' + far(600)] };
+var CHECK = { a1: [['highway', 'main', 'road', 'through'], 'No busy road on the map within ' + far(1200)], a2: [['rail', 'yard', 'heritage', 'tram'], 'No railway on the map within ' + far(5000)], a3: [['inline', 'airport', 'airfield', 'heli'], 'No airport on the map within ' + far(12000)], a4: [['quarry', 'industry'], 'None on the map within ' + far(2000)], a5: [['bars', 'stadium', 'school', 'play', 'dogs', 'pitch'], 'None on the map within ' + far(150)], a6: [['fire', 'hospital', 'police'], 'None on the map within ' + far(600)] };
 $('take').addEventListener('click', function () {
   if (!K || !seen) return; var had = K.read('as_homes') || [], got = seen.found.got, h = { id: 'h' + Math.random().toString(36).slice(2, 12).padEnd(8, '0'), at: Date.now(), n: seen.kind === 'town' && town ? town.name : 'Home near ' + ((town && town.name) || (seen.glow && seen.glow.best && seen.glow.best.name) || 'here'), m: {}, t: {}, s: {} };
   if (had.length >= 12) return say('did', 'Your checklist already holds twelve homes. Let one go there first, then come back.');

@@ -92,13 +92,13 @@ function sub(l) { return function (p) { return l.indexOf(p.subclass) >= 0 || (p.
 var above = function (p) { return p.brunnel !== 'tunnel'; };
 var LOOK = [
   { id: 'highway', on: 'transportation', is: function (p) { return above(p) && cls(['motorway', 'trunk'])(p); }, far: 5000, mid: 1, base: 1 },
-  { id: 'road', on: 'transportation', is: function (p) { return above(p) && cls(['primary', 'secondary'])(p); }, far: 1500, mid: 1, base: 0.75 },
+  { id: 'main', on: 'transportation', is: function (p) { return above(p) && p.class === 'primary'; }, far: 2500, mid: 1, base: 0.85 },
+  { id: 'road', on: 'transportation', is: function (p) { return above(p) && p.class === 'secondary'; }, far: 1200, mid: 1, base: 0.7 },
   { id: 'through', on: 'transportation', is: function (p) { return above(p) && p.class === 'tertiary'; }, far: 250, base: 0.4 },
   { id: 'rail', on: 'transportation', is: function (p) { return above(p) && p.class === 'rail' && !p.service && ['funicular', 'preserved'].indexOf(p.subclass) < 0; }, far: 5000, mid: 1, base: 1 },
   { id: 'heritage', on: 'transportation', is: function (p) { return above(p) && p.class === 'rail' && p.subclass === 'preserved'; }, far: 2000, mid: 1, base: 0.5 },
   { id: 'yard', on: 'transportation', is: function (p) { return p.class === 'rail' && p.service === 'yard'; }, far: 1200, base: 0.9 },
-  { id: 'yard', on: 'landuse', is: cls(['railway']), far: 2500, mid: 1, base: 0.9 },
-  { id: 'tram', on: 'transportation', is: function (p) { return above(p) && p.class === 'transit' && p.subclass !== 'subway'; }, far: 300, base: 0.6 },
+  { id: 'tram', on: 'transportation', is: function (p) { return above(p) && p.class === 'transit'; }, far: 400, base: 0.6 },
   { id: 'track', on: 'transportation', is: cls(['raceway']), far: 5000, mid: 1, base: 0.7 },
   { id: 'quarry', on: 'landuse', is: cls(['quarry']), far: 4000, mid: 1, base: 0.85 },
   { id: 'industry', on: 'landuse', is: cls(['industrial']), far: 2000, mid: 1, base: 0.65 },
@@ -123,6 +123,7 @@ var LOOK = [
   { id: 'woods', on: 'landcover', is: cls(['wood']), far: 2000, mid: 1, base: 0.5 },
   { id: 'green', on: 'landcover', is: function (p) { return p.class === 'grass' && ['park', 'recreation_ground', 'village_green', 'garden', 'nature_reserve'].indexOf(p.subclass) >= 0; }, far: 1000, base: 0.5 },
   { id: 'reserve', on: 'park', is: cls(['nature_reserve', 'national_park', 'protected_area']), far: 2000, mid: 1, base: 0.5 },
+  { id: 'stream', on: 'waterway', is: function (p) { return above(p) && ['river', 'stream', 'canal'].indexOf(p.class) >= 0 && !p.intermittent; }, far: 800, base: 0.45 },
   { id: 'water', on: 'water', is: function (p) { return above(p) && p.class !== 'swimming_pool' && !p.intermittent; }, far: 2000, mid: 1, base: 0.5 }
 ];
 var DRIVE = ['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor', 'service'];
@@ -154,14 +155,18 @@ function look(lat, lng, near, mid, far) {
   });
   if (dust && roadD <= 80) got.dust = { id: 'dust', d: roadD, x: dust.x, y: dust.y, name: '', far: 80, base: 0.4, fine: true, p: {} };
   /* the name of a road, taken from the names layer close to where the road itself is nearest */
-  ['highway', 'road', 'through'].forEach(function (id) { var g = got[id]; if (!g) return; g.name = nameNear(g, id, near.concat(mid), lat, lng); });
+  ['highway', 'main', 'road', 'through'].forEach(function (id) { var g = got[id]; if (!g) return; g.name = nameNear(g, id, near.concat(mid), lat, lng); });
+  /* one river, told once: as an area where it is wide enough to be drawn as one, or as a line where it isn't */
+  if (got.stream && got.water && (got.water.p.class === 'river' || got.water.d < 60) && Math.abs(got.stream.d - got.water.d) < 250) delete got[got.water.d <= got.stream.d + 60 ? 'stream' : 'water'];
   skies(got, far, lat, lng);
   return { got: got, bars: count.bars || 0, other: isFinite(other) ? other : null, close: close, mapped: !!own };
 }
-var KIN = { highway: ['motorway', 'trunk'], road: ['primary', 'secondary'], through: ['tertiary'] };
+var KIN = { highway: ['motorway', 'trunk'], main: ['primary'], road: ['secondary'], through: ['tertiary'] };
+/* in Canada and the United States a numbered road is called a highway, whatever its size */
+function numbered(ref, id, lat, lng) { return (id === 'highway' || (/^\d/.test(ref) && lat > 24 && lng < -50) ? 'Highway ' : 'Road ') + ref; }
 function nameNear(g, id, sets, lat, lng) {
   var best = 90, name = '';
-  sets.forEach(function (S) { (S.layers.transportation_name || []).forEach(function (f) { if (KIN[id].indexOf(f.p.class) < 0) return; var m = toMetres(S.sq, lat, lng, f.e), a = nearest(f, { ax: m.ax - g.x, ay: m.ay - g.y, s: m.s }); if (a.d < best) { best = a.d; name = f.p.name || (f.p.ref ? (id === 'highway' ? 'Highway ' : 'Road ') + f.p.ref : ''); if (f.p.name && f.p.ref && id === 'highway') name = f.p.name.indexOf(f.p.ref) >= 0 ? f.p.name : f.p.name + ' (' + f.p.ref + ')'; } }); });
+  sets.forEach(function (S) { (S.layers.transportation_name || []).forEach(function (f) { if (KIN[id].indexOf(f.p.class) < 0) return; var m = toMetres(S.sq, lat, lng, f.e), a = nearest(f, { ax: m.ax - g.x, ay: m.ay - g.y, s: m.s }); if (a.d < best) { best = a.d; name = f.p.name || (f.p.ref ? numbered(f.p.ref, id, lat, lng) : ''); if (f.p.name && f.p.ref && (id === 'highway' || id === 'main')) name = f.p.name.indexOf(f.p.ref) >= 0 ? f.p.name : f.p.name + ' (' + f.p.ref + ')'; } }); });
   return name;
 }
 
@@ -170,7 +175,8 @@ var FLY = { international: 20000, regional: 12000, public: 12000, military: 1500
 function skies(got, far, lat, lng) {
   var ports = [], strips = [];
   far.forEach(function (S) {
-    (S.layers.aerodrome_label || []).forEach(function (f) { var a = nearest(f, toMetres(S.sq, lat, lng, f.e)), k = FLY[f.p.class] ? f.p.class : 'other'; ports.push({ d: a.d, x: a.x, y: a.y, name: f.p['name:en'] || f.p.name || '', kind: k, big: k === 'international' || k === 'regional' || k === 'military' || !!f.p.iata }); });
+    (S.layers.aerodrome_label || []).forEach(function (f) { var a = nearest(f, toMetres(S.sq, lat, lng, f.e)); if (/heli|hospital/i.test(f.p.name || '')) { if (a.d <= 2000 && (!got.heli || a.d < got.heli.d)) got.heli = { id: 'heli', d: a.d, x: a.x, y: a.y, name: '', far: 2000, base: 0.6, fine: true, p: f.p }; return; }
+      var k = FLY[f.p.class] ? f.p.class : 'other'; ports.push({ d: a.d, x: a.x, y: a.y, name: f.p['name:en'] || f.p.name || '', kind: k, big: k === 'international' || k === 'regional' || k === 'military' || !!f.p.iata }); });
     (S.layers.aeroway || []).forEach(function (f) { if (f.p.class !== 'runway') return; var m = toMetres(S.sq, lat, lng, f.e); f.g.forEach(function (P) { var r = ends(P, m); if (r && r.L >= 400) strips.push(r); }); });
   });
   ports.sort(function (a, b) { return a.d - b.d; });
@@ -185,8 +191,8 @@ function skies(got, far, lat, lng) {
     if (!line || over < line.over) { var e = along < 0 ? [r.x1, r.y1] : along > r.L ? [r.x2, r.y2] : [ux * along + r.x1, uy * along + r.y1]; line = { over: over, x: e[0], y: e[1], L: r.L, r: r }; }
   });
   if (line) {
-    var mxx = (line.r.x1 + line.r.x2) / 2, myy = (line.r.y1 + line.r.y2) / 2, port = ports.map(function (p) { return { n: p.name, d: Math.hypot(p.x - mxx, p.y - myy) }; }).sort(function (a, b) { return a.d - b.d; })[0];
-    got.inline = { id: 'inline', d: Math.hypot(line.x, line.y), x: line.x, y: line.y, name: port && port.d < 6000 ? port.n : '', far: 14000, base: line.L >= 1800 ? 1.1 : 0.7, fine: true, p: { long: line.L >= 1800 } };
+    var mxx = (line.r.x1 + line.r.x2) / 2, myy = (line.r.y1 + line.r.y2) / 2, port = ports.map(function (p) { return { n: p.name, k: p.kind, d: Math.hypot(p.x - mxx, p.y - myy) }; }).sort(function (a, b) { return a.d - b.d; })[0];
+    got.inline = { id: 'inline', d: Math.hypot(line.x, line.y), x: line.x, y: line.y, name: port && port.d < 6000 ? port.n : '', far: 14000, base: line.L < 1800 ? 0.7 : port && port.d < 6000 && port.k === 'international' ? 1.5 : 1.1, fine: true, p: { long: line.L >= 1800 } };
     ['airport', 'airfield'].forEach(function (k) { if (got[k] && got[k].name === got.inline.name) delete got[k]; });
   }
   got.runways = whole;
@@ -213,5 +219,5 @@ function glow(lat, lng, towns) {
 }
 
 G.AS_AROUND = { read: read, squares: squares, toMetres: toMetres, nearest: nearest, way: way, look: look, days: days, glow: glow, mx: mx, my: my, lngOf: lngOf, latOf: latOf, NEAR: NEAR, MID: MID, FAR: FAR, ROUND: ROUND,
-  WANT: { transportation: 1, transportation_name: 1, landuse: 1, landcover: 1, water: 1, park: 1, poi: 1, building: 1, housenumber: 1, aeroway: 1, aerodrome_label: 1, place: 1 } };
+  WANT: { waterway: 1, transportation: 1, transportation_name: 1, landuse: 1, landcover: 1, water: 1, park: 1, poi: 1, building: 1, housenumber: 1, aeroway: 1, aerodrome_label: 1, place: 1 } };
 })(typeof window === 'undefined' ? globalThis : window);
