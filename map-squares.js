@@ -171,12 +171,12 @@ function nameNear(g, id, sets, lat, lng) {
 }
 
 /* ── 5 · airports, and whether the home is in line with a runway ── */
-var FLY = { international: 20000, regional: 12000, public: 12000, military: 15000, private: 4000, other: 4000 };
+var FLY = { international: 20000, regional: 6000, public: 6000, military: 15000, private: 4000, other: 4000 };
 function skies(got, far, lat, lng) {
   var ports = [], strips = [];
   far.forEach(function (S) {
     (S.layers.aerodrome_label || []).forEach(function (f) { var a = nearest(f, toMetres(S.sq, lat, lng, f.e)); if (/heli|hospital/i.test(f.p.name || '')) { if (a.d <= 2000 && (!got.heli || a.d < got.heli.d)) got.heli = { id: 'heli', d: a.d, x: a.x, y: a.y, name: '', far: 2000, base: 0.6, fine: true, p: f.p }; return; }
-      var k = FLY[f.p.class] ? f.p.class : 'other'; ports.push({ d: a.d, x: a.x, y: a.y, name: f.p['name:en'] || f.p.name || '', kind: k, big: k === 'international' || k === 'regional' || k === 'military' || !!f.p.iata }); });
+      var k = FLY[f.p.class] ? f.p.class : 'other'; ports.push({ d: a.d, x: a.x, y: a.y, name: f.p['name:en'] || f.p.name || '', kind: k, big: k === 'international' || k === 'military' || !!f.p.iata }); });
     (S.layers.aeroway || []).forEach(function (f) { if (f.p.class !== 'runway') return; var m = toMetres(S.sq, lat, lng, f.e); f.g.forEach(function (P) { var r = ends(P, m); if (r && r.L >= 400) strips.push(r); }); });
   });
   ports.sort(function (a, b) { return a.d - b.d; });
