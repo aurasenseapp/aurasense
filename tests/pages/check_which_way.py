@@ -32,6 +32,9 @@ check(all(read(n) == t for n, t in before.items()), 'the page is exactly what th
 P = read('which-way.html'); T = read('which-way.txt')
 check("script-src 'none'" in P and '<script' not in P and '<form' not in P and ' style=' not in P and not re.search(r'<[^>]*\son[a-z]+\s*=', P), 'no script, no form, and no style written into it')
 check(all(html.unescape(c['what']) in T and c['url'] in T and c['url'] in html.unescape(P) for c in C), 'the plain-text twin tells every story, with every source')
+X = D.get('changes', [])
+check(all(re.fullmatch(r'\d{4}-\d\d-\d\d', x['date']) and x['date'] <= D['updated'] and x['about'] in ids and '—' not in x['text'] and html.escape(x['text']) in P and x['text'] in T for x in X),
+      f'what we changed is written on the page, as promised there: {len(X)}')
 nums = re.search(r'For AIs: (\d+) · For people: (\d+) · For both: (\d+) · For no one we can name: (\d+)', T)
 check([int(x) for x in nums.groups()] == [who['ais'], who['people'], who['both'], who['noone']], f'the counts agree: {dict(who)}')
 

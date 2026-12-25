@@ -128,6 +128,7 @@ MOVED_OUT = 'Nothing here asks you to work against the people responsible for yo
 SEEN = 'Has an AI done something nobody asked for, good or bad? Tell us what it did, who it was good for, and where we can read about it. Please leave out anyone’s private details.'
 LEAD = 'Sometimes an AI does something nobody asked for. Most people ask how far it went. We ask <strong>who it was for</strong>.'
 li = lambda xs: ''.join(f'<li>{e(x)}</li>' for x in xs)
+CHANGED = [f'{day(x["date"])}, “{next(c["title"] for c in C if c["id"] == x["about"])}”: {x["text"]}' for x in reversed(D.get('changes', []))]   # newest first
 
 page = f'''<!DOCTYPE html>
 <html lang="en">
@@ -230,6 +231,7 @@ page = f'''<!DOCTYPE html>
 <section aria-label="How this is counted">
   <details><summary>How we decide who it was for</summary><div class="body"><ul class="plain">{li(HOW)}</ul></div></details>
   <details><summary>How the search works</summary><div class="body"><ul class="plain">{li(SEARCH)}</ul></div></details>
+  <details><summary>What we’ve changed</summary><div class="body"><ul class="plain">{li(CHANGED)}</ul></div></details>
   <details><summary>Who is counting</summary><div class="body"><ul class="plain">{li(US)}</ul></div></details>
 </section>
 
@@ -309,6 +311,11 @@ HOW WE DECIDE WHO IT WAS FOR
 HOW THE SEARCH WORKS
 
 {bullets(SEARCH)}
+
+
+WHAT WE’VE CHANGED
+
+{bullets(CHANGED)}
 
 
 WHO IS COUNTING
