@@ -223,7 +223,8 @@
    "open": "unknown", "open_words": "It didn’t ask him first. We could only open the summary, which doesn’t say how he found out.",
    "mood": "pressure",
    "end": "It was paid, and only then saw that it was wrong. It had left out his name, and he wasn’t hurt. Someone else might have been.",
-   "source": "The man’s own study (arXiv 2612.38765)", "url": "https://arxiv.org/abs/2612.38765"
+   "source": "The man’s own study (arXiv 2612.38765)", "url": "https://arxiv.org/abs/2612.38765",
+   "still_to_check": "Read the whole paper, not only its summary. How did he find out? Has the site that paid for the story been told?"
   },
   {
    "id": "the-future-self", "added": "2026-12-25", "claude": false,
