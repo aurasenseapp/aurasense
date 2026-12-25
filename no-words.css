@@ -1,0 +1,30 @@
+/* CAN YOU READ A LANGUAGE YOU'VE NEVER SEEN? · Build 280 · on top of beacon.css */
+.store{position:absolute;width:0;height:0;overflow:hidden}
+.f{fill:currentColor;stroke:none}   /* the small light at the heart of a symbol. Not ".store .f": a copied symbol leaves the store behind */
+.pick svg{display:block;width:100%;height:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ask,.end{gap:14px}
+.ask[hidden],.end[hidden]{display:none}
+.ask h2,.end h2{font-size:29px;text-align:center;outline:none}
+.ask .meta{margin:0;text-align:center}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pick{appearance:none;-webkit-appearance:none;margin:0;padding:10px 10px 12px;border-radius:18px;border:1.5px solid rgba(233,226,255,.28);background:#120f24;color:#f3efff;cursor:pointer;
+  font-family:var(--sans);display:flex;flex-direction:column;align-items:center;gap:6px;touch-action:manipulation}
+.pick:hover{border-color:rgba(255,211,154,.7)}
+.pick .nm{min-height:26px;font-size:17px;line-height:26px;color:#fff;text-align:center;overflow-wrap:anywhere}
+.pick.is{border-color:var(--gold)}
+.done .pick{cursor:default;transition:border-color .25s,color .4s}   /* only when a choice is made: the next pair must never wear the last pair's colours, even for a moment */
+.done .pick:not(.is){border-color:rgba(233,226,255,.14)}
+.done .pick:not(.is):hover{border-color:rgba(233,226,255,.14)}
+.say{margin:0;min-height:58px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:18px;color:var(--soft)}
+.ask .btn{visibility:hidden}
+.ask.done .btn{visibility:visible}
+.end #sent{min-height:0}
+.end #sent:not(:empty){min-height:29px}
+.btn{border:0;cursor:pointer;width:100%}
+.btn.alt{border:1px solid rgba(255,211,154,.6);background:transparent}
+a.btn+a.btn{margin-top:12px}
+.go-on a{display:inline-flex;align-items:center;min-height:44px}
+@media (max-width:375px){.ask .say{min-height:87px}}
+@media (max-width:350px){.pick{padding:10px 4px 12px}.pick .nm{font-size:14px}}
+@media (min-width:620px){.pair{gap:18px}.pick{padding:16px 16px 14px}}
+@media (prefers-reduced-motion:reduce){.done .pick{transition:none}}
