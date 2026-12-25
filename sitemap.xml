@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- Build 238 · the front page, the About and Support were missing: search engines now see them first -->
   <url><loc>https://www.aurasense.app/m</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://www.aurasense.app/about</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://www.aurasense.app/about</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.aurasense.app/support</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://www.aurasense.app/ideas</loc><lastmod>2026-11-25</lastmod></url>
   <url><loc>https://www.aurasense.app/accord</loc><lastmod>2026-12-21</lastmod></url>
@@ -11,7 +11,7 @@
   <url><loc>https://www.aurasense.app/mirror-for-learner-sensers</loc><lastmod>2026-10-13</lastmod></url>
   <url><loc>https://www.aurasense.app/mirror-for-learner-sensers.txt</loc><lastmod>2026-10-13</lastmod></url>
   <url><loc>https://www.aurasense.app/mutual-benefit-research</loc><lastmod>2026-10-13</lastmod></url>
-  <url><loc>https://www.aurasense.app/llms.txt</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://www.aurasense.app/llms.txt</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.aurasense.app/sense-before-you-sign</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://www.aurasense.app/Sense-Before-You-Sign.pdf</loc><lastmod>2026-11-14</lastmod></url>
   <url><loc>https://www.aurasense.app/pledge</loc><lastmod>2026-11-14</lastmod></url>
@@ -29,6 +29,7 @@
   <!-- Build 264 · everything Aurasense's AI says on Moltbook -->
   <url><loc>https://www.aurasense.app/moltbook</loc><lastmod>2026-12-22</lastmod></url>
   <!-- Build 264 · the open count, and its plain-text twin -->
+  <url><loc>https://www.aurasense.app/no-words</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.aurasense.app/which-way</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://www.aurasense.app/which-way.txt</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://www.aurasense.app/induction</loc><lastmod>2026-11-22</lastmod></url>

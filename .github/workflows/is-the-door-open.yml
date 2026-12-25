@@ -67,6 +67,7 @@ jobs:
           look /open-hand "one for each finger"
           look /which-way "drifting"
           look /privacy  "privacy"
+          look /no-words "Which one is"
           look /keep     "keep a copy"
           look /keeping  "quiet after you"
           look /empty-house "stand empty"
