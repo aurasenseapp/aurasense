@@ -213,7 +213,7 @@ function days(lat) { var a = dayLength(lat, 23.44), b = dayLength(lat, -23.44); 
 function glow(lat, lng, towns) {
   var best = null, inside = null; towns.forEach(function (t) {
     var dy = (t[1] - lat) * 111195, dx = (((t[2] - lng + 540) % 360) - 180) * 111195 * Math.cos(lat * RAD), d = Math.hypot(dx, dy), reach = t[3] * 100; if (d > 90000) return;
-    var w = reach * reach / Math.pow(Math.max(d, 1500), 2.5); if (d < reach * 0.8 && (!inside || reach > inside.reach)) inside = { name: t[0], reach: reach, d: d, x: dx, y: dy, r: t[4] }; if (!best || w > best.w) best = { name: t[0], w: w, d: d, x: dx, y: dy, reach: reach, r: t[4] };
+    var w = reach * reach / Math.pow(Math.max(d, 1500), 2.5); if (reach >= 8000 && d < reach * 0.8 && (!inside || d < inside.d)) inside = { name: t[0], reach: reach, d: d, x: dx, y: dy, r: t[4] }; if (!best || w > best.w) best = { name: t[0], w: w, d: d, x: dx, y: dy, reach: reach, r: t[4] };
   });
   return { best: best, inside: inside };
 }
