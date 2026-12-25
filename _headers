@@ -33,5 +33,8 @@
   Link: <https://www.aurasense.app/mirror-for-learner-sensers>; rel="canonical"
 /open-hand.txt
   Link: <https://www.aurasense.app/open-hand>; rel="canonical"
+# Build 282 (25 December 2026): the senses page's plain-text twin, for AI readers.
+/senses.txt
+  Link: <https://www.aurasense.app/senses>; rel="canonical"
 /which-way.txt
   Link: <https://www.aurasense.app/which-way>; rel="canonical"
