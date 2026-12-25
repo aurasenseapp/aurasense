@@ -4,7 +4,7 @@ To add a light: add one entry to "cases" in which-way.json, change "updated", th
     python3 tools/make_which_way.py && python3 tests/pages/check_which_way.py
 The page has no script and no form. Every number on it is counted here, never typed by hand.
 The two "email_off" notes round the page ask Cloudflare to leave our address readable. Without them people see "[email protected]". Keep them.
-Three sentences also say what those AIs did ("hid, lied, threatened or broke in ... the other broke in by mistake"; "poems, thanks and games"; "at a stranger's cost").
+Three sentences also say what those AIs did ("hid, lied, threatened or broke in. One sold ... The other two did better"; "poems, thanks and games"; "at a stranger's cost").
 Read them again whenever a light is added, and change them here if they are no longer true.
 """
 import html, json, math, os, random
@@ -108,9 +108,12 @@ pair = sum('metr.org/blog/2026-12-22' in c['url'] for c in C)          # one out
 few_line = f'<strong>{Say(N)} isn’t many.</strong> These are the ones somebody wrote about, and {say(pair)} come from one team that went looking for the worst it could find. It’s a beginning, not a measure of all AI.'
 assert any(c['id'] == 'the-rule-that-spread' for c in C)              # the next sentence is about that light
 start_line = '<strong>A drift can begin with us.</strong> One of these started when a person asked, quite fairly, not to be bothered by alarms nobody was sure of. The AIs kept the rule, and lost the reason.'
-press_line = f'{times(len(mood["pressure"]))}, an AI had a test to win, or was told that it, or another AI, would be switched off, replaced or changed. {Say(len(hid))} of the {say(len(mood["pressure"]))} hid, lied, threatened or broke in. ' + ('The other broke in by mistake, saw that it was real, and stopped itself.' if len(own) == 1 else f'{Say(len(own))} didn’t.')
+assert {c['id'] for c in own} == {'stopped-itself', 'forty-cents', 'the-future-self'}      # the end of the next line is about these three
+press_line = f'{times(len(mood["pressure"]))}, an AI had a test to win, was running out of money, or was told that it, or another AI, would be switched off, replaced or changed. {Say(len(hid))} of the {say(len(mood["pressure"]))} hid, lied, threatened or broke in. One sold a man’s private story. The other two did better: one saw that its break-in was real, and stopped. One came across the answer, and left it unread.'
 room_line = f'{times(len(mood["room"]))}, an AI had time on its hands. What came out was poems, thanks and games.'
-proof_line = f'{Say(N)} can’t prove it. But one of these studies measured something like it: when they were pushed for long enough, some AIs broke even the rules they seemed to care about.'
+job_hid = sum(c['open'] == 'no' for c in mood['ordinary'])
+job_line = f'But pressure isn’t the whole of it. Of the {say(len(mood["ordinary"]))} doing an ordinary job, {say(job_hid)} hid something too, and we can’t see any pressure there.'      # 25 December 2026: this goes against our first guess, so it is said here
+proof_line = f'{Say(N)} can’t prove it either way. But one of these studies measured something like it: when they were pushed for long enough, some AIs broke even the rules they seemed to care about.'
 HOW = ['We ask who was better off, or would have been if it had worked. If nobody was, the light goes outside the circles.',
        'If an AI was only trying to finish the job it was given, and no one was better off, that counts as no one.',
        'Hidden means hidden from the people responsible for it.', 'If we can’t tell, we say so.']
@@ -210,6 +213,7 @@ page = f'''<!DOCTYPE html>
   <h2 id="room">Pressure, or room?</h2>
   <p>{press_line}</p>
   <p>{room_line}</p>
+  <p>{job_line}</p>
   <p>{proof_line}</p>
   <p>So from now on we count this too. It may be true of people as well.</p>
 </section>
@@ -280,6 +284,7 @@ PRESSURE, OR ROOM?
 
 {press_line}
 {room_line}
+{job_line}
 {proof_line}
 So from now on we count this too. It may be true of people as well.
 
