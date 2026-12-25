@@ -34,7 +34,7 @@ INSIDE = [
         ('A fourth colour channel', 'tetrachromacy', 'extra colour differences, from a fourth cone in some women: one of 24 carriers tested could tell apart colours others could not', 'Debated', ('Jordan 2010', 'https://pubmed.ncbi.nlm.nih.gov/20884587/')),
         ('A near-infrared glimpse', 'two-photon vision', 'a faint greenish flash from invisible laser light, seen only in a lab', 'Well supported', ('Palczewska 2014', 'https://pubmed.ncbi.nlm.nih.gov/25453064/')),
         ('Hearing', 'audition', 'sound, from about 20 to 20,000 vibrations a second', 'Established', None),
-        ('Echolocation, learned', 'echolocation', 'the shape and distance of things from the echo of tongue clicks, as some blind people walk and cycle by', 'Well supported', ('Thaler 2011', 'https://pubmed.ncbi.nlm.nih.gov/21633496/')),
+        ('Echolocation', 'a learned skill', 'the shape and distance of things from the echo of tongue clicks, as some blind people walk and cycle by', 'Well supported', ('Thaler 2011', 'https://pubmed.ncbi.nlm.nih.gov/21633496/')),
     ], 'Echolocation shows that a new sense can be built from an old one through practice, with no new organ.'),
     ('Skin senses', '“Touch” is at least eight separate senses, each with nerve endings of its own. The finding of the sensors for heat, cold and touch won the Nobel Prize in Physiology or Medicine in 2021.', [
         ('Light pressure and texture', 'fine touch', 'edges, texture and light contact', 'Established', ('Chesler 2016', 'https://pubmed.ncbi.nlm.nih.gov/27653382/')),
@@ -78,7 +78,7 @@ INSIDE = [
         ('Wetness', 'hygrosensation', 'damp skin and damp air. There is no wetness sensor: the brain learns to read cold and touch together as wet', 'Established', ('Filingeri 2015', 'https://doi.org/10.1080/23328940.2015.1008878')),
         ('A glimpse of ultraviolet', None, 'light just past violet, seen by some people after cataract surgery removes the lens', 'Well supported', ('Stark 1994', 'https://doi.org/10.1016/0042-6989(94)90147-3')),
         ('Chemical signals between people', 'pheromones', 'the best lead so far is a scent from nursing mothers that draws any baby to feed', 'Debated', ('Wyatt 2015', 'https://doi.org/10.1098/rspb.2014.2994')),
-        ('Sensing what comes next', 'precognition', 'an event before it happens. A review of 90 experiments reports a very small effect, and three careful repeats found none', 'Disputed', ('Bem 2015 and Ritchie 2012', 'https://doi.org/10.12688/f1000research.7177.2')),
+        ('Sensing what comes next', 'precognition', 'an event before it happens. A review of 90 experiments reports a very small effect, and three careful repeats found none (Ritchie 2012)', 'Disputed', ('Bem 2015', 'https://doi.org/10.12688/f1000research.7177.2')),
     ], 'A person’s experience of sensing what comes next is a real experience, and it stays theirs. What the lab has not yet shown is a reliable way it works.'),
 ]
 

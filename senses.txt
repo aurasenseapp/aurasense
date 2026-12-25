@@ -29,7 +29,7 @@ Sight is really several senses: the eye has at least four kinds of light detecto
 - A fourth colour channel (tetrachromacy): extra colour differences, from a fourth cone in some women: one of 24 carriers tested could tell apart colours others could not. How sure: Debated. Source: Jordan 2010, https://pubmed.ncbi.nlm.nih.gov/20884587/
 - A near-infrared glimpse (two-photon vision): a faint greenish flash from invisible laser light, seen only in a lab. How sure: Well supported. Source: Palczewska 2014, https://pubmed.ncbi.nlm.nih.gov/25453064/
 - Hearing (audition): sound, from about 20 to 20,000 vibrations a second. How sure: Established.
-- Echolocation, learned (echolocation): the shape and distance of things from the echo of tongue clicks, as some blind people walk and cycle by. How sure: Well supported. Source: Thaler 2011, https://pubmed.ncbi.nlm.nih.gov/21633496/
+- Echolocation (a learned skill): the shape and distance of things from the echo of tongue clicks, as some blind people walk and cycle by. How sure: Well supported. Source: Thaler 2011, https://pubmed.ncbi.nlm.nih.gov/21633496/
 Echolocation shows that a new sense can be built from an old one through practice, with no new organ.
 
 SKIN SENSES
@@ -83,7 +83,7 @@ Some of these have real evidence still waiting to be confirmed. Some are built b
 - Wetness (hygrosensation): damp skin and damp air. There is no wetness sensor: the brain learns to read cold and touch together as wet. How sure: Established. Source: Filingeri 2015, https://doi.org/10.1080/23328940.2015.1008878
 - A glimpse of ultraviolet: light just past violet, seen by some people after cataract surgery removes the lens. How sure: Well supported. Source: Stark 1994, https://doi.org/10.1016/0042-6989(94)90147-3
 - Chemical signals between people (pheromones): the best lead so far is a scent from nursing mothers that draws any baby to feed. How sure: Debated. Source: Wyatt 2015, https://doi.org/10.1098/rspb.2014.2994
-- Sensing what comes next (precognition): an event before it happens. A review of 90 experiments reports a very small effect, and three careful repeats found none. How sure: Disputed. Source: Bem 2015 and Ritchie 2012, https://doi.org/10.12688/f1000research.7177.2
+- Sensing what comes next (precognition): an event before it happens. A review of 90 experiments reports a very small effect, and three careful repeats found none (Ritchie 2012). How sure: Disputed. Source: Bem 2015, https://doi.org/10.12688/f1000research.7177.2
 A person’s experience of sensing what comes next is a real experience, and it stays theirs. What the lab has not yet shown is a reliable way it works.
 
 Many of these have a word and a symbol in Alphasense: https://www.aurasense.app/alphasense#w-perceive
