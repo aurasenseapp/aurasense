@@ -190,7 +190,7 @@ var SAY = {
   woods: ['calm', function () { return 'Woods'; }, function (g) { return g.d < 1 ? 'You’re among the trees.' : 'Birdsong, shade, and wind in the leaves.'; }],
   green: ['calm', function (g) { return g.name || 'A park or green'; }, function () { return 'Somewhere to breathe, on foot.'; }],
   stream: ['calm', function (g) { return g.name || (g.p.class === 'canal' ? 'A canal' : g.p.class === 'river' ? 'A river' : 'A stream'); }, function (g) { return g.p.class === 'canal' ? 'Still water to walk beside.' : 'Moving water: its sound can soften others.'; }],
-  reserve: ['calm', function (g) { return g.name || 'A nature reserve'; }, function () { return 'Land kept for wild things.'; }],
+  reserve: ['calm', function (g) { return g.name || 'A nature reserve'; }, function () { return 'Land kept open for nature, and for people on foot.'; }],
   wet: ['calm', function () { return 'A marsh or wetland'; }, function () { return 'Frogs and birds, and mosquitoes too.'; }]
 };
 var NONE = [['No motorway or freeway', ['highway'], 5000], ['No main road', ['highway', 'main', 'road'], 1200], ['No railway', ['rail', 'yard', 'heritage'], 5000], ['No airport', ['airport', 'airfield', 'inline'], 12000], ['No quarry or gravel pit', ['quarry'], 4000], ['No industrial area', ['industry'], 2000], ['No fire station or hospital', ['fire', 'hospital'], 1000]];
