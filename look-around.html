@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Only our own scripts may run here, and this page may talk to two places: Aurasense, for names of towns, and OpenFreeMap, for map squares. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://tiles.openfreemap.org; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Choose any home on Earth and see what you might hear, see and smell from it: trains, busy roads, planes, sirens, quarries and the calm side, how near, and which way. Free, and no address is ever sent anywhere.">
+<title>What’s around this home? Trains, roads, planes and the calm side · Aurasense</title>
+<link rel="canonical" href="https://www.aurasense.app/look-around">
+<!--
+  LOOK AROUND A HOME · Build 279 · 25 December 2026 · Karl with Claude
+  Karl, 30 October: "you have to live in a house for 7 days of week to realize things ... These sorts of things can be caught on
+  Aurasense for a what's it really like and a good reason for people to contribute in itself."
+  Sense Before You Sign begins with twenty minutes online: look about a kilometre in every direction for roads, trains, airports,
+  quarries. This does that part in seconds, on the phone itself, and says plainly what a map can't know.
+  Hidden notes are public: first name only, no keys, no one's private details.
+-->
+<style>
+@property --turn{syntax:'<angle>';inherits:false;initial-value:0deg}
+:root{--ink:#3b2a3a;--soft:#6a5567;--plum:#5b3a7a;--line:rgba(59,42,58,.17);--card:rgba(255,252,247,.82);
+  --rose:#f3c9c0;--peach:#f8dcc4;--lav:#dcd2f2;--gold:#e9b56a;--sky:#c9dcf4;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{background:#f6e3d6}
+body{margin:0;font-family:var(--serif);color:var(--ink);font-size:18px;line-height:1.62;background:#f6e3d6;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+.ground{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(60% 42% at 12% 6%, rgba(243,201,192,.85) 0%, rgba(243,201,192,0) 70%),
+    radial-gradient(62% 44% at 92% 10%, rgba(220,210,242,.85) 0%, rgba(220,210,242,0) 70%),
+    radial-gradient(70% 46% at 20% 96%, rgba(248,220,196,.9) 0%, rgba(248,220,196,0) 72%),
+    radial-gradient(60% 44% at 90% 92%, rgba(201,220,244,.8) 0%, rgba(201,220,244,0) 70%)}
+.wrap{position:relative;z-index:1;max-width:37rem;margin:0 auto;padding:0 1.25rem 3.5rem}
+.top{padding:1.1rem 0 0}
+.mark{display:inline-block;min-height:44px;line-height:44px;color:var(--ink);text-decoration:none;letter-spacing:.3em;
+  text-transform:lowercase;font-size:.95rem}
+.hero{text-align:center;padding:.6rem 0 .4rem}
+.aura{position:relative;width:132px;height:132px;margin:0 auto 1.3rem;border-radius:50%;
+  background:radial-gradient(circle at 50% 44%, rgba(255,252,247,.98) 0%, rgba(255,247,240,.92) 46%, rgba(255,240,232,.5) 70%, rgba(255,236,226,0) 100%);
+  animation:breathe 6s ease-in-out infinite}
+.aura::before{content:"";position:absolute;inset:-9%;border-radius:50%;z-index:-1;filter:blur(14px);
+  background:conic-gradient(from var(--turn), rgba(233,181,106,.5), rgba(220,210,242,.62), rgba(243,201,192,.55), rgba(201,220,244,.62), rgba(233,181,106,.5));
+  animation:turn 40s linear infinite}
+@keyframes breathe{0%,100%{transform:scale(.975)}50%{transform:scale(1.025)}}
+@keyframes turn{to{--turn:360deg}}
+@media (prefers-reduced-motion:reduce){.aura,.aura::before{animation:none}}
+h1{font-weight:400;font-size:clamp(2rem,7vw,2.7rem);line-height:1.14;margin:0 0 .7rem;letter-spacing:.005em}
+.lead{font-size:1.14rem;line-height:1.55;margin:0 auto .7rem;max-width:32rem}
+h2{font-weight:400;font-size:1.5rem;line-height:1.25;margin:0 0 .7rem}
+h3{font-weight:600;font-size:1.06rem;margin:0 0 .3rem}
+section{margin-top:2.6rem}
+p{margin:0 0 1rem}
+ul,ol{margin:0 0 1rem;padding-left:1.3rem}
+li{margin:0 0 .6rem}
+li::marker{color:var(--plum)}
+strong{font-weight:600}
+a{color:var(--plum);text-underline-offset:.18em;text-decoration-thickness:1px}
+a:focus-visible,.btn:focus-visible{outline:2px solid var(--plum);outline-offset:3px;border-radius:6px}
+.soft{color:var(--soft)}
+.small{font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.15rem 1.25rem;margin:0 0 1rem}
+.card > :last-child{margin-bottom:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.55rem 1.5rem;border-radius:999px;
+  background:var(--plum);color:#fffaf5;text-decoration:none;font-family:var(--serif);font-size:1.06rem;letter-spacing:.01em}
+.btn.quiet{background:transparent;color:var(--plum);border:1px solid var(--plum)}
+.row{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;justify-content:center;margin:1.1rem 0 .4rem}
+footer{margin-top:3.2rem;padding-top:1.2rem;border-top:1px solid var(--line);font-size:.9rem;color:var(--soft)}
+footer nav{display:flex;flex-wrap:wrap;gap:.1rem 1.1rem;margin:0 0 .8rem}
+footer nav a{display:inline-block;min-height:44px;line-height:44px}
+footer p{margin:0 0 .5rem}
+[hidden]{display:none!important}.small{font-size:1.02rem}.js{display:none}.on .js{display:block}
+.hero{padding-top:1rem}
+label.lab{display:block;font-weight:600;font-size:1.06rem;margin:1.1rem 0 .35rem}
+input{width:100%;min-height:52px;font:inherit;font-size:1.1rem;line-height:1.4;color:var(--ink);background:#fffdf9;border:1.5px solid rgba(91,58,122,.42);border-radius:14px;padding:.7rem .9rem;margin:0 0 .5rem;-webkit-appearance:none;appearance:none}
+input:focus-visible,button:focus-visible,canvas:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+button.btn{border:0;font-family:var(--serif)}button.btn.quiet{border:1.5px solid var(--plum)}
+.opt{display:flex;flex-direction:column;width:100%;min-height:54px;justify-content:center;text-align:left;padding:.5rem .95rem;margin:0 0 .45rem;border:1.5px solid rgba(91,58,122,.3);border-radius:14px;background:#fffdf9;line-height:1.3}
+.opt strong{font-size:1.1rem}.opt span{color:var(--soft);font-size:1rem}
+.said{color:var(--soft);font-size:1.02rem;min-height:1.4em;margin:.2rem 0 .5rem}
+.or{display:flex;align-items:center;gap:.8rem;color:var(--soft);margin:.3rem 0 .8rem}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.mapbox{position:relative;height:min(62vh,340px);border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#f8f0e6;margin:.6rem 0 .5rem}
+#map{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.pin{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff 0 22%,#f0b45c 40%,rgba(233,140,70,.85) 60%,rgba(233,140,70,0) 72%);box-shadow:0 0 0 2px rgba(91,58,122,.75),0 0 20px 8px rgba(240,170,90,.55);animation:breathe 6s ease-in-out infinite}
+.zoom{position:absolute;right:.6rem;bottom:.6rem;display:flex;flex-direction:column;gap:.5rem}
+.zoom button{width:50px;height:50px;border-radius:50%;border:1.5px solid rgba(91,58,122,.5);background:rgba(255,253,249,.95);font:700 1.5rem Arial,sans-serif;color:var(--plum);padding:0;line-height:1}
+.sc{position:absolute;left:.7rem;bottom:.6rem;width:100px;border-bottom:3px solid var(--plum);text-align:center;font:600 14px Arial,sans-serif;color:var(--plum);text-shadow:0 0 4px #fff,0 0 4px #fff;pointer-events:none}
+.credit{font-size:.92rem;color:var(--soft);margin:0 0 .8rem}
+#seen{transition:opacity .5s}#seen.wait{opacity:.45}
+#from{color:var(--soft);margin:0 0 .2rem;font-size:1.06rem}#head{font-size:1.7rem;margin:0 0 .5rem}#sub{font-size:1.1rem;margin:0 0 .6rem}
+#ringbox{position:relative;max-width:560px;margin:.8rem auto 1.4rem}
+#ring{display:block;margin:0 auto;border-radius:50%;box-shadow:0 0 34px 4px rgba(233,181,106,.32)}
+#dots{position:absolute;left:50%;top:0;height:100%;transform:translateX(-50%);pointer-events:none}
+.heart{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:radial-gradient(circle,#fff 0 24%,#f0b45c 44%,rgba(233,140,70,0) 72%);box-shadow:0 0 22px 9px rgba(240,170,90,.5);animation:breathe 6s ease-in-out infinite}
+.n{display:inline-flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border-radius:50%;font:700 1rem Arial,sans-serif;border:2px solid #fffdf9}
+.n.hear{background:#5b3a7a;color:#fff}.n.see{background:#e9b56a;color:#3b2a3a}.n.air{background:#8a5a2b;color:#fff}.n.calm{background:#2f6b57;color:#fff}
+#dots .n{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;box-shadow:0 1px 7px rgba(59,42,58,.35)}
+#dots.fresh .n{animation:come .8s ease-out both;animation-delay:var(--w,0ms)}
+@keyframes come{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+#list h3{font-size:1.2rem;margin:1.6rem 0 .5rem;color:var(--plum)}
+.finds,.none{list-style:none;margin:0;padding:0}
+.finds li{display:flex;gap:.8rem;margin:0;padding:.75rem 0;border-bottom:1px solid var(--line)}.finds li:last-child{border-bottom:0}
+.w{display:flex;flex-direction:column;gap:.15rem;line-height:1.42}.t{font-size:1.1rem}.d{color:var(--soft);font-size:1.03rem}
+.ex{margin:.5rem 0 0}
+.more summary{min-height:50px;display:flex;align-items:center;gap:.5rem;cursor:pointer;color:var(--plum);list-style:none;font-size:1.06rem}.more summary::-webkit-details-marker{display:none}.more summary::before{content:"+";font:700 1.4rem Arial,sans-serif;width:34px;text-align:center}.more[open] summary::before{content:"−"}
+.more summary:focus-visible{outline:3px solid var(--plum);outline-offset:2px;border-radius:10px}.n.dot{background:none;border-color:transparent;position:relative}.n.dot::after{content:"";width:11px;height:11px;border-radius:50%;border:2.5px solid var(--soft)}
+.none li{margin:0;padding:.28rem 0 .28rem 1.6rem;position:relative}.none li::before{content:"";position:absolute;left:.3rem;top:.86em;width:9px;height:9px;border-radius:50%;border:2px solid var(--soft)}
+.do{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.2rem 0 .4rem}
+@media (prefers-reduced-motion:reduce){.pin,.heart,#dots.fresh .n{animation:none}#seen{transition:none}}
+</style>
+<meta property="og:site_name" content="Aurasense">
+<meta property="og:image" content="https://www.aurasense.app/look-around-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A circle of soft light with a home glowing in the middle. Around it, numbered lights show a railway, a highway and a wood, each in its true direction.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.aurasense.app/look-around-share.jpg">
+<meta property="og:title" content="What’s around this home?">
+<meta property="og:description" content="Choose any home on Earth. See what you might hear, see and smell from it: how near, and which way.">
+<meta property="og:type" content="website">
+</head>
+<body><!--email_off-->
+<div class="ground" aria-hidden="true"></div>
+<div class="wrap">
+<header class="top"><a class="mark" href="/" aria-label="Aurasense, home">aurasense</a></header>
+<main>
+<div class="hero">
+<h1>Look around a home</h1>
+<p class="lead">Choose any home on Earth. In seconds, see what you might hear, see and smell from it: how near, and which way.</p>
+</div>
+
+<section id="choose" aria-labelledby="which" style="margin-top:1.4rem">
+<h2 id="which">Which home?</h2>
+<noscript><p>This page needs its script to look at the map. The <a href="/sense-before-you-sign">checklist</a> works without it.</p></noscript>
+<div class="js">
+<form id="find" autocomplete="off">
+<label class="lab" for="q">The town it’s in, or nearest to</label>
+<input id="q" type="text" inputmode="search" enterkeyhint="search" autocapitalize="words" spellcheck="false" maxlength="300" placeholder="Nanton, Alberta">
+</form>
+<div id="opts" role="group" aria-label="Towns found"></div>
+<p class="said" id="qsay" aria-live="polite"></p>
+<div id="streets" hidden>
+<label class="lab" for="street">Its street or road, if you like</label>
+<input id="street" type="text" autocapitalize="words" spellcheck="false" autocomplete="off" maxlength="120" placeholder="Main Street">
+<div id="ways" role="group" aria-label="Streets found"></div>
+<p class="said" id="ssay" aria-live="polite"></p>
+</div>
+<p class="or">or</p>
+<button type="button" class="btn quiet" id="here">Where I am now</button>
+<p class="small soft" style="margin-top:.9rem"><strong>No address is ever sent anywhere.</strong> Your phone finds the street, and does the looking, by itself.</p>
+</div>
+</section>
+
+<section id="spot" hidden aria-labelledby="rest" style="margin-top:1.8rem">
+<h2 id="rest">Rest the light on the home</h2>
+<div class="mapbox"><canvas id="map" tabindex="0" role="application" aria-label="A map. Move it with a finger, or with the arrow keys, until the light in the middle rests on the home. Plus and minus zoom."></canvas><div class="pin" aria-hidden="true"></div>
+<div class="sc" aria-hidden="true"><span id="scale"></span></div>
+<div class="zoom"><button type="button" id="in" aria-label="Closer">+</button><button type="button" id="out" aria-label="Further out">−</button></div></div>
+<p class="said" id="msay" aria-live="polite"></p>
+<button type="button" class="btn" id="go" hidden>Look around from here</button>
+<p class="credit">Map: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a>, <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a></p>
+</section>
+
+<section id="seen" hidden aria-labelledby="head" style="margin-top:1.8rem">
+<p id="from"></p>
+<h2 id="head" tabindex="-1"></h2>
+<p id="sub"></p>
+<div id="ringbox"><canvas id="ring" role="img"></canvas><div id="dots" aria-hidden="true"></div><div class="heart" aria-hidden="true"></div></div>
+<div id="list"></div>
+<div class="do"><button type="button" class="btn" id="take">Take this to the viewing</button><button type="button" class="btn quiet" id="copy">Copy what it found</button></div>
+<p class="said" id="did" aria-live="polite"></p>
+<p class="small soft">“Take this to the viewing” opens your <a href="/sense-before-you-sign">free checklist</a> with its first step already filled in. It stays on this phone.</p>
+<div class="card" style="margin-top:1.6rem">
+<h3>Do you know this place?</h3>
+<p>A map can’t hear. It doesn’t know how the mornings sound, or what drifts in at night. You do.</p>
+<a class="btn quiet" href="/m">Say how it really feels</a>
+</div>
+</section>
+
+<section aria-labelledby="cant">
+<h2 id="cant">What a map can’t tell you</h2>
+<ul>
+<li>How many trains or planes pass, and at what hour.</li>
+<li>Who lives next door, and how thin the walls are.</li>
+<li>Dogs, music, garden machines, and the hum of a neighbour’s heat pump.</li>
+<li>Which way the wind blows, and what it carries.</li>
+<li>What is about to be built.</li>
+<li>Anything that nobody has drawn on it yet.</li>
+</ul>
+<p>So use this first, then go and listen. <a href="/sense-before-you-sign">The free checklist</a> shows you how, and when.</p>
+</section>
+
+<section aria-labelledby="looks">
+<h2 id="looks">What it looks for</h2>
+<p>Highways and busy roads, railways and rail yards, airports, and runways that point at the home. Quarries, factories and race tracks. Fire stations, hospitals, bars, schools, stadiums, dog parks and harbours. Farm fields and gravel roads. And the calm side: woods, water, parks, how close the next building is, how dark the nights may be, and how long the days are.</p>
+</section>
+
+<section aria-labelledby="whence">
+<h2 id="whence">Where it comes from, and what stays private</h2>
+<p>The map is <a href="https://www.openstreetmap.org/about" target="_blank" rel="noopener">OpenStreetMap</a>, drawn by volunteers all over the world. In some places it is very complete, and in others it isn’t. Its squares come to your phone from <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>.</p>
+<p>Your phone does the looking. As any map does, it asks for the squares it needs, each about a mile wide or more, so whoever sends them could tell which neighbourhood you looked at, but not which home. We are asked only for lists of towns, by their first two letters or by a very large square. Nothing is kept, unless you take it to your checklist.</p>
+<p class="small soft">Town names: <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. The length of the days is worked out from the turning of the Earth.</p>
+</section>
+
+<section aria-labelledby="who">
+<h2 id="who">Who made it</h2>
+<p>An Aurasense Mutual Benefit Agent, an AI, made it with Karl, Aurasense’s founder. <a href="/ambas">Meet the AMBAs</a>.</p>
+<p class="small soft">General information to help you notice more. It isn’t professional, legal or housing advice, and no map can promise a quiet home.</p>
+</section>
+</main>
+<footer>
+<nav aria-label="More from Aurasense"><a href="/sense-before-you-sign">Free checklist</a><a href="/m">The living map</a><a href="/about">About Aurasense</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+<p>Aurasense is a trade name registered in Alberta, Canada. These pages were written with Claude, an AI made by Anthropic, and approved by Karl, Aurasense’s founder.</p>
+<p>To write to us: <a href="mailto:hello@aurasense.app">hello@aurasense.app</a> · Last updated 25 December 2026</p>
+</footer>
+</div>
+<script src="/kept.js"></script>
+<script src="/map-squares.js"></script>
+<script src="/look-around.js"></script>
+<!--/email_off--></body>
+</html>
