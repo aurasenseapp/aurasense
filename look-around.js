@@ -227,7 +227,7 @@ function text() { var F = sorted(seen.found.got), L = ['Around ' + (seen.kind ==
 /* ── 6 · the circle: the world as this spot would sense it, near things large and far things small ── */
 var D0 = 120, EDGE = 20000, ALL = Math.PI * 2; function fish(d, R) { return R * Math.min(1, Math.log(1 + d / D0) / Math.log(1 + EDGE / D0)); }
 function circle(fresh) {
-  var c = $('ring'), box = $('ringbox'), w = Math.min(box.clientWidth, 560), R = w / 2 - 4, p = c.getContext('2d'), G = seen.found.got; c.style.width = c.style.height = w + 'px'; c.width = c.height = w * DPR; box.style.height = w + 'px';
+  var c = $('ring'), box = $('ringbox'), w = Math.min(box.clientWidth, 560), R = w / 2 - 4, p = c.getContext('2d'), G = seen.found.got; if (w < 80) return;   /* the page is closing, or not laid out yet */ c.style.width = c.style.height = w + 'px'; c.width = c.height = w * DPR; box.style.height = w + 'px';
   p.setTransform(DPR, 0, 0, DPR, w / 2 * DPR, w / 2 * DPR); p.clearRect(-w, -w, 2 * w, 2 * w); p.lineCap = p.lineJoin = 'round';
   var bg = p.createRadialGradient(0, 0, 0, 0, 0, R); bg.addColorStop(0, '#fffdf8'); bg.addColorStop(0.55, '#fdf3ea'); bg.addColorStop(1, '#e9e0f4'); p.fillStyle = bg; p.beginPath(); p.arc(0, 0, R, 0, ALL); p.fill(); p.save(); p.clip();
   function at(x, y) { var d = Math.hypot(x, y); if (d < 0.5) return [0, 0]; var k = fish(d, R) / d; return [x * k, -y * k]; }
