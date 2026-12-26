@@ -65,7 +65,7 @@ function within(j, t, words) { var r = ' ' + plain((j.r[t[4]] || []).join(' ')),
 function found(o) {
   return beginnings(o.k).then(function (j) {
     var hit = j.t.filter(function (t) { var p = plain(t[0]); return p === o.k || (o.first && p.indexOf(o.k) === 0); }); if (o.must) hit = hit.filter(function (t) { return within(j, t, o.must); });
-    var some = hit.filter(function (t) { return o.after.some(function (x) { return within(j, t, x); }); }); return some.length ? { j: j, hit: some } : { j: j, hit: hit };
+    var some = hit.filter(function (t) { return o.after.some(function (x) { return within(j, t, x); }); }); return some.length ? { j: j, hit: some, placed: true } : { j: j, hit: hit };
   });
 }
 function typed(pick) {
@@ -79,7 +79,7 @@ function typed(pick) {
     var o = f.o, same = f.hit.filter(function (t) { return plain(t[0]) === o.k; });
     f.hit.sort(function (a, b) { return (plain(b[0]) === o.k) - (plain(a[0]) === o.k) || weigh(b, at) - weigh(a, at); });
     f.hit.slice(0, 7).forEach(function (t) { var g = (f.j.r[t[4]] || []).filter(Boolean).join(', '); opts.appendChild(option(t[0], g, function () { town = { name: t[0], region: g, lat: t[1], lng: t[2], reach: t[3] * 100 }; q.value = t[0] + (g ? ', ' + g : ''); say('qsay'); empty(opts); street.value = o.road; empty($('ways')); say('ssay'); $('streets').hidden = false; go({ lat: t[1], lng: t[2] }, 14.6, false); if (o.road) way(true); })); });
-    if (pick === true && same.length === 1 && o.sure) opts.querySelector('button').click();
+    if (pick === true && same.length === 1 && (o.sure || f.placed)) opts.querySelector('button').click();
     else if (same.length > 1) say('qsay', (same.length > 7 ? 'Many' : ['Two', 'Three', 'Four', 'Five', 'Six', 'Seven'][same.length - 2]) + ' towns have that name. Which one is it?' + (same.length > 7 ? ' You can add its region after a comma.' : ''));
   }, function () { if (me === ask) say('qsay', away('The list of towns')); });
 }
