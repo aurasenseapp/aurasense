@@ -176,15 +176,16 @@ function skies(got, far, lat, lng) {
   var ports = [], strips = [];
   far.forEach(function (S) {
     (S.layers.aerodrome_label || []).forEach(function (f) { var a = nearest(f, toMetres(S.sq, lat, lng, f.e)); if (/heli|hospital/i.test(f.p.name || '')) { if (a.d <= 2000 && (!got.heli || a.d < got.heli.d)) got.heli = { id: 'heli', d: a.d, x: a.x, y: a.y, name: '', far: 2000, base: 0.6, fine: true, p: f.p }; return; }
-      var k = FLY[f.p.class] ? f.p.class : 'other'; ports.push({ d: a.d, x: a.x, y: a.y, name: f.p['name:en'] || f.p.name || '', kind: k, big: k === 'international' || k === 'military' || !!f.p.iata }); });
+      var k = FLY[f.p.class] ? f.p.class : 'other'; ports.push({ d: a.d, x: a.x, y: a.y, name: f.p['name:en'] || f.p.name || '', kind: k, big: k === 'international' || k === 'military' || (/^[A-Z]{3}$/.test(f.p.iata || '') && !/\b(ranch|farm|airstrip|grass)\b/i.test(f.p.name || '')) }); });   /* some small strips carry a four-letter code in that field */
     (S.layers.aeroway || []).forEach(function (f) { if (f.p.class !== 'runway') return; var m = toMetres(S.sq, lat, lng, f.e); f.g.forEach(function (P) { var r = ends(P, m); if (r && r.L >= 400) strips.push(r); }); });
   });
   ports.sort(function (a, b) { return a.d - b.d; });
+  /* a runway cut by the edge of a square comes in two pieces: pieces that share a line are joined */
+  var whole = []; strips.forEach(function (r) { var w = whole.filter(function (o) { return Math.abs(Math.sin(o.a - r.a)) < 0.03 && Math.abs((r.x1 - o.x1) * Math.cos(o.a) - (r.y1 - o.y1) * Math.sin(o.a)) < 120 && gap(o, r) < 300; })[0]; if (w) join(w, r); else whole.push(r); });
+  ports.forEach(function (p) { if (p.kind === 'international' || p.kind === 'military') return; var own = whole.filter(function (r) { return Math.hypot((r.x1 + r.x2) / 2 - p.x, (r.y1 + r.y2) / 2 - p.y) < 3000; }); if (own.length && own.every(function (r) { return r.L < 1000; })) p.big = false; });   /* a field with only a short runway is a small one */
   var big = ports.filter(function (p) { return p.big && p.d <= Math.max(FLY[p.kind], 12000); })[0], small = ports.filter(function (p) { return !p.big && p.d <= FLY[p.kind]; })[0];
   if (big) got.airport = { id: 'airport', d: big.d, x: big.x, y: big.y, name: big.name, far: Math.max(FLY[big.kind], 12000), base: 0.7, fine: true, p: { class: big.kind } };
   if (small) got.airfield = { id: 'airfield', d: small.d, x: small.x, y: small.y, name: small.name, far: FLY[small.kind], base: 0.5, fine: true, p: { class: small.kind } };
-  /* a runway cut by the edge of a square comes in two pieces: pieces that share a line are joined */
-  var whole = []; strips.forEach(function (r) { var w = whole.filter(function (o) { return Math.abs(Math.sin(o.a - r.a)) < 0.03 && Math.abs((r.x1 - o.x1) * Math.cos(o.a) - (r.y1 - o.y1) * Math.sin(o.a)) < 120 && gap(o, r) < 300; })[0]; if (w) join(w, r); else whole.push(r); });
   var line = null; whole.forEach(function (r) {
     var ux = (r.x2 - r.x1) / r.L, uy = (r.y2 - r.y1) / r.L, along = -(r.x1 * ux + r.y1 * uy), side = Math.abs(r.x1 * uy - r.y1 * ux), over = along < 0 ? -along : along - r.L, reach = r.L >= 1800 ? 12000 : r.L >= 900 ? 5000 : 2000;
     if (over < 0) { if (side > 600) return; over = 0; } if (over > reach || side > 500 + over * 0.1) return;
