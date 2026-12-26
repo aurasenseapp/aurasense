@@ -1,4 +1,5 @@
 /* LOOK AROUND A HOME · Build 279 · 25 December 2026 · Karl with Claude
+   Build 283, the same day: two towns with one name are never guessed between, a whole address can be pasted, and a blank map is never called quiet.
    Choose any home on Earth, and see what might be heard, seen and smelled from it: how near, and which way.
    · No address is ever sent anywhere. A town is found in Aurasense's own list, a street is found on the phone itself, and the
      phone asks only for map squares, as any map does. The looking is done here, by map-squares.js.
@@ -24,15 +25,15 @@ function plain(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').to
 
 /* ── the map's squares ── */
 var SRC = 'https://tiles.openfreemap.org/', shape = null, kept = new Map();
-function get(url, as, tries) {
+function get(url, as, tries, anew) {
   var stop = new AbortController(), t = setTimeout(function () { stop.abort(); }, 20000);
-  return fetch(url, { signal: stop.signal, credentials: 'omit' }).then(function (r) { if (r.status === 404 || r.status === 204) return as === 'json' ? null : new ArrayBuffer(0); if (!r.ok) throw new Error('not reached'); return as === 'json' ? r.json() : r.arrayBuffer(); })
-    .then(function (v) { clearTimeout(t); return v; }, function (e) { clearTimeout(t); if (tries) return new Promise(function (ok) { setTimeout(ok, 700); }).then(function () { return get(url, as, tries - 1); }); throw e; });
+  return fetch(url, { signal: stop.signal, credentials: 'omit', cache: anew ? 'reload' : 'default' }).then(function (r) { if (r.status === 404 || r.status === 204) return as === 'json' ? null : new ArrayBuffer(0); if (!r.ok) throw new Error('not reached'); return as === 'json' ? r.json() : r.arrayBuffer(); })
+    .then(function (v) { clearTimeout(t); return v; }, function (e) { clearTimeout(t); if (tries) return new Promise(function (ok) { setTimeout(ok, tries > 1 ? 700 : 1800); }).then(function () { return get(url, as, tries - 1, anew); }); throw e; });
 }
-function address() { if (!shape) { shape = get(SRC + 'planet', 'json', 1).then(function (j) { var u = j && j.tiles && j.tiles[0]; if (!/^https:\/\/tiles\.openfreemap\.org\/[\w\/.{}-]+$/.test(String(u))) throw new Error('not reached'); return u; }); shape.catch(function () { shape = null; }); } return shape; }
+function address(anew) { if (anew) { shape = null; kept.clear(); } if (!shape) { shape = get(SRC + 'planet', 'json', 2, anew).then(function (j) { var u = j && j.tiles && j.tiles[0]; if (!/^https:\/\/tiles\.openfreemap\.org\/[\w\/.{}-]+$/.test(String(u))) throw new Error('not reached'); return u; }); shape.catch(function () { shape = null; }); } return shape; }
 function square(s) {
   var k = s.z + '/' + s.x + '/' + s.y, c = kept.get(k); if (c) return c.p;
-  c = { L: null }; c.p = address().then(function (u) { return get(u.replace('{z}', s.z).replace('{x}', s.x).replace('{y}', s.y), 'bytes', 1); }).then(function (b) { c.L = b.byteLength ? A.read(b, A.WANT) : {}; return c.L; });
+  c = { L: null }; c.p = address().then(function (u) { return get(u.replace('{z}', s.z).replace('{x}', s.x).replace('{y}', s.y), 'bytes', 2); }).then(function (b) { c.L = b.byteLength ? A.read(b, A.WANT) : {}; return c.L; });
   c.p.catch(function () { kept.delete(k); }); kept.set(k, c); if (kept.size > 160) kept.delete(kept.keys().next().value); return c.p;
 }
 function all(list) { return Promise.all(list.map(function (s) { return square(s).then(function (L) { return { sq: s, layers: L }; }); })); }
@@ -43,26 +44,58 @@ function say(id, words) { $(id).textContent = words || ''; }
 function beginnings(k) { var two = (k.replace(/ /g, '') + '__').slice(0, 2); if (!names[two]) { names[two] = get('/towns/names/' + two + '.json', 'json', 1).then(function (j) { return j || { r: [], t: [] }; }); names[two].catch(function () { delete names[two]; }); } return names[two]; }
 /* a spot copied from another map, such as 51.23, -114.56 or a map link that holds it */
 function numbers(s) { var m = /(-?\d{1,2}\.\d{2,})\s*(?:,|%2C)\s*(-?\d{1,3}\.\d{2,})/i.exec(s); if (!m) return null; var a = +m[1], o = +m[2]; return Math.abs(a) <= 85 && Math.abs(o) <= 180 ? { lat: a, lng: o } : null; }
-function typed(pick) {
-  var v = q.value, n = numbers(v), k = plain(v.split(',')[0]), me = ++ask; say('qsay');
-  if (n) { empty(opts); opts.appendChild(option('That exact spot', 'From the numbers you gave', function () { town = null; go(n, 16.2, true); })); return; }
-  if (k.replace(/ /g, '').length < 2) { empty(opts); return; }
-  beginnings(k).then(function (j) {
-    if (me !== ask) return; var rest = plain(v.split(',').slice(1).join(' ')), hit = j.t.filter(function (t) { var p = plain(t[0]); return p === k || p.indexOf(k) === 0; });
-    if (rest) hit = hit.filter(function (t) { return plain((j.r[t[4]] || []).join(' ')).indexOf(rest) >= 0; });
-    hit.sort(function (a, b) { return (plain(b[0]) === k) - (plain(a[0]) === k) || b[3] - a[3]; }); empty(opts);
-    hit.slice(0, 6).forEach(function (t) { var g = (j.r[t[4]] || []).filter(Boolean).join(', '); opts.appendChild(option(t[0], g, function () { town = { name: t[0], region: g, lat: t[1], lng: t[2], reach: t[3] * 100 }; q.value = t[0] + (g ? ', ' + g : ''); empty(opts); $('street').value = ''; empty($('ways')); $('streets').hidden = false; go({ lat: t[1], lng: t[2] }, 14.6, false); })); });
-    if (pick === true && hit.length && plain(hit[0][0]) === k) { opts.querySelector('button').click(); return; }
-    if (!hit.length) say('qsay', 'No town by that name in our list, which begins at about a thousand people. Try the nearest larger one, then move the map.');
-  }, function () { if (me === ask) say('qsay', 'The list of towns can’t be reached just now. Please try again in a moment.'); });
+/* Two towns can share a name (Cochrane is in Alberta, and in Chile). The phone's own clock says roughly where it is, so the nearer is listed first; nothing is sent. */
+var clock = null;
+function home() { if (!clock) clock = get('/towns/zones.json', 'json', 1).then(function (j) { var z = ''; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {} return (j && j[z]) || null; }).catch(function () { clock = null; return null; }); return clock; }
+function weigh(t, at) { if (!at) return t[3] * t[3]; var r = Math.PI / 180, a = Math.sin((t[1] - at[0]) * r / 2), b = Math.sin((t[2] - at[1]) * r / 2); return t[3] * t[3] / (300 + 12742 * Math.asin(Math.min(1, Math.sqrt(a * a + Math.cos(t[1] * r) * Math.cos(at[0] * r) * b * b)))); }
+var REGION = {}; 'ab alberta|bc british columbia|sk saskatchewan|mb manitoba|on ontario|qc quebec|pq quebec|nb new brunswick|ns nova scotia|pe prince edward island|pei prince edward island|nl newfoundland|yt yukon|nt northwest territories|nu nunavut|al alabama|ak alaska|az arizona|ar arkansas|ca california|co colorado|ct connecticut|de delaware|fl florida|ga georgia|hi hawaii|id idaho|il illinois|in indiana|ia iowa|ks kansas|ky kentucky|la louisiana|me maine|md maryland|ma massachusetts|mi michigan|mn minnesota|ms mississippi|mo missouri|mt montana|ne nebraska|nv nevada|nh new hampshire|nj new jersey|nm new mexico|ny new york|nc north carolina|nd north dakota|oh ohio|ok oklahoma|or oregon|pa pennsylvania|ri rhode island|sc south carolina|sd south dakota|tn tennessee|tx texas|ut utah|vt vermont|va virginia|wa washington|wv west virginia|wi wisconsin|wy wyoming|uk united kingdom|gb united kingdom|usa united states|us united states|nsw new south wales|vic victoria|qld queensland|tas tasmania'.split('|').forEach(function (x) { var i = x.indexOf(' '); REGION[x.slice(0, i)] = x.slice(i + 1); });
+/* what someone typed or pasted, read as a town, perhaps with its region, perhaps after a street */
+function readings(v) {
+  var parts = v.split(/[,\n]/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 6), out = [];
+  parts.forEach(function (p, i) {
+    var w = plain(p).split(' ').filter(Boolean), after = parts.slice(i + 1), road = i ? parts[0] : ''; if (!w.length) return;
+    if (/^\d/.test(p)) { if (i === 0) for (var s = Math.max(2, w.length - 4); s < w.length; s++) for (var e = w.length; e > s && e >= w.length - 2; e--) out.push({ late: 1, k: w.slice(s, e).join(' '), must: w.slice(e).join(' '), after: after, road: p.split(/\s+/).slice(0, s).join(' ') }); return; }
+    if (i && (REGION[plain(p)] || Object.keys(REGION).some(function (x) { return REGION[x] === plain(p); }))) return;
+    out.push({ k: w.join(' '), must: '', after: after, road: road, first: i === 0, sure: i === 0 || (i === 1 && /^\d/.test(parts[0])) });
+    for (var c = 1; c <= 3 && c < w.length; c++) out.push({ k: w.slice(0, -c).join(' '), must: w.slice(-c).join(' '), after: after, road: road, sure: i === 0 });
+  });
+  return out.filter(function (o) { return o.k.replace(/ /g, '').length > 1; }).sort(function (a, b) { return (a.late || 0) - (b.late || 0); }).slice(0, 24);
 }
+function within(j, t, words) { var r = ' ' + plain((j.r[t[4]] || []).join(' ')), w = plain(words).split(' ').filter(function (x) { return !/\d/.test(x); }).join(' ');   /* a postal code is no part of a region's name */ return !!w && (r.indexOf(' ' + w) >= 0 || (!!REGION[w] && r.indexOf(' ' + REGION[w]) >= 0)); }
+function found(o) {
+  return beginnings(o.k).then(function (j) {
+    var hit = j.t.filter(function (t) { var p = plain(t[0]); return p === o.k || (o.first && p.indexOf(o.k) === 0); }); if (o.must) hit = hit.filter(function (t) { return within(j, t, o.must); });
+    var some = hit.filter(function (t) { return o.after.some(function (x) { return within(j, t, x); }); }); return some.length ? { j: j, hit: some, placed: true } : { j: j, hit: hit };
+  });
+}
+function typed(pick) {
+  var v = q.value, n = numbers(v), me = ++ask; say('qsay');
+  if (n) { empty(opts); opts.appendChild(option('That exact spot', 'From the numbers you gave', function () { town = null; go(n, 16.2, true); })); return; }
+  if (plain(v).replace(/ /g, '').length < 2) { empty(opts); return; }
+  var L = readings(v); function next(i) { return i >= L.length ? Promise.resolve(null) : found(L[i]).then(function (f) { if (me !== ask) return null; if (f.hit.length) { f.o = L[i]; return f; } return next(i + 1); }); }
+  Promise.all([next(0), home()]).then(function (two) {
+    if (me !== ask) return; var f = two[0], at = two[1]; empty(opts);
+    if (!f) return say('qsay', /^\s*\d/.test(v) ? 'That looks like a street. Type its town here first, and its street next.' : 'No town by that name in our list, which begins at about a thousand people. Try the nearest larger one, then move the map.');
+    var o = f.o, same = f.hit.filter(function (t) { return plain(t[0]) === o.k; });
+    f.hit.sort(function (a, b) { return (plain(b[0]) === o.k) - (plain(a[0]) === o.k) || weigh(b, at) - weigh(a, at); });
+    f.hit.slice(0, 7).forEach(function (t) { var g = (f.j.r[t[4]] || []).filter(Boolean).join(', '); opts.appendChild(option(t[0], g, function () { town = { name: t[0], region: g, lat: t[1], lng: t[2], reach: t[3] * 100 }; q.value = t[0] + (g ? ', ' + g : ''); say('qsay'); empty(opts); street.value = o.road; empty($('ways')); say('ssay'); $('streets').hidden = false; go({ lat: t[1], lng: t[2] }, 14.6, false); if (o.road) way(true); })); });
+    if (pick === true && same.length === 1 && (o.sure || f.placed)) opts.querySelector('button').click();
+    else if (same.length > 1) say('qsay', (same.length > 7 ? 'Many' : ['Two', 'Three', 'Four', 'Five', 'Six', 'Seven'][same.length - 2]) + ' towns have that name. Which one is it?' + (same.length > 7 ? ' You can add its region after a comma.' : ''));
+  }, function () { if (me === ask) say('qsay', away('The list of towns')); });
+}
+function away(what) { return navigator.onLine === false ? 'Your phone seems to be offline just now. Please try again when it’s back.' : what + ' can’t be reached just now. Please try again in a moment.'; }
 function option(a, b, go) { var e = make('button', 'opt'); e.type = 'button'; e.appendChild(make('strong', '', a)); if (b) e.appendChild(make('span', '', b)); e.addEventListener('click', go); return e; }
 var wait = 0; q.addEventListener('input', function () { clearTimeout(wait); wait = setTimeout(function () { typed(); }, 120); });
 $('find').addEventListener('submit', function (e) { e.preventDefault(); clearTimeout(wait); typed(true); });
 $('here').addEventListener('click', function () {
   if (!navigator.geolocation) return say('qsay', 'This browser can’t tell where it is. Type a town instead.');
-  say('qsay', 'Asking your phone where it is…');
-  navigator.geolocation.getCurrentPosition(function (p) { say('qsay'); town = null; $('streets').hidden = true; empty(opts); q.value = ''; go({ lat: p.coords.latitude, lng: p.coords.longitude }, 16.2, true); }, function () { say('qsay', 'Your phone didn’t say where it is. Type a town instead.'); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  var again = false; say('qsay', 'Asking your phone where it is…');
+  function got(p) { say('qsay'); town = null; $('streets').hidden = true; empty(opts); q.value = ''; go({ lat: p.coords.latitude, lng: p.coords.longitude }, 16.2, true); }
+  function not(e) {   /* indoors, the exact way can take too long: so ask once more, the quicker way */
+    if (e && e.code !== 1 && !again) { again = true; say('qsay', 'Still asking your phone…'); navigator.geolocation.getCurrentPosition(got, not, { enableHighAccuracy: false, timeout: 20000, maximumAge: 600000 }); return; }
+    say('qsay', e && e.code === 1 ? 'Your phone is keeping where it is to itself. Type a town instead, or let this website ask, in your phone’s location settings.' : 'Your phone couldn’t tell where it is just now. Type a town instead.');
+  }
+  navigator.geolocation.getCurrentPosition(got, not, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
 });
 
 /* ── 2 · finding the street, on the phone itself ── */
@@ -76,16 +109,18 @@ function streetsAround() {
 }
 var SHORT = { st: 'street', ave: 'avenue', av: 'avenue', rd: 'road', dr: 'drive', ln: 'lane', blvd: 'boulevard', ct: 'court', cres: 'crescent', pl: 'place', hwy: 'highway', rge: 'range', twp: 'township', n: 'north', s: 'south', e: 'east', w: 'west', nw: 'northwest', ne: 'northeast', sw: 'southwest', se: 'southeast' };
 function long(s) { return plain(s).split(' ').map(function (w, i) { return i && SHORT[w] ? SHORT[w] : w; }).join(' '); }
-function way() {
+function way(pasted) {
   var v = long(street.value.replace(/^\s*\d+[a-z]?\s+(?=\D)/i, '')), me = ++ask, box = $('ways'); say('ssay'); if (v.length < 2) { empty(box); return; }
   say('ssay', 'Looking through the streets, on your phone…');
   streetsAround().then(function (L) {
     if (me !== ask) return; empty(box); say('ssay'); var hit = L.filter(function (o) { return long(o.n).indexOf(v) >= 0; }).sort(function (a, b) { return (long(b.n).indexOf(v) === 0) - (long(a.n).indexOf(v) === 0) || a.d - b.d; });
     hit.slice(0, 5).forEach(function (o) { box.appendChild(option(o.n, o.d < 400 ? 'In the middle of town' : far(o.d) + ' from the middle', function () { empty(box); street.value = o.n; go({ lat: o.lat, lng: o.lng }, 16, false); })); });
+    if (!hit.length && pasted === true && wide < 6) { wide = 7; return way(true); }
+    if (hit.length && pasted === true) say('ssay', 'Is this its street?');
     if (!hit.length) { say('ssay', wide < 6 ? 'Not found close to town.' : 'Not found within ' + far(26000) + '. Move the map to it instead.'); if (wide < 6) box.appendChild(option('Look further out', 'Country roads can be a long way from town', function () { wide = 7; way(); })); }
-  }, function () { if (me === ask) say('ssay', 'The map can’t be reached just now. Please try again in a moment.'); });
+  }, function () { if (me === ask) say('ssay', away('The map')); });
 }
-street.addEventListener('input', function () { clearTimeout(wait2); wait2 = setTimeout(way, 250); });
+street.addEventListener('input', function () { clearTimeout(wait2); wait2 = setTimeout(function () { way(); }, 250); });
 street.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var b = $('ways').querySelector('button'); if (b) b.click(); else way(); } });
 
 /* ── 3 · our own small map, to rest the light on the home ── */
@@ -136,16 +171,18 @@ can.addEventListener('pointermove', function (e) {
 can.addEventListener('keydown', function (e) { var m = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key]; if (m) { e.preventDefault(); shift(m[0], m[1]); } else if (e.key === '+' || e.key === '=') zoom(0.6); else if (e.key === '-') zoom(-0.6); });
 $('in').addEventListener('click', function () { zoom(0.8); }); $('out').addEventListener('click', function () { zoom(-0.8); });
 $('go').addEventListener('click', function () { look('spot', true); });
-addEventListener('resize', function () { if (!view) return; size(); draw(); if (seen) circle(); });
+function again() { if (!view) return; size(); draw(); if (seen) circle(); }
+addEventListener('resize', again); addEventListener('pageshow', function (e) { if (e.persisted) again(); }); document.addEventListener('visibilitychange', function () { if (!document.hidden) again(); });   /* a phone may let a drawing go while it sleeps */
 
 /* ── 4 · looking around ── */
-function look(kind, chosen) {
+function look(kind, chosen, anew) {
   var me = ++turn, at = { lat: A.latOf(view.y), lng: A.lngOf(view.x) }; $('go').hidden = true; say('msay', 'Looking around…'); $('seen').classList.add('wait');
-  return Promise.all([all(A.squares(at.lat, at.lng, A.NEAR, 14)), all(A.squares(at.lat, at.lng, A.MID, 12)), all(A.squares(at.lat, at.lng, A.FAR, 10)), lights(at)]).then(function (r) {
-    if (me !== turn) return; seen = { at: at, kind: kind, near: r[0], mid: r[1], far: r[2], found: A.look(at.lat, at.lng, r[0], r[1], r[2]), glow: r[3], days: A.days(at.lat) };
+  return (anew ? address(true) : Promise.resolve()).then(function () { return Promise.all([all(A.squares(at.lat, at.lng, A.NEAR, 14)), all(A.squares(at.lat, at.lng, A.MID, 12)), all(A.squares(at.lat, at.lng, A.FAR, 10)), lights(at)]); }).then(function (r) {
+    if (me !== turn) return; var blank = r[0].concat(r[1]).every(function (S) { return !Object.keys(S.layers).some(function (k) { return S.layers[k].length; }); }); if (blank && !anew) return look(kind, chosen, true);
+    seen = { blank: blank, at: at, kind: kind, near: r[0], mid: r[1], far: r[2], found: A.look(at.lat, at.lng, r[0], r[1], r[2]), glow: r[3], days: A.days(at.lat) };
     $('seen').hidden = false; $('seen').classList.remove('wait'); say('msay', kind === 'town' ? 'This is the middle of town. Move the map until the light rests on the home.' : 'Not quite the right spot? Move the map.'); tell();
     if (chosen) $('head').scrollIntoView({ behavior: STILL.matches ? 'auto' : 'smooth', block: 'start' });
-  }, function () { if (me !== turn) return; $('seen').classList.remove('wait'); $('go').hidden = false; say('msay', 'The map can’t be reached just now. Please try again in a moment.'); });
+  }, function () { if (me !== turn) return; $('seen').classList.remove('wait'); $('go').hidden = false; say('msay', away('The map')); });
 }
 /* towns within about 90 km, from Aurasense's own list, for the glow in the night sky */
 function lights(at) {
@@ -205,10 +242,10 @@ function night() { var g = seen.glow; if (!g) return ''; if (g.inside) return (g
 function next() { var f = seen.found, o = f.other; if (o === null || o > 1000) return 'No other building is on the map within ' + far(1000) + '. Not every building is on it, so look at a satellite picture too.'; return 'The next building on the map is ' + far(o) + ' away' + (f.close > 1 ? ', with about ' + (f.close - (o <= 100 ? 1 : 0)) + ' more within ' + far(100) : '') + '. Not every building is on it.'; }
 function tell() {
   var F = sorted(seen.found.got), list = empty($('list')), n = 0, top = F.hear[0], s = side(F.hear.slice(0, 6));
-  say('from', seen.kind === 'town' && town ? 'From the middle of ' + town.name : 'From this spot');
+  say('from', seen.kind === 'town' && town ? 'From the middle of ' + town.name + (town.region ? ', ' + town.region.split(', ')[0] : '') : 'From this spot');
   var faint = top && weight(top) < 0.2;
-  say('head', !top ? 'The map shows nothing loud near here.' : faint ? 'The map shows very little to hear near here.' : 'Listen first for ' + SAY[top.id][3] + (top.d < 20 ? ', right beside it.' : ', ' + where(top) + '.'));
-  say('sub', !top || faint ? 'A map can’t hear, so the next step is to go and listen.' : s ? 'Most of what it found lies to the ' + s.loud + '. A bedroom facing ' + s.calm + ' may be the calmer one.' : '');
+  say('head', seen.blank ? 'The map is blank here.' : !top ? 'The map shows nothing loud near here.' : faint ? 'The map shows very little to hear near here.' : 'Listen first for ' + SAY[top.id][3] + (top.d < 20 ? ', right beside it.' : ', ' + where(top) + '.'));
+  say('sub', seen.blank ? 'Nobody has drawn this place yet, or the map didn’t all arrive. So it can’t say whether it’s quiet. Please go and listen.' : !top || faint ? 'A map can’t hear, so the next step is to go and listen.' : s ? 'Most of what it found lies to the ' + s.loud + '. A bedroom facing ' + s.calm + ' may be the calmer one.' : '');
   seen.shown = [];
   [['hear', 'You might hear', 7], ['see', 'You might see at night', 3], ['air', 'In the air', 3], ['calm', 'The calm side', 4]].forEach(function (G) {
     var L = F[G[0]].slice(0, G[2]), extra = G[0] === 'see' ? night() : G[0] === 'calm' ? next() : ''; if (!L.length && !extra) return;
