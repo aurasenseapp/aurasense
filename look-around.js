@@ -128,26 +128,50 @@ $('here').addEventListener('click', function () {
 });
 
 /* ── 2 · finding the street, on the phone itself ── */
-var street = $('street'), wide = 1, roads = {}, wait2 = 0;
-function streetsAround() {
-  var r = Math.min(26000, Math.max(3500, town.reach * 0.6) * wide), z = r > 9000 ? 12 : 13, k = [town.lat, town.lng, wide].join();
-  if (!roads[k]) { roads[k] = all(A.squares(town.lat, town.lng, r, z)).then(function (S) {
-    var by = {}; S.forEach(function (s) { (s.layers.transportation_name || []).forEach(function (f) { if (f.t !== 2 || !f.p.name || f.p.class === 'path') return; var a = A.nearest(f, A.toMetres(s.sq, town.lat, town.lng, f.e)), n = f.p.name, P = f.g[0], i = 2 * Math.floor(P.length / 4), N = Math.pow(2, s.sq.z), o = by[n] || (by[n] = { n: n, d: Infinity, at: {} }); f.g.forEach(function (Q) { for (var c = 0; c < Q.length; c += 2) { var la = A.latOf((s.sq.y + Q[c + 1] / f.e) / N), lo = A.lngOf((s.sq.ox + Q[c] / f.e) / N); o.at[Math.floor(A.mx(lo) * 16384) + '/' + Math.floor(A.my(la) * 16384)] = [la, lo]; } }); if (a.d < o.d) { o.d = a.d; o.lat = A.latOf((s.sq.y + P[i + 1] / f.e) / N); o.lng = A.lngOf((s.sq.ox + P[i] / f.e) / N); } }); });
-    return Object.keys(by).map(function (n) { return by[n]; }); }); roads[k].catch(function () { delete roads[k]; }); }
-  return roads[k];
+var street = $('street'), wait2 = 0, sought = {}, NAMES = { transportation_name: 1, housenumber: 1 };
+/* The names of small streets are only in the finest squares (found on 26 December: a home on a small street could never be found). So they are looked through
+   from the middle of town outward, a few at a time, stopping as soon as the street is there. Then bigger roads, further out. */
+function light(s) { return address().then(function (u) { return get(u.replace('{z}', s.z).replace('{x}', s.x).replace('{y}', s.y), 'bytes', 2); }).then(function (b) { return { sq: s, layers: b.byteLength ? A.read(b, NAMES) : {} }; }); }
+function streetsOf(t) {
+  var k = t.lat + ',' + t.lng; if (!sought[k]) { var n = 16384, X = A.mx(t.lng) * n, Y = A.my(t.lat) * n, L = A.squares(t.lat, t.lng, 26000, 14); L.forEach(function (s) { s.dx = s.ox + 0.5 - X; s.dy = s.y + 0.5 - Y; }); L.sort(function (a, b) { return a.dx * a.dx + a.dy * a.dy - b.dx * b.dx - b.dy * b.dy; }); sought[k] = { t: t, by: {}, left: L, n: 0, far: false, chain: Promise.resolve() }; }
+  return sought[k];
+}
+function gather(st, S) {
+  var lat = st.t.lat, lng = st.t.lng, by = st.by;
+  S.forEach(function (s) { (s.layers.transportation_name || []).forEach(function (f) {
+    if (f.t !== 2 || !f.p.name || f.p.class === 'path') return; var a = A.nearest(f, A.toMetres(s.sq, lat, lng, f.e)), n = f.p.name, P = f.g[0], i = 2 * Math.floor(P.length / 4), N = Math.pow(2, s.sq.z), o = by[n] || (by[n] = { n: n, d: Infinity, at: {} });
+    if (s.sq.z === 14) o.at[s.sq.ox + '/' + s.sq.y] = s.sq; else f.g.forEach(function (Q) { for (var c = 0; c < Q.length; c += 2) { var ox = Math.floor((s.sq.ox + Q[c] / f.e) / N * 16384), y = Math.floor((s.sq.y + Q[c + 1] / f.e) / N * 16384); o.at[ox + '/' + y] = { z: 14, x: ((ox % 16384) + 16384) % 16384, y: y, ox: ox }; } });
+    if (a.d < o.d) { o.d = a.d; o.lat = A.latOf((s.sq.y + P[i + 1] / f.e) / N); o.lng = A.lngOf((s.sq.ox + P[i] / f.e) / N); }
+  }); });
+}
+/* look through more squares until there is enough, or "most" have been seen. An address that says north-west, or south, is looked for on that side only */
+function hunt(st, enough, most, live, side, faraway) {
+  function mine(s) { return !side || ((side.indexOf('west') < 0 || s.dx < 1) && (side.indexOf('east') < 0 || s.dx > -1) && (side.indexOf('north') < 0 || s.dy < 1) && (side.indexOf('south') < 0 || s.dy > -1)); }
+  function more() {
+    if (!live() || enough(st.by)) return; var batch = []; if (st.n < most) for (var i = 0; i < st.left.length && batch.length < 12; i++) if (mine(st.left[i])) batch.push(st.left[i]);
+    if (!batch.length) { if (st.far || !faraway) return; return Promise.all(A.squares(st.t.lat, st.t.lng, 26000, 12).map(light)).then(function (S) { gather(st, S); st.far = true; }); }
+    return Promise.all(batch.map(light)).then(function (S) { gather(st, S); st.n += batch.length; st.left = st.left.filter(function (s) { return batch.indexOf(s) < 0; }); return more(); });
+  }
+  return st.chain = st.chain.catch(function () {}).then(more);
 }
 var SHORT = { st: 'street', ave: 'avenue', av: 'avenue', rd: 'road', dr: 'drive', ln: 'lane', blvd: 'boulevard', ct: 'court', cres: 'crescent', pl: 'place', hwy: 'highway', rge: 'range', twp: 'township', n: 'north', s: 'south', e: 'east', w: 'west', nw: 'northwest', ne: 'northeast', sw: 'southwest', se: 'southeast' };
 function long(s) { return plain(s).split(' ').map(function (w, i) { return i && SHORT[w] ? SHORT[w] : w; }).join(' '); }
-/* the door itself, where the map knows its number: looked for only along that street */
+/* the door itself, where the map knows its number: the street is followed from square to square until its number is there */
 function door(o, number) {
-  var S = {}, me = turn; Object.keys(o.at).map(function (k) { return o.at[k]; }).sort(function (a, b) { return Math.hypot(a[0] - town.lat, a[1] - town.lng) - Math.hypot(b[0] - town.lat, b[1] - town.lng); }).slice(0, 14).forEach(function (p) { A.squares(p[0], p[1], 150, 14).forEach(function (s) { S[s.x + '/' + s.y] = s; }); });
-  return all(Object.keys(S).slice(0, 24).map(function (k) { return S[k]; })).then(function (L) {
-    var want = number.toLowerCase(), wn = parseInt(want, 10), lines = [], best = null; L.forEach(function (s) { (s.layers.transportation_name || []).forEach(function (f) { if (f.t === 2 && f.p.name === o.n) lines.push({ s: s, f: f }); }); });
-    L.forEach(function (s) { (s.layers.housenumber || []).forEach(function (f) {
-      var h = String(f.p.housenumber || '').toLowerCase().trim(), hn = parseInt(h, 10); if (!h || (h !== want && !(Math.abs(hn - wn) <= 20 && (hn - wn) % 2 === 0))) return; var N = Math.pow(2, s.sq.z), P = f.g[0], la = A.latOf((s.sq.y + P[1] / f.e) / N), lo = A.lngOf((s.sq.ox + P[0] / f.e) / N), d = Infinity;
-      lines.forEach(function (l) { d = Math.min(d, A.nearest(l.f, A.toMetres(l.s.sq, la, lo, l.f.e)).d); }); if (d > (h === want ? 150 : 100)) return; var score = (h === want ? 0 : 1000 + 50 * Math.abs(hn - wn)) + d; if (!best || score < best.score) best = { score: score, lat: la, lng: lo, h: f.p.housenumber, exact: h === want };
-    }); }); return best;
-  }).catch(function () { return null; });
+  var want = number.toLowerCase(), wn = parseInt(want, 10), had = {}, next = Object.keys(o.at).map(function (k) { return o.at[k]; }), lines = [], houses = [], best = null, seenN = 0;
+  function weighAll() {
+    houses.forEach(function (h) { if (h.done && !lines.fresh) return; h.done = 1; var d = Infinity; lines.forEach(function (l) { d = Math.min(d, A.nearest(l.f, A.toMetres(l.s.sq, h.lat, h.lng, l.f.e)).d); }); if (d > (h.exact ? 150 : 100)) return; var score = (h.exact ? 0 : 1000 + 50 * Math.abs(h.hn - wn)) + d; if (!best || score < best.score) best = { score: score, lat: h.lat, lng: h.lng, h: h.h, exact: h.exact }; }); lines.fresh = false;
+  }
+  function step() {
+    var batch = []; next.forEach(function (s) { var k = s.ox + '/' + s.y; if (!had[k] && batch.length < 8 && seenN + batch.length < 32) { had[k] = 1; batch.push(s); } }); if (!batch.length || (best && best.exact)) return best; seenN += batch.length;
+    return Promise.all(batch.map(light)).then(function (L) {
+      L.forEach(function (s) {
+        (s.layers.transportation_name || []).forEach(function (f) { if (f.t !== 2 || f.p.name !== o.n) return; lines.push({ s: s, f: f }); lines.fresh = true; f.g.forEach(function (Q) { for (var c = 0; c < Q.length; c += 2) { var x = Q[c] / f.e, y = Q[c + 1] / f.e, ex = x < 0.12 ? -1 : x > 0.88 ? 1 : 0, ey = y < 0.12 ? -1 : y > 0.88 ? 1 : 0; [[ex, 0], [0, ey], [ex, ey]].forEach(function (e) { if (!e[0] && !e[1]) return; var ox = s.sq.ox + e[0], yy = s.sq.y + e[1]; if (yy < 0 || yy > 16383) return; next.push({ z: 14, x: ((ox % 16384) + 16384) % 16384, y: yy, ox: ox }); }); } }); });
+        (s.layers.housenumber || []).forEach(function (f) { var h = String(f.p.housenumber || '').toLowerCase().trim(), hn = parseInt(h, 10), exact = h === want; if (!h || (!exact && !(Math.abs(hn - wn) <= 20 && (hn - wn) % 2 === 0))) return; var P = f.g[0]; houses.push({ h: f.p.housenumber, hn: hn, exact: exact, lat: A.latOf((s.sq.y + P[1] / f.e) / 16384), lng: A.lngOf((s.sq.ox + P[0] / f.e) / 16384) }); });
+      }); weighAll(); return step();
+    });
+  }
+  return Promise.resolve().then(step).catch(function () { return best; });
 }
 var note = '';
 function reach(o, typedIn) {   /* go to a street, then on to its door if a number was given */
@@ -155,16 +179,19 @@ function reach(o, typedIn) {   /* go to a street, then on to its door if a numbe
   say('ssay', 'Looking for number ' + no + '…'); say('msay', 'Finding the door, on your phone…'); var me = ++ask;
   return door(o, no).then(function (b) { if (me !== ask) return; say('ssay'); note = b ? (b.exact ? 'The light is on number ' + no + ', where the map has it. If that isn’t right, move the map.' : 'The map doesn’t know number ' + no + ', so the light is on number ' + b.h + ', close by. Move the map until it rests on the home.') : 'The map knows ' + o.n + ', but not number ' + no + '. Move the map until the light rests on the home.'; go(b || { lat: o.lat, lng: o.lng }, b ? 17 : 15.6, false, true); });
 }
-function way(pasted) {
-  var full = long(street.value), v = long(street.value.replace(/^\s*#?\d+[a-z]?\s+(?=\S)/i, '')), me = ++ask, box = $('ways'); say('ssay'); if (v.length < 2) { empty(box); return; }
-  say('ssay', 'Looking through the streets, on your phone…');
-  streetsAround().then(function (L) {
-    if (me !== ask) return; empty(box); say('ssay'); var tight = function (x) { return x.replace(/ /g, ''); }, own = L.filter(function (o) { return long(o.n) === full; })[0], w = tight(v), hit = own ? [own] : L.filter(function (o) { return tight(long(o.n)).indexOf(w) >= 0; }).sort(function (a, b) { return (tight(long(b.n)) === w) - (tight(long(a.n)) === w) || (long(b.n).indexOf(v) === 0) - (long(a.n).indexOf(v) === 0) || a.d - b.d; });
+function tight(x) { return x.replace(/ /g, ''); }
+function way(pasted, further) {
+  var full = long(street.value), v = long(street.value.replace(/^\s*#?\d+[a-z]?\s+(?=\S)/i, '')), w = tight(v), me = ++ask, box = $('ways'), st = streetsOf(town), side = /(north|south)?(east|west)$/.exec(full) || /\b(north|south)$/.exec(full); say('ssay'); if (v.length < 2) { empty(box); return; }
+  say('ssay', 'Looking through the streets, on your phone…'); if (further) st.most = (st.most || 48) + 120;
+  function whole(by) { return Object.keys(by).some(function (n) { var x = long(n); return x === full || tight(x) === w; }); }
+  hunt(st, whole, Math.max(st.most || 0, pasted === true ? 48 : 24), function () { return me === ask; }, side && side[0], pasted === true || !!further).then(function () {
+    if (me !== ask) return; empty(box); say('ssay'); var L = Object.keys(st.by).map(function (n) { return st.by[n]; }), own = L.filter(function (o) { return long(o.n) === full; })[0], edge = st.n < 160 && st.left.length;
+    var hit = own ? [own] : L.filter(function (o) { return tight(long(o.n)).indexOf(w) >= 0; }).sort(function (a, b) { return (tight(long(b.n)) === w) - (tight(long(a.n)) === w) || (long(b.n).indexOf(v) === 0) - (long(a.n).indexOf(v) === 0) || a.d - b.d; });
     hit.slice(0, 5).forEach(function (o) { box.appendChild(option(o.n, o.d < 400 ? 'In the middle of town' : far(o.d) + ' from the middle', function () { reach(o, street.value); })); });
-    if (!hit.length && pasted === true && wide < 6) { wide = 7; return way(true); }
-    if (hit.length && pasted === true) { if (own || tight(long(hit[0].n)) === w || hit.length === 1) return void reach(hit[0], street.value); say('ssay', 'Which of these is its street?'); say('msay', 'Choose its street above, or move the map.'); $('streets').scrollIntoView({ block: 'center' }); }
-    if (!hit.length && pasted === true) { note = 'The map doesn’t know that street, so this is the middle of town. Move the map until the light rests on the home.'; say('ssay', 'Not found within ' + far(26000) + ' of the middle of town.'); look('town'); return; }
-    if (!hit.length) { say('ssay', wide < 6 ? 'Not found close to town.' : 'Not found within ' + far(26000) + '. Move the map to it instead.'); if (wide < 6) box.appendChild(option('Look further out', 'Country roads can be a long way from town', function () { wide = 7; way(); })); }
+    if (hit.length && pasted === true) { if (own || tight(long(hit[0].n)) === w) return void reach(hit[0], street.value); say('ssay', 'Which of these is its street?'); say('msay', 'Choose its street above, or move the map.'); $('streets').scrollIntoView({ block: 'center' }); }
+    if (!hit.length) say('ssay', edge ? 'Not found close to the middle of town.' : 'That street isn’t on the map near here.');
+    if (edge && !(hit.length && tight(long(hit[0].n)) === w)) box.appendChild(option('Look further out', 'Street by street. In a big city, typing the neighbourhood instead of the city is quicker', function () { way(pasted, true); }));
+    if (!hit.length && pasted === true) { note = 'That street isn’t found yet, so this is the middle of town. Move the map until the light rests on the home, or look further out, above.'; if (!edge) note = 'The map doesn’t know that street, so this is the middle of town. Move the map until the light rests on the home.'; look('town'); }
   }, function () { if (me === ask) { say('ssay', away('The map')); if (pasted === true) say('msay', ''); } });
 }
 street.addEventListener('input', function () { clearTimeout(wait2); wait2 = setTimeout(function () { way(); }, 250); });
@@ -173,7 +200,7 @@ street.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.pre
 /* ── 3 · our own small map, to rest the light on the home ── */
 var can = $('map'), pen = can.getContext('2d'), W = 0, H = 0, due = 0;
 function go(at, z, home, show, later) {
-  view = { x: A.mx(at.lng), y: A.my(at.lat), z: z }; wide = 1; $('spot').hidden = false; size(); draw(); if (later) { turn++; $('seen').hidden = true; $('go').hidden = true; say('msay', 'Finding the street, on your phone…'); } else look(home || note ? 'spot' : town && at.lat === town.lat ? 'town' : 'spot'); if (show) $('spot').scrollIntoView({ behavior: STILL.matches ? 'auto' : 'smooth', block: 'start' });
+  view = { x: A.mx(at.lng), y: A.my(at.lat), z: z }; $('spot').hidden = false; size(); draw(); if (later) { turn++; $('seen').hidden = true; $('go').hidden = true; say('msay', 'Finding the street, on your phone…'); } else look(home || note ? 'spot' : town && at.lat === town.lat ? 'town' : 'spot'); if (show) $('spot').scrollIntoView({ behavior: STILL.matches ? 'auto' : 'smooth', block: 'start' });
 }
 function size() { var r = can.getBoundingClientRect(); if (!r.width) return; W = r.width; H = r.height; can.width = W * DPR; can.height = H * DPR; }
 function draw() { if (due) return; due = requestAnimationFrame(function () { due = 0; paint(); }); }
