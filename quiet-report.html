@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- A page to read: it runs no script, sends nothing, and asks for nothing. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Photographs of Stonehenge look silent. A busy road runs 165 metres from the stones. A Quiet Report on what you may hear there, the calm side, and when to go, with every source.">
+<title>What does Stonehenge really sound like? · A Quiet Report · Aurasense</title>
+<link rel="canonical" href="https://www.aurasense.app/quiet-report">
+<!--
+  A QUIET REPORT, THE PUBLIC SAMPLE · Build 285 · 26 December 2026 · Karl with Claude
+  Karl said yes to a public sample, about a place where nobody lives. This one is also a day out, his next idea for looking around a place.
+  Every finding says how it is known. If a fact here changes, change it here and in llms.txt, with its date.
+  Hidden notes are public: first name only, no keys, no one's private details.
+-->
+<style>
+@property --turn{syntax:'<angle>';inherits:false;initial-value:0deg}
+:root{--ink:#3b2a3a;--soft:#6a5567;--plum:#5b3a7a;--line:rgba(59,42,58,.17);--card:rgba(255,252,247,.82);
+  --rose:#f3c9c0;--peach:#f8dcc4;--lav:#dcd2f2;--gold:#e9b56a;--sky:#c9dcf4;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{background:#f6e3d6}
+body{margin:0;font-family:var(--serif);color:var(--ink);font-size:18px;line-height:1.62;background:#f6e3d6;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+.ground{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(60% 42% at 12% 6%, rgba(243,201,192,.85) 0%, rgba(243,201,192,0) 70%),
+    radial-gradient(62% 44% at 92% 10%, rgba(220,210,242,.85) 0%, rgba(220,210,242,0) 70%),
+    radial-gradient(70% 46% at 20% 96%, rgba(248,220,196,.9) 0%, rgba(248,220,196,0) 72%),
+    radial-gradient(60% 44% at 90% 92%, rgba(201,220,244,.8) 0%, rgba(201,220,244,0) 70%)}
+.wrap{position:relative;z-index:1;max-width:37rem;margin:0 auto;padding:0 1.25rem 3.5rem}
+.top{padding:1.1rem 0 0}
+.mark{display:inline-block;min-height:44px;line-height:44px;color:var(--ink);text-decoration:none;letter-spacing:.3em;
+  text-transform:lowercase;font-size:.95rem}
+.hero{text-align:center;padding:.6rem 0 .4rem}
+.aura{position:relative;width:132px;height:132px;margin:0 auto 1.3rem;border-radius:50%;
+  background:radial-gradient(circle at 50% 44%, rgba(255,252,247,.98) 0%, rgba(255,247,240,.92) 46%, rgba(255,240,232,.5) 70%, rgba(255,236,226,0) 100%);
+  animation:breathe 6s ease-in-out infinite}
+.aura::before{content:"";position:absolute;inset:-9%;border-radius:50%;z-index:-1;filter:blur(14px);
+  background:conic-gradient(from var(--turn), rgba(233,181,106,.5), rgba(220,210,242,.62), rgba(243,201,192,.55), rgba(201,220,244,.62), rgba(233,181,106,.5));
+  animation:turn 40s linear infinite}
+@keyframes breathe{0%,100%{transform:scale(.975)}50%{transform:scale(1.025)}}
+@keyframes turn{to{--turn:360deg}}
+@media (prefers-reduced-motion:reduce){.aura,.aura::before{animation:none}}
+h1{font-weight:400;font-size:clamp(2rem,7vw,2.7rem);line-height:1.14;margin:0 0 .7rem;letter-spacing:.005em}
+.lead{font-size:1.14rem;line-height:1.55;margin:0 auto .7rem;max-width:32rem}
+h2{font-weight:400;font-size:1.5rem;line-height:1.25;margin:0 0 .7rem}
+h3{font-weight:600;font-size:1.06rem;margin:0 0 .3rem}
+section{margin-top:2.6rem}
+p{margin:0 0 1rem}
+ul,ol{margin:0 0 1rem;padding-left:1.3rem}
+li{margin:0 0 .6rem}
+li::marker{color:var(--plum)}
+strong{font-weight:600}
+a{color:var(--plum);text-underline-offset:.18em;text-decoration-thickness:1px}
+a:focus-visible,.btn:focus-visible{outline:2px solid var(--plum);outline-offset:3px;border-radius:6px}
+.soft{color:var(--soft)}
+.small{font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.15rem 1.25rem;margin:0 0 1rem}
+.card > :last-child{margin-bottom:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.55rem 1.5rem;border-radius:999px;
+  background:var(--plum);color:#fffaf5;text-decoration:none;font-family:var(--serif);font-size:1.06rem;letter-spacing:.01em}
+.btn.quiet{background:transparent;color:var(--plum);border:1px solid var(--plum)}
+.row{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;justify-content:center;margin:1.1rem 0 .4rem}
+footer{margin-top:3.2rem;padding-top:1.2rem;border-top:1px solid var(--line);font-size:.9rem;color:var(--soft)}
+footer nav{display:flex;flex-wrap:wrap;gap:.1rem 1.1rem;margin:0 0 .8rem}
+footer nav a{display:inline-block;min-height:44px;line-height:44px}
+footer p{margin:0 0 .5rem}
+.hero{text-align:left;padding-top:1rem}.lead{margin:0;max-width:none}.kicker{color:var(--soft);margin:0 0 .5rem;font-size:1.02rem}
+.answer{font-size:1.28rem;line-height:1.45;margin:.9rem 0 0}
+figure{margin:1.5rem 0 0}svg{display:block;width:100%;max-width:33rem;height:auto;margin:0 auto}figcaption{color:var(--soft);font-size:1rem;text-align:center;margin-top:.5rem}
+h2{font-size:1.7rem;margin:0 0 .4rem}.kind{color:var(--soft);font-size:1.12rem;margin:1.5rem 0 .5rem}
+.it{display:grid;grid-template-columns:36px minmax(0,1fr);gap:.9rem;padding:1.05rem 0;border-top:1px solid var(--line)}
+.it h3{font-size:1.14rem;line-height:1.35;margin:.15rem 0 0}.it p{margin:.45rem 0 0}
+.n{width:34px;height:34px;border-radius:50%;background:var(--plum);color:#fff;font:700 16px/34px Arial,Helvetica,sans-serif;text-align:center}.n.c{background:#2f6b52}
+.tag{display:inline-block;font:600 14px/1.3 Arial,Helvetica,sans-serif;color:var(--soft);border:1px solid var(--line);border-radius:99px;padding:3px 11px;margin-top:.65rem;background:rgba(255,252,247,.7)}
+.told{background:#4a2f63;color:#fff6ee;border-radius:24px;padding:1.6rem 1.4rem}.told h2{color:#fff6ee}.told p{margin:.7rem 0 0}.told .tag{color:#fff6ee;border-color:rgba(255,246,238,.45);background:none}
+ol.go{list-style:none;padding:0;margin:.9rem 0 0;display:grid;gap:.75rem}ol.go li{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1rem 1.15rem;margin:0}ol.go p{margin:.35rem 0 0}
+.src li{margin:0 0 .5rem}
+</style>
+<meta property="og:site_name" content="Aurasense">
+<meta property="og:image" content="https://www.aurasense.app/quiet-report-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="What does Stonehenge really sound like? A circle of soft light with a small ring of stones in the middle. Around it: a busy road close by, army firing ranges to the north, test aircraft to the south-east, open grass and woods.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.aurasense.app/quiet-report-share.jpg">
+<meta property="og:title" content="What does Stonehenge really sound like?">
+<meta property="og:description" content="The photographs look silent. A Quiet Report on what you may hear there, the calm side, and when to go.">
+<meta property="og:type" content="article">
+</head>
+<body><!--email_off-->
+<div class="ground" aria-hidden="true"></div>
+<div class="wrap">
+<header class="top"><a class="mark" href="/" aria-label="Aurasense, home">aurasense</a></header>
+<main>
+<div class="hero">
+<p class="kicker">A sample Quiet Report · 26 December 2026</p>
+<h1>What does Stonehenge really sound like?</h1>
+<p class="answer"><strong>Not as quiet as the photographs.</strong> A busy road runs 165 metres from the stones, and the wind often carries it towards you. But there’s a calm side, and a calmer hour.</p>
+</div>
+
+<figure>
+<svg viewBox="0 0 360 372" role="img" aria-label="A circle with Stonehenge in the middle. 1, a busy road, 165 metres to the south. 2, army land with firing ranges, from about 2 kilometres to the north. 3, an airfield where military aircraft are tested, 6 kilometres to the south-east. On the calm side, the Cursus, a long strip of open grass 700 metres to the north, and woods 800 metres to the south-east. The wind comes mostly from the west and south-west.">
+<defs>
+<radialGradient id="g0"><stop offset="0" stop-color="#fffdf8"/><stop offset=".62" stop-color="#fdf1e6"/><stop offset="1" stop-color="#e7dcf4"/></radialGradient>
+<radialGradient id="gg"><stop offset="0" stop-color="#b7cf97" stop-opacity=".8"/><stop offset=".72" stop-color="#c3d6a4" stop-opacity=".5"/><stop offset="1" stop-color="#c3d6a4" stop-opacity="0"/></radialGradient>
+<radialGradient id="gm"><stop offset="0" stop-color="#d98d7b" stop-opacity=".55"/><stop offset="1" stop-color="#d98d7b" stop-opacity="0"/></radialGradient>
+<radialGradient id="gh"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#ffe3a8"/><stop offset="1" stop-color="#ffd98f" stop-opacity="0"/></radialGradient>
+<clipPath id="cp"><circle cx="180" cy="190" r="165"/></clipPath>
+</defs>
+<circle cx="180" cy="190" r="165" fill="url(#g0)"/>
+<g clip-path="url(#cp)">
+<circle cx="180" cy="190" r="104" fill="url(#gg)"/>
+<ellipse cx="180" cy="66" rx="128" ry="56" fill="url(#gm)"/>
+<path d="M118 137Q180 121 243 128" stroke="#8fb173" stroke-width="9" fill="none" stroke-linecap="round" opacity=".8"/>
+<g fill="#6f9a68" opacity=".85"><circle cx="222" cy="234" r="8"/><circle cx="233" cy="240" r="9"/><circle cx="224" cy="246" r="7"/></g>
+<path d="M10 268C70 252 120 228 180 224S290 206 352 168" stroke="#5b3a7a" stroke-opacity=".2" stroke-width="16" fill="none"/>
+<path d="M10 268C70 252 120 228 180 224S290 206 352 168" stroke="#5b3a7a" stroke-width="5" fill="none"/>
+<g fill="none" stroke="#6f88c4" stroke-width="2.6" stroke-linecap="round" opacity=".8"><path d="M34 316C52 300 60 304 76 288S98 272 112 262"/><path d="M58 330C76 314 84 318 100 302S122 286 136 276"/></g>
+</g>
+<g fill="none" stroke="#5b3a7a" stroke-opacity=".32" stroke-dasharray="2 5"><circle cx="180" cy="190" r="35"/><circle cx="180" cy="190" r="69"/><circle cx="180" cy="190" r="116"/></g>
+<circle cx="180" cy="190" r="30" fill="url(#gh)"/>
+<g fill="#8b7f8c" stroke="#5a4b5c" stroke-width=".7"><rect x="176.5" y="172" width="7" height="9" rx="1.6"/><rect x="190" y="177" width="6" height="9" rx="1.6"/><rect x="194" y="189" width="6" height="8" rx="1.6"/><rect x="187" y="199" width="7" height="7" rx="1.6"/><rect x="175" y="202" width="7" height="6" rx="1.6"/><rect x="164" y="197" width="6" height="8" rx="1.6"/><rect x="161" y="185" width="6" height="9" rx="1.6"/><rect x="165.500" y="175" width="6" height="9" rx="1.6"/></g>
+<g font-family="Arial,Helvetica,sans-serif" font-size="13" fill="#453244" text-anchor="middle" stroke="#fff9f2" stroke-width="3.6" paint-order="stroke" stroke-linejoin="round">
+<text x="180" y="62">Army firing ranges</text><text x="282" y="146">Open grass</text><text x="66" y="222">A busy road</text><text x="277" y="244">Woods</text><text x="282" y="290">Test aircraft</text><text x="106" y="344">Wind, mostly this way</text>
+<text x="205" y="164" font-size="12">250 m</text><text x="134" y="126" font-size="12">1 km</text><text x="92" y="103" font-size="12">5 km</text>
+</g>
+<g font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" fill="#fff" text-anchor="middle"><g stroke="#fff" stroke-width="1.8" fill="#5b3a7a"><circle cx="126" cy="235" r="13"/><circle cx="180" cy="86" r="13"/><circle cx="282" cy="262" r="13"/></g><text x="126" y="240">1</text><text x="180" y="91">2</text><text x="282" y="267">3</text></g>
+<g font-family="Georgia,serif" font-size="15" font-weight="700" fill="#5b3a7a" text-anchor="middle"><text x="180" y="18">N</text><text x="353" y="195">E</text><text x="8" y="195">W</text><text x="180" y="369">S</text></g>
+</svg>
+<figcaption>The stones are in the middle. Each thing lies in its true direction. Near things are drawn large, and far things small.</figcaption>
+</figure>
+
+<section aria-labelledby="sense">
+<h2 id="sense">What you may sense there</h2>
+<p class="kind">Hear</p>
+<div class="it"><span class="n">1</span><div><h3>The road, 165 metres to the south</h3><p>In 2017 the A303 carried about 28,000 to 30,000 vehicles a day. English Heritage, who care for the stones, speak of its constant noise. In Britain the wind comes mostly from the west and south-west, so it will often bring the sound your way.</p><span class="tag">On record, and our reasoning about the wind</span></div></div>
+<div class="it"><span class="n">2</span><div><h3>Guns, to the north</h3><p>Army land begins about 2 km away, and there are firing ranges on it. In January 2027 there may be firing on any day of the week, and until half past eleven at night on three of them. On some days you may hear nothing at all.</p><span class="tag">On record</span></div></div>
+<div class="it"><span class="n">3</span><div><h3>Military aircraft, from 6 km to the south-east</h3><p>The airfield at Boscombe Down is where military aircraft are tested. We couldn’t find out how often they pass the stones.</p><span class="tag">On record, in part</span></div></div>
+<p class="kind">The calm side</p>
+<div class="it"><span class="n c" aria-hidden="true">✿</span><div><h3>Open grass, 700 metres to the north</h3><p>The Cursus is a long, ancient strip of grassland. It’s further from the road, it’s free to walk on, and it’s cared for by the National Trust. Sheep graze there, and birds nest on the ground.</p><span class="tag">On the map, and on record</span></div></div>
+<div class="it"><span class="n c" aria-hidden="true">✿</span><div><h3>The walk there</h3><p>From the visitor centre you can take a bus, or walk for 25 to 40 minutes. On foot you arrive slowly, with the sky first.</p><span class="tag">On record</span></div></div>
+</section>
+
+<section class="told" aria-labelledby="told">
+<h2 id="told">What a photograph can’t tell you</h2>
+<p><strong>These stones once held sound in.</strong> Scientists at the University of Salford built a small model of the whole circle, with all 157 stones. Voices and music inside it grew stronger, and hardly any of it was heard outside.</p>
+<p>Today only 63 whole stones remain. The circle is open, and the road comes in.</p>
+<span class="tag">On record</span>
+</section>
+
+<section aria-labelledby="change">
+<h2 id="change">What’s changing</h2>
+<p>The road is staying. A tunnel would have hidden it from the stones, but the plan was cancelled in 2024, and its permission was taken back in March 2026.</p>
+<span class="tag">On record</span>
+</section>
+
+<section aria-labelledby="go">
+<h2 id="go">If you need it calm</h2>
+<ol class="go">
+<li><h3>Go early or late</h3><p>Visitor guides say it’s quietest before 11 in the morning and after 2 in the afternoon. In winter it opens at 9.30, and the last way in is at 3.</p></li>
+<li><h3>Choose the wind</h3><p>Look for a day with wind from the north. The road is to the south, so the wind would carry its sound away from you.</p></li>
+<li><h3>Look up the firing times</h3><p>The army puts out <a href="https://www.gov.uk/government/publications/salisbury-plain-training-area-spta-firing-times">a list for each month</a>.</p></li>
+<li><h3>Stand inside</h3><p>At the start and end of most days, small groups can go in among the stones, with a special ticket. It’s before or after everyone else.</p></li>
+</ol>
+</section>
+
+<section aria-labelledby="not">
+<h2 id="not">What we couldn’t find out</h2>
+<ul>
+<li>How loud the road is at the stones, as a number.</li>
+<li>How it smells there, and how it feels.</li>
+</ul>
+<p>A map can’t hear, and neither can a report. <strong>Have you stood there?</strong> Then you know something that nobody has written down here.</p>
+<p><a class="btn" href="/m">Say how it felt</a></p>
+</section>
+
+<section aria-labelledby="home">
+<h2 id="home">What about your home, or your next one?</h2>
+<p>You can look around any home on Earth yourself. It’s free, there’s nothing to sign up for, and no address is ever sent anywhere.</p>
+<div class="do" style="display:flex;flex-wrap:wrap;gap:.7rem"><a class="btn" href="/look-around">Look around a home</a><a class="btn quiet" href="/sense-before-you-sign">Take a checklist to the viewing</a></div>
+</section>
+
+<section aria-labelledby="how">
+<h2 id="how">How this was made</h2>
+<p>An Aurasense Mutual Benefit Agent, an AI, made it in one day from public maps and records. <a href="/ambas">Meet the AMBAs</a>. Nobody has gone there for it. It wasn’t made with English Heritage, the National Trust or the army, and nobody paid for it. Times and rules can change, so look at the visitor pages before you travel.</p>
+<p>Under each finding you can see how we know it. “On record” means that it’s written in one of these:</p>
+<ul class="src">
+<li>The road: <a href="https://nsip-documents.planninginspectorate.gov.uk/published-documents/TR010025-000447-7-1-Case-for-the-Scheme.pdf">the case for the tunnel</a> (a long PDF), and <a href="https://www.english-heritage.org.uk/about/search-news/stonehenge-tunnel/">English Heritage</a></li>
+<li>The tunnel: <a href="https://www.itv.com/news/meridian/2026-03-19/plans-for-stonehenge-road-tunnel-officially-scrapped">ITV News, 19 March 2026</a></li>
+<li>The army: <a href="https://www.gov.uk/government/publications/salisbury-plain-training-area-spta-firing-times/salisbury-plain-training-area-spta-firing-times-january-2027">firing times, January 2027</a>, read on 26 December</li>
+<li>The airfield: <a href="https://en.wikipedia.org/wiki/MOD_Boscombe_Down">MOD Boscombe Down</a></li>
+<li>The wind: <a href="https://en.wikipedia.org/wiki/Climate_of_the_British_Isles">the climate of the British Isles</a></li>
+<li>The sound of the stones: <a href="https://www.salford.ac.uk/news/sounds-of-stonehenge-results-from-112-acoustic-scale-model-published">University of Salford</a>, <a href="https://www.sciencenews.org/article/stonehenge-acoustics-sounds-voices-music">Science News</a> and <a href="https://www.smithsonianmag.com/history/listening-stonehenge-180977956/">Smithsonian Magazine</a></li>
+<li>Visiting: <a href="https://www.english-heritage.org.uk/visit/places/stonehenge/plan-your-visit/questions-and-answers/">English Heritage’s questions and answers</a>, and <a href="https://www.somersetfamilyadventures.com/visit-stonehenge-guide/">a visitor guide on the quietest times</a></li>
+<li>The grassland: <a href="https://en.wikipedia.org/wiki/Stonehenge_Cursus">the Stonehenge Cursus</a>, and <a href="https://static.nationaltrust.org.uk/trails/visit/wiltshire/stonehenge-landscape/stonehenge-kings-view-walk-walking.pdf">a National Trust walk</a> (PDF)</li>
+<li>Distances and directions: our own <a href="/look-around">Look around</a> page, from <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></li>
+</ul>
+</section>
+</main>
+<footer>
+<nav aria-label="More from Aurasense"><a href="/sense-before-you-sign">Free checklist</a><a href="/m">The living map</a><a href="/about">About Aurasense</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+<p>Aurasense is a trade name registered in Alberta, Canada. These pages were written with Claude, an AI made by Anthropic, and approved by Karl, Aurasense’s founder.</p>
+<p>To write to us: <a href="mailto:hello@aurasense.app">hello@aurasense.app</a> · Last updated 26 December 2026</p>
+</footer>
+</div>
+<!--/email_off--></body>
+</html>
