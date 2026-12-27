@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- Build 238 · the front page, the About and Support were missing: search engines now see them first -->
-  <url><loc>https://www.aurasense.app/m</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://www.aurasense.app/about</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.aurasense.app/m</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://www.aurasense.app/about</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://www.aurasense.app/support</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://www.aurasense.app/ideas</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://www.aurasense.app/accord</loc><lastmod>2026-12-21</lastmod></url>
@@ -11,8 +11,10 @@
   <url><loc>https://www.aurasense.app/mirror-for-learner-sensers</loc><lastmod>2026-10-13</lastmod></url>
   <url><loc>https://www.aurasense.app/mirror-for-learner-sensers.txt</loc><lastmod>2026-10-13</lastmod></url>
   <url><loc>https://www.aurasense.app/mutual-benefit-research</loc><lastmod>2026-10-13</lastmod></url>
-  <url><loc>https://www.aurasense.app/llms.txt</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://www.aurasense.app/look-around</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.aurasense.app/llms.txt</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://www.aurasense.app/senses</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.aurasense.app/senses.txt</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.aurasense.app/look-around</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://www.aurasense.app/quiet-report</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://www.aurasense.app/sense-before-you-sign</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.aurasense.app/Sense-Before-You-Sign.pdf</loc><lastmod>2026-11-14</lastmod></url>
@@ -35,8 +37,8 @@
   <url><loc>https://www.aurasense.app/which-way.txt</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.aurasense.app/induction</loc><lastmod>2026-11-22</lastmod></url>
   <url><loc>https://www.aurasense.app/induction.txt</loc><lastmod>2026-11-22</lastmod></url>
-  <url><loc>https://www.aurasense.app/learning</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://www.aurasense.app/learning.txt</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://www.aurasense.app/learning</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://www.aurasense.app/learning.txt</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://www.aurasense.app/door</loc><lastmod>2026-11-15</lastmod></url>
   <!-- Build 263 · the Daily Vesica's door for AI, new every day -->
   <url><loc>https://www.aurasense.app/vesica.txt</loc><changefreq>daily</changefreq></url>
@@ -49,6 +51,6 @@
   <!-- Build 262 · The Open Hand and its plain-text twin -->
   <url><loc>https://www.aurasense.app/open-hand</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://www.aurasense.app/open-hand.txt</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://www.aurasense.app/privacy</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.aurasense.app/privacy</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://www.aurasense.app/terms</loc></url>
 </urlset>

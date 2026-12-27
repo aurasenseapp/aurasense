@@ -30,7 +30,7 @@ for a,o,want in ((52.38,-114.92,'Rocky Mountain House · Alberta, Canada'),(52.3
     g=name(a,o); ok(f'{want}',g==want,g)
 ok('far from any town, nobody is pointed at',name(24.6,9.0) in ('Algeria',None) or ' · ' in str(name(24.6,9.0)),name(24.6,9.0)); ok('the open sea has no name',name(0,-140) is None)
 ok('only squares were asked for, never a place',st.got and all(re.fullmatch(r'https://www\.aurasense\.app/towns/-?\d+_-?\d+\.json',u) and all(int(x)%5==0 for x in re.findall(r'-?\d+',u.rsplit('/',1)[-1])) for u in st.got),st.got[:4]); ok('and nothing went to Mapbox to be named',not st.asked,st.asked[:2])
-big=[f for f in os.listdir(os.path.join(ROOT,'towns')) if f.endswith('.json')]; T=[json.load(io.open(os.path.join(ROOT,'towns',f),encoding='utf-8')) for f in big]
+big=[f for f in os.listdir(os.path.join(ROOT,'towns')) if re.fullmatch(r'-?\d+_-?\d+\.json',f)]; T=[json.load(io.open(os.path.join(ROOT,'towns',f),encoding='utf-8')) for f in big]
 ok('the list is whole',len(big)>700 and sum(len(x['t']) for x in T)>120000 and all(len(t)==5 and t[0] and abs(t[1])<=90 and 40<=t[3]<=220 and t[4]<len(x['r']) for x in T for t in x['t'])); ok('and light to fetch',max(os.path.getsize(os.path.join(ROOT,'towns',f)) for f in big)<260000)
 ok('no fault on the page',not [e for e in st.errors if 'PAGEERROR' in e],st.errors[:3]); st.close()
 

@@ -382,4 +382,17 @@ $('take').addEventListener('click', function () {
 
 /* a link may carry a spot after its "#", which browsers never send to any website. It is read once, then let go. */
 var given = numbers(decodeURIComponent(location.hash.slice(1))); if (given) { history.replaceState(null, '', location.pathname); go(given, 16.2, true); }
+
+/* ── 8 · a place brought from the map (Build 287) ──
+   Someone looked a place up on the living map and touched "Look around here". The spot comes by this phone's own short memory, is let go of
+   at once, and is never part of the address. The map's own search asks Mapbox to find places, so the promise on this page says so, plainly. */
+(function () {
+  var b = null, name, p; try { b = sessionStorage.getItem('as_look_at'); sessionStorage.removeItem('as_look_at'); b = JSON.parse(b || 'null'); } catch (e) { b = null; }
+  if (!b || typeof b.lat !== 'number' || typeof b.lng !== 'number' || !(Math.abs(b.lat) <= 85) || !(Math.abs(b.lng) <= 180) || !(Math.abs(Date.now() - b.at) < 600000)) return;
+  name = String(b.name || '').replace(/\s+/g, ' ').trim().slice(0, 90) || 'the place you found'; q.value = b.name ? name : ''; p = empty($('promise'));
+  p.appendChild(make('strong', '', 'Typed here, an address is never sent anywhere.')); p.appendChild(document.createTextNode(' This one came with you from the map, whose search asks Mapbox, a map company, to find places.'));
+  if (b.town) { town = { name: name.split(',')[0], region: name.split(',').slice(1).join(',').trim(), lat: b.lat, lng: b.lng }; street.value = ''; $('streets').hidden = false; go({ lat: b.lat, lng: b.lng }, 14.6, false, true); return; }
+  note = b.near ? 'The map didn’t know that exact number, so the light is on ' + name + ', close by. Move the map until it rests on the home.' : 'The light is on ' + name + '. If that isn’t quite right, move the map.';
+  go({ lat: b.lat, lng: b.lng }, 17, false, true);
+})();
 })();

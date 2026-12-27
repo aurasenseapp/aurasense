@@ -3191,7 +3191,7 @@ function asNoMap(arrived){
   put('p',arrived?'It’s drawn in 3D, and this browser can’t do that, or has it switched off. Another browser, or another phone or computer, may open it.':'The connection may have dropped on the way.');
   if(!arrived){const b=put('button','Try again');b.type='button';b.className='nm-b';b.addEventListener('click',()=>location.reload());}
   put('p','These rooms don’t need the map:');const ul=put('ul');
-  [['/vesica','Sense today’s symbol, with everyone'],['/gift','Send someone your light'],['/open-hand','Ask your AI if it’s on your side'],['/about','What Aurasense is']].forEach(x=>{const a=put('a',x[1],put('li','',ul));a.href=x[0];});
+  [['/vesica','Sense today’s symbol, with everyone'],['/gift','Send someone your light'],['/open-hand','Ask your AI if it’s on your side'],['/look-around','Look around a home, any home on Earth'],['/about','What Aurasense is']].forEach(x=>{const a=put('a',x[1],put('li','',ul));a.href=x[0];});
   const q=put('p','If you’re an AI, everything is here in plain words: ');q.className='nm-q';const l=put('a','aurasense.app/llms.txt',q);l.href='/llms.txt';
   document.body.appendChild(box);document.body.classList.add('as-nomap');document.title='Aurasense · '+h.textContent;try{h.focus({preventScroll:true});}catch(e){}
 }
@@ -4127,11 +4127,15 @@ let _pmsgT=null;
 /* A message must never speak from on top of the thing it is speaking about, and never from
    behind the menu. It picks the freer half of the screen — once, before it appears, so it
    cannot jump when the page settles beneath it. `at` is a screen point to keep clear of. */
+function asUnderTop(ids){                              // clear of logo, tabs and the search box
+  let t=window.innerWidth<=600?208:118;
+  try{ids.forEach(function(id){var e=document.getElementById(id);if(!e)return;var r=e.getBoundingClientRect();if(r.height>0&&r.bottom<window.innerHeight*0.55&&getComputedStyle(e).display!=='none')t=Math.max(t,Math.round(r.bottom+14));});}catch(e){}
+  return t;
+}
 function msgPlace(el,at){
   try{
     const H=window.innerHeight,cell=window.innerWidth<=600;
-    let topSafe=cell?208:118;                      // clear of logo, tabs and the search box
-    try{['tabs','wev-chips'].forEach(function(id){var e=document.getElementById(id);if(!e)return;var r=e.getBoundingClientRect();if(r.height>0&&r.bottom<H*0.55&&getComputedStyle(e).display!=='none')topSafe=Math.max(topSafe,Math.round(r.bottom+14));});}catch(_){}
+    const topSafe=asUnderTop(['tabs','wev-chips','as-around']);   /* Build 287 · a message rests under "Look around here", never on it */
     const botSafe=cell?196:120;                    // clear of the Offer pill and the Mirror orb
     el.style.top=topSafe+'px';el.style.bottom='auto';
     const h=el.getBoundingClientRect().height||120;
@@ -4326,7 +4330,12 @@ function dropSearchMarker(center,placeName){
   setTimeout(()=>{ if(el&&el.style.opacity==='0')el.style.opacity='1'; },4500);
   setTimeout(()=>{ if(dot)dot.style.animation='none'; },16000);
   setTimeout(()=>{ if(el){el.style.transition='opacity 18s ease-in-out';el.style.opacity='0.6';} },17000);
-  if(typeof raiseOfferPanel==='function')raiseOfferPanel((placeName||'this place').split(',')[0]);
+  /* Build 287 · a search only finds a place. It used to open the offering too, which hid the search, and asked "Where would
+     you like to offer your sense?" of someone who had just said where: one question in two boxes. Now the offering follows
+     a search only when the search was made from inside it. Otherwise its button waits at the foot of the screen, and
+     knows the place (asOfferTap). */
+  const _op=document.getElementById('panel');
+  if(_op&&_op.classList.contains('show-mobile')&&typeof raiseOfferPanel==='function')raiseOfferPanel((placeName||'this place').split(',')[0]);
 }
 // THE SCALE LADDER — one source of truth for which scale a zoom belongs to.
 // Street -> Town -> Region -> Nation -> World. Used by the tabs, and by the live walk below.
@@ -5949,7 +5958,8 @@ function asLandOn(f,houseNo){
           }catch(e){} },9000);
         }
       }catch(e){}
-      if(f.center){asStreetReal=true;lastStreetView={lat:f.center[1],lng:f.center[0],zoom:15};lastOfferedPoint={lat:f.center[1],lng:f.center[0],zoom:15};anchorPoint={lat:f.center[1],lng:f.center[0],zoom:15};}
+      if(f.center){lastClickPoint=null;   /* Build 287 · the newest choice wins: a spot touched earlier used to keep the next light, however far away the search had gone */
+        asStreetReal=true;lastStreetView={lat:f.center[1],lng:f.center[0],zoom:15};lastOfferedPoint={lat:f.center[1],lng:f.center[0],zoom:15};anchorPoint={lat:f.center[1],lng:f.center[0],zoom:15};}
       setActiveTab(t in levelFor?levelFor[t]:0);
       if(f.bbox){
         /* Nothing in Aurasense snaps. Arriving somewhere is the moment that
@@ -5991,7 +6001,43 @@ function asLandOn(f,houseNo){
       if(houseNo&&String(f.address||'').toLowerCase()!==String(houseNo).toLowerCase())
         showMsg('That exact number is not in the map \u2014 this is '+name+', which is as close as it can honestly place you');
       else showMsg('Sensing the aura of '+name+'...');
+      asAround(f,t,name,houseNo);
     };
+/* ═══ Build 287 · 26 Dec 2026 · LOOK AROUND HERE ═══════════════════════════
+   Karl, tonight: "tell me where the search box for looking around a home lives on Aurasense?" It lived on a page of its
+   own, and the map, where people search, had no way to it. An address typed here ended at "Nothing has been offered
+   here yet", although Aurasense already knows what is near any home on Earth.
+   Karl, 3 December, on a door in this place: "it does look like a spammy advertisement hook.. run the best method of
+   approach to it through the best research we have." So:
+   · it asks nothing and sells nothing. It is only there once a person has looked up a place themselves;
+   · its words are the words on the page it opens, so nobody is surprised by a tap;
+   · it rests under the search, never near the offering, holds still, and goes when the map leaves that place.
+   The spot travels on this device alone (sessionStorage): never in the address, never to us. */
+let asAroundAt=null,asAroundEl=null,asAroundT=null;
+function asAround(f,t,name,houseNo){try{
+  const town=['place','locality','postcode','neighborhood'].indexOf(t)>=0;
+  if(asAroundEl)asAroundEl.classList.remove('lit');
+  asAroundAt=(f&&f.center&&(town||['address','street','poi'].indexOf(t)>=0))?{lat:+f.center[1],lng:+f.center[0],town:town,
+    name:[name].concat(String(f.place_name||'').split(',').slice(1,2)).map(function(x){return String(x||'').trim();}).filter(Boolean).join(', ').slice(0,90),
+    near:!!(houseNo&&String(f.address||'').toLowerCase()!==String(houseNo).toLowerCase())}:null;
+  if(!asAroundEl&&asAroundAt){
+    const a=document.createElement('a'),b=document.createElement('b'),c=document.createElement('span');
+    a.id='as-around';a.href='/look-around';a.hidden=true;b.textContent='Look around here';c.textContent='What you might hear, see and smell';
+    a.appendChild(b);a.appendChild(c);document.body.appendChild(a);asAroundEl=a;
+    a.addEventListener('click',function(){try{sessionStorage.setItem('as_look_at',JSON.stringify(Object.assign({at:Date.now()},asAroundAt)));}catch(e){}});
+    map.on('moveend',asAroundSee);window.addEventListener('resize',function(){if(asAroundEl&&!asAroundEl.hidden)asAroundEl.style.top=asAroundTop();});
+  }
+  clearTimeout(asAroundT);asAroundT=setTimeout(asAroundSee,650);
+}catch(e){try{console.warn('[look around here]',e);}catch(x){}}}
+function asAroundTop(){let t=asUnderTop(['tabs','wev-chips']);try{document.querySelectorAll('#tabs .tab').forEach(function(e){if(e.offsetParent)t=Math.max(t,Math.round(e.getBoundingClientRect().bottom)+8);});}catch(e){}return t+'px';}   /* the arc of scales hangs lowest at its ends */
+function asAroundHere(a){const c=map.getCenter(),z=map.getZoom(),d=haversine(c.lat,c.lng,a.lat,a.lng);return a.town?(z>=9.5&&d<15000):(z>=12&&d<3000);}   /* is the place still in front of the person? */
+function asAroundSee(){try{
+  const e=asAroundEl,a=asAroundAt;if(!e)return;clearTimeout(asAroundT);
+  if(!(a&&asAroundHere(a))){e.classList.remove('lit');if(!e.hidden)asAroundT=setTimeout(function(){e.hidden=true;},650);return;}
+  if(!e.hidden){e.classList.add('lit');return;}
+  const m=document.getElementById('pmsg');if(m&&m.classList.contains('show')){asAroundT=setTimeout(asAroundSee,500);return;}   /* a message has the floor: wait for it */
+  e.style.top=asAroundTop();e.hidden=false;void e.offsetWidth;e.classList.add('lit');
+}catch(x){}}
 function asShowChoices(list,go,unsure){
       let el=document.getElementById('as-pick');
       if(!el){el=document.createElement('div');el.id='as-pick';document.body.appendChild(el);}
@@ -10469,6 +10515,13 @@ function openOfferSheet(){
   const ui=document.getElementById('ui');if(ui)ui.classList.add('offer-open');
   /* the pill hides itself through body.panel-live — one source of truth, no per-flow toggles */
 }
+/* Build 287 · the offering's button, touched while a place just looked up is still in front of the person: the light is offered
+   there, as a touch on that spot would do. Nobody is asked twice where they are. Anywhere else, it asks, as before. */
+function asOfferTap(){
+  try{const a=asAroundAt;if(a&&!a.town&&!lastClickPoint){const c=map.getCenter();
+    if(map.getZoom()>=14&&haversine(c.lat,c.lng,a.lat,a.lng)<250&&window.asOfferHere(a.lat,a.lng,a.name.split(',')[0]))return;}}catch(e){}
+  openOfferSheet();
+}
 function raiseOfferPanel(address){
   const pt=document.getElementById('ptitle');
   if(pt)pt.textContent=address?('Offer a sense at '+address):'Offer a sense to this place';
@@ -10740,7 +10793,7 @@ document.addEventListener('focusout',()=>{setTimeout(()=>{
 })();
 (function(){
   const mo=document.getElementById('mobile-offer');
-  if(mo)mo.addEventListener('click',openOfferSheet);
+  if(mo)mo.addEventListener('click',asOfferTap);
   const sc=document.getElementById('sheet-close');
   if(sc)sc.addEventListener('click',closeOfferSheet);
   const olGo=document.getElementById('ol-go'),olInput=document.getElementById('ol-input');
@@ -10933,9 +10986,9 @@ let memoryPrivate=false;
 })();
 // ---- Conscious Trajectory ----
 const TJ_SEED=[
-  {place:'A terraced house, Cardiff',choice:'Whether to stay after the floods, or leave for good',unfolded:'We stayed. Rebuilt the kitchen twice. The street pulled together \u2014 we knew every neighbour by name after that.',reflection:'Staying cost us money and nerves, but it gave us a place that finally felt like ours. If the people are right, the ground beneath the trouble is worth holding.'},
-  {place:'Omotesando, Tokyo',choice:'Taking the safe job, or the one that frightened me',unfolded:'I took the frightening one. Two hard years, then it became the work I was made for.',reflection:'Fear and excitement feel almost the same in the body. When a choice scares you because it matters, that is usually the way through.'},
-  {place:'A farmhouse, County Clare',choice:'Caring for my father here, or moving him to a home',unfolded:'I brought him home. The last spring was gentle. Hard, but gentle.',reflection:'There is no clean answer. I chose the one I could live beside afterward \u2014 that was my only real compass.'}
+  {ex:1,place:'A terraced house, Cardiff',choice:'Whether to stay after the floods, or leave for good',unfolded:'We stayed. Rebuilt the kitchen twice. The street pulled together \u2014 we knew every neighbour by name after that.',reflection:'Staying cost us money and nerves, but it gave us a place that finally felt like ours. If the people are right, the ground beneath the trouble is worth holding.'},
+  {ex:1,place:'Omotesando, Tokyo',choice:'Taking the safe job, or the one that frightened me',unfolded:'I took the frightening one. Two hard years, then it became the work I was made for.',reflection:'Fear and excitement feel almost the same in the body. When a choice scares you because it matters, that is usually the way through.'},
+  {ex:1,place:'A farmhouse, County Clare',choice:'Caring for my father here, or moving him to a home',unfolded:'I brought him home. The last spring was gentle. Hard, but gentle.',reflection:'There is no clean answer. I chose the one I could live beside afterward \u2014 that was my only real compass.'}
 ];
 let tjReports=TJ_SEED.slice();
 /* Build 207 · Karl: "I offered a conscious trajectory and it just goes right back to the start when done. No thanks
@@ -10958,7 +11011,7 @@ function tjThank(){try{
 function tjRender(){
   const list=document.getElementById('tj-list');if(!list)return;
   const esc=t=>(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  list.innerHTML=tjReports.map(r=>'<div class="tj-card'+(r.mine?' tj-mine':'')+(r.mine&&tjNewAt&&r.at===tjNewAt?' tj-new':'')+'"><div class="tjp">\ud83d\udccd '+esc(r.place)+(r.mine?' <span class="tj-yours">yours \u00b7 only on this device</span>':'')+'</div><div class="tjc">'+esc(r.choice)+'</div>'+(r.unfolded?'<div class="tju">'+esc(r.unfolded)+'</div>':'')+(r.reflection?'<div class="tjr">"'+esc(r.reflection)+'"</div>':'')+'</div>').join('');
+  list.innerHTML=tjReports.map(r=>'<div class="tj-card'+(r.mine?' tj-mine':'')+(r.mine&&tjNewAt&&r.at===tjNewAt?' tj-new':'')+'"><div class="tjp">\ud83d\udccd '+esc(r.place)+(r.mine?' <span class="tj-yours">yours \u00b7 only on this device</span>':r.ex?' <span class="tj-yours">an example, not a real person\u2019s story</span>':'')+'</div><div class="tjc">'+esc(r.choice)+'</div>'+(r.unfolded?'<div class="tju">'+esc(r.unfolded)+'</div>':'')+(r.reflection?'<div class="tjr">"'+esc(r.reflection)+'"</div>':'')+'</div>').join('');
 }
 function openTrajectory(){const p=document.getElementById('trajectory-page');if(!p)return;try{tjNewAt=0;tjRender();var _tth=document.getElementById('tj-thanks');if(_tth)_tth.remove();}catch(e){}p.classList.add('show');p.style.display='block';p.style.opacity='1';p.style.pointerEvents='auto';p.style.zIndex='1900';try{if(typeof closeMyAuraPage==='function')closeMyAuraPage();}catch(e){}}
 function closeTrajectory(){const p=document.getElementById('trajectory-page');if(p){p.classList.remove('show');p.style.display='none';p.style.opacity='0';p.style.pointerEvents='none';}if(typeof openMyAuraPage==='function')openMyAuraPage();}
@@ -15837,7 +15890,25 @@ try{
   font-size:11.5px;color:#8a80b4;background:transparent;border:none;cursor:pointer;padding:5px 0 3px}
 #as-pick .ap-x:hover{color:#c4b5fd}
 </style>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">23 Dec 2026 · </span>270<span class="bs-l"> · tap to refresh</span></div>
+<style id="b287">
+/* Build 287 · "Look around here": the same warm light as the search box, one plain line and what it opens. It fades in
+   and out and never moves. It steps aside for everything that is a person's own moment: the Seeking, a held light, a card,
+   My Aura, the feed, a choice of places, and the offering itself. */
+#as-around{position:fixed;left:50%;top:208px;transform:translateX(-50%);z-index:1001;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:max-content;max-width:88vw;min-height:56px;padding:8px 26px 9px;border-radius:999px;text-align:center;text-decoration:none;
+  background:rgba(255,250,242,.97);color:#3d2416;border:1px solid rgba(233,181,106,.6);box-shadow:0 0 26px rgba(233,181,106,.26);
+  font-family:Georgia,"Iowan Old Style","Times New Roman",serif;opacity:0;transition:opacity .6s ease}
+#as-around[hidden]{display:none}
+#as-around.lit{opacity:1}
+#as-around b{font-weight:400;font-size:18px;line-height:1.3}
+#as-around span{font-size:15px;line-height:1.35;color:#6b452c}
+#as-around:hover{border-color:rgba(160,110,70,.7)}
+#as-around:focus-visible{outline:2px solid #3b2a3a;outline-offset:3px;box-shadow:0 0 0 5px rgba(255,250,242,.9)}
+html.as-arriving #as-around,body.seeking #as-around,body.as-held #as-around,body.as-card-open #as-around,body:has(#myaura-page.show) #as-around,
+body:has(#livefeed-page.show) #as-around,body:has(#as-pick.lit) #as-around,body.panel-live #as-around{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+@media (prefers-reduced-motion:reduce){#as-around{transition:none}}
+</style>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">26 Dec 2026 · </span>287<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no

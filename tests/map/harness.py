@@ -30,7 +30,7 @@ def router(root):
 INIT="try{localStorage.setItem('as_seeking_seen','1');localStorage.setItem('as_landing_done','1');localStorage.setItem('as_gl_seen','1');}catch(e){}"
 class Walk:
     def __init__(self,root,w=390,h=844,mobile=True,reduced=False,init=INIT,store=None):
-        self.pw=sync_playwright().start(); self.br=self.pw.chromium.launch(args=['--disable-gpu'])
+        self.pw=sync_playwright().start(); X='/usr/bin/google-chrome'; self.br=self.pw.chromium.launch(args=['--disable-gpu','--no-sandbox'],**({'executable_path':X} if os.path.exists(X) else {}))
         self.ctx=self.br.new_context(viewport={'width':w,'height':h},device_scale_factor=2 if mobile else 1,is_mobile=mobile,has_touch=mobile,reduced_motion='reduce' if reduced else 'no-preference')
         self.ctx.route('**/*',router(root)); self.ctx.add_init_script(init); self.page=self.ctx.new_page(); self.errors=[]
         self.page.on('pageerror',lambda e:self.errors.append('PAGEERROR '+str(e)[:300]))
