@@ -3,8 +3,7 @@
   <!-- Build 238 · the front page, the About and Support were missing: search engines now see them first -->
   <url><loc>https://www.aurasense.app/m</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://www.aurasense.app/about</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://www.aurasense.app/support</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://www.aurasense.app/ideas</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://www.aurasense.app/ideas</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.aurasense.app/accord</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://www.aurasense.app/accord.txt</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://www.aurasense.app/front-door</loc><lastmod>2026-10-13</lastmod></url>
@@ -19,7 +18,7 @@
   <url><loc>https://www.aurasense.app/sense-before-you-sign</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.aurasense.app/Sense-Before-You-Sign.pdf</loc><lastmod>2026-11-14</lastmod></url>
   <url><loc>https://www.aurasense.app/pledge</loc><lastmod>2026-11-14</lastmod></url>
-  <url><loc>https://www.aurasense.app/ledger</loc><lastmod>2026-11-14</lastmod></url>
+  <url><loc>https://www.aurasense.app/ledger</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.aurasense.app/ledger.json</loc><lastmod>2026-11-14</lastmod></url>
   <url><loc>https://www.aurasense.app/mutual-benefit.txt</loc><lastmod>2026-11-14</lastmod></url>
   <url><loc>https://www.aurasense.app/ambas</loc><lastmod>2026-11-14</lastmod></url>
@@ -35,7 +34,7 @@
   <!-- Build 264 · the open count, and its plain-text twin -->
   <url><loc>https://www.aurasense.app/which-way</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.aurasense.app/which-way.txt</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://www.aurasense.app/induction</loc><lastmod>2026-11-22</lastmod></url>
+  <url><loc>https://www.aurasense.app/induction</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.aurasense.app/induction.txt</loc><lastmod>2026-11-22</lastmod></url>
   <url><loc>https://www.aurasense.app/learning</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://www.aurasense.app/learning.txt</loc><lastmod>2026-12-26</lastmod></url>

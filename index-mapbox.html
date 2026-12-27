@@ -1379,7 +1379,7 @@ body.ma-incloud .as-rail{display:none!important}
   font-family:var(--serif);font-size:13.5px;color:#6a3a12;
   text-shadow:0 1px 9px rgba(255,249,240,.99),0 0 17px rgba(255,249,240,.96),0 0 30px rgba(255,249,240,.82)}
 .mac-keep a{color:#7a3f0c;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(122,63,12,.45);
-  display:inline-flex;align-items:center;min-height:32px;padding:0 4px}
+  display:inline-flex;align-items:center;min-height:32px;padding:0 4px;text-align:center}
 .mac-keep a.mk-main{font-weight:600}
 .mac-keep a:hover{text-decoration-color:rgba(122,63,12,.9)}
 .mac-keep span{opacity:.6}
@@ -8614,9 +8614,10 @@ function macBuildDoors(){
   /* Build 215 · Karl: "The privacy and terms belong somewhere else too." A quiet line under the five doors, where
      people expect to find them. It is not a sixth door: it opens no list, and it is never marked as chosen. */
   /* Build 239 · Keep the light: support Aurasense, and the open ledger beside it, so anyone can see where every dollar goes.
-     Plain links to Aurasense's own pages; the payment itself happens on Stripe's page, never here. */
+     Plain links to Aurasense's own pages; the payment itself happens on Stripe's page, never here.
+     Build 289 · the support page is taken away at Karl's wish, so this is one line now, to the ledger, which has the way to give. */
   var kp=document.createElement('div'); kp.className='mac-keep';
-  [['\u2726 Keep the light: support Aurasense','/support','mk-main'],['every dollar on the open ledger','/ledger','']].forEach(function(x,k){
+  [['\u2726 Keep the light: support Aurasense, every dollar on the open ledger','/ledger','mk-main']].forEach(function(x,k){
     if(k){ var dt=document.createElement('span'); dt.setAttribute('aria-hidden','true'); dt.textContent='\u00b7'; kp.appendChild(dt); }
     var a=document.createElement('a'); a.href=x[1]; a.target='_blank'; a.rel='noopener'; a.textContent=x[0]; if(x[2])a.className=x[2]; kp.appendChild(a);
   });
