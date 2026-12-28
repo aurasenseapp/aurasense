@@ -1,4 +1,4 @@
-/* THE OPEN HAND · Build 262 · 22 December 2026 · Karl with Claude
+/* THE OPEN HAND · Build 262 · 22 December 2026 · the founder with Claude
    This file makes one long page into one thing at a time, lights the hand, says what each answer could mean, and draws the There and Back picture.
    It speaks to no server: the page's own rules make the browser refuse any connection. What a person chooses here is
    kept in their own browser only, and an unfinished drawing is let go of after a day. */

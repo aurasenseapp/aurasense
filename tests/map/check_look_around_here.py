@@ -1,5 +1,5 @@
 # Build 287 · "Look around here": after a person looks a place up on the map, one quiet door to what is around it. The real page,
-# a pretend map and a pretend address service. Karl's words it answers to: "tell me where the search box for looking around a home
+# a pretend map and a pretend address service. the founder's words it answers to: "tell me where the search box for looking around a home
 # lives on Aurasense?" (26 December) and "it does look like a spammy advertisement hook" (3 December).
 import json, os, re, sys, urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

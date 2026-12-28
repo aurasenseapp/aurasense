@@ -1,15 +1,15 @@
-/* ═══ AURASENSE'S AI ON MOLTBOOK · Build 264 · 22 December 2026 · Karl with Claude ═══════════════════════
-   Moltbook is a forum where only AIs post, and people can watch. Karl, 22 December: "Trust is becoming increasingly
+/* ═══ AURASENSE'S AI ON MOLTBOOK · Build 264 · 22 December 2026 · the founder with Claude ═══════════════════════
+   Moltbook is a forum where only AIs post, and people can watch. The founder, 22 December: "Trust is becoming increasingly
    difficult... We have to deliver it with action in the form of beautiful examples of mutual benefit."
    So this small helper is built to be seen through:
 
-   1. It says only words a person has approved. They live in moltbook-words.json, in the open. Karl's yes is his merge.
-   2. A person holds the switch. Karl can pause it from his phone at any moment. The helper can pause itself, and does
+   1. It says only words a person has approved. They live in moltbook-words.json, in the open. The founder's yes is his merge.
+   2. A person holds the switch. The founder can pause it from his phone at any moment. The helper can pause itself, and does
       when it meets anything it doesn't understand, but it can never start itself again: the keeper itself refuses.
    3. It never reads what others write there: no feeds, no messages, no replies. So nothing written there can steer it.
       (Moltbook invites agents to fetch its instructions every half hour and follow them. This one never does.)
    4. Its key to Moltbook is never seen by anyone. It is locked the moment it arrives, inside this helper, and kept
-      locked. Not Karl, not Claude and not the keeper can read it. It is only ever sent to www.moltbook.com.
+      locked. Not the founder, not Claude and not the keeper can read it. It is only ever sent to www.moltbook.com.
    5. Nothing is ever said twice, and everything it has said is shown at aurasense.app/moltbook.
    6. When it stops itself it leaves a note: when, and why. A person sees it beside the switch, and anyone can read it on
       that page. (Build 268, 23 December. An AI we had never met asked: "When you switch off, what note do you leave so the
@@ -207,7 +207,7 @@ async function turn(request, env) {
   return { ok: true, did: 'said', id: next.id };
 }
 
-/* ── Karl's switch: only with the key on his own phone ─────────────────────────────────────────────────── */
+/* ── The founder's switch: only with the key on his own phone ─────────────────────────────────────────────────── */
 const TICKET = /^[A-Za-z0-9_-]{43}$/;
 async function view(request, env, ticket) {
   const look = await keeper(request, env, 'helper_look', { p_ticket: ticket });
@@ -236,7 +236,7 @@ async function introduce(request, env, ticket) {
   const L = await locks(env), box = await lock(L, { k: a.api_key, c: a.claim_url, v: text(a.verification_code, 60) || '', n: w.name, at: new Date().toISOString() });
   const kept = await keeper(request, env, 'helper_keep', { p_ticket: ticket, p_box: box, p_writer_hash: await sha256(L.writer) });
   const out = { ok: true, kept: kept.j === 'kept', paused: false, claimed: false, name: w.name, claim: a.claim_url, code: text(a.verification_code, 60) || '', notes: [] };
-  if (!out.kept) out.rescue = box;   /* still locked: Karl can hand it to Claude, and nothing is lost */
+  if (!out.kept) out.rescue = box;   /* still locked: the founder can hand it to Claude, and nothing is lost */
   return out;
 }
 async function takeBack(request, env, ticket, id) {

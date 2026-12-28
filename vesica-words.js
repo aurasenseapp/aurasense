@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════════════════════
-   THE VESICA'S WORDS · Build 263 · 22 December 2026 · Karl with Claude
+   THE VESICA'S WORDS · Build 263 · 22 December 2026 · the founder with Claude
    ───────────────────────────────────────────────────────────────────────────────────────────
    One home for everything the Daily Vesica's two doors must never answer differently:
    · how a symbol from the keeper is checked, shape by shape;

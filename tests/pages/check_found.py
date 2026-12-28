@@ -26,7 +26,7 @@ def there(p):
     return any(os.path.isfile(os.path.join(ROOT, x)) for x in (p, p + '.html'))
 check(all(there(u[len(SITE):]) for u in listed), 'there is something at each of them', [u for u in listed if not there(u[len(SITE):])])
 check(not [u for u in listed if u[len(SITE):] in hid], 'none of them asks to be passed by')
-check(set(k for k in want if k not in FRONT) - {u[len(SITE):] for u in listed} == {'aurasense-the-other-light'}, 'every open page is on it (The Other Light waits for Karl)', set(k for k in want if k not in FRONT) - {u[len(SITE):] for u in listed})
+check(set(k for k in want if k not in FRONT) - {u[len(SITE):] for u in listed} == {'aurasense-the-other-light'}, 'every open page is on it (The Other Light waits for the founder)', set(k for k in want if k not in FRONT) - {u[len(SITE):] for u in listed})
 rules = [r for r in re.findall(r'^Disallow: (\S+)', robots, re.M)]
 check(rules == ['/vesica-ai/answer/', '/api/'] and not [u for u in listed for r in rules if ('/' + u[len(SITE):]).startswith(r)], 'only doors with nothing to read are closed to crawlers, and none of our pages', rules)
 print('Links')

@@ -1,4 +1,4 @@
-/* FINDING A TOWN BY ITS NAME · Build 279 · 25 December 2026 · Karl with Claude
+/* FINDING A TOWN BY ITS NAME · Build 279 · 25 December 2026 · the founder with Claude
    Makes /towns/names: the same towns as /towns, sorted by the first letters of their names, so that a phone can find a town as its
    name is typed. Only those first letters are asked for, and only from Aurasense; what someone goes on to type never leaves the phone.
    Run it after tools/make_towns.mjs:  node tools/make_town_names.mjs */

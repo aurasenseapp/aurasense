@@ -1,4 +1,4 @@
-/* WHAT THIS PHONE KEEPS · Build 267 · 23 December 2026 · Karl with Claude
+/* WHAT THIS PHONE KEEPS · Build 267 · 23 December 2026 · the founder with Claude
    The one place that decides what Aurasense keeps on a person's own phone, and how it is checked when it is read back.
    The living map and aurasense.app/keep both use it, so the two can never disagree.
    · Nothing here is ever sent anywhere. This file only reads, checks and joins.

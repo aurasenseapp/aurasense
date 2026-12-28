@@ -1,4 +1,4 @@
-/* Aurasense · the ideas page · Build 210 · 25 November 2026 · Karl with Claude
+/* Aurasense · the ideas page · Build 210 · 25 November 2026 · the founder with Claude
    Plain words only. Nothing is ever read back from the database, and nothing a visitor types is placed as HTML. */
 (function () {
   'use strict';

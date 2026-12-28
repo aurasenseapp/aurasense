@@ -1,4 +1,4 @@
-/* THE DESK · Build 266 · 23 December 2026 · Karl with Claude
+/* THE DESK · Build 266 · 23 December 2026 · the founder with Claude
    One thing at a time: what was told, the light itself, two choices, and the answer the person will read. Nothing is sent
    until the answer has been seen. Every decision can be changed. Everything is placed as plain text. */
 (function () {

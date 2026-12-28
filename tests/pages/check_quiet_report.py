@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A QUIET REPORT, THE PUBLIC SAMPLE · Build 285 · 26 December 2026 · Karl with Claude
+"""A QUIET REPORT, THE PUBLIC SAMPLE · Build 285 · 26 December 2026 · the founder with Claude
 What the page promises: it runs no script, every finding says how it is known, every source has a link, it says what it couldn't find out,
 it sells nothing, it claims no one's blessing, and it reads well at every size.   Run: python3 tests/pages/check_quiet_report.py"""
 import os, re, sys

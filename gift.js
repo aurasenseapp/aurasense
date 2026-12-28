@@ -1,13 +1,13 @@
 /* ═══════════════════════════════════════════════════════════════════════════════════════════
-   THE AURA GIFT · Build 214 · 28 November 2026 · Karl with Claude
+   THE AURA GIFT · Build 214 · 28 November 2026 · the founder with Claude
    ───────────────────────────────────────────────────────────────────────────────────────────
-   Karl, 25 November 2026: "I thought of a visual share of my aura with their face (or not, by
+   The founder, 25 November 2026: "I thought of a visual share of my aura with their face (or not, by
    choice) to most trusted people, clickable, and states it will dissolve as senses change even if
    the sense of the moment is love being expressed by that person." "The acceptance of their sense
    of love for them is a real moment, taken to Aurasense with the chance to see themselves
    absorbing that love." "An acknowledgement of acceptance from the recipient, and a further notice
    of their own share of their Aura." "As it's not measured it's not performance."
-   Karl, 29 November 2026: "The gift of my light, as opposed to just light, as it's a personal
+   The founder, 29 November 2026: "The gift of my light, as opposed to just light, as it's a personal
    connection." "The sharing of auras shouldn't appear to end them by dissolving. It's an ongoing
    life energy." So a gift is shared, never spent: its light flows into theirs and keeps shining.
 
@@ -24,7 +24,7 @@
    · Nothing counts, ranks or measures. Nothing moves on unless the person moves it.
    · The camera is asked for only when someone chooses to see themselves, said plainly first.
      At the moment the gift blooms, the picture is held still in her light and the camera turns off
-     (Build 242, Karl: "The camera actually needs to take a photo of her too"). That still lives on
+     (Build 242, the founder: "The camera actually needs to take a photo of her too"). That still lives on
      this screen only: nothing is saved or sent.
    · Nothing snaps: every change falls into the light and the next emerges from it. A phone set
      to reduce motion is given a still, calm version.
@@ -66,7 +66,7 @@ function hexRgb(h) { var n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, 
 ORDER.forEach(function (k) { SENSES[k].rgb = hexRgb(SENSES[k].color); });
 
 /* Each sense's own motion, exactly as the Seeking carries it (seeking.html, its rows of numbers).
-   Karl, 29 November 2026: "Auras need to reflect the motion in the seeking ... the connection to the
+   The founder, 29 November 2026: "Auras need to reflect the motion in the seeking ... the connection to the
    seeking motion needs to be more consistent across Aurasense." Memory had no motion of its own yet:
    its row is new here, slow, and turning back the way memory does. */
 var SIG = {
@@ -176,8 +176,8 @@ function parseFragment(h) {
 function base() { return (/(^|\.)aurasense\.app$/.test(location.hostname) ? 'https://aurasense.app' : location.origin) + '/gift'; }
 
 /* ── 3b · The locked link · Build 216 · 29 November 2026 ──────────────────────────────────────
-   Karl's first gift, to Amy, could not travel by text message: a link that carries the whole gift
-   is too long for Messages. Karl: "Why can't a link shortener be used?" … "Yeh let's do that then."
+   The founder's first gift, to a friend, could not travel by text message: a link that carries the whole gift
+   is too long for Messages. The founder: "Why can't a link shortener be used?" … "Yeh let's do that then."
    A public shortener would keep the whole gift, words and face, on a stranger's computers. So:
    · The gift is LOCKED on the sender's own phone (AES-GCM, a fresh 128-bit key for every gift).
    · Only the locked box goes to Aurasense's gift keeper. Aurasense can never open it.
@@ -244,7 +244,7 @@ function niceDate(s) {
   try { return d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return s; }
 }
 /* ── 3c · A gift that waits · Build 259 · 21 December 2026 ────────────────────────────────────
-   Karl's yes, 6 December: a gift "veiled until the moment the giver chooses". His words for the turn of
+   The founder's yes, 6 December: a gift "veiled until the moment the giver chooses". His words for the turn of
    the year, from June: "At sunset tonight, sense your place"; now, "At midnight, sense your place".
    · The giver may choose a moment: Christmas morning, midnight as the year turns, or one of their own.
    · The moment is a day and a time wherever the RECEIVER is, so one midnight arrives place by place.
@@ -311,7 +311,7 @@ function store(list) {
 function remember(e) { var list = load().filter(function (x) { return !(x.id === e.id && x.role === e.role); }); list.push(e); return store(list); }
 
 /* ── 4b · Know it arrived · Build 252 · 7 December 2026 ───────────────────────────────────────
-   Karl: "We need a way for the sms sender to know if it's been received too." His answer to how:
+   The founder: "We need a way for the sms sender to know if it's been received too." His answer to how:
    "Automatic yes." So:
    · When someone taps "Receive it" on a locked gift, their phone quietly tells the keeper that this
      box was received. Only "received" and a time are kept, tied to a box name that only the giver
@@ -354,7 +354,7 @@ function seenDoorReady() {
 }
 function seenText(day) { return 'Received ✓ ' + (niceDate(day) || ''); }
 /* ── 3d · A light returned · Build 260 · 21 December 2026 ─────────────────────────────────────
-   Karl's mother sent her light back and it never reached him; a friend could not work out how to send hers at
+   The founder's mother sent her light back and it never reached him; a friend could not work out how to send hers at
    all. Both stumbled at the same place: a light sent back travelled only inside a message. Now it lands by itself.
    · When a gift is made, this phone makes a pair of keys. One, the return address, travels locked inside the
      gift. The other never leaves this phone.
@@ -626,7 +626,7 @@ var Scene = (function () {
     ring(x, y, Math.max(0, er - ew), er, er + ew * 1.3, c2, (.08 + th * .44) * (.45 + br * .55) * v);
   }
   /* An aura: hard identity at the heart, soft bleed at the rim, no edge anywhere. Each added sense
-     widens it a touch and lends a little more glow (Karl, 29 Nov: "slightly wider ... more on the
+     widens it a touch and lends a little more glow (the founder, 29 Nov: "slightly wider ... more on the
      glowing too, impressive and living"). Its breath is its heart sense's own. */
   function drawAura(a, dt) {
     var A = a.alpha * (1 - a.fade);
@@ -682,7 +682,7 @@ var Scene = (function () {
     ctx.globalCompositeOperation = 'source-over';
   }
   /* ── The light between · Build 240 · 6 December 2026 ───────────────────────────────────────
-     Karl, for his mother's birthday: the threads between the two lights looked "a little like spiders
+     the founder, for his mother's birthday: the threads between the two lights looked "a little like spiders
      legs". "Can you give your best effort in making it more ethereal and joyful?" "overall more spine
      tingling". So there are no lines at all now. Where the two lights face each other, their light
      gathers into one soft, breathing veil, the shape two overlapping circles make. Ribbons of each
@@ -690,7 +690,7 @@ var Scene = (function () {
      cross it both ways; and a third light is born at its heart, growing as the gift is shared and
      breathing with both of them. When the giving is complete, the third light blooms once and sparks
      rise from it. And once in every shared breath, at its fullest, the third light beats softly twice,
-     a heartbeat that belongs to neither light alone (an attempt, offered for Karl to feel: easy to take
+     a heartbeat that belongs to neither light alone (an attempt, offered for the founder to feel: easy to take
      away). Nothing twinkles faster than about twice a second. A phone set to reduce motion is given
      the veil and the third light, held still. */
   var sprites = {}, nSprites = 0, flow = [], sparks = [], bloom = -1, GOLD = [255, 214, 150], BLOOM = 5.6, flower = 0, fsz = 1;
@@ -805,10 +805,10 @@ var Scene = (function () {
     if (B) {
       var mid = along(B, .5, 0), warm = mix(mix(B.cols[0], mix(B.gc, B.mc, .5), .5), WHITE, .22);
       var grow = (ab && !ab.fin && ab.total) ? .35 + .65 * clamp(ab.arrived / (ab.total * .85), 0, 1) : 1;
-      /* Build 241 · Karl: "So the third light is brighter too, and maybe the light suggestion a blooming." */
+      /* Build 241 · the founder: "So the third light is brighter too, and maybe the light suggestion a blooming." */
       glow(warm, mid[0], mid[1], B.w * (.6 + .06 * B.sb + .2 * bl), A * grow * (.16 + .09 * B.sb) + A * .2 * bl);
       glow(mix(warm, WHITE, .5), mid[0], mid[1], B.w * (.17 + .02 * B.sb + .03 * B.hb), A * grow * (.36 + .14 * B.sb + .22 * B.hb) + A * .25 * bl);
-      /* Build 241 · Karl: "I dont really see the bloom." So the flower is drawn as true petals now: each one a
+      /* Build 241 · the founder: "I dont really see the bloom." So the flower is drawn as true petals now: each one a
          shape of light with a bright heart and a glowing rim, unfurling outward from the third light like a lotus
          opening, six outer petals in the senses' own colours and six smaller, whiter ones between. They open as
          the giving completes, fully, in the dark beside the two lights; then they stay, breathing, a little smaller
@@ -908,7 +908,7 @@ var Scene = (function () {
       if (T > 2.7) finish();
       return;
     }
-    /* Build 241 · Karl: "Keep the movements the same only the transition slower." Each spark of light
+    /* Build 241 · the founder: "Keep the movements the same only the transition slower." Each spark of light
        moves exactly as before; the giving is spread over a longer, gentler time. */
     ab.meet = smooth(0, 1.2, T) * (1 - .2 * smooth(8.6, 11.4, T));
     var want = Math.round(smooth(1.4, 9.0, T) * ab.total);
@@ -1042,7 +1042,7 @@ function setStill(on, quiet) {
   if (!quiet) { try { sessionStorage.setItem('as_gift_still', stillOn ? '1' : '0'); } catch (e) {} }
 }
 
-/* ── 9 · Its note: when asked for, and once as it blooms (Build 242, Karl: "I didn't hear any sounds").
+/* ── 9 · Its note: when asked for, and once as it blooms (Build 242, the founder: "I didn't hear any sounds").
    Choosing to receive is a touch, and that touch wakes the sound. A phone on silent stays silent. ── */
 var actx = null, soundAwake = false;
 function wakeSound() {
@@ -1084,7 +1084,7 @@ function copyLink(url, done) {
 }
 /* The link travels as ITS OWN PIECE, beside the words, never inside them.
    29 Nov 2026 (night): with the link written inside the words, Messages cut it short and the gift arrived broken
-   (Karl's first gift to Amy). A gift's link is long because the whole gift lives inside it; handed over as a link
+   (the founder's first gift to a friend). A gift's link is long because the whole gift lives inside it; handed over as a link
    of its own, the phone keeps every character of it. Working comes before tidy. */
 function shareLink(url, title, text, done) {
   if (navigator.share) {
@@ -1177,7 +1177,7 @@ function pickPhoto() { var f = $('file'); f.value = ''; f.click(); }
 
 /* ── 12 · Making a gift ────────────────────────────────────────────────────────────────────── */
 function newDraft() {
-  /* Build 251 · the sign-off starts open: "With love from all that I am." was Karl's own, for his mother */
+  /* Build 251 · the sign-off starts open: "With love from all that I am." was the founder's own, for his mother */
   D = { id: newId(), to: '', fr: loadName(), s: ['love'], m: '', sg: '', kp: 1, w: '', pk: '', bk: '', photo: null, bytes: null, face: null, step: 's-who' };
   makeKeys(D);
   applyDraftAura();
@@ -1357,7 +1357,7 @@ $('whenAt').addEventListener('change', function () {
   whenSet(w); say(n.textContent);
 });
 
-/* Build 259 · a first line, only as the year turns (1 December to 6 January). Karl's principles of 7 December: a starting
+/* Build 259 · a first line, only as the year turns (1 December to 6 January). The founder's principles of 7 December: a starting
    point, never finished words; the giver's own words sit equal; each says only what the giver feels or does, never
    what the gift does; plain and warm, no greeting-card phrases; a short list. Not everyone keeps Christmas, and for
    many this is the hardest time of the year, so two of the lines are for those people. */
@@ -1558,7 +1558,7 @@ function fillReveal(g) {
   setText('revSign', g.sg); setText('revName', fr);
   setText('revWhen', lightOf(fr) + (g.d ? ', as it was on ' + niceDate(g.d) : ''));
   setText('revNote', g.photoBroken ? 'The photo did not arrive whole, so this light shines by itself.' : '');
-  /* Karl, 25 Nov: it changes as senses change; 29 Nov: "temporary in sight but enduring and timeless in sentiment and feeling" */
+  /* The founder, 25 Nov: it changes as senses change; 29 Nov: "temporary in sight but enduring and timeless in sentiment and feeling" */
   $('revFelt').textContent = 'Like every aura, it will change as senses change. Its ' + heart.label.toLowerCase() + ' is yours to keep.';
   var ul = $('chips'); empty(ul);
   g.s.forEach(function (k, i) {
@@ -1667,7 +1667,7 @@ function armCamOff() { clearTimeout(camTimer); if (stream) camTimer = setTimeout
 document.addEventListener('visibilitychange', function () { if (document.hidden) stopCamera(); });
 window.addEventListener('pagehide', stopCamera);
 
-/* Build 244 · Karl: "When the camera starts to show her face can it be made to settle... I'd rather spell it
+/* Build 244 · the founder: "When the camera starts to show her face can it be made to settle... I'd rather spell it
    out and have her be able to take her photo and or the camera settle sooner even with out her face if it isn't
    found within say 5 seconds.. then the transfer of energy begins. There needs to be a sound for that stage too."
    So, with the camera: first the picture. She is told plainly to hold still, sees a gentle count, and can take
@@ -1759,9 +1759,9 @@ $('hear').addEventListener('click', function () { if (!G || !wakeSound()) return
 $('again').addEventListener('click', function () { var A = Scene.aura('gift'); A.fade = 0; A.veil = 0; A.veilTarget = 0; go('s-reveal'); });
 
 /* ── 14 · Answering with your own light ────────────────────────────────────────────────────────
-   Build 248 · 7 December 2026. Karl's mother received her birthday gift and sent her light back, with her
+   Build 248 · 7 December 2026. The founder's mother received her birthday gift and sent her light back, with her
    picture, and nothing arrived. "Send it" only got the light ready ("Ready to send."), and a second tap was
-   needed to send it; and the light sent back could not carry a picture at all. Karl: "No double steps. All done
+   needed to send it; and the light sent back could not carry a picture at all. The founder: "No double steps. All done
    from the same experience of receiving a gift, please." So now:
    · The light is made ready quietly WHILE she chooses, so the one tap on "Send it to …" sends it straight away
      (a phone only opens its sharing in the very instant of a tap, so nothing may wait in between).
@@ -1939,7 +1939,7 @@ $('sendBack').addEventListener('click', openAnswer);
 $('report1').addEventListener('click', reportGift); $('report2').addEventListener('click', reportGift);   /* Build 266 */
 
 /* ── Build 245 · Keep a picture of the two lights ──────────────────────────────────────────────
-   Karl: "let her keep a picture of the two lights and the flower, saved to her own phone."
+   The founder: "let her keep a picture of the two lights and the flower, saved to her own phone."
    The picture is made here, on this device, from the light on the screen: the two lights, the flower
    between them (and her own picture in her light, if she chose it), with a line of words beneath.
    It is offered to save or share the way her phone does it; nothing is sent anywhere by Aurasense. */
@@ -1973,7 +1973,7 @@ function twoLightsPicture(g) {
   var cx = (((x0 + x1) / 2) * dpr - sx) * k, cy = (((y0 + y1) / 2) * dpr - sy) * k;
   o.drawImage(t, Math.round(W / 2 - cx), Math.round(H * .4 - cy));
   /* the words: plain text, drawn, never read as anything but text */
-  /* Build 246 · Karl's words (6 Dec 2026): "[giver] and [receiver]'s Aurasense light, blooming together" */
+  /* Build 246 · the founder's words (6 Dec 2026): "[giver] and [receiver]'s Aurasense light, blooming together" */
   var who = (g.fr && g.to) ? g.fr + ' and ' + poss(g.to) : (g.fr ? poss(g.fr) : (g.to ? poss(g.to) : 'Our'));
   var title = who + ' Aurasense light', bloom = 'blooming together', size = 56;
   o.textAlign = 'center'; o.textBaseline = 'alphabetic';
@@ -2061,7 +2061,7 @@ function sentScreen(o, url, showLink, copied, long) {
     : 'Your light is on its way' + who + '. When it is received, it will shine with theirs.';
   $('sentTell').hidden = true;
   $('sentLink').value = url || ''; $('sentLink').hidden = !showLink; $('sentLinkLabel').hidden = !showLink;
-  /* Build 250 · Karl, 7 Dec: "Once sent back the option to send to another friend also should be there ... so it becomes
+  /* Build 250 · the founder, 7 Dec: "Once sent back the option to send to another friend also should be there ... so it becomes
      shareable in a continuous chain." Said plainly, and offered after receiving too. */
   $('sentMake').textContent = o.k === 'a' ? 'Send a gift to a friend' : 'Send a gift to another friend';
   $('sentMake').appendChild(el('span', 'sub', 'Pass the light on'));

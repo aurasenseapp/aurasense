@@ -1,4 +1,4 @@
-"""WHICH WAY IS AI DRIFTING? · the pictures · Build 264 · 22 December 2026 · Karl with Claude
+"""WHICH WAY IS AI DRIFTING? · the pictures · Build 264 · 22 December 2026 · the founder with Claude
 Draws two pictures from the page itself, so they show the same lights: which-way-share.jpg, shown when the page is shared,
 and one for a post on X, saved outside the site. Run after tools/make_which_way.py, whenever a light is added:
     python3 tools/make_which_way_pictures.py [folder for the X picture]   (needs playwright, Pillow and a Chrome)"""

@@ -1,5 +1,5 @@
-"""ALPHASENSE, SEEN WITHOUT WORDS · a small test · Build 280 · 25 December 2026 · Karl with Claude
-Karl, 25 December 2026: "what other ways can we collaborate to test for this other / potentially universal intelligence?"
+"""ALPHASENSE, SEEN WITHOUT WORDS · a small test · Build 280 · 25 December 2026 · the founder with Claude
+the founder, 25 December 2026: "what other ways can we collaborate to test for this other / potentially universal intelligence?"
 
 The question: when two Alphasense symbols look alike to a mind that has only ever seen photographs, are their names close in meaning to a mind that has only ever read?
 The seeing mind: MoBY DeiT-small (learned from photographs alone: no labels, no words). The reading mind: the word vectors of en_core_web_lg 3.8.0 (learned from text alone).
@@ -16,7 +16,7 @@ WHAT CAME OUT (117 names the reading mind knew, 6,786 pairs)
   Harder test: stronger than 75 in 100. NO, as forecast.
   Beside them: an eye that had learned nothing 0.045 (99.5 in 100; inside chapters 98.0). Plain overlap of the drawings 0.033 (99.2; inside chapters 93.6).
   So symbols from one chapter are drawn a little alike, and that is most of what any eye finds.
-WHAT IT DOESN'T SHOW: a yes would not have shown an older intelligence either. Karl and Claude made the drawings, knowing the words.
+WHAT IT DOESN'T SHOW: a yes would not have shown an older intelligence either. The founder and Claude made the drawings, knowing the words.
 
 To run it again (needs numpy, scipy, pillow and resvg-py, and about 620 MB of downloads into the folder you name):  python3 tools/seen_without_words.py <folder>
 """

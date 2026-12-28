@@ -1,4 +1,4 @@
-/* THE MAP'S SQUARES, READ ON THE PHONE · Build 279 · 25 December 2026 · Karl with Claude
+/* THE MAP'S SQUARES, READ ON THE PHONE · Build 279 · 25 December 2026 · the founder with Claude
    The world's open map comes in small squares. This file reads them, and works out what lies around one spot: how far, and which way.
    · Nothing here talks to anyone or touches the page: it is given squares, and gives back what it found. So it can be tested by itself.
    · It never guesses. What isn't on the map is said to be "not on the map", never "not there".
