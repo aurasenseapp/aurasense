@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""WHERE A PHONE'S CLOCK SAYS IT IS · Build 283 · 25 December 2026 · Karl with Claude
+"""WHERE A PHONE'S CLOCK SAYS IT IS · Build 283 · 25 December 2026 · the founder with Claude
 Makes /towns/zones.json: the main place of each time zone, so that when two towns share a name the nearer one is listed first.
 It is looked up on the phone itself, and nothing about the phone is sent. From the tz database, which is in the public domain.
 Run it when a new time zone is made:  python3 tools/make_zone_places.py"""

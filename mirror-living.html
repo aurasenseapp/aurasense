@@ -8,8 +8,8 @@
 <title>The Mirror — Aurasense</title>
 <meta name="robots" content="noindex">
 <!--
-  THE LIVING MIRROR · a study, 28 September 2026 · Karl with Claude
-  Karl: "I dont like the scrolling aspect of mirror... I thought the presentation would be
+  THE LIVING MIRROR · a study, 28 September 2026 · the founder with Claude
+  the founder: "I dont like the scrolling aspect of mirror... I thought the presentation would be
   consistent and more dynamic... representing the circular form we have throughout."
   "The whole thing needs to feel organic, etheric and alive!"
   "Mirror not responsive soon enough." (It now speaks its own reflection from the first answer.)
@@ -89,7 +89,7 @@ body{font-family:var(--serif);color:var(--ink);background:#f6e3d6;overflow:hidde
 .as-falling{pointer-events:none}
 .as-falling .as-w{animation:asIntoW .95s cubic-bezier(.5,0,.7,.4) both;animation-delay:calc(var(--i,0)*12ms)}
 .as-rising .as-w{animation:asOutW 1s cubic-bezier(.2,.7,.25,1) both;animation-delay:calc(.25s + var(--i,0)*14ms)}
-/* 4 Oct 2026 · Karl: "falling not down but into, beyond as in behind - from direct view."
+/* 4 Oct 2026 · the founder: "falling not down but into, beyond as in behind - from direct view."
    Each word drifts toward the heart of the circle, growing smaller and softer as if moving
    away, while a veil of cloud thickens over it; the next words come forward from behind it. */
 @keyframes asIntoW{0%{opacity:1;transform:none;filter:none}100%{opacity:0;transform:translate(var(--tx,0px),var(--ty,0px)) scale(.28);filter:blur(12px)}}
@@ -197,7 +197,7 @@ body.listening .trail button.now{animation:lsPulse 1.2s ease-in-out infinite}
 @keyframes lsPulse{0%,100%{transform:scale(1.3);opacity:1}50%{transform:scale(1.7);opacity:.55}}
 @media (prefers-reduced-motion:reduce){body.listening .trail button.now{animation:none}}
 #send[disabled]{opacity:.6;cursor:default}
-/* from the study (13 Oct 2026, Karl's iPhone): nothing in the column shrinks; the page scrolls when it is taller
+/* from the study (13 Oct 2026, the founder's iPhone): nothing in the column shrinks; the page scrolls when it is taller
    than the screen, and stays centred when it is not */
 .stage{overflow-y:auto;-webkit-overflow-scrolling:touch;justify-content:flex-start}
 body:not(.insite) .stage::before,body:not(.insite) .stage::after{content:"";flex:1 0 0}
@@ -298,7 +298,7 @@ body.tp-cool .mirror::before{background:conic-gradient(from 60deg,rgba(170,160,2
 (function(){
 "use strict";
 /* ── what the Mirror knows how to hear ───────────────────────────────── */
-/* 4 Oct 2026 · Karl: "Mirror isnt responding precisely enough." Two of his own
+/* 4 Oct 2026 · the founder: "Mirror isnt responding precisely enough." Two of his own
    answers showed why. "Cyclical thoughts, Id like to break" came back as
    "What you want here is to break": it kept the words after "I'd like" and
    dropped what he wanted to break. "new thoughts maybe" came back as "You've
@@ -311,11 +311,11 @@ body.tp-cool .mirror::before{background:conic-gradient(from 60deg,rgba(170,160,2
    toward the light, at the person's own pace: notice it; feel it in the body;
    hear the voice of the self they are growing into; see the pattern; the part
    not yet looked at; the other's side; one small step; what shifted.
-   Karl: "Jung, Krishnamurti, + my own insights, towards the one light (over as
+   The founder: "Jung, Krishnamurti, + my own insights, towards the one light (over as
    long as it takes, naturally, years if need be. No rush, intro and
    outraspection, questions that evoke self awareness)."
    It is still not an AI. Nobody's words can talk it into anything.
-   6 Oct 2026 · Karl: "its still not responsive enough... loops around to the same
+   6 Oct 2026 · the founder: "its still not responsive enough... loops around to the same
    type of questions. Other times its just coincidence it looks like its listening."
    Five faults, found in his own screenshots, each mended here:
      - it COUNTED words ("You've come back to 'live'") - counting is gone;
@@ -326,7 +326,7 @@ body.tp-cool .mirror::before{background:conic-gradient(from 60deg,rgba(170,160,2
      - the aspired self spoke of a fear never mentioned - it now speaks from the
        person's own two choices, in their own words;
      - picture-words ("as if a door is only just open") - plain words now, by
-       Karl's decision; and every turn is measured to sit inside the circle.     */
+       the founder's decision; and every turn is measured to sit inside the circle.     */
 var HEAVY=/\b(?:kill(?:ing)? my ?self|kms|unalive\w*|suicid\w*|end(?:ing)? (?:my (?:own )?life|it all)|(?:want(?:ing)?|wanna|going|ready|need) to end it(?: all| now| tonight| today)?(?!\s*(?:with|on|before|after|between|for|by|at|in|amicably|properly|early|there|here|so|because|but)\b)|take my (?:own )?life|(?:want(?:ing)?|wanna) (?:to )?die|(?:don'?t|do not|dont) want to (?:live|be here|be alive|exist|wake up(?=\s*(?:again|anymore|any more|tomorrow|ever|[.!?…]|$)))|wish (?:i|i'd) (?:was|were|had been) dead|wish i'?d never been born|hurt(?:ing)? my ?self|harm(?:ing)? my ?self|self[- ]?harm\w*|no reason to (?:live|go on)|better off (?:dead|without me))\b/i;   /* 27 Oct 2026 · Build 170 · ONE LIST for all of Aurasense (the map's Mirrors and the helper carry this same line): also "I want to end it", "I wish I was dead", "better off without me", "I don't want to wake up again" · 22 Oct 2026 · the old list missed “suicidal” and “suicide” (its last letters were cut off by the word's own edge) and eleven more ways of saying it; the Mirror's helper carries this same line */
 var UNSURE=/^\s*(?:i\s+)?(?:really\s+)?(?:don'?t|do not)\s+know[.!]*\s*$|^\s*(?:dunno|no idea|not sure|unsure|maybe|perhaps|i'?m not sure|i'?m unsure)[.!?]*\s*$/i;
 var LEAVE=/^\s*(?:that'?s enough|enough|i'?m done|done|bye|goodbye|stop|no more|good ?night)(?:[\s,.!]+(?:for now|for today|thanks|thank you|now|please|bye))*[\s,.!]*$/i;   /* 6 Oct 2026 · only a goodbye ends it: "Stop being so hard on yourself" is a wiser voice speaking, not a goodbye */
@@ -375,7 +375,7 @@ var LISTEN=(function(){
   /* 6 Oct 2026 · something felt that has no name yet - the heart of Aurasense */
   var UNNAMED=/\b(?:can'?t|cannot|canoot|could ?n'?t) (?:\w+ ){0,2}(?:name|describe|explain|put (?:it )?into words|be (?:quickly )?sensed|sensed)\b|\b(?:no|without) (?:a )?(?:word|words|name) for\b|\bunseen\b|\bbeyond words\b/i;
   var BODYPART=/\b(chest|stomach|belly|throat|head|shoulders?|heart|jaw|gut|neck|back|hands?|eyes|face|feet|foot|legs?|arms?|knees?|hips?)\b/i;
-  /* 12 Oct 2026 · Karl: "not responding directly enough to answers." Three shapes it could not hear are heard
+  /* 12 Oct 2026 · the founder: "not responding directly enough to answers." Three shapes it could not hear are heard
      now, always in the person's own words: a feeling felt beyond the body ("it's outside of me"); effort that
      feeds the very thing it fights ("the harder I try, the worse it gets"), which is part of the circle itself
      (Krishnamurti: the observer is the observed; pushed-away thoughts rebound, Wegner 1987; acceptance, ACT);
@@ -388,11 +388,11 @@ var LISTEN=(function(){
   var GER={notic:'noticing',watch:'watching',tr:'trying',think:'thinking',fight:'fighting',push:'pushing',resist:'resisting',focus:'focusing',worr:'worrying',analy:'analysing',search:'searching',chas:'chasing',look:'looking',control:'controlling'};
   var DEEPIN=/\b(?:(?:from|in)\s+)?(?:a\s+|the\s+)?deep\s+(?:place\s+)?(?:within|inside(?:\s+me)?)\b|\bdeep down\b|\bin my (?:core|bones|soul)\b/i;
   var TIREDISH=/\b(tired|exhaust\w*|drain\w*|weary|worn|fatigu\w*|spent)\b/i;
-  /* 13 Oct 2026 · Karl: "it's not quite understood the light and intelligence were two aspects of the same thing."
+  /* 13 Oct 2026 · the founder: "it's not quite understood the light and intelligence were two aspects of the same thing."
      How two things connect is heard as it is said: one thing seen from two sides, two that pull, or one growing from the other. */
   var ONE=/\b(?:the same|same thing|one thing|one and the same|two (?:sides|aspects|faces|halves|parts|expressions|forms|ways) of|(?:aspects|sides|faces|expressions|forms) of (?:the same|one)|inseparable|part of each other|intertwined|interwoven|woven together|(?:can'?t|cannot) be separated|not separate|aren'?t separate|(?:are|is|become|becomes|they'?re|it'?s) one|one whole|together as one)\b/i;
   var APART=/\b(?:fight\w*|against each other|pull(?:s|ing)? (?:apart|against)|clash\w*|conflict\w*|opposite\w*|oppos\w*|tension|torn|at war|steal\w*|crowd\w* (?:it |each other |the other )?out|push\w* (?:it |each other |the other )?(?:out|away)|take\w* over|drown\w* (?:it |the other )?out|eat\w* (?:into|away at)|swallow\w*|compet\w*)\b/i;   /* 14 Oct 2026 · "urgency steals the moment" */
-  /* 14 Oct 2026 · Karl: "Build 153 mirror still limited in accuracy of context and response", with "Torn between urgency
+  /* 14 Oct 2026 · the founder: "Build 153 mirror still limited in accuracy of context and response", with "Torn between urgency
      and living for the moment", which came back as a quiz ("Which one pulls harder today?"). Torn between two states,
      values or parts of a life is an inner conflict, not a menu. Both sides are given back, neither made wrong; each is
      asked what it is asking for, then what they both want, and the wiser voice speaks from there (two-chair and parts
@@ -407,7 +407,7 @@ var LISTEN=(function(){
   var GROWS=/\b(?:leads? to|feeds?|fed by|comes? from|grows? (?:out of|from)|flows? from|causes?|because)\b/i;
   var SEPARATE=/\b(?:not (?:really )?connected|unconnected|unrelated|separate|nothing to do with)\b/i;
   var BEFORE=/\b(?:last (?:year|winter|summer|spring|autumn|fall|month|week|time)|as a (?:child|kid|teenager)|since i was (?:a )?(?:child|kid|little|young|small|teenager)|for years|years ago|every (?:year|winter|summer|autumn|fall|spring)|(?:it'?s|it has|it'?s been|this has) (?:happened|come) before|happened before)\b/i;
-  /* 13 Oct 2026 · Karl: "after talking about experiencing a greater sense of universal self it asks where in my body I feel
+  /* 13 Oct 2026 · the founder: "after talking about experiencing a greater sense of universal self it asks where in my body I feel
      that .. hmmm". The wider self is where the Mirror is heading (Jung's Self, Krishnamurti's observer that is the observed),
      never a symptom to locate. It is met where it is: spoken from, or reached for. Only when it unsettles is the ground offered. */
   var UNIV=/\b(?:universal (?:self|mind|consciousness|being|love|intelligence)|cosmic (?:self|consciousness|mind|being|love)|(?:part of|one with) (?:the )?(?:universe|cosmos|whole|everything|all|it all|life)|oneness|all is one|everything is one|we are (?:all )?one|no separation|identity-?less|no self|beyond (?:identity|the self|myself|my self|the ego|ego|thought)|(?:true|truest|higher|greater|bigger|deeper|real|whole|wider) self|pure (?:awareness|consciousness|being)|the one light|the light (?:within|of (?:everything|all|being))|(?:boundless|limitless|infinite|eternal|timeless|ever[- ]?expansive|expansive|vast) (?:self|being|awareness|consciousness|presence|love|light|space|stillness|now)|(?:stillness|silence|presence) (?:might|could|would|may|can) open|the greatest fact|the whole of (?:life|existence|being))\b/i;
@@ -435,7 +435,7 @@ var LISTEN=(function(){
   function low(x){x=String(x||'').trim();return x.charAt(0).toLowerCase()+x.slice(1);}
   function cap(x){x=String(x||'').trim();return x.charAt(0).toUpperCase()+x.slice(1);}
   function clean(x){return String(x||'').replace(/\s+/g,' ').trim().replace(/^[,;:\-\u2013\u2014\s]+|[,;:\-\u2013\u2014.!?\s]+$/g,'');}
-  /* 16 Oct 2026 · Karl's screenshot: "...yet need to generate an inco." A phrase given back is never cut mid-word:
+  /* 16 Oct 2026 · the founder's screenshot: "...yet need to generate an inco." A phrase given back is never cut mid-word:
      whole when it fits; otherwise at its own last pause (a comma, a dash, a semicolon), or at its last whole word, marked "…" */
   function upto(x,n){x=clean(x);if(x.length<=n)return x;var c=x.slice(0,n+1),p=Math.max(c.lastIndexOf(', '),c.lastIndexOf(' — '),c.lastIndexOf(' – '),c.lastIndexOf(' - '),c.lastIndexOf('; '));
     if(p>=n*.55)return clean(c.slice(0,p));var sp=c.lastIndexOf(' ');return clean(c.slice(0,sp>0?sp:n))+'…';}
@@ -675,7 +675,7 @@ var LISTEN=(function(){
       /* 4 Oct 2026 · research refresh: AI met alone can deepen loneliness over time (Stanford, Nature Human
          Behaviour; Aalto, CHI 2026; Folk and Dunn). When loneliness is named, the outward step points to people. */
       lonely:{q:'Who is one person, or one place, where a small part of this could be shared?',plain:'Who could you share a little of this with?'}},
-    /* 12 Oct 2026 · Karl: "The questionnaires directions are more pointing towards the one light aren't they?"
+    /* 12 Oct 2026 · the founder: "The questionnaires directions are more pointing towards the one light aren't they?"
        They are: the readings turn toward the light, and this path stopped at coping. This station turns it: the
        part that stayed steady is the witness within, the light that was there before the trouble. */
     {id:'steady',q:'What part of you has stayed steady through all of this?',plain:'Is there a part of you that stayed calm, underneath it all?'},
@@ -731,7 +731,7 @@ var LISTEN=(function(){
       if(/\b(everywhere|all over|all around|all at once)\b/i.test(a))return 'Everywhere at once — not in one place.';
       var bw=(a.match(BODYPART)||[])[0];return bw?'In your '+bw.toLowerCase()+' — your body is part of this too.':(/\b(heaviness|tightness|pressure|ache|aching|weight|knot|buzzing|tingling|numbness|emptiness|warmth|fluttering|sinking)\b/i.test(a)?'Your body is carrying some of this too.':'');}   /* 12 Oct 2026 · a sensation with no place named is still met */
     if(L.kind==='step'||L.kind==='firststep')return r.n>10?'That’s a big step, and it clearly matters to you.':'That’s a real step. Small is enough.';
-    /* 14 Oct 2026 · Karl's "urgency wants me to act now…, the moment wants me to breathe" came back as "So “urgency” is asking for
+    /* 14 Oct 2026 · the founder's "urgency wants me to act now…, the moment wants me to breathe" came back as "So “urgency” is asking for
        you more". A side is heard as chosen only when it alone is named, by its own words, and nothing says both, neither or not. */
     if(L.kind==='choice'&&S.pair&&!/\b(?:both|neither|not|never|no|nor)\b/i.test(a)){var lo=a.toLowerCase(),hit=S.pair.filter(function(p){var pl=String(p).toLowerCase();if(lo.indexOf(pl)>=0)return true;
         var kw=words(pl).filter(function(w){return w.length>=3&&!STOP.test(w)&&!COMMON.test(w)&&!/^(?:the|and|you|are|for|not|but|all|any|can|her|his|him|its|our|out|was|who|why|how|now|own|way|too|yet|one|two|get|got|has|had|did|may|off|put|let|say|see|saw|she|they|then)$/.test(w);}).pop();return !!kw&&new RegExp('\\b'+kw.replace(/[^a-z']/g,'')+'\\b').test(lo);});
@@ -771,7 +771,7 @@ var LISTEN=(function(){
     if(L.kind==='glimpse')return no?'That’s alright. Some things are found by resting, not by looking.':'Then you already know something of what it is like.';
     if(L.kind==='universal')return no?'That’s alright. It may show itself more clearly another time.':'That is the wider self, in your own words. It is yours to return to.';
     if(L.kind==='universal2')return no?'That’s alright. It can come in its own time.':'That is the wider self speaking, in your own words. Keep it close.';
-    /* 16 Oct 2026 · Karl: "Pressing as in urgent" was met only by the next question. When an answer says plainly
+    /* 16 Oct 2026 · the founder: "Pressing as in urgent" was met only by the next question. When an answer says plainly
        what a word means ("as in…", "it means…", "like…"), that meaning is given back in their own words. Anything
        else said about the word ("since my dad died") is context, not a definition, and is left as it was said. */
     if(L.kind==='word'){var wq=(L.q||'').match(/“([^”]+)”/);
@@ -805,7 +805,7 @@ var LISTEN=(function(){
     if(space){S.wide=true;return {line:'Space, then. Some part of you can hold this from a wider place.',next:WIDE};}
     return null;}
   /* 12 Oct 2026 · after the wiser voice, one whole question that is easy to answer and welcomes a "no"
-     (Karl, 6 Oct: the old closing question re-asked what had just been called unanswerable) */
+     (the founder, 6 Oct: the old closing question re-asked what had just been called unanswerable) */
   var ASPQ={q:'Which part of that feels true for you — and which doesn’t?',plain:'Does any of it feel true for you?'};
   /* 12 Oct 2026 · the brief answer before the wiser voice is never simply dropped: a long one is shortened at its own pause */
   function ackOf(line){
@@ -917,10 +917,10 @@ var LISTEN=(function(){
 
 /* ── speaking: one exchange at a time, in the circle ─────────────────── */
 /* 4 Oct 2026 · WORDS FALL INTO THE CLOUD, AND RISE AGAIN — the same movement as
-   every one-thing-at-a-time moment on the site (Karl: "text falling into the
+   every one-thing-at-a-time moment on the site (The founder: "text falling into the
    cloud and re-emerging with the new part"). Reduce-motion: a quiet fade. */
 /* ═══ 6 Oct 2026 · INTO THICK SMOKE ═════════════════════════════════════
-   Karl: "the motion, of the words and symbols falling into the cloud would have
+   The founder: "the motion, of the words and symbols falling into the cloud would have
    to be described as falling into thick smoke ... the way smoke might bend and
    swirl if you dropped something into a thick soup of it" - "even though I want
    the cloud to remain what it actually is".
@@ -1075,7 +1075,7 @@ function asWordsOf(root){try{
 }catch(e){}}
 function asFallMs(root){var n=root.querySelectorAll('.as-w').length;return asStill()?180:950+Math.min(n,40)*12;}
 function asAim(root,c){try{var r=c.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;[].forEach.call(root.querySelectorAll('.as-w'),function(w){var b=w.getBoundingClientRect();w.style.setProperty('--tx',((cx-(b.left+b.width/2))*.6).toFixed(1)+'px');w.style.setProperty('--ty',((cy-(b.top+b.height/2))*.6).toFixed(1)+'px');});}catch(e){}}
-/* Karl, 4 Oct: "Needs to fall more obviously, so cloud moves and is visible." A cloud in the
+/* The founder, 4 Oct: "Needs to fall more obviously, so cloud moves and is visible." A cloud in the
    circle's own colours billows up to receive the words, then parts as the next rise out of it. */
 function asCloud(circle,mode){if(!circle||asStill())return;var b=circle.querySelector(':scope > .as-cloudband');
   if(!b){b=document.createElement('span');b.className='as-cloudband';b.setAttribute('aria-hidden','true');circle.appendChild(b);}
@@ -1096,7 +1096,7 @@ function show(parts,rimWords){
   sp.classList.remove('as-rising','as-falling');asWordsOf(sp);asAim(sp,$('mirror'));asSmoke.take($('mirror'),sp);asCloud($('mirror'),'take');void sp.offsetWidth;sp.classList.add('as-falling');
   sp.__asT=setTimeout(function(){sp.__asT=0;render();},asFallMs(sp));
 }
-/* 6 Oct 2026 · Karl: "the My Aura mirror text overlaps the circle." Each turn is measured once
+/* 6 Oct 2026 · the founder: "the My Aura mirror text overlaps the circle." Each turn is measured once
    its words are laid out, and set a little smaller until it sits well inside the circle. */
 function fitSpeak(sp){try{
   /* 6 Oct 2026 · found by measuring: each line keeps its own size in the page's style, so setting the
@@ -1123,7 +1123,7 @@ function reach(sp,m){var c=m.getBoundingClientRect(),cx=c.left+c.width/2,cy=c.to
 function setRim(words){var r=$('rim'),t=$('rimText');
   r.classList.remove('show');
   setTimeout(function(){t.textContent=words?('\u00b7 '+words+' \u00b7 '+words+' '):'';rimFit(t,words);if(words)r.classList.add('show');},500);}
-/* 22 Oct 2026 · Build 157 · Karl's screenshots: long words around the rim were cut mid-word. Their words now go round
+/* 22 Oct 2026 · Build 157 · the founder's screenshots: long words around the rim were cut mid-word. Their words now go round
    twice only when both fit; otherwise once, whole. Only a phrase too long to go round even once is shortened, at a
    whole word, with "…". */
 function rimFit(t,words){try{if(!words)return;var L=$('arc').getTotalLength()*0.97,fits=function(){return t.getComputedTextLength()<=L;};
@@ -1137,7 +1137,7 @@ function addTrail(parts,rimWords){
   b.addEventListener('click',function(){show(S.turns[i].parts,S.turns[i].rim);mark(i);hintGo();});
   tr.appendChild(b);mark(i);hintCheck();
 }
-/* 23 Oct 2026 · Build 165 · Karl: "Both at different times, I agree." Presence during; a look back when wanted.
+/* 23 Oct 2026 · Build 165 · the founder: "Both at different times, I agree." Presence during; a look back when wanted.
    Once on this device, when there is something to look back at, a quiet line says what the lights hold. It stays
    until a light is touched, the conversation rests, or two more moments have come; never on a clock.
    Its line is held open from the first moment of the conversation, so nothing on the page moves when it comes or goes. */
@@ -1185,7 +1185,7 @@ function begin(i){
 }
 
 /* ── 6 Oct 2026 · THE DOORWAY ────────────────────────────────────────────
-   Karl approved (6 Oct): when the Mirror hears a heavy feeling the Alphasense has a word for,
+   the founder approved (6 Oct): when the Mirror hears a heavy feeling the Alphasense has a word for,
    it quietly shows that word's symbol, with its doorway - the word that leads out of it -
    glowing beside it. Outside the circle, so nothing crowds the words; shown only where there
    is room; once for each word in a conversation; never beside a reply to real pain.
@@ -1392,7 +1392,7 @@ function fin(parts){ $('doors').classList.add('hide'); show(parts.concat([{cls:'
   lsGift();}
 
 /* ═══ 22 Oct 2026 · BUILD 156 · CLAUDE LISTENING, LIVE ══════════════════════════════════════════════════
-   Karl, 15 Oct: "We should let Claude drive the mirror yes, .. it's not working." From the Listening Mirror study
+   The founder, 15 Oct: "We should let Claude drive the mirror yes, .. it's not working." From the Listening Mirror study
    (12–13 Oct) and the Listening Commons charter (13 Oct), now on the live site:
    - The page asks its own helper (/api/mirror) whether Claude can listen. Where it can't (Vercel today, a preview),
      nothing changes at all: the written rules answer and nothing leaves the page.
@@ -1415,7 +1415,7 @@ var WHY={   /* 22 Oct 2026 · Build 158 · nothing answers in Claude's place: th
   upstream:'Claude couldn’t answer just then. Your words are back in the box; send them again when you’re ready.',
   restnote:'The Mirror is resting for now. Your words are still in the box; please come back a little later.'
 };
-/* 22 Oct 2026 · Build 157 · Karl's screenshot: a reply ended "…the question you asked of…". Claude's words are kept
+/* 22 Oct 2026 · Build 157 · the founder's screenshot: a reply ended "…the question you asked of…". Claude's words are kept
    whole: only whole sentences are let go at the end, and a single sentence is shortened only if it alone is far too long */
 function lsWhole(x,n){x=String(x||'').replace(/\s+/g,' ').trim();if(x.length<=n)return x;
   var ss=x.match(/[^.!?]+[.!?]+[”’"]*\s*/g)||[],out='';for(var i=0;i<ss.length;i++){if((out+ss[i]).trim().length>n)break;out+=ss[i];}
@@ -1504,7 +1504,7 @@ function listen(raw,t){
     finish();lsKeepPath();
     var parts=[];
     if(asp){if(refl)parts.push({cls:'line ack',text:lsWhole(refl,300)});
-      if(!LS.wiserN)parts.push({cls:'line soft',text:'The you who has come through this might say:'});   /* 23 Oct 2026 · Build 163 · Karl: "on repeat too". Introduced once a visit */
+      if(!LS.wiserN)parts.push({cls:'line soft',text:'The you who has come through this might say:'});   /* 23 Oct 2026 · Build 163 · the founder: "on repeat too". Introduced once a visit */
       parts.push({cls:'line aspire',text:'“'+lsWhole(asp.replace(/^[“"]+|[”"]+$/g,''),360)+'”',say:LS.wiserN?'The you who has come through this might say:':''});LS.wiserN++;if(!q)q=LISTEN.aspq;}   /* 22 Oct 2026 · Build 157 · Claude's own fresh question follows the wiser voice; the written rules' only if Claude gave none */
     else if(refl)parts.push({cls:'line',text:lsWhole(refl,360)});   /* whole sentences that still fit the circle on a small phone */
     if(q)parts.push({cls:'line q',text:lsWhole(q,220)});
@@ -1535,12 +1535,12 @@ function lsGift(){try{
   var row=el('div','row'),a=el('a','btn lead','Listen forward');a.href='https://buy.stripe.com/aFacN7aoI9Eo6Ahale87K00';a.target='_blank';a.rel='noopener noreferrer';   /* 27 Oct 2026 · Build 169 · Stripe */
   var no=el('button','btn quiet','or simply go well');no.type='button';no.addEventListener('click',function(){g.classList.add('hide');});
   row.appendChild(a);row.appendChild(no);g.appendChild(row);
-  g.appendChild(el('p','gift-s','Listen forward opens a secure Stripe page where you choose the amount. It pays for the listening you’ve just had: Claude’s listening first, then Karl’s living and workspace as he builds Aurasense. Nothing changes if you don’t.'));
+  g.appendChild(el('p','gift-s','Listen forward opens a secure Stripe page where you choose the amount. It pays for the listening you’ve just had: Claude’s listening first, then the founder’s living and workspace as he builds Aurasense. Nothing changes if you don’t.'));
   setTimeout(function(){if(!document.body.contains(g))return;try{localStorage.setItem('as_listen_forward_at',String(Date.now()));}catch(e){}   /* counted only once it is truly shown */
     g.classList.remove('hide');try{g.scrollIntoView({block:'nearest',behavior:asStill()?'auto':'smooth'});}catch(e){}},1600);   /* after the last words have risen; on a small phone the page moves just enough to show all of it */
 }catch(e){}}
 /* ═══ 23 Oct 2026 · BUILD 164 · KEEP WHAT YOU FOUND ═══════════════════════════════════════════════════════
-   Karl: "Already I feel like I wish I had those words I gave the mirror." When a conversation Claude listened to rests,
+   The founder: "Already I feel like I wish I had those words I gave the mirror." When a conversation Claude listened to rests,
    Claude gathers a few lines: what they found (mostly their own words), the step they chose, their wiser self's last
    word. Kept on this device only, and only if they choose; each one adds to "Your thread". Aurasense keeps nothing.
    The Mutual Pause (philosophy record, 23 Oct): nothing here is for the AI; someone else using the device could read
@@ -1646,7 +1646,7 @@ if(inSite){document.body.classList.add('insite');$('home').classList.remove('hid
   $('classic').addEventListener('click',function(){tell('classic');});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')tell('close');});}
 /* ══ TP MODULE BEGIN · the Mirror's two places (shared with the Mirror page) ════════════════════════════════
-   25–27 October 2026 · Karl with Claude. Karl: "Where we 'bin' useless recurring thoughts and place those we want
+   25–27 October 2026 · the founder with Claude. The founder: "Where we 'bin' useless recurring thoughts and place those we want
    re-minding of ... A giant leap towards the one light." On draft 2: "real slower motion crumpling to give the
    connection of satisfaction, and slower more detailed burn to see the words going up in flame and disintegrating."
    On draft 3 (27 Oct): "breath in on the crumple and out on the burning ... this needs to be really alive, enough to feel
@@ -2611,7 +2611,7 @@ function TwoPlaces(env){
 /* ══ TP MODULE END ══ */
 
 /* ═══ 27 Oct 2026 · BUILD 168 · THE MIRROR'S TWO PLACES, INSIDE THE MIRROR ══════════════════════════════════
-   The shared code above is the study Karl felt (draft 3). Here it is given the Mirror's own circle and words.
+   The shared code above is the study the founder felt (draft 3). Here it is given the Mirror's own circle and words.
    While it is open, the Mirror's own choices step aside; leaving puts back exactly what was there. */
 var TP_UI=['doors','say','after','trail','who','gift','thread','lsAsk','note','classicRow','tpRow','tpPeek'];
 var TPE={from:'',hidden:[],peeked:false,said:[]};

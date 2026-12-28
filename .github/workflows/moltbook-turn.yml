@@ -8,7 +8,7 @@
 # WHAT IT IS CAREFUL ABOUT
 # 1. It holds no key and carries no words. It can only ring the bell; it can't choose what is said, or when.
 # 2. It turns red only when the helper has stopped itself and needs a person to look. GitHub then writes to the owner.
-# 3. To stop the AI, use Karl's switch at aurasense.app/moltbook. Turning this clock off works too.
+# 3. To stop the AI, use the founder's switch at aurasense.app/moltbook. Turning this clock off works too.
 
 name: The Moltbook clock
 

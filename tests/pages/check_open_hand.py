@@ -56,7 +56,7 @@ with sync_playwright() as p:
                 if m[k]: bad.append(f'{r}: {k} {m[k][:3]}')
         check(not bad, 'each opens alone, at the top, readable, with room for a finger' + ('' if not bad else ' -> ' + ' | '.join(bad[:8]))); g.context.close()
 
-    print('Karl\u2019s test, 22 December: \u201cWhen people read that what are they meant to do or think?\u201d'); g = page(); g.goto(U); g.wait_for_timeout(200)
+    print('the founder\u2019s test, 22 December: \u201cWhen people read that what are they meant to do or think?\u201d'); g = page(); g.goto(U); g.wait_for_timeout(200)
     t = g.inner_text('#hand'); check('Is your AI on your side?' in t and 'ChatGPT' in t and 'Touch one to begin' in t and t.count('?\u201d') == 5, 'the first screen says what it is for, which AI, what to do, and shows five questions')
     check(g.evaluate("Math.max(...[...document.querySelectorAll('.ask-row')].map(r=>r.getBoundingClientRect().bottom))") <= 700, 'all five can be seen on a phone without scrolling')
     check(not g.is_visible('#handGo') and not g.is_visible('#waiting'), 'a first visit is offered one thing: the questions')

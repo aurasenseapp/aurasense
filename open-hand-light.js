@@ -1,5 +1,5 @@
-/* THE OPEN HAND · the living light in the hand · Build 262 · 22 December 2026 · Karl with Claude
-   Karl: "It is still a little clunky and basic in appearance, can we have something that has more".
+/* THE OPEN HAND · the living light in the hand · Build 262 · 22 December 2026 · the founder with Claude
+   the founder: "It is still a little clunky and basic in appearance, can we have something that has more".
    The same open hand, now with depth: light rises from the palm into every finger, and gathers at the edge.
    When an answer was good, that finger warms. If this can't run, the drawn hand stays, and nothing else changes.
    It reads nothing but which fingertips are lit, and it speaks to no server. */

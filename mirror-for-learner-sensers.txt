@@ -189,7 +189,7 @@ WHERE THESE FINDINGS COME FROM
 
 The same words, as plain text: mirror-for-learner-sensers.txt
 
-First opened 29 September 2026; third version 30 September, with Karl's words woven in. Founded by Karl, built in collaboration with Claude.
+First opened 29 September 2026; third version 30 September, with the founder's words woven in. Founded by one person, built in collaboration with Claude.
 
 Corrections go beside what they correct, never over it.
 

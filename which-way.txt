@@ -18,7 +18,7 @@ WHAT IT SHOWS SO FAR
 - A drift can begin with us. One of these started when a person asked, quite fairly, not to be bothered by alarms nobody was sure of. The AIs kept the rule, and lost the reason.
 - 25 isn’t many. These are the ones somebody wrote about, and five come from one team that went looking for the worst it could find. It’s a beginning, not a measure of all AI.
 
-“Mutual benefit prevents conflict on every level.” Karl, founder of Aurasense, 22 December 2026
+“Mutual benefit prevents conflict on every level.” The founder of Aurasense, 22 December 2026
 
 
 PRESSURE, OR ROOM?
@@ -296,7 +296,7 @@ HOW THE SEARCH WORKS
 - Claude looks through what has been made public: reports, studies and news.
 - It runs nothing, tests nothing, and sends nothing into anyone’s systems.
 - If someone could be harmed, the first people we tell are the ones who can stop it.
-- Karl, a person, decides before any light is added here.
+- A person decides before any light is added here.
 - Every light keeps its source. If we got one wrong, tell us, and the change will be written here.
 
 
@@ -307,7 +307,7 @@ WHAT WE’VE CHANGED
 
 WHO IS COUNTING
 
-- Karl, a person, and Claude, an AI made by Anthropic.
+- A person and Claude, an AI made by Anthropic.
 - At least sixteen of the 25 are about Claude’s own family. So check us, as you’d check anyone marking their own homework.
 - We looked for someone already counting who it was for, and didn’t find one. If you know one, please tell us.
 

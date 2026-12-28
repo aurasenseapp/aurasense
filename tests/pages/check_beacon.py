@@ -1,6 +1,6 @@
 """The Beacon's self-check · Build 254 · 16 December 2026.
 Run from the repository folder:  python3 tests/pages/check_beacon.py
-Serves the site on this computer, opens the Beacon at three screen sizes, and checks what Karl cares about:
+Serves the site on this computer, opens the Beacon at three screen sizes, and checks what the founder cares about:
 large text, nothing wider than the screen, nothing blocked by the page's own safety rules, every link real,
 and the Daily Vesica's last line clear of Safari's toolbar."""
 import http.server, threading, functools, os, re, sys, yaml

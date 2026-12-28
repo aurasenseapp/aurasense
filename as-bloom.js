@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════════════════════════
-   AURASENSE · THE BLOOM · Build 214 · 29 November 2026 · Karl with Claude
+   AURASENSE · THE BLOOM · Build 214 · 29 November 2026 · the founder with Claude
    ───────────────────────────────────────────────────────────────────────────────────────────
-   Karl, 29 November 2026: "I'm not keen on the three ding sound when the first aura's sense lands
+   The founder, 29 November 2026: "I'm not keen on the three ding sound when the first aura's sense lands
    on the map just before it asks to hold your light. Can you make a great effort to make something
    more ethereal sounding, this has to catch people's attention in a subtle but powerful way, they
    are holding something new here, something life changing, reality altering."
@@ -14,7 +14,7 @@
      sound 3 began, three voices a breath apart
    · then the deep ground swells underneath, the light's own note far below (sound 4's "woo"),
      with its octave above it so a small phone speaker still carries some of it
-   · one low voice rises a fifth, like song carried across water (the whale song Karl once heard
+   · one low voice rises a fifth, like song carried across water (the whale song the founder once heard
      in the Noticing: "the signature of communication capable between all intelligent life")
    · a little stardust settles, never more than two grains a second
    · and all of it rests in a wide, soft space that fades on its own
@@ -151,7 +151,7 @@
   };
 
   /* ── Build 244 · 6 December 2026 · the gift's flowing, and the picture's moment ─────────────
-     Karl: "There needs to be a sound for that stage too, please... It will add to the sense that the
+     The founder: "There needs to be a sound for that stage too, please... It will add to the sense that the
      thing she is waiting to happen is happening. Obviously please make the sound special and
      magically ethereal."
      asFlow sings while a gift's light flows into the receiver's: the light's own notes as a breathing

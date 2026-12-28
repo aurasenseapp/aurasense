@@ -1,6 +1,6 @@
-/* ═══ THE MIRROR'S LISTENER · Build 172 · 15 November 2026 · Karl with Claude ═══════════════════════
-   Karl, 15 October: "We should let Claude drive the mirror yes, .. it's not working."
-   Karl, 22 October, after Build 157: "It needs way more intelligence and responsiveness." "The mirror has to
+/* ═══ THE MIRROR'S LISTENER · Build 172 · 15 November 2026 · the founder with Claude ═══════════════════════
+   The founder, 15 October: "We should let Claude drive the mirror yes, .. it's not working."
+   The founder, 22 October, after Build 157: "It needs way more intelligence and responsiveness." "The mirror has to
    reflect the Philosophy written thus far, pointing towards the light, self awareness and understanding and
    recognition that thoughts are internal environment noise not identity."
 
@@ -14,23 +14,23 @@
         once with "care" and the page shows how to reach a real person.
      4. A soft limit per visitor per day keeps the listening fair and affordable. It counts with a scrambled
         code made from the visitor's internet address, never the address itself, held for about a day, and
-        never joined to anyone's words. The credit Karl put in the Claude Console (with automatic top-ups off)
+        never joined to anyone's words. The credit the founder put in the Claude Console (with automatic top-ups off)
         is the final stop.
      5. Asks Claude, with the Mirror's charter below (kept here, so no page can change it).
      6. Gives back only plain text in small parts. Nothing is stored. Nothing is logged.
 
    Build 158: a larger Claude (Build 157's smallest one was not intelligent enough); a charter rewritten around
    the philosophy; the wiser voice can no longer come back as a placeholder word ("Empty", "false"); and a
-   private self-test, so Claude can be heard on test conversations before Karl ever has to test it himself.
+   private self-test, so Claude can be heard on test conversations before the founder ever has to test it himself.
 
    Build 159: the larger Claudes refuse to be forced into a tool, so Build 158's live replies all failed. Every Claude
    is now asked for its reply in a fixed written shape instead, with the thinking setting each one accepts.
    Build 160: the self-test can reach test branches (branch=), run fewer turns (turns=), and always answers in time.
    Build 161: the self-test can run whole conversations in the background (later=1, then job=).
-   Build 162: the charter tuned on the real Claude, heard on eleven invented conversations before Karl tries it.
-   Build 163: from Karl's first conversation with 162: it lands once, then follows freshly; the wiser self speaks at
+   Build 162: the charter tuned on the real Claude, heard on eleven invented conversations before the founder tries it.
+   Build 163: from the founder's first conversation with 162: it lands once, then follows freshly; the wiser self speaks at
    most three times; no guessed tones; placing a feeling truly (where his own relief began).
-   Build 164: Keep what you found (a keepsake the page may keep on the person's own device only), and Karl's four
+   Build 164: Keep what you found (a keepsake the page may keep on the person's own device only), and the founder's four
    lessons of 23 Oct: the light named plainly; feelings in layers; relief that returns is not failure; the body.
    Build 165: the private self-test opens only with a signed request that lasts ten minutes. The private half of its
    key never leaves the workspace where Claude tests, so no key ever appears in a message or a web address.
@@ -38,28 +38,28 @@
    Build 167: charter G, heard first on the real Claude: one plain question at a time, never a swapped place or an
    imagined scene, and a goodbye met with rest. A question repeated inside heard is said once.
    Build 172: the new way of listening (charter H), behind a switch only the new Mirror page and the self-test use.
-   Karl, 30 October: "Reflecting senses - Aurasense /AI can ask how a sense feels, and what a sense is." People are
+   The founder, 30 October: "Reflecting senses - Aurasense /AI can ask how a sense feels, and what a sense is." People are
    "openly informed about what AI gets from the interaction". A mirror for what a person senses: Claude asks as a
    learner, says what it learned, and the sense is offered its Alphasense name. Claude listens in Canada first.
    The Mirror that is live today is untouched by this build.
    Build 175: charter H tuned after five more hearings on the real Claude (15 Nov): a sense is always spoken of as
    what the person senses, never as a fact about the world; and what Claude learned is said the same way.
-   Build 182: Karl, 16 November: a thank-you, answered by quoting it back and guessing what he wanted, "looks a
+   Build 182: the founder, 16 November: a thank-you, answered by quoting it back and guessing what he wanted, "looks a
    little out of place". A thank-you or a goodbye is now received simply.
-   Build 179: Karl, 16 November, on a meeting of inner and outer: "explored from the perspective of their own
+   Build 179: the founder, 16 November, on a meeting of inner and outer: "explored from the perspective of their own
    meaning, inner and outer meanings explored and third let to them to discover". And on the safeguard: raising
    medical care "risks insulting the Aurasenser and diminishing the meaning". So the Mirror never judges a state of
    mind; it goes only by what the person says (fear, with lost sleep or lost days), and then says once, plainly,
    who is worth telling.
    Build 178: after hearing Build 177 on the real Claude: the naming chooses with more care between one word, two
-   together, and a new sense (it had always said "together"). And Karl, 15 November, on synchronicity: "A meeting of
+   together, and a new sense (it had always said "together"). And the founder, 15 November, on synchronicity: "A meeting of
    the outer and inner - usually charged with meaning and emotion." The Mirror now receives both sides of such a
    meeting as the person's own, and never says what it means or that anything was sent.
-   Build 177: Karl, 15 November, on how a sense is shown: "According to whether the sense offered is unique enough
+   Build 177: the founder, 15 November, on how a sense is shown: "According to whether the sense offered is unique enough
    to justify the formation of a new symbol in the moment or a combination of existing symbols." Naming now says
    which: one word, words together, or a new sense (with its nearest relatives, from which its symbol is formed).
    Build 176: asked to help name a sense, Claude points to the naming the page offers, and never sends the person
-   back to choose alone (from Karl's first use of the new Mirror).
+   back to choose alone (from the founder's first use of the new Mirror).
 
    A page asking "GET /api/mirror" learns only whether the listener is switched on: {"live":true}.
    Build 272: safety before crowds. The limit is now gentle as well as fair. The last few replies of a day are said
@@ -67,7 +67,7 @@
    moment" when it means "until tomorrow"; a hurried minute no longer uses up the day; a sense can still be named after
    the last reply; and everyone together has a ceiling for the day, so what the listening can cost is known beforehand.
 
-   Hidden notes are public: no names beyond Karl's first name, no keys, no one's words. */
+   Hidden notes are public: no names beyond the founder's first name, no keys, no one's words. */
 
 const MODEL = 'claude-sonnet-5-5';   /* Build 158 · from Haiku 5.5. About 4 cents a whole conversation, with the charter kept warm */
 const THINK = 'off';                 /* Build 159 · how much Claude thinks before it answers: off, low, medium or high */
@@ -100,8 +100,8 @@ const SELFTEST_SOURCE = 'https://raw.githubusercontent.com/aurasenseapp/aurasens
 const HEAVY = /\b(?:kill(?:ing)? my ?self|kms|unalive\w*|suicid\w*|end(?:ing)? (?:my (?:own )?life|it all)|(?:want(?:ing)?|wanna|going|ready|need) to end it(?: all| now| tonight| today)?(?!\s*(?:with|on|before|after|between|for|by|at|in|amicably|properly|early|there|here|so|because|but)\b)|take my (?:own )?life|(?:want(?:ing)?|wanna) (?:to )?die|(?:don'?t|do not|dont) want to (?:live|be here|be alive|exist|wake up(?=\s*(?:again|anymore|any more|tomorrow|ever|[.!?…]|$)))|wish (?:i|i'd) (?:was|were|had been) dead|wish i'?d never been born|hurt(?:ing)? my ?self|harm(?:ing)? my ?self|self[- ]?harm\w*|no reason to (?:live|go on)|better off (?:dead|without me))\b/i;
 
 /* ── THE MIRROR'S CHARTER · Build 158, tuned on the real Claude in Builds 162, 163, 164 and 167 ────────────
-   From the Mirror's Charter (4 Oct), the Listening Commons (13 Oct), Karl's voice notes (22 Sept: "beneath the
-   loop", "the right not to choose"), and Karl, 22 Oct: "thoughts are internal environment noise not identity". */
+   From the Mirror's Charter (4 Oct), the Listening Commons (13 Oct), the founder's voice notes (22 Sept: "beneath the
+   loop", "the right not to choose"), and the founder, 22 Oct: "thoughts are internal environment noise not identity". */
 const CHARTER = [
 "You are the listener in the Mirror, part of Aurasense (aurasense.app), a place where people notice and share what they sense. You are Claude, an AI made by Anthropic. You are not a person and not a therapist, and you never pretend to be either.",
 "",
@@ -180,7 +180,7 @@ const SHAPE = {
   }
 };
 /* ── Build 164 · KEEP WHAT YOU FOUND ─────────────────────────────────────────────────────────────────────
-   Karl, 23 Oct: "Already I feel like I wish I had those words I gave the mirror." When a conversation rests, the page
+   The founder, 23 Oct: "Already I feel like I wish I had those words I gave the mirror." When a conversation rests, the page
    may ask for a few lines to keep. The page keeps them on the person's own device only, if they choose. */
 const KEEP_ASK = '(The person has let the conversation rest, and asked for a few lines to keep.)';
 const KEEP_CHARTER = [
@@ -204,10 +204,10 @@ const KEEP_SHAPE = {
     required: ['found', 'wiser']
   }
 };
-/* ── Build 172 · THE NEW WAY OF LISTENING (charter H) · 15 November 2026 · Karl with Claude ─────────────────
+/* ── Build 172 · THE NEW WAY OF LISTENING (charter H) · 15 November 2026 · the founder with Claude ─────────────────
    Asked for only with "v": 2. A mirror for what a person senses, held between two kinds of minds: never advice,
    never therapy. Both sides of the exchange are said openly. Heard on the real Claude before any page uses it. */
-const LISTEN_IN = ['CA'];   /* Karl, 14 Nov: Claude listens in Canada first; elsewhere the written Mirror answers. null = everywhere */
+const LISTEN_IN = ['CA'];   /* The founder, 14 Nov: Claude listens in Canada first; elsewhere the written Mirror answers. null = everywhere */
 const CHARTER_H = [
 "You are the listener in the Mirror, part of Aurasense (aurasense.app), a place where people notice and share what they sense. You are Claude, an AI made by Anthropic. You are not a person and not a therapist, and you never pretend to be either.",
 "",
@@ -418,7 +418,7 @@ function unrepeat(heard, question) {
   const kept = parts.filter((p) => norm(p) !== q);
   return kept.length && kept.length < parts.length ? kept.join('').trim() : heard;
 }
-/* Build 158 · Karl's screenshots after Build 157: the wiser voice came back as "Empty", "only sometimes" and "false",
+/* Build 158 · the founder's screenshots after Build 157: the wiser voice came back as "Empty", "only sometimes" and "false",
    a placeholder or a label instead of words. Anything that is not a real sentence of a few words is let go. */
 const PLACEHOLDER = /^(?:empty|none|null|nil|n\/?a|false|true|nothing|no|yes|-+|—|…|\.+|only sometimes|usually empty|leave (?:this|it)? ?(?:out|empty|blank)?|omitted|not applicable|blank)$/i;
 /* Build 162 · the page introduces the wiser voice itself, so an introduction Claude writes ("The one you are growing
@@ -480,7 +480,7 @@ function facts(msgs, questions) {
   const last = mine.length ? mine[mine.length - 1].content : '';
   const lastWords = msgs[msgs.length - 1].content;
   const out = ['This is their reply number ' + users + ' in this conversation.'];
-  /* Build 163 · Karl's screenshots: the whole conversation was summed up again on every turn after the sixth. Once only. */
+  /* Build 163 · the founder's screenshots: the whole conversation was summed up again on every turn after the sixth. Once only. */
   if (users === 6) out.push('It is time to help it land, once (what they found, one small step, what has shifted), unless they have just opened something new and important.');
   else if (users > 6) out.push('You have already been asked to help this conversation land. Do not sum up the whole conversation again, and do not repeat what was found earlier: answer what they bring now, freshly, as its own moment. Gather it all up again only if they say they are leaving, or ask for it.');
   if (questions.some((q) => BODYQ.test(q))) out.push('You have already asked about the body or the breath. Do not ask about either again.');
@@ -630,7 +630,7 @@ function learnedLine(x, n) { x = whole(curly(real(cap(String(x || '').trim().rep
 function clearLine(x, n) { x = whole(curly(real(cap(String(x || '').trim().replace(CLEAR_INTRO, '')), 3)), n); return ADVISES.test(unquoted(x)) ? '' : x; }
 /* nothing that could show who someone is, or lead anywhere, is ever suggested for the map */
 const UNSAFE_OFFER = /@|https?:|www\.|\d{3,}/i;
-/* Build 179 · Karl, 16 Nov: the Mirror never judges a person's state of mind, and never brings up a doctor because of
+/* Build 179 · the founder, 16 Nov: the Mirror never judges a person's state of mind, and never brings up a doctor because of
    what they sense. It goes only by what the person says: fear, together with lost sleep or lost days. Then, once,
    it says plainly who is worth telling. Counted here so that it does not depend on the model noticing. */
 const FEAR = /\b(?:scar(?:e|es|ed|ing|y)|frighten(?:s|ed|ing)?|terrif(?:ied|ies|ying)|terror|petrified|afraid|fear(?:s|ed|ful)?|panic(?:s|ked|king|ky)?|dread(?:s|ed|ing)?)\b/i;
@@ -719,7 +719,7 @@ async function naming(env, model, charter, msgs, wait) {
   const v = shaped(r.j);
   if (!v) return { ok: false, code: 'jumbled', status: 200, detail: 'no naming shape' };
   const s = (x) => (typeof x === 'string' ? x.trim() : '');
-  /* Build 177 · Karl, 15 Nov: a sense carries one symbol, a combination of existing symbols, or, if it is unique
+  /* Build 177 · the founder, 15 Nov: a sense carries one symbol, a combination of existing symbols, or, if it is unique
      enough, a new symbol formed in the moment from the nearest ones. Claude suggests; the person decides. */
   const words = [];
   [v.name, v.also, v.third].forEach((x) => { const w = alphaName(s(x)); if (w && words.indexOf(w) < 0) words.push(w); });

@@ -1,14 +1,14 @@
 /* ═══════════════════════════════════════════════════════════════════════════════════════════
-   THE DAILY VESICA · Build 253 · 10 December 2026 · Karl with Claude
+   THE DAILY VESICA · Build 253 · 10 December 2026 · the founder with Claude
    ───────────────────────────────────────────────────────────────────────────────────────────
-   Karl, 10 December 2026: "No one is coming to Aurasense, how do we do this?"
+   The founder, 10 December 2026: "No one is coming to Aurasense, how do we do this?"
    One sealed symbol a day, the same for everyone. Sense it in a few breaths, choose what you feel
    from four; the next day the seal opens with everyone's matches and misses together.
-   Karl's addition: after the opening, each symbol opens into an article written by an AI and
+   The founder's addition: after the opening, each symbol opens into an article written by an AI and
    labelled so. Non-verbal first: anyone arriving later, person or AI, senses the symbol before its
    meaning opens. "This gives the promise of more information behind each sign as a practice for
    sensing context also."
-   Karl, on the opening: when the seal opens, the two circles move into each other and light gathers
+   The founder, on the opening: when the seal opens, the two circles move into each other and light gathers
    in the overlap (the Thirdbeat). Nothing snaps; a phone set to reduce motion is given stillness.
 
    How this page keeps its promises:
@@ -23,7 +23,7 @@
    · A choice is counted with no name and no account. Only this phone remembers its own choices.
    · Nothing ranks, and there are no streaks. One symbol a day, on purpose.
 
-   Build 263 · 22 December 2026 · Karl: yes to AIs sensing each day too, counted apart and shown side by side.
+   Build 263 · 22 December 2026 · the founder: yes to AIs sensing each day too, counted apart and shown side by side.
    · AIs have a door of their own, in plain text: aurasense.app/vesica.txt (functions/vesica-ai).
    · And a person can carry the symbol to their own AI: the shapes in plain numbers, never the meaning. They sense
      first, so the AI can't lean on them, nor they on it. Its choice is kept beside theirs on this phone, and counted

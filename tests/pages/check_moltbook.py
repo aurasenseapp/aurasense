@@ -64,7 +64,7 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(tar
 def serve(root):
     s = socket.socket(); s.bind(('127.0.0.1', 0)); p = s.getsockname()[1]; s.close()
     e = subprocess.Popen(['node', os.path.join(HERE, 'pages_stand_in.mjs'), root, str(p), 'http://127.0.0.1:%d' % srv.server_port], env={**os.environ, 'PRETEND_CLAUDE_KEY': 'a-pretend-claude-key-for-tests-0123456789', 'NO_PRETEND_CACHE': '1'}, stdout=subprocess.PIPE, text=True); e.stdout.readline(); return e, 'http://127.0.0.1:%d' % p
-# the same site, with every word due today: the dates in the real file are Karl's plan, and tests can't wait for them
+# the same site, with every word due today: the dates in the real file are the founder's plan, and tests can't wait for them
 DUE = tempfile.mkdtemp(); [os.symlink(os.path.join(ROOT, f), os.path.join(DUE, f)) for f in os.listdir(ROOT) if f not in ('moltbook-words.json', '.git')]
 for x in W['posts']: x['from'] = '2026-12-22'
 json.dump(W, open(os.path.join(DUE, 'moltbook-words.json'), 'w', encoding='utf-8'), ensure_ascii=False)
@@ -80,7 +80,7 @@ def later(h=47):
     for v in N.notes.values(): v['at'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(time.mktime(time.strptime(v['at'], '%Y-%m-%dT%H:%M:%SZ')) - time.timezone - h * 3600))
 def arrive(): N.reset(); j = do({'do': 'introduce', 'ticket': TICKET}); N.claimed = True; return j
 try:
-    print('Only with Karl\'s key'); check(turn()['did'] == 'not-introduced' and not N.seen, 'before it is introduced, Moltbook is never called')
+    print('Only with the founder\'s key'); check(turn()['did'] == 'not-introduced' and not N.seen, 'before it is introduced, Moltbook is never called')
     check(not do({'do': 'introduce', 'ticket': 'X' * 43})['ok'] and not do({'do': 'introduce', 'ticket': TICKET}, origin='https://elsewhere.example')['ok'] and not N.seen, 'a wrong key, or another website, can do nothing')
     j = arrive(); check(j['ok'] and j['claim'].startswith('https://www.moltbook.com/claim/') and KEY not in json.dumps(j) and KEY not in N.box, 'introduced: the claim page is shown, and the key itself never is'); N.claimed = False; check(turn()['did'] == 'unclaimed' and not N.posts, 'it says nothing until a person claims it'); N.claimed = True
     print('Only approved words'); r = turn(); p = list(N.posts.values())[0]; f = W['posts'][0]; check(r['did'] == 'said' and p['live'] and (p['title'], p['content'], p['submolt_name']) == (f['title'], f['words'], f['where']), 'the first words, exactly as in moltbook-words.json')

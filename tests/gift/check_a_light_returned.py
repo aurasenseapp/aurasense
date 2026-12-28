@@ -40,7 +40,7 @@ def ctx(b,size=(390,844),**kw):
 def page(c,when=NOW):
     p=c.new_page(); p.on('pageerror',lambda e:errs.append(str(e))); p.clock.install(time=when); return p
 vis=lambda p,s:p.locator(s).is_visible(); tx=lambda p,s:p.locator(s).text_content()
-def give(p,to='Sam',fr='Karl',photo=False):
+def give(p,to='Sam',fr='Robin',photo=False):
     p.goto(U); p.wait_for_selector('#s-home.shown'); p.wait_for_timeout(600); p.click('#make'); p.wait_for_selector('#s-who.shown'); p.wait_for_timeout(600); p.fill('#to',to); p.click('#whoNext')
     p.wait_for_selector('#s-senses.shown'); p.wait_for_timeout(600); p.click('#sensesNext'); p.wait_for_selector('#s-words.shown'); p.wait_for_timeout(600); p.fill('#msg','Hello'); p.fill('#fr',fr); p.click('#wordsNext')
     p.wait_for_selector('#s-face.shown'); p.wait_for_timeout(600); p.click('#noFace'); p.wait_for_selector('#s-ready.shown'); p.wait_for_timeout(700); p.wait_for_selector('#send:not([disabled])',timeout=9000); p.click('#send'); p.wait_for_selector('#s-sent.shown'); return p.evaluate('window.__sent')
@@ -53,10 +53,10 @@ with sync_playwright() as pw:
     T('giver told where to look','it will be waiting for you on this page' in tx(g,'#sentLine'),tx(g,'#sentLine')); T('no tell button for a giver',not vis(g,'#sentTell'))
     kept=json.loads(g.evaluate("localStorage.getItem('as_gifts')")); T('the opening key stays on the phone',len(kept[0]['bk'])>150); T('the key is not in the link',kept[0]['bk'][:40] not in s['url'])
     R=ctx(b,**RM); r=page(R); receive(r,s['url'])
-    T('says it lands',tx(r,'#aNext')=='One tap, and it lands with Karl by itself.',tx(r,'#aNext')); r.locator('#grid2 .sense').nth(4).click(); r.fill('#amsg','It made my whole day.'); r.screenshot(path=SH+'260-answer.png',full_page=True); r.fill('#amsg','It made my whole day. <b>x</b>')
+    T('says it lands',tx(r,'#aNext')=='One tap, and it lands with Robin by itself.',tx(r,'#aNext')); r.locator('#grid2 .sense').nth(4).click(); r.fill('#amsg','It made my whole day.'); r.screenshot(path=SH+'260-answer.png',full_page=True); r.fill('#amsg','It made my whole day. <b>x</b>')
     n0=PUT[0]; CALLS.clear(); r.wait_for_timeout(1200); T('nothing made ready needlessly','gift_put' not in CALLS)
-    r.click('#asend'); r.wait_for_selector('#s-sent.shown',timeout=9000); T('landed, one tap',tx(r,'#sentTitle')=='It has landed.'); T('no share sheet',r.evaluate('window.__n')==0); T('where',tx(r,'#sentLine')=='Your light is waiting on Karl’s gift page.'); r.wait_for_timeout(800); r.screenshot(path=SH+'260-landed.png',full_page=True)
-    T('tell offered',tx(r,'#sentTell')=='Tell Karl it’s there'); r.click('#sentTell'); r.wait_for_timeout(300); t=r.evaluate('window.__sent'); T('the message carries the light itself',t['url'].startswith(U+'#2.') and 'my light has come back to you' in t['text'],t); T('told once',not vis(r,'#sentTell'))
+    r.click('#asend'); r.wait_for_selector('#s-sent.shown',timeout=9000); T('landed, one tap',tx(r,'#sentTitle')=='It has landed.'); T('no share sheet',r.evaluate('window.__n')==0); T('where',tx(r,'#sentLine')=='Your light is waiting on Robin’s gift page.'); r.wait_for_timeout(800); r.screenshot(path=SH+'260-landed.png',full_page=True)
+    T('tell offered',tx(r,'#sentTell')=='Tell Robin it’s there'); r.click('#sentTell'); r.wait_for_timeout(300); t=r.evaluate('window.__sent'); T('the message carries the light itself',t['url'].startswith(U+'#2.') and 'my light has come back to you' in t['text'],t); T('told once',not vis(r,'#sentTell'))
     # the giver comes back
     g=page(G,NOW+dt.timedelta(days=3)); g.goto(U); g.wait_for_selector('#homeBack:visible',timeout=9000); T('met first',tx(g,'#homeBack').startswith('A light has come back from Sam'),tx(g,'#homeBack')); T('make steps back','second' in g.get_attribute('#make','class')); g.wait_for_timeout(900); g.screenshot(path=SH+'260-home.png',full_page=True)
     T('in the list too','New: this light came back to you' in tx(g,'#keptList')); g.click('#homeBack'); g.wait_for_selector('#s-veil.shown'); T('from Sam',tx(g,'#veilFor')=='From Sam'); g.wait_for_timeout(600); g.click('#open'); g.wait_for_selector('#s-reveal.shown'); T('their words, as words',tx(g,'#revMsg')=='It made my whole day. <b>x</b>' and g.locator('#revMsg b').count()==0)
@@ -78,7 +78,7 @@ with sync_playwright() as pw:
     MODE['back']='ok'; R4=ctx(b,**RM); r=page(R4); 
     old=r.evaluate; 
     import base64
-    o={'v':1,'k':'g','id':'oldgift12345','to':'Sam','fr':'Karl','s':['love'],'m':'hi','sg':'','kp':1,'d':'2026-12-01'}
+    o={'v':1,'k':'g','id':'oldgift12345','to':'Sam','fr':'Robin','s':['love'],'m':'hi','sg':'','kp':1,'d':'2026-12-01'}
     receive(r,U+'#1.'+base64.urlsafe_b64encode(json.dumps(o).encode()).decode().rstrip('=')); T('older gifts as before','Your phone will then ask' in tx(r,'#aNext'))
     # rubbish left beside the gift is set aside quietly
     name=kept[0]['lk']; pg("select gift_back_put(%s,repeat('A',300))"%lit(name)); g=page(G,NOW+dt.timedelta(days=6)); g.goto(U); g.wait_for_selector('#s-home.shown'); g.wait_for_timeout(1800); T('rubbish not shown',tx(g,'#keptList').count('An answer from')==2,tx(g,'#keptList')); CALLS.clear(); g.reload(); g.wait_for_selector('#s-home.shown'); g.wait_for_timeout(1500); T('and not asked for again','gift_back_get' not in CALLS)

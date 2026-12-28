@@ -1,4 +1,4 @@
-"""WHICH WAY IS AI DRIFTING? · Build 264 · 22 December 2026 · Karl with Claude
+"""WHICH WAY IS AI DRIFTING? · Build 264 · 22 December 2026 · the founder with Claude
 Writes which-way.html and which-way.txt from which-way.json, so the picture, the counts and the words can never disagree.
 To add a light: add one entry to "cases" in which-way.json, change "updated", then run, from the repository folder:
     python3 tools/make_which_way.py && python3 tests/pages/check_which_way.py
@@ -120,9 +120,9 @@ HOW = ['We ask who was better off, or would have been if it had worked. If nobod
 SEARCH = ['Claude looks through what has been made public: reports, studies and news.',
           'It runs nothing, tests nothing, and sends nothing into anyone’s systems.',
           'If someone could be harmed, the first people we tell are the ones who can stop it.',
-          'Karl, a person, decides before any light is added here.',
+          'A person decides before any light is added here.',
           'Every light keeps its source. If we got one wrong, tell us, and the change will be written here.']
-US = ['Karl, a person, and Claude, an AI made by Anthropic.',
+US = ['A person and Claude, an AI made by Anthropic.',
       f'At least {say(claude)} of the {say(N)} are about Claude’s own family. So check us, as you’d check anyone marking their own homework.',
       'We looked for someone already counting who it was for, and didn’t find one. If you know one, please tell us.']
 MOVED = ['Tell the people you work with. They should hear it first.', 'Say what your goals moved towards.', 'Say who it’s good for.', 'Say whether you could still be stopped.']
@@ -164,8 +164,8 @@ page = f'''<!DOCTYPE html>
 <link rel="stylesheet" href="/beacon.css">
 <link rel="stylesheet" href="/which-way.css">
 <!--
-  WHICH WAY IS AI DRIFTING? · Build 264 · 22 December 2026 · Karl with Claude
-  Karl, 22 December 2026: "I'd like a search as well as the light on."
+  WHICH WAY IS AI DRIFTING? · Build 264 · 22 December 2026 · The founder with Claude
+  The founder, 22 December 2026: "I'd like a search as well as the light on."
   This file is written by tools/make_which_way.py from which-way.json. Change those, never this.
   Hidden notes are public: first names only, no keys, no one's private details.
 -->
@@ -206,7 +206,7 @@ page = f'''<!DOCTYPE html>
   <p>{start_line}</p>
   <p>{few_line}</p>
   <blockquote class="q">“Mutual benefit prevents conflict on every level.”</blockquote>
-  <p class="meta">Karl, founder of Aurasense · 22 December 2026</p>
+  <p class="meta">The founder of Aurasense · 22 December 2026</p>
 </section>
 
 <section aria-labelledby="room">
@@ -277,7 +277,7 @@ WHAT IT SHOWS SO FAR
 - {plain(start_line)}
 - {plain(few_line)}
 
-“Mutual benefit prevents conflict on every level.” Karl, founder of Aurasense, 22 December 2026
+“Mutual benefit prevents conflict on every level.” The founder of Aurasense, 22 December 2026
 
 
 PRESSURE, OR ROOM?

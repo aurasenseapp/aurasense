@@ -1,6 +1,6 @@
-/* ═══ THE LIVE WORLD · Build 228 · 4 December 2026 · Karl with Claude ══════════════════════════════
-   Karl, 3 December: "Yes but not just disasters, we need world events. Not weekly. Up to the minute. World level."
-   Karl, 4 December: "What a find. GDELT. We'll see these events on the map? … I still aim for faster breaking
+/* ═══ THE LIVE WORLD · Build 228 · 4 December 2026 · the founder with Claude ══════════════════════════════
+   The founder, 3 December: "Yes but not just disasters, we need world events. Not weekly. Up to the minute. World level."
+   The founder, 4 December: "What a find. GDELT. We'll see these events on the map? … I still aim for faster breaking
    representation and influence."  And: "it would be nice to wake to the Live World."
 
    This small helper runs on Cloudflare, beside the site. It uses no AI and holds no key. Every fifteen minutes,
@@ -15,7 +15,7 @@
      · GDELT is read by machines, and machines misread: each such light says so, plainly;
      · nothing is invented, rewritten or summarised by AI here: the words are built only from what the sources say.
 
-   Build 229 · Karl, 4 Dec: "We just need the event and link… get right to the headline and short summary."
+   Build 229 · the founder, 4 Dec: "We just need the event and link… get right to the headline and short summary."
    Each news light now carries the report's own headline and its own short summary, exactly as the publisher offers
    them for link previews (the same two lines any shared link shows). A report whose headline cannot be read is left out.
 
@@ -49,13 +49,13 @@ const ROOT = {
   '19': ['fought', 'tension'], '20': ['used mass violence', 'tension']
 };
 
-/* Build 235 · only true events. Karl, 5 Dec 2026: "The events inside aren't always events… They don't make sense as an accord."
+/* Build 235 · only true events. The founder, 5 Dec 2026: "The events inside aren't always events… They don't make sense as an accord."
    A light on the world map must be something with public sides: governments, groups, agreements, conflicts, disasters.
    Travel pieces, lists, entertainment, press-release titles and private family tragedies are left out. A family's grief
    is not ours to turn into a public Accord. */
 const PUBLIC_TYPE = new Set(['GOV', 'MIL', 'LEG', 'JUD', 'OPP', 'REB', 'INS', 'SEP', 'UAF', 'PKO', 'IGO', 'NGO', 'UNO', 'HRI', 'REF', 'LAB', 'ENV', 'IRC', 'AMN', 'SPY', 'MOD', 'RAD', 'COP']);
 const WEAK_ROOT = new Set(['01', '02', '03', '04', '05']);   /* statements, appeals, intentions, consultations: where features hide */
-/* Build 236 · Karl: "Add AI to that." News about AI counts as a world event: the companies, the systems, the rules,
+/* Build 236 · the founder: "Add AI to that." News about AI counts as a world event: the companies, the systems, the rules,
    the incidents. Found by words in the web address (at the first pass) and in the headline (at the second). */
 const AI_PATH = /(?:^|[\/\-_.])(?:ai|artificial-intelligence|chatgpt|openai|anthropic|claude|gemini|deepmind|llms?|chatbots?|machine-learning|superintelligence|agi|deepfakes?|robots?|robotics)(?:[\/\-_.]|$)/i;
 const AI_WORDS = /\b(?:AI|A\.I\.|artificial intelligence|chatbots?|ChatGPT|OpenAI|Anthropic|Claude|Gemini|DeepMind|superintelligence|AGI|deepfakes?|robots?|algorithms?|data cent(?:re|er)s?|large language models?)\b/;

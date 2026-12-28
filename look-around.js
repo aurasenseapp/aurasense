@@ -1,5 +1,5 @@
-/* LOOK AROUND A HOME · Build 279 · 25 December 2026 · Karl with Claude
-   Build 284, the day after, from Karl's "I put the address into the search box and nothing happens": a button to press, any address in any shape,
+/* LOOK AROUND A HOME · Build 279 · 25 December 2026 · the founder with Claude
+   Build 284, the day after, from the founder's "I put the address into the search box and nothing happens": a button to press, any address in any shape,
    and the light goes all the way to the door where the map knows it.
    Build 283, the same day: two towns with one name are never guessed between, a whole address can be pasted, and a blank map is never called quiet.
    Choose any home on Earth, and see what might be heard, seen and smelled from it: how near, and which way.

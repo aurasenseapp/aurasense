@@ -88,7 +88,7 @@ body.embedded.opening #depth,body.embedded.opening #vign{opacity:0}
 body.embedded.parting #skyCloud.on{opacity:0}
 body.embedded.parting #stage,body.embedded.parting #stageNight{opacity:0}
 /* THE OLD WASHES STAND DOWN. Three blurred circles multiplied over one another
-   were the smudge Karl's note named. The cloud does their work properly now, so
+   were the smudge the founder's note named. The cloud does their work properly now, so
    they are faded rather than removed — one line restores them. */
 #depth{transition:opacity 2.4s ease}
 body.cloud #depth{opacity:.16}
@@ -178,7 +178,7 @@ body.night .symInk{filter:none}
   filter:drop-shadow(0 0 7px #fff) drop-shadow(0 0 15px rgba(255,255,255,.98))
          drop-shadow(0 0 34px rgba(255,255,255,.9))}
 .sym.on{opacity:1}
-/* 4 Oct 2026 · Karl: "The original idea I had for the seeking at the front end was for this
+/* 4 Oct 2026 · the founder: "The original idea I had for the seeking at the front end was for this
    Alphasense symbols to fall through the cloud in the same way." The leaving symbol sinks
    into the cloud, smaller and softer, as a puff of cloud thickens over it; the next comes
    forward from behind. Brief, so it never lags a moving finger. Reduce-motion: the old fade. */
@@ -264,7 +264,7 @@ body.night #symVeil{background:radial-gradient(40% 40% at 40% 45%,rgba(220,212,2
 #qNum.on{opacity:.62;transform:translate(-50%,-50%) scale(1)}
 body.night #qNum{color:#f2ecff;text-shadow:0 0 14px rgba(10,8,24,.7)}
 body.night #qNum.on{opacity:.46}
-/* Build 185 · Karl, 17 Nov 2026: "The countdown not visible properly. Not white enough or large enough or both";
+/* Build 185 · the founder, 17 Nov 2026: "The countdown not visible properly. Not white enough or large enough or both";
    "The thumb hides it too". The number is now large and white with a dark halo, so it reads over any colour, and it
    rides just above the finger (a small script below places it), where a thumb cannot cover it. */
 #qNum{z-index:9;font-size:clamp(34px,10vmin,56px);font-weight:600;letter-spacing:.04em;color:#fff;
@@ -428,7 +428,7 @@ body.night #typed .panel::before{
     rgba(12,8,14,.86) 0%,rgba(12,8,14,.68) 40%,
     rgba(12,8,14,.30) 72%,rgba(12,8,14,0) 100%)}
 
-/* the two Karl named, given weight as well as ground */
+/* the two the founder named, given weight as well as ground */
 #typed #orName,#typed .tiny{color:#6a5f7e;
   text-shadow:0 1px 9px rgba(255,251,246,.95),0 0 22px rgba(255,251,246,.7)}
 #typed .pHead{text-shadow:0 1px 11px rgba(255,251,246,.9)}
@@ -544,7 +544,7 @@ body.night .tiny{color:var(--far)}
 (function(){
   /* corrected the same day. The first version followed visualViewport, which is
      the strip you can SEE — and a keyboard shrinks that by half. So the moment
-     Karl tapped the place box, the page obediently shrank to the size of the
+     the founder tapped the place box, the page obediently shrank to the size of the
      gap above the keyboard and the dark page behind showed through beneath it.
      A keyboard does not make the page smaller. It covers part of it.
      So the tallest height seen is remembered, and a sudden large drop is read
@@ -579,7 +579,7 @@ body.night .tiny{color:var(--far)}
 </script>
 <style>
 /* ═══ THE PHONE, FIXED AT SOURCE ═══ 29 Aug 2026 ═══
-   Karl, on an iPhone: the page was never quite full screen, and a finger placed
+   The founder, on an iPhone: the page was never quite full screen, and a finger placed
    anywhere — inside the circle or not — slid the whole thing up and down.
 
    TWO CAUSES, both here rather than in the map.
@@ -598,7 +598,7 @@ body.night .tiny{color:var(--far)}
    Added, never replacing. Every rule above this line still stands. */
 /* replaced 29 Aug, later the same day: the rules below were right in spirit and
    wrong in two ways. They trusted CSS for the height, and they refused the
-   finger only around the circle when Karl reports it slides from anywhere.
+   finger only around the circle when the founder reports it slides from anywhere.
    Now: a measured height, and the finger refused everywhere EXCEPT the two
    places that genuinely need to scroll. */
 html,body{height:var(--as-h,100dvh)!important;max-height:var(--as-h,100dvh)!important;
@@ -689,7 +689,7 @@ body{position:fixed!important;top:0!important;left:0!important;right:0!important
       return !!window.asBloom(ctx,fs);
     }catch(e){ return false; }
   };
-  /* Build 202 · 23 Nov 2026 · Karl: "I'd still like some nice gentle sounds upon offering an Aurasense. From the
+  /* Build 202 · 23 Nov 2026 · the founder: "I'd still like some nice gentle sounds upon offering an Aurasense. From the
      seeking moment to the landing. I find it so satisfying and sensorily speaking its makes sense, even if it's just
      singular gentle confirmation sounds."
      Until now the Seeking made no sound of its own. Now a choice confirmed, and a light let go to land, each answer
@@ -697,7 +697,7 @@ body{position:fixed!important;top:0!important;left:0!important;right:0!important
      to silent stays silent, as its owner asked. */
   function calmNow(){try{if(window.AS_CALM)return true;if(document.body&&document.body.classList.contains('calm'))return true;
     var P=window.parent;if(P&&P!==window){if(P.AS_CALM)return true;if(P.document&&P.document.body&&P.document.body.classList.contains('calm'))return true;}}catch(e){}return false;}
-  /* Build 203 · 23 Nov 2026 · Karl: "New sounds are touch sharp edged, if they can be more surreal in reflection of
+  /* Build 203 · 23 Nov 2026 · the founder: "New sounds are touch sharp edged, if they can be more surreal in reflection of
      the newness of the experience of what Aurasense is." Each bell now swells in instead of striking, arrives with a
      slight glide as if from far away, shimmers between two voices tuned a breath apart, passes through a soft filter
      that takes the edge away, and leaves a dreamlike echo that darkens and fades on its own. */
@@ -716,7 +716,7 @@ body{position:fixed!important;top:0!important;left:0!important;right:0!important
   function note(f,delay,peak,dur){
     var out=busIn(),t0=ctx.currentTime+delay,att=0.24,end=t0+dur;
     /* [how high, how loud, how much later]: the note, its twin a breath apart, and a faint fifth that arrives last */
-    /* Build 204 · Karl: "I like the bass in the other sounds if it can be mingled with the new bells." Two warm
+    /* Build 204 · the founder: "I like the bass in the other sounds if it can be mingled with the new bells." Two warm
        voices below the bell, an octave and two octaves down, swell in more slowly, so the bell rests on a low hum. */
     [[1,1,0],[1.0042,0.7,0],[1.5,0.1,0.18],[0.5,0.55,0.05],[0.25,0.42,0.1]].forEach(function(h){
       var o=ctx.createOscillator(),g=ctx.createGain(),st=t0+h[2],fr=f*h[0],ah=h[0]<1?att*2.2:att;o.type='sine';
@@ -726,7 +726,7 @@ body{position:fixed!important;top:0!important;left:0!important;right:0!important
       o.connect(g);g.connect(out);o.start(st);o.stop(end+0.1);});}
   var CHIMES={choose:[[392,0,.055,2.8],[587.33,.3,.045,3.2]],deeper:[[440,0,.05,2.6]],
               release:[[523.25,0,.045,3.1],[659.25,.36,.036,3.5]],land:[[329.63,0,.05,3.3],[493.88,.32,.04,3.6]]};
-  /* Build 204 · Karl: "No sound on holding your light." On an iPhone the very first touch only opens the ear when the
+  /* Build 204 · the founder: "No sound on holding your light." On an iPhone the very first touch only opens the ear when the
      finger lifts, so a bell asked for during that first hold had nowhere to go. It now waits, and rings as the finger
      lifts (if that is within two seconds), or not at all. */
   var pend=null;
@@ -806,7 +806,7 @@ body{position:fixed!important;top:0!important;left:0!important;right:0!important
 <!-- ══ 2 · THE SEEKING ══ one unmarked circle, three times over ══ -->
 <section class="scene" id="seek">
   <div id="topText">
-    <!-- Build 255 · 21 Dec 2026 · Karl saw Denise stop at the word "seek": where, in the circle, in myself, or in the place?
+    <!-- Build 255 · 21 Dec 2026 · The founder saw someone stop at the word "seek": where, in the circle, in myself, or in the place?
          The question now comes first, in everyday words, and one plain line says what to do. -->
     <div class="head" id="sHead">How does it feel where you are?</div>
     <div class="sub" id="sSub">Reach anywhere inside the circle, then hold the feeling that fits.</div>
@@ -816,7 +816,7 @@ body{position:fixed!important;top:0!important;left:0!important;right:0!important
   <button id="lookBtn" type="button">just let me look around</button>
 </section>
 
-<!-- ══ 2b · FELT FIRST ══ Build 255 · 21 Dec 2026. Karl: "Aurasensers must sense being felt… Warm and reassuring."
+<!-- ══ 2b · FELT FIRST ══ Build 255 · 21 Dec 2026. The founder: "Aurasensers must sense being felt… Warm and reassuring."
      The feeling a person chose is met, alone, for one breath, before anything else is asked. -->
 <section class="scene" id="felt">
   <div id="feltGlow"></div>
@@ -955,7 +955,7 @@ var SENSES=[
  {w:'Anxiety',            k:'anxiety',      c:'#e89aa8'},
  {w:'Emotional Overwhelm',k:'overwhelm',    c:'#c08ae0'},
  {w:'Pain',               k:'pain',         c:'#d44a4a'},
- /* IN THE CIRCLE, as Karl meant from the first asking. Holding it opens its
+ /* IN THE CIRCLE, as the founder meant from the first asking. Holding it opens its
     twelve, exactly as Weariness does.
     IT SITS DIRECTLY OPPOSITE REST. The ring is a closed loop: Rest at one
     point, the heavy senses running away one side, the light ones returning the
@@ -994,7 +994,7 @@ var FAMILIES={
     Alphasense page shows them, and none is dimmed any longer. The key the map reads (k) is
     left as it was: on the map the light still lands as its family, Weariness or Anomaly.
     Weariness itself keeps Weariness's own mark and colour. */
- /* Karl's own list, 14 Aug 2026. A family is SHADES OF THE SAME THING.
+ /* The founder's own list, 14 Aug 2026. A family is SHADES OF THE SAME THING.
     A doorway out is a different relationship and does not belong here —
     Loneliness leading to Belonging was that mistake, and is removed.
 
@@ -1003,10 +1003,10 @@ var FAMILIES={
     honest: they ARE Weariness until they are distinguished. Six gestures to
     commission, and six felt-temperatures to choose. Nothing invented here.
 
-    NOTE FOR KARL: the record says Weariness holds the exhaustion seat with
+    NOTE FOR THE FOUNDER: the record says Weariness holds the exhaustion seat with
     no separate Exhaustion gesture. That was a decision about the RING. It is
     left in the family here, but it is your call. */
- /* ANOMALY'S TWELVE — Karl's own list, 14 July 2026. Five that were new to the
+ /* ANOMALY'S TWELVE — The founder's own list, 14 July 2026. Five that were new to the
     language, and seven that were already senses in their own right and are
     gathered here because this is where someone would come looking for them.
 
@@ -1037,7 +1037,7 @@ var FAMILIES={
    {w:'Exhaustion',      k:'Weariness', c:'#9680d8', m:'Exhaustion'},
    {w:'Jadedness',       k:'Weariness', c:'#78a4d0', m:'Jadedness'},
    {w:'World-weariness', k:'Weariness', c:'#7777d1', m:'World-weariness'},
-   /* Ennui let go, 29 Aug 2026, Karl's word: not commonly understood, and
+   /* Ennui let go, 29 Aug 2026, the founder's word: not commonly understood, and
        Listlessness beside it already carries what it meant. Kept here rather than
        cut away:   {w:'Ennui', k:'Weariness', c:'#a99cc9'},                     */
    {w:'Listlessness',    k:'Weariness', c:'#9e88e1', m:'Listlessness'},
@@ -1114,9 +1114,9 @@ var holdTimer=null,dwellTimer=null,restTimer=null,beadList=[],lastQ=null,symFlip
 var known=false;
 /* The quiet second before the arc appeared was built for a finger resting on
    glass. With a mouse it reads as the app not responding at all. */
-function dwellMs(){ return stage==='sense' ? (known?1200:1500) : 1000; }   /* Build 199 · Karl: "a second or two before the count starts", so the finger can wander and find */
+function dwellMs(){ return stage==='sense' ? (known?1200:1500) : 1000; }   /* Build 199 · the founder: "a second or two before the count starts", so the finger can wander and find */
 function holdMs(){  return stage==='sense' ? (known?3000:4000) : 3000; }
-/* A SECOND LONGER — 25 Aug 2026, Karl's call. Long enough to be watched rather
+/* A SECOND LONGER — 25 Aug 2026, the founder's call. Long enough to be watched rather
    than waited out. The count says real seconds now, so a four-second hold
    counts four, and a hold that is already known counts three. */
 
@@ -1125,7 +1125,7 @@ var T=[],skipped=false;
 var D=0;
 function at(ms,fn){T.push(setTimeout(fn,ms+D));}
 /* Build 206 · A LIGHT REACHED YOU. Someone who arrives by following a postcard is met first by its feeling and thanked
-   for coming (Karl: "Thank you for responding to your postcard... Then the seeking."); the breath then begins, and the
+   for coming (the founder: "Thank you for responding to your postcard... Then the seeking."); the breath then begins, and the
    Seeking itself becomes their answer. Shown only when the Seeking is really in front of them. */
 (function(){try{
   if(!(parent&&parent!==window))return;
@@ -1285,7 +1285,7 @@ function hideBed(){ $('bed').classList.remove('here');
   $('clear').classList.remove('here'); $('mark').classList.remove('here'); }
 
 /* ═══ 6 Oct 2026 · INTO THICK SMOKE ═════════════════════════════════════
-   Karl: "the motion, of the words and symbols falling into the cloud would have
+   The founder: "the motion, of the words and symbols falling into the cloud would have
    to be described as falling into thick smoke ... the way smoke might bend and
    swirl if you dropped something into a thick soup of it" - "even though I want
    the cloud to remain what it actually is".
@@ -1427,7 +1427,7 @@ var asSmoke=(function(){
   }catch(e){}}
   return {take:take,give:give};
 })();
-/* 6 Oct 2026 · INTO THICK SMOKE, IN THE SEEKING. Karl, 4 Oct: "The original idea I had for
+/* 6 Oct 2026 · INTO THICK SMOKE, IN THE SEEKING. the founder, 4 Oct: "The original idea I had for
    the seeking at the front end was for this Alphasense symbols to fall through the cloud in the
    same way." And of that motion, 6 Oct: "the way smoke might bend and swirl if you dropped
    something into a thick soup of it."
@@ -1512,7 +1512,7 @@ function restDown(){
 /* ═══════════════════════════════════════════════════════════════════════════
    THE CLOUD  ·  brought in from the study, 25 Aug 2026
    ───────────────────────────────────────────────────────────────────────────
-   Karl's note, written long before it existed: "a free-form BED, not rings.
+   The founder's note, written long before it existed: "a free-form BED, not rings.
    Solid colour cut by fractal noise into wisps, MULTIPLYING where masses cross
    so colour deepens instead of averaging toward a flat middle."
 
@@ -1521,12 +1521,12 @@ function restDown(){
    face and a far one. Painted small and enlarged, which is what keeps it cheap
    and what takes the last hard edge off.
 
-   THE SETTINGS ARE KARL'S OWN, felt on each screen on 25 August: warmth full,
+   THE SETTINGS ARE THE FOUNDER'S OWN, felt on each screen on 25 August: warmth full,
    bed almost nothing. Warmth is why the bed can be nothing — on an orange
    ground the aura separates by hue rather than by darkness, so it no longer
    needs a clearing to be seen in.
    ═══════════════════════════════════════════════════════════════════════════ */
-/* Build 198 · Karl, 22 Nov 2026: "more cloud detail to help contrast against the glowing white animated aura
+/* Build 198 · the founder, 22 Nov 2026: "more cloud detail to help contrast against the glowing white animated aura
    shapes". One finer layer of wisps, and a little more light and shade on each mass. */
 var CLD = (Math.min(innerWidth,innerHeight)<560)
   ? {size:34,cover:75,depth:36,oct:6,warp:22,light:46,bed:4,drift:41,res:240}   /* phone  · Build 199: one notch more */
@@ -1553,7 +1553,7 @@ function fbm(x,y,z,oct){
   for(var i=0;i<oct;i++){ sm+=a*vn(x*f,y*f,z*f); n+=a; a*=0.5; f*=2.03; }
   return sm/n;
 }
-/* the two grounds, both at full warmth — Karl's verdict */
+/* the two grounds, both at full warmth — the founder's verdict */
 var CLD_DAY  ={ skyTop:[255,248,238], skyBot:[252,220,190], cloud:[214,150,112], lit:[255,246,228] };
 var CLD_NIGHT={ skyTop:[ 38, 20, 34], skyBot:[ 14,  7, 10], cloud:[136, 74, 66], lit:[248,190,148] };
 function mixPal(a,b,t){ var o={},k,i;
@@ -1720,7 +1720,7 @@ var QSIG={
      The signature is the one from the living motion study, unchanged:
      irregular, quick, grainy, and turning the other way. VISIT marks the ones
      that carry a visitation — a thing that crosses the field while it wakes,
-     never the same twice. The behaviours are Karl's own sightings, written
+     never the same twice. The behaviours are the founder's own sightings, written
      down in July, not invented here. */
   'Anomaly':                     {breath:5.2,ether:0.75,dir:-1,mental:1100,shimmer:1.90,soft:0.80,particle:true,vortex:0,c2:'#fff0c9',visit:true},
   'UFO':                         {breath:5.0,ether:0.70,dir:-1,mental:1000,shimmer:1.95,soft:0.78,particle:true,vortex:0,c2:'#f4ebc5',visit:true},
@@ -1737,7 +1737,7 @@ var QSIG={
   'Premonition':                 {breath:5.2,ether:0.80,dir:-1,mental:1200,shimmer:1.85,soft:0.85,particle:true,vortex:0,c2:'#f2dec7',visit:true}
 };
 
-/* ═══ THE VISITATIONS ═══ Karl's sightings, written down 14 July 2026:
+/* ═══ THE VISITATIONS ═══ The founder's sightings, written down 14 July 2026:
    a dart at any angle · back-and-forth · zigzag · cross halfway and hesitate ·
    a large slow red ember · approach, sidestep, closer, repeat, blink out ·
    hover then zip almost faster than the eye — and, rarely, a tumbling facet.
@@ -2046,13 +2046,13 @@ function quickenStart(col,word,ms){
   qSize();
   qCol=col||'#c4b5fd';
   qSig=QSIG[word]||QDEF;
-  /* Build 186 · Karl, 17 Nov 2026: "The animation needs to pop in a similar way" (as the countdown: light, with its
+  /* Build 186 · the founder, 17 Nov 2026: "The animation needs to pop in a similar way" (as the countdown: light, with its
      own dark ground). By day a small dusk falls inside the circle and the sense wakes in it as light, exactly as it
      already does at night. qDusk remembers that the page itself is in daylight, so the dusk is plum, never black. */
   qDusk=!document.body.classList.contains('night');
   qNight=true;
   try{ qCalm=!!seekSmokeOff(); }catch(e){ qCalm=false; }   /* Calm Mode on the map behind, or reduced motion: the Law's question 6 */
-  qAB=qDusk?1.22:1.02;   /* Build 199 · one notch softer again */                     /* a little more light by day. Build 198 · Karl: "a touch strong in terms of brightness" */
+  qAB=qDusk?1.22:1.02;   /* Build 199 · one notch softer again */                     /* a little more light by day. Build 198 · the founder: "a touch strong in terms of brightness" */
   qT1=qTriple(qCol,qNight);
   qT2=qTriple(qSig.c2||qCol,qNight);
   if(qDusk){ qT1=qVivid(qT1); qT2=qVivid(qT2); }      /* Build 186: hue kept, colour pushed up, never darkened */
@@ -2225,7 +2225,7 @@ function commit(){
   if(restTimer){clearTimeout(restTimer);restTimer=null;}
   $('holdArc').classList.add('pulse');
   var o=SET[lit];
-  /* Build 204 · Karl: "I now think I may be asking for too many sounds too frequently." Checked against sound-design
+  /* Build 204 · the founder: "I now think I may be asking for too many sounds too frequently." Checked against sound-design
      guidance (Material Design, Microsoft's guidelines, product sound studios): use sound sparingly, for the few moments
      that matter, and keep it rare so it never tires the ear. So the bell rings once, when your sense is chosen; opening
      a group of senses is now silent, as moving around always should be. */
@@ -2233,7 +2233,7 @@ function commit(){
   if(stage==='sense'&&FAMILIES[o.k]){ openFamily(o); return; }
   if(stage==='sense'||stage==='family'){
     state.sense=o.w; state.senseColor=o.c; state.senseKey=o.k; state.senseMark=o.m||o.k;
-    /* THE ARC IS LET GO. 29 Aug 2026, Karl's decision.
+    /* THE ARC IS LET GO. 29 Aug 2026, the founder's decision.
        A strength was asked for and then had nowhere to go — an aura has no way
        of holding one, and the map never once read it. Where a sense has a
        family, the family already carries the distinction. Where it does not,
@@ -2321,7 +2321,7 @@ function closeFamily(){
   setTimeout(function(){ if(!beadList.length)$('back').classList.remove('on'); },1200);
 }
 function born(next,head,sub,set,arc){
-  /* ORDER MATTERS, and it is the order Karl asked for:
+  /* ORDER MATTERS, and it is the order the founder asked for:
      the symbol clears first, then the room makes space for the bead,
      then and only then the words change. Nothing overlaps, nothing snaps. */
   $('sHead').style.opacity='0'; $('sSub').style.opacity='0';
@@ -2429,7 +2429,7 @@ function toFelt(){
   $('feltLine').textContent='';
   feltStop();
   feltT=setTimeout(function(){
-    /* Build 258 · Karl: "it just sits there... frustrate someone who was just asked to reach inside the circle". It now
+    /* Build 258 · the founder: "it just sits there... frustrate someone who was just asked to reach inside the circle". It now
        stays only as long as its own words take to read (about three to five seconds), and shows that it is moving. */
     var ms=1900+line.length*34; $('felt').style.setProperty('--fms',ms+'ms');
     $('feltLine').textContent=line; $('felt').classList.add('on'); feltAt=Date.now();
@@ -2538,7 +2538,7 @@ function land(){
     setTimeout(function(){$('gift').classList.add('on');},6900);
   },1400);
 }
-/* Karl's own contexts, returned to the one place they are a pleasure rather
+/* The founder's own contexts, returned to the one place they are a pleasure rather
    than a gate: after the light exists. One tap, or ignore them entirely. */
 var DOING=['At home','At work','On a walk','In a car','On a plane'];
 (function(){

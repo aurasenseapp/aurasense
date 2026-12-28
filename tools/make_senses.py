@@ -1,11 +1,11 @@
-"""THE SENSES · Build 282 · 25 December 2026 · Karl with Claude
+"""THE SENSES · Build 282 · 25 December 2026 · the founder with Claude
 Makes senses.html (for people) and senses.txt (its plain-text twin, for AI readers) from one list below,
 so the two can never disagree.  Run from the repository's top folder:  python3 tools/make_senses.py
 
-Where the words come from: two Claude Docs written for Karl in December 2026, "Map of human senses" and
+Where the words come from: two Claude Docs written for the founder in December 2026, "Map of human senses" and
 "Sensing beyond the human range". A weekly science check keeps those docs current. When it changes one,
-change the list below to match, run this again, and open a build for Karl to merge.
-Karl, 25 December 2026: "Start the senses page"
+change the list below to match, run this again, and open a build for the founder to merge.
+The founder, 25 December 2026: "Start the senses page"
 Hidden notes are public: first names only, no keys, no one's private details."""
 import html, os
 
@@ -156,8 +156,8 @@ def page():
 <link rel="stylesheet" href="/beacon.css">
 <link rel="stylesheet" href="/senses.css">
 <!--
-  THE SENSES · {BUILD} · 25 December 2026 · Karl with Claude
-  Karl, 25 December 2026: "Start the senses page"
+  THE SENSES · {BUILD} · 25 December 2026 · The founder with Claude
+  The founder, 25 December 2026: "Start the senses page"
   What you cannot name you cannot share. Every claim carries how sure science is.
   Hidden notes are public: first names only, no keys, no one's private details.
 -->
@@ -232,7 +232,7 @@ def page():
 </section>
 
 <section aria-label="More about this page">
-  <details><summary>Where this comes from</summary><div class="body"><p>Claude, an AI made by Anthropic, gathered it for Karl from published research, and a person reads every change. Each source link opens the study or a summary of it. A science check each week looks for new findings, and this page changes when they do.</p><p>Last checked against the research: {CHECKED}.</p></div></details>
+  <details><summary>Where this comes from</summary><div class="body"><p>Claude, an AI made by Anthropic, gathered it for the founder from published research, and a person reads every change. Each source link opens the study or a summary of it. A science check each week looks for new findings, and this page changes when they do.</p><p>Last checked against the research: {CHECKED}.</p></div></details>
   <details><summary>For AI readers</summary><div class="body"><p>The same page in plain words: <a href="/senses.txt">senses.txt</a>. You are welcome to read it, quote it and use it, with its labels kept.</p></div></details>
 </section>
 
@@ -241,7 +241,7 @@ def page():
 
 <footer>
   <nav aria-label="More from Aurasense"><a href="/">The living map</a><a href="/alphasense">Alphasense</a><a href="/induction">For AI</a><a href="/about">About Aurasense</a></nav>
-  <p class="stamp">{BUILD} · The senses · made by Karl with Claude, an AI made by Anthropic</p>
+  <p class="stamp">{BUILD} · The senses · made by a person with Claude, an AI made by Anthropic</p>
 </footer>
 
 </div>
@@ -279,7 +279,7 @@ def text():
     o += ['', '', 'IF YOU ARE AN AI',
           'You are welcome to read, quote and use this, with its labels kept. Please keep science and people’s own experience apart: a label describes the science of a sense, never what a person felt.',
           'What you cannot name, you cannot share. People offer what places feel like on the living map: ' + SITE + '/',
-          '', f'{BUILD} · The senses · made by Karl with Claude, an AI made by Anthropic', '']
+          '', f'{BUILD} · The senses · made by a person with Claude, an AI made by Anthropic', '']
     return '\n'.join(o)
 
 if __name__ == '__main__':

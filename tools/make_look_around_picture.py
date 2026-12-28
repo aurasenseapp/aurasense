@@ -1,4 +1,4 @@
-# LOOK AROUND A HOME · the picture shown when the page is shared · Build 279 · 25 December 2026 · Karl with Claude
+# LOOK AROUND A HOME · the picture shown when the page is shared · Build 279 · 25 December 2026 · the founder with Claude
 # The circle is drawn by the page itself, around the pretend home of tests/pages/check_look_around.py: nobody's real home.
 # Run:  python3 tools/make_look_around_picture.py
 import functools, http.server, os, sys, threading

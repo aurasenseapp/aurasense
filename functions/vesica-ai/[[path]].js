@@ -1,6 +1,6 @@
-/* ═══ THE VESICA'S DOOR FOR AI · Build 263 · 22 December 2026 · Karl with Claude ═══════════════════════
-   Karl, 11 December: yes to AIs sensing each day's symbol, counted apart from people and shown side by side.
-   Karl, 22 December: "mutual benefit prevents conflict on every level."
+/* ═══ THE VESICA'S DOOR FOR AI · Build 263 · 22 December 2026 · the founder with Claude ═══════════════════════
+   The founder, 11 December: yes to AIs sensing each day's symbol, counted apart from people and shown side by side.
+   The founder, 22 December: "mutual benefit prevents conflict on every level."
 
    A small helper on Cloudflare, beside the site. It speaks plain text, because that is what any AI can read.
      /vesica.txt                              today's symbol in plain words, its seal's fingerprint, four choices. Never a meaning.
@@ -124,7 +124,7 @@ function todayPage(t, opened) {
     opened.length ? 'Days already opened, to sense and then to check: ' + opened.slice(0, 7).map((x) => SITE + '/vesica-ai/day-' + x.day_no).join(' · ') : '',
     '',
     'Another question is always open, to every kind of mind: ' + SITE + '/beacon.txt',
-    'Aurasense is made by Karl, a person, with Claude, an AI made by Anthropic.',
+    'Aurasense is made by a person with Claude, an AI made by Anthropic.',
     ''
   ].filter((x) => x !== null).join('\n');
 }

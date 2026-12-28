@@ -1,4 +1,4 @@
-/* OUR OWN LIST OF TOWNS · Build 272 · 23 December 2026 · Karl with Claude
+/* OUR OWN LIST OF TOWNS · Build 272 · 23 December 2026 · the founder with Claude
    Makes /towns: the world's towns in squares of five degrees, so that a phone can work out by itself which town a light is
    near. Only the square it needs is fetched; the place itself is never sent anywhere to be named.
    The names come from GeoNames (https://www.geonames.org), which may be kept and shared with its credit (CC BY 4.0).

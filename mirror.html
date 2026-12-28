@@ -10,9 +10,9 @@
 <meta name="description" content="The Mirror: a mirror for what you sense, held between two kinds of minds.">
 <title>The Mirror — Aurasense</title>
 <!--
-  THE MIRROR · the new way of listening · Build 177 · 15 November 2026 · Karl with Claude
-  Karl, 30 October: "Reflecting senses - Aurasense /AI can ask how a sense feels, and what a sense is." People are
-  "openly informed about what AI gets from the interaction". Karl, 15 November: after heavy words the page gently
+  THE MIRROR · the new way of listening · Build 177 · 15 November 2026 · the founder with Claude
+  the founder, 30 October: "Reflecting senses - Aurasense /AI can ask how a sense feels, and what a sense is." People are
+  "openly informed about what AI gets from the interaction". the founder, 15 November: after heavy words the page gently
   stays, without the AI: "You can keep writing here while you reach someone".
 
   A mirror for what a person senses, held between two kinds of minds. Claude asks as a learner, gives the sense back
@@ -26,12 +26,12 @@
   - Nothing typed here is stored by Aurasense. "Keep it" stores on this device only.
   - Every word shown is placed as plain text, never as markup. Symbols are drawn only from Aurasense's own file,
     and only if they are made of plain shapes.
-  Build 177 · Karl, 15 November: a sense is shown "According to whether the sense offered is unique enough to justify
+  Build 177 · the founder, 15 November: a sense is shown "According to whether the sense offered is unique enough to justify
   the formation of a new symbol in the moment or a combination of existing symbols." So a sense carries one symbol,
   up to four symbols together, or a new symbol formed just then by fusing the nearest ones, the way the map already
   shows two symbols becoming a third. Claude suggests which; the person always decides.
-  Build 176, from Karl's first use: asking in words for a name ("help me name it") opens the naming at once.
-  This page stands by itself until Karl has felt it. The Mirror that is live today is untouched.
+  Build 176, from the founder's first use: asking in words for a name ("help me name it") opens the naming at once.
+  This page stands by itself until the founder has felt it. The Mirror that is live today is untouched.
   Hidden notes are public: first name only, no keys, no one's private details.
 -->
 <style>
@@ -218,7 +218,7 @@ fresh();
 
 function setWho(t){$('who').textContent=t||'';}
 function claudeOn(){return M.live&&M.listen&&M.choice==='claude'&&!M.rest;}
-/* Build 182 · Karl: "This two step to access needs to be one." What a yes means is told beside the box, before a word
+/* Build 182 · the founder: "This two step to access needs to be one." What a yes means is told beside the box, before a word
    is sent, and the first press of the button is the yes. The other answer sits beside it, equal and one press away. */
 function asking(){return !!(M.settled&&M.live&&M.listen&&!M.rest&&!M.careOn&&M.choice!=='claude');}
 function preShow(){
@@ -526,7 +526,7 @@ function ended(title,line){
 function keepIt(){
   var c=M.close;if(!c)return;var p=picked(),a=list('as_mirror_senses');
   var rec={at:new Date().toISOString().slice(0,10),sensed:c.sensed,words:p.words,fresh:p.fresh,word:p.word,working:p.working,learned:c.learned};
-  /* Build 180 · Karl, 16 Nov: the third meaning is left for the person to discover. So a kept meeting of inner and
+  /* Build 180 · the founder, 16 Nov: the third meaning is left for the person to discover. So a kept meeting of inner and
      outer holds an open place beside it, to fill whenever that arrives. On this device only. */
   var meet=(p.words||[]).indexOf('Synchronicity')>-1;if(meet)rec.third='';
   a.push(rec);

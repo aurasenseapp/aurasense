@@ -1,4 +1,4 @@
-/* TELL US, AND KNOW WE HEARD · Build 266 · 23 December 2026 · Karl with Claude
+/* TELL US, AND KNOW WE HEARD · Build 266 · 23 December 2026 · the founder with Claude
    The page for anything that has no light to press, and the place where every note's answer is read.
    A note's key comes after the "#", which browsers never send to any website. Everything is placed as plain text. */
 (function () {

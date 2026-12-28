@@ -48,4 +48,4 @@ jobs:
             echo "SOMEONE NEEDS AN ANSWER. Open https://www.aurasense.app/desk"
             exit 1
           fi
-          echo "Karl has already been told. The next bell is in the morning."
+          echo "the founder has already been told. The next bell is in the morning."

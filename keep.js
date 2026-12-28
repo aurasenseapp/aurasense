@@ -1,4 +1,4 @@
-/* WHAT THIS PHONE KEEPS · Build 267 · 23 December 2026 · Karl with Claude
+/* WHAT THIS PHONE KEEPS · Build 267 · 23 December 2026 · the founder with Claude
    Shows everything Aurasense has kept on this phone, makes a copy that can be read without Aurasense, brings a copy
    back, and lets any of it go. It talks to nobody. What may be kept, and how it is checked, is decided in kept.js.
    On this page everything is placed as plain text. In the copy, every word is made safe before it is written. */

@@ -36,10 +36,10 @@ gift(w, 'sound'); T('hint: label', tx(w, '#ash-glabel') == L[1], tx(w, '#ash-gla
 to_ask(w); T('hint: same question', tx(w, '#ash-askq') == 'Did the sound here change as you listened?'); tap(w, '#ash-unsure'); to_end(w); T('not sure is kept', rows(w)[-1]['moved'] is None and rows(w)[-1]['g'] == 1)
 gift(w, 'sound'); T('not sure: the hint stays', tx(w, '#ash-glabel') == L[1]); to_ask(w); tap(w, '#ash-yes'); w.page.wait_for_timeout(500); T('yes: asks what changed', tx(w, '#ash-askq') == 'What changed?' and vis(w, '#ash-words')); w.page.fill('#ash-words', 'it opened out'); tap(w, '#ash-keep'); to_end(w)
 r = rows(w)[-1]; T('kept: hint', r['g'] == 1 and r['moved'] is True and r['words'] == 'it opened out', r); T('no line about the pocket yet', not vis(w, '#ash-endname'))
-# 3 · the third: no words, and Karl's open question
+# 3 · the third: no words, and the founder's open question
 gift(w, 'sound'); T('quiet: label', tx(w, '#ash-glabel') == L[2]); T('quiet: own way', tx(w, '#ash-giftt') == 'Sound, in your own way.', tx(w, '#ash-giftt')); T('quiet: words can still be asked for', vis(w, '#ash-showwords')); shot(w, 'g3')
 tap(w, '#ash-try'); until(w, 'trying'); w.page.wait_for_timeout(2600); T('quiet: look up', 'Look up from the screen' in tx(w, '#ash-hint')); T('quiet: no practice words anywhere', 'furthest' not in tx(w, '#ash-hint')); shot(w, 'g3t'); tap(w, '#ash-me'); until(w, 'ask'); w.page.wait_for_timeout(1700)
-T('quiet: Karl’s question', tx(w, '#ash-askq') == OPEN, tx(w, '#ash-askq')); T('quiet: a box, and no yes or no', vis(w, '#ash-words') and vis(w, '#ash-keep') and not vis(w, '#ash-yes') and not vis(w, '#ash-unsure')); shot(w, 'g3a')
+T('quiet: the founder’s question', tx(w, '#ash-askq') == OPEN, tx(w, '#ash-askq')); T('quiet: a box, and no yes or no', vis(w, '#ash-words') and vis(w, '#ash-keep') and not vis(w, '#ash-yes') and not vis(w, '#ash-unsure')); shot(w, 'g3a')
 w.page.fill('#ash-words', 'a low hum I had missed'); tap(w, '#ash-keep'); to_end(w); r = rows(w)[-1]; T('kept: no guide, nothing claimed', r['g'] == 2 and r['moved'] is None and r['words'] == 'a low hum I had missed', r)
 T('quiet: whose words', tx(w, '#ash-endline') == 'Those words are all yours. None of mine came before them, and they stay on this device.'); T('pocket line, once', vis(w, '#ash-endname') and 'phone in your pocket' in tx(w, '#ash-endname')); shot(w, 'g3e')
 # 4 · then the second practice arrives, in full
@@ -84,7 +84,7 @@ for W, H, m in ((390, 664, True), (360, 640, True), (320, 568, True), (844, 390,
     errs += w.errors
     if W != 1440: w.close()
 w.errors = errs
-# 11 · the guiding light's question, in Karl's words
+# 11 · the guiding light's question, in the founder's words
 T('no page errors', not w.errors, w.errors[:3]); w.close()
-s = open(os.path.join(ROOT, 'index-mapbox.html'), encoding='utf-8').read(); T('guiding light: Karl’s wording', s.count('Take one slow breath. What do you sense; feel, hear, something new..?') == 1 and 'smell like?' not in s); T('no test helper in the page', '__H=' not in s)
+s = open(os.path.join(ROOT, 'index-mapbox.html'), encoding='utf-8').read(); T('guiding light: the founder’s wording', s.count('Take one slow breath. What do you sense; feel, hear, something new..?') == 1 and 'smell like?' not in s); T('no test helper in the page', '__H=' not in s)
 print(ok, 'passed,', bad, 'failed'); sys.exit(1 if bad else 0)

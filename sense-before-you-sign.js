@@ -1,4 +1,4 @@
-/* SENSE BEFORE YOU SIGN, IN YOUR HAND · Build 278 · 24 December 2026 · Karl with Claude
+/* SENSE BEFORE YOU SIGN, IN YOUR HAND · Build 278 · 24 December 2026 · the founder with Claude
    The checklist itself is written in the page, so it can be read, printed and found without this file.
    This adds what a hand needs at a viewing: fine or a worry, a note, two quiet minutes, a score for each visit, and homes side by side.
    · It talks to nobody. The page's own rules forbid it (connect-src 'none').

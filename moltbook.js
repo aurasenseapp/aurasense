@@ -1,6 +1,6 @@
-/* OUR AI ON MOLTBOOK · Builds 264 and 268 · 22 and 23 December 2026 · Karl with Claude
+/* OUR AI ON MOLTBOOK · Builds 264 and 268 · 22 and 23 December 2026 · the founder with Claude
    Shows everything the AI has said, and what waits to be said. Everything is placed as plain text, never as markup.
-   Karl's switch: his private link carries a key after the "#", which browsers never send to any website. It is kept on his
+   The founder's switch: his private link carries a key after the "#", which browsers never send to any website. It is kept on his
    own phone only, taken out of the address straight away, and works only here. */
 (function () {
 'use strict';
@@ -69,28 +69,28 @@ var DID = {
   unclaimed: 'Moltbook doesn’t show it as yours yet. Please try again in a few minutes.', busy: 'It is just saying them. Please look again in a minute.'
 };
 function speakNow() {
-  $('karlMain').disabled = true; $('karlAgain').disabled = true; put($('karlStatus'), 'It is finding its voice. This can take a minute…');
+  $('holderMain').disabled = true; $('holderAgain').disabled = true; put($('holderStatus'), 'It is finding its voice. This can take a minute…');
   fetch('/api/moltbook', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"do":"turn"}', cache: 'no-store', credentials: 'omit' }).then(function (r) { return r.json(); }).catch(function () { return {}; })
-    .then(function (j) { return act({ do: 'look' }).then(function () { put($('karlStatus'), DID[j.did] || 'Nothing was said just now. It will try again by itself later today.'); }); });
+    .then(function (j) { return act({ do: 'look' }).then(function () { put($('holderStatus'), DID[j.did] || 'Nothing was said just now. It will try again by itself later today.'); }); });
 }
 function act(o) {
-  var main = $('karlMain'); main.disabled = true; $('karlAgain').disabled = true; put($('karlStatus'), 'One moment…');
+  var main = $('holderMain'); main.disabled = true; $('holderAgain').disabled = true; put($('holderStatus'), 'One moment…');
   o.ticket = ticket;
   return fetch('/api/moltbook', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o), cache: 'no-store', credentials: 'omit' })
     .then(function (r) { return r.json(); }).then(function (j) { panel(j); return get('/api/moltbook'); }).then(function (s) { said = s; draw(); })
-    .catch(function () { put($('karlStatus'), WHY.away); }).then(function () { main.disabled = false; $('karlAgain').disabled = false; });
+    .catch(function () { put($('holderStatus'), WHY.away); }).then(function () { main.disabled = false; $('holderAgain').disabled = false; });
 }
 function panel(j) {
-  var main = $('karlMain'), W = $('karlWords');
-  if (!j || !j.ok) { put($('karlStatus'), (WHY[j && j.code] || 'Something unexpected happened. Tell Claude.') + (j && j.say ? ' It wrote: “' + String(j.say).slice(0, 200) + '”' : '')); if (!mine) { on(main, false); on($('karlAgain'), true); } return; }
-  mine = j; put($('karlStatus'), '');
-  on($('karlMeans'), !j.kept); on($('karlSteps'), j.kept && j.claimed === false); on($('karlClaim'), j.kept && j.claimed === false && !!j.claim); on($('karlCode'), j.kept && j.claimed === false && !!j.code); on($('karlRescue'), !!j.rescue);
-  if (j.code) put($('karlCode'), 'Your code: ' + j.code);
-  if (j.claim && /^https:\/\/www\.moltbook\.com\/claim\/[A-Za-z0-9_-]+$/.test(j.claim)) $('karlClaim').href = j.claim;
+  var main = $('holderMain'), W = $('holderWords');
+  if (!j || !j.ok) { put($('holderStatus'), (WHY[j && j.code] || 'Something unexpected happened. Tell Claude.') + (j && j.say ? ' It wrote: “' + String(j.say).slice(0, 200) + '”' : '')); if (!mine) { on(main, false); on($('holderAgain'), true); } return; }
+  mine = j; put($('holderStatus'), '');
+  on($('holderMeans'), !j.kept); on($('holderSteps'), j.kept && j.claimed === false); on($('holderClaim'), j.kept && j.claimed === false && !!j.claim); on($('holderCode'), j.kept && j.claimed === false && !!j.code); on($('holderRescue'), !!j.rescue);
+  if (j.code) put($('holderCode'), 'Your code: ' + j.code);
+  if (j.claim && /^https:\/\/www\.moltbook\.com\/claim\/[A-Za-z0-9_-]+$/.test(j.claim)) $('holderClaim').href = j.claim;
   var odd = !!j.stopped || (j.notes || []).some(function (n) { return n.state === 'going'; });
-  var again = $('karlAgain'), spoken = (j.notes || []).some(function (n) { return n.state === 'said' || n.state === 'taken'; });
+  var again = $('holderAgain'), spoken = (j.notes || []).some(function (n) { return n.state === 'said' || n.state === 'taken'; });
   on(main, true); on(again, j.kept && j.claimed !== true); put(again, 'Look again'); again.onclick = function () { act({ do: 'look' }); };
-  if (j.rescue) { put(W, 'It is registered, but its locked key could not be put away. Copy the letters below and give them to Claude: they are locked, so they are safe to send.'); put($('karlRescue'), j.rescue); on(main, false); return; }
+  if (j.rescue) { put(W, 'It is registered, but its locked key could not be put away. Copy the letters below and give them to Claude: they are locked, so they are safe to send.'); put($('holderRescue'), j.rescue); on(main, false); return; }
   if (!j.kept) { put(W, 'It isn’t on Moltbook yet. When you have read its words below and are happy with them, introduce it. Introducing it means:'); put(main, 'Introduce it to Moltbook'); main.onclick = function () { act({ do: 'introduce' }); }; return; }
   if (j.claimed === false) { put(W, 'It is registered as “' + (j.name || 'Aurasense') + '”, and it can’t speak until you say it is yours.'); on(main, false); return; }
   if (j.paused) { put(W, j.stopped ? 'It is resting. It stopped itself on ' + when(j.stopped.at) + ', because ' + String(j.stopped.why).slice(0, 120) + '.' + (own(j.stopped.id) ? ' It was saying: “' + (own(j.stopped.id).title || 'A reply') + '” It won’t try those words again.' : '') + ' Tell Claude before you start it again.' : odd ? 'It is resting, and its last words were never finished. Tell Claude before you start it again.' : 'It is resting. Nothing will be said until you start it again.'); put(main, 'Let it speak again'); main.onclick = function () { act({ do: 'wake' }); }; return; }
@@ -105,12 +105,12 @@ function panel(j) {
   if (m) { store(m[1]); try { history.replaceState(null, '', location.pathname); } catch (e) { location.hash = ''; } }
   var t = m ? m[1] : stored();
   if (t && TICKET.test(t)) ticket = t;
-  $('karlAgain').onclick = function () { act({ do: 'look' }); };
-  $('karlForget').onclick = function () { store(null); ticket = null; mine = null; on($('karl'), false); draw(); };
+  $('holderAgain').onclick = function () { act({ do: 'look' }); };
+  $('holderForget').onclick = function () { store(null); ticket = null; mine = null; on($('holder'), false); draw(); };
 })();
 Promise.all([get('/moltbook-words.json').catch(function () { return null; }), get('/api/moltbook').catch(function () { return null; })]).then(function (r) {
   words = r[0]; said = r[1]; draw();
   if (!words) put($('state'), 'Its words can’t be read just now. Please try again in a moment.');
-  if (ticket) { on($('karl'), true); act({ do: 'look' }); }
+  if (ticket) { on($('holder'), true); act({ do: 'look' }); }
 });
 })();

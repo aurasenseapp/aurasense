@@ -45,7 +45,7 @@ def make(p,to='Sam',line=None,own=None):
     p.wait_for_selector('#s-senses.shown'); p.wait_for_timeout(600); p.click('#sensesNext'); p.wait_for_selector('#s-words.shown'); p.wait_for_timeout(700)
     if line is not None: p.locator('#lines button').nth(line).click()
     if own: p.fill('#msg',own)
-def ready(p,fr='Karl'):
+def ready(p,fr='Robin'):
     p.fill('#fr',fr); p.click('#wordsNext'); p.wait_for_selector('#s-face.shown'); p.wait_for_timeout(600); p.click('#noFace'); p.wait_for_selector('#s-ready.shown'); p.wait_for_timeout(900)
 def send(p):
     p.wait_for_selector('#send:not([disabled])',timeout=8000); p.click('#send'); p.wait_for_selector('#s-sent.shown'); return p.evaluate('window.__sent')
@@ -86,7 +86,7 @@ with sync_playwright() as pw:
     p.wait_for_timeout(300); p.click('#preview'); p.wait_for_selector('#s-veil.shown'); T('preview waits',vis(p,'#veilWait')); p.wait_for_timeout(1500); p.click('#endPreview'); p.wait_for_selector('#s-ready.shown'); p.wait_for_timeout(700)
     sx=send(p); T('share words','I’d love you to open it on Christmas morning.' in sx['text'],sx['text'])
     r=page(b,D21); r.goto(sx['url']); r.wait_for_selector('#s-veil.shown'); r.wait_for_timeout(2500)
-    T('waits',tx(r,'#veilWait')=='Karl would love you to open it on Christmas morning, 4 days from now.',tx(r,'#veilWait')); T('open hidden',not vis(r,'#open')); r.screenshot(path='/tmp/5-waiting.png')
+    T('waits',tx(r,'#veilWait')=='Robin would love you to open it on Christmas morning, 4 days from now.',tx(r,'#veilWait')); T('open hidden',not vis(r,'#open')); r.screenshot(path='/tmp/5-waiting.png')
     r.click('#openEarly'); r.wait_for_selector('#s-reveal.shown'); T('may open early',tx(r,'#revMsg')=='My light, with you this Christmas.')
     r=page(b,dt.datetime(2026,12,25,6,59,40,tzinfo=Z),install=True); r.goto(sx['url']); r.wait_for_selector('#veilWait:visible')
     T('nearly',tx(r,'#veilWait').endswith('less than a minute away.'),tx(r,'#veilWait')); r.clock.fast_forward(30000); r.wait_for_selector('#open:visible',timeout=5000); T('opens by itself',not vis(r,'#openEarly') and not vis(r,'#veilWait'))
@@ -95,7 +95,7 @@ with sync_playwright() as pw:
     # 3 · midnight as the year turns, and the door after it
     p=page(b,dt.datetime(2026,12,30,12,0,tzinfo=Z)); make(p,line=0); T('new year line after Christmas',p.input_value('#msg').startswith('My light, for your new year.')); ready(p); p.click('#whenBtn')
     T('no Christmas choice now',p.locator('#whenList .choice').count()==3); p.locator('#whenList .choice').nth(1).click(); sn=send(p); T('midnight words','at midnight, as 2027 begins' in sn['text'],sn['text'])
-    r=page(b,dt.datetime(2026,12,31,23,15,tzinfo=Z)); r.goto(sn['url']); r.wait_for_selector('#s-veil.shown'); T('midnight near',tx(r,'#veilWait')=='Karl would love you to open it at midnight, as 2027 begins, 45 minutes from now.',tx(r,'#veilWait'))
+    r=page(b,dt.datetime(2026,12,31,23,15,tzinfo=Z)); r.goto(sn['url']); r.wait_for_selector('#s-veil.shown'); T('midnight near',tx(r,'#veilWait')=='Robin would love you to open it at midnight, as 2027 begins, 45 minutes from now.',tx(r,'#veilWait'))
     r=page(b,dt.datetime(2027,1,1,0,1,tzinfo=Z),reduced_motion='reduce'); r.goto(sn['url']); r.wait_for_selector('#s-veil.shown'); r.wait_for_timeout(600); r.click('#open'); r.wait_for_selector('#s-reveal.shown'); r.wait_for_timeout(600); r.click('#receive'); r.wait_for_selector('#s-see.shown'); r.wait_for_timeout(600); r.click('#camNo'); r.wait_for_selector('#s-received.shown',timeout=30000); r.wait_for_timeout(900)
     T('midnight door',tx(r,'#recKick')=='At midnight, sense your place'); r.screenshot(path='/tmp/6-midnight-door.png',full_page=True)
     # 4 · a moment of their own

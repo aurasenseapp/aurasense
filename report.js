@@ -1,5 +1,5 @@
-/* REPORT THIS, AND KNOW WE HEARD · Build 266 · 23 December 2026 · Karl with Claude
-   Karl, 23 December: "who hasn't been asked yet?" This is the empty chair made real: a small door on every light and
+/* REPORT THIS, AND KNOW WE HEARD · Build 266 · 23 December 2026 · the founder with Claude
+   the founder, 23 December: "who hasn't been asked yet?" This is the empty chair made real: a small door on every light and
    every gift, for someone who was never asked. One tap is enough. No name, no email, no sign-up.
    · For the most serious reasons a light is hidden from everyone at once, while a person looks. There are limits, kept by
      the keeper itself, so nobody can use this to hide lights they only dislike. "Hide it on this phone" is there for that.

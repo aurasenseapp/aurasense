@@ -16,7 +16,7 @@ labels = [n for n, _ in M.SURE]; claims = sum(len(g[2]) for g in M.INSIDE) + sum
 check(all(x[3] in labels for g in M.INSIDE for x in g[2]) and all(x[2] in labels for g in M.BEYOND for x in g[2]), 'every sense carries one of the labels in the key')
 check(P.count('class="sure s-') == claims + len(labels) and T.count('How sure: ') == claims, f'every one of the {claims} claims shows how sure science is, on the page and in the text')
 check('It never judges what you have felt' in plain and 'never judges what anyone has felt' in T and 'it stays theirs' in plain, 'a label describes the science, never a person’s experience')
-check('What do you sense; feel, hear, something new..?' in plain, 'the one question is Karl’s own wording')
+check('What do you sense; feel, hear, something new..?' in plain, 'the one question is the founder’s own wording')
 check(not re.search(r'smell[^.?]*\?', plain + T, re.I) and plain.count('?') == 1, 'nothing asks anyone about smell, and the page asks only one question')
 check('has not yet given anyone a new sense to feel' in plain and 'Last checked against the research: ' + M.CHECKED in plain + T, 'it is honest about AI’s limits, and says when it was last checked')
 check(not re.search(r'[—–]', P + T) and not re.search(r'\bproof that\b|\bproves\b', plain + T, re.I), 'no long dashes, and nothing claims proof')
