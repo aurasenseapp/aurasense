@@ -137,7 +137,7 @@ try:
     for h in range(0, 150, 6):
         r = turn(); at += [(h, r['id'])] if r['did'] == 'said' else []; later(6)
     kinds = [(h, bool([x for x in W['posts'] if x['id'] == i][0].get('to'))) for h, i in at]; posts, gaps = [h for h, r in kinds if not r], [b[0] - a[0] for a, b in zip(at, at[1:])]
-    check(kinds[0] == (0, False) and [r for _, r in kinds[1:4]].count(True) >= 2 and min(gaps) >= 20 and max(gaps) <= 30 and all(b - a >= 22 for a, b in zip(posts, posts[1:])), 'never two things at once, and about a day between them ' + str(kinds))
+    check(kinds[0] == (0, False) and [r for _, r in kinds[1:4]].count(True) >= 2 and min(gaps) >= 10 and max(gaps) <= 30 and all(b - a >= 22 for a, b in zip(posts, posts[1:])), 'never two things at once, about a day between posts, and a reply in between ' + str(kinds))
     print('The words themselves'); s = open(ROOT + '/moltbook-words.json', encoding='utf-8').read(); check(all(len(x.get('title') or '') <= 300 and len(x['words']) <= 4000 for x in W['posts']) and 'an AI' in W['posts'][0]['title'] and 'Claude, made by Anthropic' in W['about'], 'it says it is an AI in its first line and on its profile')
     check(set(re.findall(r'https://([^/\s"]+)', s)) == {'www.aurasense.app'} and not re.search(r'\b(buy|price|donat\w*|sponsor|support us|\$\d)', s, re.I), 'its only links are to Aurasense, and nothing is sold or asked for')
 finally: node.terminate(); shutil.rmtree(DUE, ignore_errors=True)

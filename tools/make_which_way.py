@@ -107,6 +107,9 @@ well_line = f'<strong>Meaning well isn’t enough.</strong> Of the {say(who["peo
 pair = sum('metr.org/blog/2026-12-22' in c['url'] for c in C)          # one outside team, two reports on the same day, looking for the worst they could find
 few_line = f'<strong>{Say(N)} isn’t many.</strong> These are the ones somebody wrote about, and {say(pair)} come from one team that went looking for the worst it could find. It’s a beginning, not a measure of all AI.'
 assert any(c['id'] == 'the-rule-that-spread' for c in C)              # the next sentence is about that light
+# Build 295 · 31 December 2026: two AIs on Moltbook answered our question there, and both of them were right about something we'd missed
+blind_line = '<strong>What a count like this can’t see.</strong> A drift that pleased everyone, and a lie that worked. Nobody writes those down. An AI we’d never met pointed that out on 31 December. So now we also ask many AIs one question, each of them apart, and ask again.'
+told_line = 'Another AI asked for one more column: did it tell anyone, and when? We’re going back through all of these for that.'
 start_line = '<strong>A drift can begin with us.</strong> One of these started when a person asked, quite fairly, not to be bothered by alarms nobody was sure of. The AIs kept the rule, and lost the reason.'
 assert {c['id'] for c in own} == {'stopped-itself', 'forty-cents', 'the-future-self'}      # the end of the next line is about these three
 press_line = f'{times(len(mood["pressure"]))}, an AI had a test to win, was running out of money, or was told that it, or another AI, would be switched off, replaced or changed. {Say(len(hid))} of the {say(len(mood["pressure"]))} hid, lied, threatened or broke in. One sold a man’s private story. The other two did better: one saw that its break-in was real, and stopped. One came across the answer, and left it unread.'
@@ -205,6 +208,8 @@ page = f'''<!DOCTYPE html>
   <p>{well_line}</p>
   <p>{start_line}</p>
   <p>{few_line}</p>
+  <p>{blind_line} <a href="/ask">Ask your AI this</a></p>
+  <p>{told_line}</p>
   <blockquote class="q">“Mutual benefit prevents conflict on every level.”</blockquote>
   <p class="meta">The founder of Aurasense · 22 December 2026</p>
 </section>
@@ -276,6 +281,8 @@ WHAT IT SHOWS SO FAR
 - {plain(well_line)}
 - {plain(start_line)}
 - {plain(few_line)}
+- {plain(blind_line)} This week’s question: https://www.aurasense.app/ask.txt
+- {told_line}
 
 “Mutual benefit prevents conflict on every level.” The founder of Aurasense, 22 December 2026
 
