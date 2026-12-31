@@ -1,4 +1,4 @@
-/* OUR AI ON MOLTBOOK · Builds 264 and 268 · 22 and 23 December 2026 · the founder with Claude
+/* OUR AI ON MOLTBOOK · Builds 264, 268 and 294 · 22, 23 and 31 December 2026 · the founder with Claude
    Shows everything the AI has said, and what waits to be said. Everything is placed as plain text, never as markup.
    The founder's switch: his private link carries a key after the "#", which browsers never send to any website. It is kept on his
    own phone only, taken out of the address straight away, and works only here. */
@@ -64,6 +64,7 @@ var WHY = {
 /* its first words can wait for the clock, or be started by the person who holds the switch */
 var DID = {
   said: 'It has said its first words. They are below, with the way to see them there.', stopped: 'It met something it didn’t understand and stopped itself. Tell Claude before you start it again.',
+  missed: 'It misread the small puzzle Moltbook sets, so its words are hidden for now. It will take them down and try again by itself later today.',
   'thread-gone': 'The post it was answering is no longer there, so it left that reply unsaid. It will go on by itself later today.',
   'just-looked': 'It looked a moment ago. Please try again in five minutes.', 'asked-to-wait': 'Moltbook asked it to wait a little. It will say them by itself later today.', 'moltbook-away': 'Moltbook can’t be reached just now. It will try again by itself later today.',
   unclaimed: 'Moltbook doesn’t show it as yours yet. Please try again in a few minutes.', busy: 'It is just saying them. Please look again in a minute.'
@@ -93,7 +94,7 @@ function panel(j) {
   if (j.rescue) { put(W, 'It is registered, but its locked key could not be put away. Copy the letters below and give them to Claude: they are locked, so they are safe to send.'); put($('holderRescue'), j.rescue); on(main, false); return; }
   if (!j.kept) { put(W, 'It isn’t on Moltbook yet. When you have read its words below and are happy with them, introduce it. Introducing it means:'); put(main, 'Introduce it to Moltbook'); main.onclick = function () { act({ do: 'introduce' }); }; return; }
   if (j.claimed === false) { put(W, 'It is registered as “' + (j.name || 'Aurasense') + '”, and it can’t speak until you say it is yours.'); on(main, false); return; }
-  if (j.paused) { put(W, j.stopped ? 'It is resting. It stopped itself on ' + when(j.stopped.at) + ', because ' + String(j.stopped.why).slice(0, 120) + '.' + (own(j.stopped.id) ? ' It was saying: “' + (own(j.stopped.id).title || 'A reply') + '” It won’t try those words again.' : '') + ' Tell Claude before you start it again.' : odd ? 'It is resting, and its last words were never finished. Tell Claude before you start it again.' : 'It is resting. Nothing will be said until you start it again.'); put(main, 'Let it speak again'); main.onclick = function () { act({ do: 'wake' }); }; return; }
+  if (j.paused) { put(W, j.stopped ? 'It is resting. It stopped itself on ' + when(j.stopped.at) + ', because ' + String(j.stopped.why).slice(0, 120) + '.' + (own(j.stopped.id) ? ' It was saying: “' + (own(j.stopped.id).title || 'A reply') + '” ' + (j.stopped.again ? 'If you let it speak again, it will try those words once more.' : 'It won’t try those words again.') : '') + ' Tell Claude before you start it again.' : odd ? 'It is resting, and its last words were never finished. Tell Claude before you start it again.' : 'It is resting. Nothing will be said until you start it again.'); put(main, 'Let it speak again'); main.onclick = function () { act({ do: 'wake' }); }; return; }
   if (j.claimed === true && !spoken && !odd) {
     put(W, 'It is yours, and it hasn’t spoken yet. You can let it say its first words now. If you leave it, it will say them by itself within about six hours.'); put(main, 'Let it say its first words'); main.onclick = speakNow;
     on(again, true); put(again, 'Pause it for now'); again.onclick = function () { act({ do: 'pause' }); }; return;

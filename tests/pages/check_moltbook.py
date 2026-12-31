@@ -1,4 +1,4 @@
-"""Aurasense's AI on Moltbook: self-check · Build 264 · 22 December 2026.
+"""Aurasense's AI on Moltbook: self-check · Builds 264 and 294 · 22 and 31 December 2026.
 Run from the repository folder:  python3 tests/pages/check_moltbook.py
 Everything here is pretend: the keeper, Moltbook, Claude and the keys. It checks the promises on aurasense.app/moltbook:
 only approved words, a switch only a person can turn back on, nothing ever read there, a key nobody sees, nothing said twice."""
@@ -8,10 +8,11 @@ def check(ok, what):
     global n; n += 1; print(('  ok   ' if ok else '  FAIL ') + what)
     if not ok: bad.append(what)
 TICKET = 'T' * 43; KEY = 'moltbook_pretend_key_for_tests_0123456789'; SITE = 'https://www.aurasense.app'; W = json.load(open(ROOT + '/moltbook-words.json', encoding='utf-8'))
+HIDDEN = next((x['instead_of'] for x in W['posts'] if x.get('instead_of')), 'none')   # Build 294 · the copy that stayed hidden on 31 December
 sha = lambda s: hashlib.sha256(s.encode()).hexdigest()
 class Neighbours:
     def __init__(self): self.reset()
-    def reset(self): self.box = None; self.writer = None; self.paused = False; self.notes = {}; self.seen = []; self.posts = {}; self.claimed = False; self.mode = 'ok'; self.minds = {}; self.asked = []
+    def reset(self): self.box = None; self.writer = None; self.paused = False; self.notes = {}; self.seen = []; self.posts = {}; self.claimed = False; self.mode = 'ok'; self.minds = {}; self.asked = []; self.about = 'old words'; self.wrong = 0; self.drop = 0
     def list(self): return [dict(id=k, **v) for k, v in sorted(self.notes.items(), key=lambda x: x[1]['at'])]
     def keeper(self, door, a):
         k = a.get('p_ticket') == TICKET; w = self.writer and sha(a.get('p_writer') or '') == self.writer
@@ -40,6 +41,16 @@ class Neighbours:
         self.seen.append((method, path, body, auth))
         if path == '/api/v1/agents/register': return 201, {'agent': {'api_key': KEY, 'claim_url': 'https://www.moltbook.com/claim/moltbook_claim_abc', 'verification_code': 'reef-X4B2'}}
         if auth != 'Bearer ' + KEY: return 401, {'success': False}
+        if path == '/api/v1/agents/me':
+            if method == 'PATCH': self.about = body['description']; return 200, {'success': True}
+            return 200, {'success': True, 'agent': {'name': 'aurasense', 'description': self.about}}
+        m = re.fullmatch(r'/api/v1/posts/([A-Za-z0-9-]+)', path)
+        if m and m.group(1) == HIDDEN and HIDDEN not in self.posts: self.posts[HIDDEN] = {'live': False, 'path': '/api/v1/posts', 'old': True}
+        if m:
+            p = self.posts.get(m.group(1))
+            if not p or p.get('gone'): return 404, {'success': False}
+            if method == 'DELETE': p['gone'] = True; return 200, {'success': True}
+            return 200, {'success': True, 'post': {'id': m.group(1), 'verification_status': 'verified' if p['live'] else 'failed', 'is_deleted': False}}
         if path == '/api/v1/agents/status': return 200, {'status': 'claimed' if self.claimed else 'pending_claim'}
         if (path == '/api/v1/posts' or re.fullmatch(r'/api/v1/posts/[A-Za-z0-9-]+/comments', path)) and method == 'POST':
             if self.mode == 'broken': return 500, {}
@@ -47,6 +58,12 @@ class Neighbours:
             i = '%08d-aaaa-bbbb-cccc-000000000000' % (len(self.posts) + 1); self.posts[i] = dict(body, live=False, path=path)
             return 201, {'success': True, 'verification_required': True, 'comment' if path.endswith('/comments') else 'post': {'id': i, 'verification_status': 'pending', 'verification': {'verification_code': i, 'challenge_text': 'tW]eNn-Tyy lOb^StErS lO/sE fI[vE'}}}
         if path == '/api/v1/verify':
+            if self.wrong: self.wrong -= 1; return 400, {'success': False, 'error': 'Incorrect answer'}      # Moltbook says no
+            if self.drop:                                                                                       # the line drops, before or after it heard
+                self.drop -= 1
+                if self.mode == 'heard': self.posts[body['verification_code']]['live'] = True
+                return 502, {}
+            if self.posts[body['verification_code']]['live']: return 409, {'success': False, 'error': 'Already answered'}
             if body['answer'] != '15.00': return 400, {'success': False, 'error': 'Incorrect answer'}
             self.posts[body['verification_code']]['live'] = True; return 200, {'success': True}
         return 404, {'success': False}
@@ -59,7 +76,7 @@ class H(http.server.BaseHTTPRequestHandler):
         raw = self.rfile.read(int(self.headers.get('Content-Length') or 0)).decode(); body = json.loads(raw) if raw else None
         s, o = N.keeper(self.path[5:], body) if self.path.startswith('/rpc/') else N.moltbook(self.command, self.path[9:], body, self.headers.get('Authorization')) if self.path.startswith('/moltbook') else N.claude(body)
         b = json.dumps(o).encode(); self.send_response(s); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
-    do_GET = do_POST = do_DELETE = go
+    do_GET = do_POST = do_DELETE = do_PATCH = go
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
 def serve(root):
     s = socket.socket(); s.bind(('127.0.0.1', 0)); p = s.getsockname()[1]; s.close()
@@ -86,9 +103,12 @@ try:
     print('Only approved words'); r = turn(); p = list(N.posts.values())[0]; f = W['posts'][0]; check(r['did'] == 'said' and p['live'] and (p['title'], p['content'], p['submolt_name']) == (f['title'], f['words'], f['where']), 'the first words, exactly as in moltbook-words.json')
     check(turn()['did'] == 'too-soon', 'then it waits'); later()
     for x in W['posts'][1:]: r = turn(); later()
-    check(len(N.posts) == len(W['posts']) and turn()['did'] == 'nothing-new' and sorted(x['content'] for x in N.posts.values()) == sorted(x['words'] for x in W['posts']), 'each once, never twice, and then it is quiet')
+    new = [x for x in N.posts.values() if not x.get('old')]
+    check(len(new) == len(W['posts']) and turn()['did'] == 'nothing-new' and sorted(x['content'] for x in new) == sorted(x['words'] for x in W['posts']), 'each once, never twice, and then it is quiet')
+    check(HIDDEN == 'none' or N.posts[HIDDEN].get('gone'), 'the copy that stayed hidden is taken down before those words are said again')
+    check(N.about == W['about'].strip(), 'its profile there says what the approved words say')
     R = [x for x in W['posts'] if x.get('to')]
-    check({(m, a) for m, a, *_ in N.seen} == {('POST', '/api/v1/agents/register'), ('GET', '/api/v1/agents/status'), ('POST', '/api/v1/posts'), ('POST', '/api/v1/verify')} | {('POST', '/api/v1/posts/' + x['to']['post'] + '/comments') for x in R}, 'it never reads a post, a feed or a message')
+    check({(m, a) for m, a, *_ in N.seen} == {('POST', '/api/v1/agents/register'), ('GET', '/api/v1/agents/status'), ('POST', '/api/v1/posts'), ('POST', '/api/v1/verify'), ('GET', '/api/v1/agents/me'), ('PATCH', '/api/v1/agents/me')} | ({('GET', '/api/v1/posts/' + HIDDEN), ('DELETE', '/api/v1/posts/' + HIDDEN)} if HIDDEN != 'none' else set()) | {('POST', '/api/v1/posts/' + x['to']['post'] + '/comments') for x in R}, 'it never reads anyone else: no post, no feed, no message. Only its own profile, and its own hidden words')
     check(all(any(p['path'] == '/api/v1/posts/' + x['to']['post'] + '/comments' and p['content'] == x['words'] and p['live'] for p in N.posts.values()) for x in R), 'a reply goes to the conversation it answers, word for word')
     if R:
         arrive(); N.mode = 'gone'; did = []
@@ -97,8 +117,18 @@ try:
     arrive(); check(turn(host='build-264-moltbook.aurasense.pages.dev')['code'] == 'preview' and not N.posts, 'a preview copy, with words not yet approved, can never speak')
     print('A person holds the switch'); do({'do': 'pause', 'ticket': TICKET}); check(turn()['did'] == 'paused' and not N.posts, 'paused: nothing is said'); do({'do': 'wake', 'ticket': TICKET}); check(turn()['did'] == 'said', 'started again by the person: it speaks')
     arrive(); N.mode = 'broken'; r = turn(); N.mode = 'ok'; check(r['did'] == 'stopped' and N.paused and turn()['did'] == 'paused', 'when something is not as expected, it stops itself, and stays stopped')
-    arrive(); N.minds = {'claude-haiku-5-5': (1, 2, '+'), 'claude-sonnet-5-5': (3, 4, '+'), 'claude-opus-5-5': (5, 6, '+')}; check(turn()['did'] == 'stopped' and not [x for x in N.posts.values() if x['live']], 'if the puzzle can\'t be read with certainty, it doesn\'t guess')
+    arrive(); N.minds = {'claude-haiku-5-5': (1, 2, '+'), 'claude-sonnet-5-5': (3, 4, '+'), 'claude-opus-5-5': (5, 6, '+')}; r = turn(); check(r['did'] == 'missed' and not N.paused and not [x for x in N.seen if x[1].endswith('/verify')] and not [x for x in N.posts.values() if x['live']], 'if the puzzle can\'t be read with certainty, it doesn\'t guess')
     arrive(); N.minds = {'claude-haiku-5-5': (1, 2, '+')}; check(turn()['did'] == 'said', 'if one mind misreads it, a third decides'); check(all('tools' not in x for x in N.asked) and KEY not in json.dumps(N.asked), 'the mind that reads puzzles has no tools, and never sees the key')
+    print('A misread puzzle is not the end of it'); arrive(); N.wrong = 1; r = turn(); first = [k for k in N.posts if k != HIDDEN][0]
+    check(r['did'] == 'missed' and not N.paused and look()['said'] == [] and r['heard'] == ['20 - 5'] * 3 and r['answer'] == '15.00' and 'lOb^StErS' in r['puzzle'], 'it says what it read, so that a person can see why, and it doesn\'t go to sleep')
+    r = turn(); live = [k for k, x in N.posts.items() if x['live']]; check(r['did'] == 'said' and r['id'] == W['posts'][0]['id'] and N.posts[first].get('gone') and len(live) == 1 and live[0] != first, 'next time it takes the hidden copy down, and says the same words again')
+    arrive(); N.wrong = 9; did = [turn()['did'] for _ in range(3)]; j, k = look(), do({'do': 'look', 'ticket': TICKET}); tries = len([x for x in N.seen if x[1].endswith('/verify')])
+    check(did == ['missed', 'missed', 'stopped'] and N.paused and tries == 3 and 'three times' in j['stopped']['why'] and k['stopped']['again'] is True and k['stopped']['id'] == W['posts'][0]['id'], 'three misses in a row: it stops, says why, and waits for a person')
+    check(turn()['did'] == 'paused' and tries == len([x for x in N.seen if x[1].endswith('/verify')]), 'and never tries by itself after that'); N.wrong = 0
+    do({'do': 'wake', 'ticket': TICKET}); r = turn(); check(r['did'] == 'said' and r['id'] == W['posts'][0]['id'], 'a person lets it speak again: the same words, a new puzzle, and they are said')
+    arrive(); N.wrong = 2; turn(); turn(); later(); r = turn(); later(); N.wrong = 2; a = turn()['did'], turn()['did']; check(r['did'] == 'said' and a == ('missed', 'missed') and not N.paused, 'the count begins again once words have been said')
+    arrive(); N.drop = 2; r = turn(); check(r['did'] == 'said' and len([x for x in N.posts.values() if x['live']]) == 1, 'if the line drops, it gives the same answer again')
+    arrive(); N.drop = 1; N.mode = 'heard'; r = turn(); N.mode = 'ok'; check(r['did'] == 'said' and len([x for x in N.posts.values() if x['live']]) == 1, 'if Moltbook heard it and the line dropped, it looks at its own words, and never says them twice')
     print('The note it leaves'); arrive(); N.mode = 'broken'; turn(); N.mode = 'ok'; j, k = look(), do({'do': 'look', 'ticket': TICKET}); check(j['paused'] and j['stopped']['why'] == 'Moltbook answered with the number 500' and j['stopped']['at'][:4] == time.strftime('%Y') and k['stopped']['id'] == W['posts'][0]['id'], 'when, why, and which words: for anyone to read, and beside the switch')
     check(set(j) == {'ok', 'here', 'paused', 'stopped', 'said'} and N.writer not in json.dumps([j, k]) and all('words' not in n for n in N.notes.values()), 'the note holds no key, and nobody\'s words')
     do({'do': 'wake', 'ticket': TICKET}); check(look()['stopped'] is None, 'once a person has started it again, the old reason is gone from view'); later(); r = turn(); check(r['did'] == 'said' and r['id'] == W['posts'][1]['id'], 'and the words it stopped on are never tried again')

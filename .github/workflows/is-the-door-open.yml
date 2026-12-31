@@ -98,13 +98,15 @@ jobs:
             CODE=$(curl -s -m 30 -o /dev/null -w "%{http_code}" "$GATE/rest/v1/$T?select=created_at&limit=1" -H "apikey: $KEY" || true)
             if [ "$CODE" = "200" ]; then echo "  NOT KEPT  $T tells a stranger the exact time"; BROKEN=$((BROKEN+1)); else echo "  kept      $T keeps the exact time to itself ($CODE)"; fi
           done
-          # Build 272 · "the name of its town, never its street": the older kind of name has two commas in it (street, town, country)
-          STREETS=$(curl -s -m 30 "$GATE/rest/v1/offerings?select=id&place=like.*%2C*%2C*&limit=1" -H "apikey: $KEY" || true)
-          case "$STREETS" in
-            "[]") echo "  kept      no light on the map names a street";;
-            "["*) echo "  NOT KEPT  at least one light still names a street. The paste that came with Build 272 makes that true."
-                  if [ "$(date -u +%Y%m%d)" -ge 20261231 ] && [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then exit 1; fi;;
-            *)    echo "  not tried whether lights name a street (the keeper didn't say this time)";;
+          # Build 294 · the founder, 31 December 2026: "Street names stay on the map. House numbers stay off". So a street is
+          # welcome here, and this looks for a house number at the start of a light's name instead ("12 Elm Row", but not
+          # "4 Avenue West" or "12th Street", which are streets). Said, never red: a person looks before anything is changed.
+          NUMBERS=$(curl -s -G -m 30 "$GATE/rest/v1/offerings" --data-urlencode "select=id" --data-urlencode "limit=1" \
+            --data-urlencode 'place=imatch.^#?[0-9]{1,6}[a-z]?,? (?!(st|street|ave|avenue|rd|road|dr|drive|blvd|boulevard|cres|crescent|close|way|lane|place|court|terrace|trail|highway|line|mile)\M)' -H "apikey: $KEY" || true)
+          case "$NUMBERS" in
+            "[]") echo "  kept      no light on the map gives a house number";;
+            "["*) echo "  LOOK      at least one light may give a house number. Tell Claude: nothing is changed by itself.";;
+            *)    echo "  not tried whether a light gives a house number (the keeper didn't say this time)";;
           esac
           if [ "$BROKEN" -gt 0 ]; then
             echo "Our privacy page says other people see the day, never the time. The paste that came with Build 269 makes that true."

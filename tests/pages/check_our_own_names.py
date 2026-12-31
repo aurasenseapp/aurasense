@@ -89,5 +89,5 @@ K.asanon("insert into offerings (sense,text,lat,lng,place,session_id) values ('j
 ok('a stranger can’t use its parts',K.sql("select has_function_privilege('anon','private.town_only(text)','execute')::text||has_function_privilege('anon','private.keep_town_only()','execute')")=='falsefalse')
 # ── said the same everywhere ──
 R=lambda f: io.open(os.path.join(ROOT,f),encoding='utf-8').read()
-ok('the privacy promise says it','never its street' in R('privacy.html') and 'looked up with <strong>Mapbox</strong>' not in R('privacy.html')); ok('and GeoNames is thanked','GeoNames' in R('privacy.html') and 'GeoNames' in R('about.html') and 'geonames.org' in R('towns/README.txt'))
+ok('the privacy promise says it','never a house number' in R('privacy.html') and 'never its street' not in R('privacy.html') and 'looked up with <strong>Mapbox</strong>' not in R('privacy.html')); ok('and GeoNames is thanked','GeoNames' in R('privacy.html') and 'GeoNames' in R('about.html') and 'geonames.org' in R('towns/README.txt'))
 print(n,'checks,',len(bad),'wrong',bad); sys.exit(1 if bad else 0)
