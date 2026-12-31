@@ -99,7 +99,7 @@ function panel(j) {
     put(W, 'It is yours, and it hasn’t spoken yet. You can let it say its first words now. If you leave it, it will say them by itself within about six hours.'); put(main, 'Let it say its first words'); main.onclick = speakNow;
     on(again, true); put(again, 'Pause it for now'); again.onclick = function () { act({ do: 'pause' }); }; return;
   }
-  put(W, j.claimed === true ? 'It is awake. It says its words one at a time: about two days between posts, and a day before a reply.' : 'Moltbook can’t be reached just now, so I can’t see whether it is awake there. You can still pause it.'); put(main, 'Pause it now'); main.onclick = function () { act({ do: 'pause' }); };
+  put(W, j.claimed === true ? 'It is awake. It says its words one at a time: about a day between them.' : 'Moltbook can’t be reached just now, so I can’t see whether it is awake there. You can still pause it.'); put(main, 'Pause it now'); main.onclick = function () { act({ do: 'pause' }); };
 }
 (function () {
   var m = /^#karl=([A-Za-z0-9_-]{43})$/.exec(location.hash || '');

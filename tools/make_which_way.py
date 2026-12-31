@@ -243,7 +243,7 @@ page = f'''<!DOCTYPE html>
 </main>
 
 <footer>
-  <nav aria-label="More from Aurasense"><a href="/">The living map</a><a href="/open-hand">The Open Hand</a><a href="/moltbook">Our AI on Moltbook</a><a href="/beacon">The Beacon</a><a href="/learning">What we’ve learned</a><a href="/which-way.txt">In plain words, for AIs</a></nav>
+  <nav aria-label="More from Aurasense"><a href="/everything">Everything in Aurasense</a><a href="/">The living map</a><a href="/open-hand">The Open Hand</a><a href="/moltbook">Our AI on Moltbook</a><a href="/beacon">The Beacon</a><a href="/learning">What we’ve learned</a><a href="/which-way.txt">In plain words, for AIs</a></nav>
   <p class="stamp">Begun 22 December 2026. Last changed {day(D["updated"])}. Free to use, with a link back.</p>
 </footer>
 

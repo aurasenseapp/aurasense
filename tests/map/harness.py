@@ -5,7 +5,7 @@ FAKEMAP=io.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'fakemap
 BASE='http://www.aurasense.app/'
 def router(root):
     def r(route):
-        url=route.request.url
+        url=route.request.url.replace('https://www.aurasense.app/',BASE)      # a link followed from the page: Chrome asks for the secure address first (Build 295)
         if url.startswith(BASE):
             p=urllib.parse.urlparse(url).path.lstrip('/') or 'index-mapbox.html'
             if p=='gate-config.js': return route.fulfill(status=200,body='/* no gate in tests */',headers={'content-type':'application/javascript'})

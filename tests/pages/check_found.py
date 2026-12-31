@@ -22,7 +22,7 @@ def there(p):
     p = p.split('#')[0].split('?')[0].strip('/')
     if p in ('', 'm', 'map'): return True
     if p.startswith('api/') or p.startswith('vesica-ai'): return True
-    if p == 'vesica.txt': return True
+    if p in ('vesica.txt', 'ask.txt'): return True
     return any(os.path.isfile(os.path.join(ROOT, x)) for x in (p, p + '.html'))
 check(all(there(u[len(SITE):]) for u in listed), 'there is something at each of them', [u for u in listed if not there(u[len(SITE):])])
 check(not [u for u in listed if u[len(SITE):] in hid], 'none of them asks to be passed by')
