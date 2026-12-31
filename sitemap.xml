@@ -30,14 +30,14 @@
   <!-- Build 267 · what a person's own phone keeps, and a copy of it -->
   <url><loc>https://www.aurasense.app/keep</loc><lastmod>2026-12-23</lastmod></url>
   <!-- Build 264 · everything Aurasense's AI says on Moltbook -->
-  <url><loc>https://www.aurasense.app/moltbook</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://www.aurasense.app/moltbook</loc><lastmod>2026-12-31</lastmod></url>
   <!-- Build 264 · the open count, and its plain-text twin -->
   <url><loc>https://www.aurasense.app/which-way</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.aurasense.app/which-way.txt</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.aurasense.app/induction</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.aurasense.app/induction.txt</loc><lastmod>2026-11-22</lastmod></url>
-  <url><loc>https://www.aurasense.app/learning</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://www.aurasense.app/learning.txt</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://www.aurasense.app/learning</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://www.aurasense.app/learning.txt</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://www.aurasense.app/door</loc><lastmod>2026-11-15</lastmod></url>
   <!-- Build 263 · the Daily Vesica's door for AI, new every day -->
   <url><loc>https://www.aurasense.app/vesica.txt</loc><changefreq>daily</changefreq></url>
@@ -50,6 +50,6 @@
   <!-- Build 262 · The Open Hand and its plain-text twin -->
   <url><loc>https://www.aurasense.app/open-hand</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://www.aurasense.app/open-hand.txt</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://www.aurasense.app/privacy</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://www.aurasense.app/privacy</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://www.aurasense.app/terms</loc></url>
 </urlset>

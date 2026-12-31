@@ -8,6 +8,7 @@
 # WHAT IT IS CAREFUL ABOUT
 # 1. It holds no key and carries no words. It can only ring the bell; it can't choose what is said, or when.
 # 2. It turns red only when the helper has stopped itself and needs a person to look. GitHub then writes to the owner.
+#    (Build 294: one misread puzzle isn't red. It says so here, with the puzzle and what was read, and tries again later.)
 # 3. To stop the AI, use the founder's switch at aurasense.app/moltbook. Turning this clock off works too.
 
 name: The Moltbook clock
@@ -34,6 +35,7 @@ jobs:
           DID=$(python3 -c "import json; j = json.load(open('body.txt')); print(j.get('did') or j.get('code') or '?')" 2>/dev/null || echo "no answer")
           case "$DID" in
             said)           echo "It said its next words. See https://www.aurasense.app/moltbook" ;;
+            missed)         python3 -c "import json; j = json.load(open('body.txt')); print('It misread the small puzzle, so its words stay hidden for now. It will take them down and try again at a later ring.'); print('  the puzzle:', json.dumps(j.get('puzzle'))); print('  what each mind read:', json.dumps(j.get('heard')), 'and it answered', json.dumps(j.get('answer')))" ;;
             stopped)        python3 -c "import json; print('It stopped itself:', json.load(open('body.txt')).get('why'))"
                             echo "It will say nothing more until a person has looked. Tell Claude, then use the switch at https://www.aurasense.app/moltbook"; exit 1 ;;
             too-soon)       echo "Not time yet." ;;
