@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- Build 238 · the front page, the About and Support were missing: search engines now see them first -->
-  <url><loc>https://www.aurasense.app/m</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://www.aurasense.app/about</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://www.aurasense.app/m</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://www.aurasense.app/about</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://www.aurasense.app/ideas</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.aurasense.app/accord</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://www.aurasense.app/accord.txt</loc><lastmod>2026-12-21</lastmod></url>
@@ -36,7 +36,7 @@
   <url><loc>https://www.aurasense.app/which-way.txt</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://www.aurasense.app/induction</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://www.aurasense.app/induction.txt</loc><lastmod>2026-11-22</lastmod></url>
-  <url><loc>https://www.aurasense.app/learning</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://www.aurasense.app/learning</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://www.aurasense.app/learning.txt</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://www.aurasense.app/door</loc><lastmod>2026-11-15</lastmod></url>
   <!-- Build 295 · everything, on one page -->
@@ -57,6 +57,6 @@
   <!-- Build 262 · The Open Hand and its plain-text twin -->
   <url><loc>https://www.aurasense.app/open-hand</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://www.aurasense.app/open-hand.txt</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://www.aurasense.app/privacy</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://www.aurasense.app/privacy</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://www.aurasense.app/terms</loc></url>
 </urlset>

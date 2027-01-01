@@ -2116,9 +2116,19 @@ html.as-arriving{background:#fbfaff}
 #pin-wrap.show{display:block}
 #panel:not(.sense-picked) #pin-wrap{display:none!important}
 /* Build 269 · what others will see, said before it is given */
-#seen-by{flex:1 0 100%;margin:0;text-align:center;text-wrap:balance;font-size:13px;line-height:1.4;color:rgba(224,218,242,.86)}
-#panel.just-offered #seen-by{display:none}
+/* Build 298 · what others will see, said before it is sent: above the button on a phone, beneath both on a wider screen */
+#say{flex:1 0 100%;order:3}
+#seen-by{margin:0;text-align:center;text-wrap:balance;font-size:13px;line-height:1.4;color:rgba(224,218,242,.86)}
+#seen-by b{font-weight:600;color:#f3eeff}
+#panel.just-offered #say{display:none}
 #panel.as-lit #seen-by{color:#5d4a5e}
+#panel.as-lit #seen-by b{color:#3b2a3a}
+#say-street{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 20px;margin-top:1px}
+#say-street[hidden]{display:none}
+#say-street button{min-height:40px;padding:8px 6px;border:0;background:none;color:#d9ccff;font-family:inherit;font-size:13.5px;line-height:1.3;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;cursor:pointer;touch-action:manipulation}
+#panel.as-lit #say-street button{color:#6b3f5c}
+#say-street button:focus-visible{outline:2px solid currentColor;outline-offset:1px;border-radius:8px}
+@media (max-width:600px){#say{order:0}}
 #pin-wrap .pin-note{display:block;margin-top:5px;font-size:10.5px;line-height:1.4;color:rgba(214,206,236,.78)}
 .mem-priv.pin-on{background:rgba(255,214,140,.16);border-color:rgba(255,214,140,.6);color:#ffe3ad}
 .mem-priv{background:rgba(232,183,107,.08);border:0.5px solid rgba(232,183,107,.35);color:#e8c794;font-size:11px;padding:6px 12px;border-radius:14px;cursor:pointer}
@@ -2629,8 +2639,8 @@ window.AS_SEEK_ALWAYS=true;
       </div>
       <div id="srow">
         <input id="inp" maxlength="280" placeholder="What does this place feel like right now?"/>
+        <div id="say"><p id="seen-by" aria-live="polite">Others see the sense, your words, the place and the day. Never the time, or who you are.</p><div id="say-street" role="group" aria-label="The street" hidden></div></div>
         <button id="sbtn" class="as-bare">Offer your sense</button>
-        <p id="seen-by">Others see the sense, your words, the place and the day. Never the time, or who you are.</p>
       </div>
     </div>
   </div>
@@ -4846,14 +4856,27 @@ function openPopup(lng,lat,html){
   }catch(e){}}
   return currentPopup;
 }
+/* Build 298 · one look at a spot, and one answer for all: the sheet's title, the line that says what others will see, and the
+   landing. (Until now the same question went to Mapbox twice for every light.) */
+const AS_LOOKED=new Map();
+function asLookAt(lat,lng){
+  const k=lng+','+lat;let p=AS_LOOKED.get(k);
+  if(!p){
+    p=fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${lng},${lat}.json?access_token=${MAPBOX_TOKEN}&types=address,poi,neighborhood,place&limit=1`).then(r=>r.json()).then(d=>(d&&d.features&&d.features[0])||null);
+    p.catch(()=>{AS_LOOKED.delete(k);});AS_LOOKED.set(k,p);if(AS_LOOKED.size>12)AS_LOOKED.delete(AS_LOOKED.keys().next().value);
+  }
+  return p;
+}
+/* how far a spot is from the middle of the public place it is at, in metres; null when it isn't at one */
+function asPublicAt(f,lat,lng){
+  try{if(!f||!f.center||!f.place_type||f.place_type[0]!=='poi'||!asPublicPoi(f))return null;const d=haversine(lat,lng,f.center[1],f.center[0]);return d<=75?d:null;}catch(e){return null;}
+}
 // Reverse-geocode to a house-number + street line (falls back to the nearest named place).
 async function reverseAddress(lat,lng){
   try{var _ma=mirrorAreaFor(lat,lng);if(_ma)return _ma.name||'this area';}catch(e){}   /* Build 180: a sense from the Mirror is named by its area, never a door */
   try{
-    const r=await fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${lng},${lat}.json?access_token=${MAPBOX_TOKEN}&types=address,poi,neighborhood,place&limit=1`);
-    const d=await r.json();
-    if(d&&d.features&&d.features.length){
-      const f=d.features[0];
+    const f=await asLookAt(lat,lng);
+    if(f){
       /* Build 196 · NEAR, NOT AT (the founder, 21 Nov 2026: "Address was actually incorrect.") A phone's sense of where it
          is drifts by a house or a street, so no house number is ever shown: the street, or the public place's name. */
       let line=f.text||'';
@@ -4877,13 +4900,17 @@ function showSharedPopup(lat,lng,senseId,text,placeLabel){
   /* Build 180 · a sense that came from the Mirror shows its Alphasense symbols when its aura is tapped (the founder: "Only
      when an aura is tapped does a symbol show"), and its place is told as the street it is near, never a door. */
   let _mp=null;try{_mp=mirrorParse(text);}catch(e){_mp=null;}
-  const loc=_mp?mirrorNear(placeLabel):(placeLabel||'this spot');
+  let loc=_mp?mirrorNear(placeLabel):(placeLabel||'this spot');
   const sym=SENSE_SYMBOLS[senseId]||'';
   const safeText=(_mp?_mp.text:(text||'')).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const atSpot=auraPoints.filter(p=>haversine(p.lat,p.lng,lat,lng)<30);
   const hereCount=atSpot.length;
   // A light opened by touch is not a light just given — the title tells the truth of its age.
   const _bp=atSpot.find(p=>p.sense===senseId&&(p.text||'')===(text||''))||{},_bn=_bp.born||0;
+  /* Build 298 · the card says the light's own kept name: its street, or only its town where the street was left out. What
+     the map finds under a softened spot can be the next street along. A public place, which keeps its spot, is still told by name. */
+  const _own=_mp||(_bp.spot&&placeLabel&&!asLooksLikeStreet(placeLabel))?null:asKeptName(_bp.kept);
+  if(_own)loc=_own.street?asSaidName(_own):'this spot';
   const _fresh=!_bp.day&&(!_bn||(Date.now()-_bn)<3600000);   /* Build 269 · only one's own light is ever "just offered" */
   /* Build 203 · "your light", never the brand, inside a felt moment (the founder, September) */
   const sharedTitle=hereCount>1?(hereCount+' lights rest here'):(_fresh?'Just offered':'A light rests here');
@@ -4901,7 +4928,7 @@ function showSharedPopup(lat,lng,senseId,text,placeLabel){
   }
   /* Build 203 · the place is told as near, and every word from outside is made safe before it is shown */
   const _esc=function(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};
-  const _nearLoc=/^(near |this area)/i.test(loc||'')?loc:('near '+(loc||'this spot'));
+  const _nearLoc=_own?(_own.street?'near ':_own.near?'':'in ')+asSaidName(_own):/^(near |this area)/i.test(loc||'')?loc:('near '+(loc||'this spot'));
   const html=`<div class="mapboxgl-popup-content-inner">
     <div class="pop-title">${sharedTitle}</div>
     <div class="pop-street">${_esc(_nearLoc)}</div>
@@ -4918,7 +4945,7 @@ function showSharedPopup(lat,lng,senseId,text,placeLabel){
   const elp=p.getElement();
   if(elp){
     const seeA=elp.querySelector('.pop-seeaura');
-    if(seeA)seeA.addEventListener('click',()=>openPlaceAura(lat,lng,loc));
+    if(seeA)seeA.addEventListener('click',()=>openPlaceAura(lat,lng,loc,_own));
     const again=elp.querySelector('.pop-again');
     if(again)again.addEventListener('click',()=>{
       if(window.asOfferHere&&window.asOfferHere(lat,lng,loc))return;   /* Build 204 · the offering opens, placed here */
@@ -4927,8 +4954,8 @@ function showSharedPopup(lat,lng,senseId,text,placeLabel){
       if(currentPopup){currentPopup.remove();currentPopup=null;}
     });
     const social=elp.querySelector('.pop-social');
-    if(social)social.addEventListener('click',async()=>{let _tw='';try{_tw=await asTownFor(lat,lng);}catch(e){}   /* Build 204 · the town, never the street */
-      try{openPostcard({title:s.label,color:s.color,words:text,place:'📍 '+[loc,_tw].filter(Boolean).join(', '),   /* Build 206 · the area and the town */symbolSVG:(SENSE_SYMBOLS[s.id]||'').replace('width="22" height="22"','width="460" height="460"'),photo:(myOfferings[0]&&myOfferings[0].photo)||null});}catch(e){showMsg('Could not open the postcard — tell the founder which button this was ✧');}});
+    if(social)social.addEventListener('click',async()=>{let _tw='';if(!_own)try{_tw=await asTownFor(lat,lng);}catch(e){}   /* Build 204 · the town, never the street */
+      try{openPostcard({title:s.label,color:s.color,words:text,place:'📍 '+(_own?_bp.kept:[loc,_tw].filter(Boolean).join(', ')),   /* Build 206 · the area and the town */symbolSVG:(SENSE_SYMBOLS[s.id]||'').replace('width="22" height="22"','width="460" height="460"'),photo:(myOfferings[0]&&myOfferings[0].photo)||null});}catch(e){showMsg('Could not open the postcard — tell the founder which button this was ✧');}});
   }
 }
 
@@ -4988,9 +5015,17 @@ map.on('click',async function(e){
    Now a light is kept with its town, from our own list (/towns, made from GeoNames, CC BY 4.0), and never its street. The
    phone works the town out by itself: it fetches the list for a square of about 500 kilometres, and tells no one where in
    it the light is. No town in the list is smaller than a thousand people, so a name can never point at one home.
-   The street is still shown to the person who leaves a light, while they stand there. It is not kept.
    A kept name reads "Banff · Alberta, Canada", or "near Banff · Alberta, Canada" outside a town: the dot is how the
-   rest of the map knows it is ours. */
+   rest of the map knows it is ours.
+
+   STREETS COME BACK · Build 298 · 1 January 2027. The founder: "Street names stay on the map. House numbers stay off...
+   Showing only the town makes the map useless for street-level noise, Accords and Conscious Trajectory." So a light given in
+   a town keeps its street again: "Main Street · Nanton · Alberta, Canada". The street is OpenStreetMap's, whose names may be
+   kept, and the phone finds it by itself (street-name.js). Four kindnesses go with it, and each is a rule:
+     1. A street is kept only when the person saw it on the sheet before sending, and one touch leaves it out.
+     2. A tender feeling, and a very short street, begin without it. In open country there is none to add.
+     3. A light says only its own kept name, on every card. If its street was left out, nothing else here names one for it.
+     4. When the street can't be found, the light keeps its town, as before. */
 const AS_SQUARES={};
 function asSquare(k){
   if(AS_SQUARES[k])return AS_SQUARES[k];
@@ -5017,11 +5052,37 @@ async function asOwnTown(lat,lng){
   if(far)return region||country?{town:region||country,near:false,open:true,region:'',country:region?country:''}:null;   /* wide open country: its region is name enough */
   return {town:p.t,near:!inn,open:!inn,region:region===p.t?'':region,country:country===p.t?'':country};
 }
-function asTownLabel(t){if(!t||!t.town)return null;const w=[t.region,t.country].filter(Boolean).join(', ');return (t.near?'near ':'')+t.town+(w?' \u00b7 '+w:'');}
+function asTownLabel(t,street){
+  if(!t||!t.town)return null;
+  const w=[t.region,t.country].filter(Boolean).join(', ');
+  if(street&&!t.open)return street+' \u00b7 '+t.town+' \u00b7 '+(w||t.town);      /* always three parts, so that it can be taken apart again */
+  return (t.near?'near ':'')+t.town+(w?' \u00b7 '+w:'');
+}
 /* a kept name, taken apart again; null for the older kind ("Some Street, Town, Country") */
 function asKeptName(place){
-  const m=/^(near )?(.+?) \u00b7 (.+)$/.exec(String(place||'').replace(/^\s*\u{1F4CD}\s*/u,'').trim());
-  return m?{near:!!m[1],town:m[2],rest:m[3],full:m[2]+', '+m[3].split(',')[0].trim()}:null;
+  const w=String(place||'').replace(/^\s*\u{1F4CD}\s*/u,'').trim().split(' \u00b7 ').map(x=>x.trim());
+  if(w.length<2||w.length>3||w.some(x=>!x||x.length>90||/[<>]|https?:|www\.|@/i.test(x)))return null;
+  const street=w.length===3?w.shift():'',near=!street&&/^near /.test(w[0]),town=near?w[0].slice(5):w[0],top=w[1].split(',')[0].trim();
+  return {street:street,near:near,town:town,rest:w[1],full:town+(top===town?'':', '+top)};
+}
+/* a place as another person's light gives it: plain words only. Something that reads like a link, or like code, is no place. */
+function asPlainPlace(p){
+  const t=String(p||'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,200);
+  return /[<>]|https?:|www\.|@|[a-z0-9-]\.(com|net|org|app|io|co|info|biz|xyz|link|site|online|shop|dev|ai|me|ly|gg|ru|cn)\b/i.test(t)?'':t;
+}
+/* the kept name of the light just given here: a card is made from this, never from the words said in the moment */
+function asKeptAt(lat,lng){const q=window.AS_KEPT_AT;return q&&q.lat===lat&&q.lng===lng?q.name:'';}
+/* the same name, as it is said aloud: "Main Street, Nanton", "near Nanton", "Nanton" */
+function asSaidName(k){return k?(k.street?k.street+', ':k.near?'near ':'')+k.town:'';}
+/* the two small files that find a street are fetched only when someone is about to leave a light in a town */
+let asStreetKit=null;
+function asStreetsNear(lat,lng){
+  if(!asStreetKit){
+    const one=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no(new Error('not reached'));};document.head.appendChild(e);});
+    asStreetKit=(window.AS_AROUND?Promise.resolve():one('/map-squares.js')).then(()=>one('/street-name.js')).then(()=>{if(!window.AS_STREETS)throw new Error('not reached');});
+    asStreetKit.catch(()=>{asStreetKit=null;});
+  }
+  return asStreetKit.then(()=>window.AS_STREETS.near(lat,lng));
 }
 /* how many different places were felt: by where they are, since a town's name is shared by many of them */
 function asPlacesFelt(list){return new Set((list||[]).filter(o=>o&&o.place).map(o=>(isFinite(o.lat)&&isFinite(o.lng))?(Math.round(o.lat*300)+'|'+Math.round(o.lng*200)):o.place)).size;}
@@ -5035,11 +5096,9 @@ async function lookupPlace(lat,lng){
   window.AS_LAST_SPOT=null;                                                                /* Build 191 */
   try{var _ma=mirrorAreaFor(lat,lng);if(_ma)return _ma.name||null;}catch(e){}           /* Build 180: the same, for the place that is stored */
   try{
-    const r=await fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${lng},${lat}.json?access_token=${MAPBOX_TOKEN}&types=address,poi,neighborhood,place&limit=1`);
-    const d=await r.json();
-    if(d&&d.features&&d.features.length){
-      const f=d.features[0];
-      try{if(f.place_type&&f.place_type[0]==='poi'&&f.center&&asPublicPoi(f)&&haversine(lat,lng,f.center[1],f.center[0])<=75)window.AS_LAST_SPOT={lat:lat,lng:lng,name:f.text||''};}catch(_){}   /* Build 191: a public place keeps its spot */
+    const f=await asLookAt(lat,lng);
+    if(f){
+      const _far=asPublicAt(f,lat,lng);if(_far!==null)window.AS_LAST_SPOT={lat:lat,lng:lng,name:f.text||'',d:_far};   /* Build 191: a public place keeps its spot */
       const street=f.text||'';
       let town='',country='';
       (f.context||[]).forEach(cx=>{
@@ -5181,6 +5240,10 @@ function submit(lat,lng,text){
   const s=SENSES.find(x=>x.id===sid);if(!s)return;
   /* Build 195 · the person's own choice to pin a joyful light, read once and then let go */
   const _pinned=!!window.AS_PIN_HERE&&asJoyful(sid)&&!AS_MIRROR_LANDING;
+  /* Build 298 · what the sheet was saying when this was sent. A light that never passed the sheet names no street, and rests
+     exactly only where a public place itself was named (its own middle), never beside one. */
+  const _said=AS_MIRROR_LANDING?null:asSaidFor(lat,lng),_street=_said?_said.street:'';
+  const _public=()=>{const q=window.AS_LAST_SPOT;return !!(q&&q.lat===lat&&q.lng===lng&&(_said?_said.exact:q.d<=2));};
   try{window.AS_PIN_HERE=false;if(window.asPinPaint)window.asPinPaint();}catch(e){}
   // Offering from a height: the aura lands where you are looking, and the map descends to meet it.
   // The scale it was given from travels with it — a town offering belongs to the town, honestly labelled.
@@ -5253,10 +5316,11 @@ function submit(lat,lng,text){
   // there is one. The wave keeps the journey; ascentClimb stays defined but unused.
   let _open=false;                                                                                          /* Build 272 · open country, where a home may stand alone */
   const _finishPlace=(place)=>{
-    var _spot=false;try{var _ls=window.AS_LAST_SPOT;_spot=!!(_ls&&_ls.lat===lat&&_ls.lng===lng);}catch(_){}   /* Build 191 */
+    var _spot=false;try{_spot=_public();}catch(_){}   /* Build 191, 298 */
     if(_pinned&&_gScale==='street')_spot=true;                                                                /* Build 195: joy, pinned by choice */
     if(typeof gateSaveOffering==='function'&&!_ap._gone)gateSaveOffering({sense:sid,text:text,priv:isPriv,lat:lat,lng:lng,place:place||null,scale:_gScale,born:Date.now(),_ap:_ap,spot:_spot,open:_open});
     if(!place)return;
+    _ap.kept=place;_ap.spot=_spot?1:0;   /* Build 298 · one's own card says what everyone else's card says */
     if(myOfferings[0])myOfferings[0].place=place;
     const first=document.getElementById('feed').firstChild;
     if(first&&!first.querySelector('.fi-loc')){
@@ -5276,15 +5340,19 @@ function submit(lat,lng,text){
   }catch(e){}
   if(_gScale==='street'){
     const _named=lookupPlace(lat,lng);   /* Build 196 · one lookup names the light's landing words and its first card */
-    /* Build 272 · what is kept is the town, from our own list, never the street. (The other look-up still says whether this is a public place, which keeps its spot.) */
-    const _kept=asOwnTown(lat,lng).catch(()=>null).then(t=>{_open=!t||!!t.open;return asTownLabel(t);});
+    /* Build 272 · what is kept is the town, from our own list; Build 298 · and the street the person saw and left in. (The other look-up still says whether this is a public place, which keeps its spot.) */
+    const _kept=asOwnTown(lat,lng).catch(()=>null).then(t=>{_open=!t||!!t.open;return asTownLabel(t,_street);});
     Promise.all([_kept,Promise.race([_named.catch(()=>null),new Promise(f=>setTimeout(()=>f(null),9000))])]).then(g=>_finishPlace(g[0]));
     /* The strip rises on the same breath every time. If the place-name arrives later, it simply
        fills itself in — the senser never waits on a lookup to know their light landed. */
     try{offerUndoOffer(_ap,_held?900000:120000);}catch(e){}   /* held: the moment closes it */ // ↩ two minutes to take it back
     let _addr=null,_done=false;
     if(_held){try{lastOfferInfo={senseId:sid,text:text,place:null,lat:lat,lng:lng,born:Date.now()};}catch(e){}}
-    _named.then(a=>{a=asNearLabel(a,!!(window.AS_LAST_SPOT&&window.AS_LAST_SPOT.lat===lat&&window.AS_LAST_SPOT.lng===lng));_addr=a;
+    Promise.all([_named,_kept]).then(g=>{
+      /* Build 298 · a public place by its own name; anywhere else, the very words everyone else will see */
+      const _pub=_public(),_k=asKeptName(g[1]);
+      let a=_k&&!_pub?(_k.street?'near ':_k.near?'':'in ')+asSaidName(_k):asNearLabel(g[0],_pub);_addr=a;
+      window.AS_KEPT_AT=_k&&!_pub?{lat:lat,lng:lng,name:g[1]}:null;
       if(_held&&a){try{if(lastOfferInfo&&lastOfferInfo.lat===lat&&lastOfferInfo.lng===lng)lastOfferInfo.place=a;}catch(e){}}
       if(_done&&a){try{const h=document.querySelector('#offer-confirm .oc-head');
         if(h)h.innerHTML=asOfferedHead(a);}catch(e){}}}).catch(()=>{});
@@ -5525,13 +5593,84 @@ function materializeAndSubmit(lat,lng,text){
   },2600);
 }
 let emptyPrompted=false;
-function resolveSpot(){
+function resolveSpot(still){   /* still: the same spot, without the small drift, for showing what it is called (Build 298) */
   const c=map.getCenter();
   if(lastClickPoint)return {lat:lastClickPoint[1],lng:lastClickPoint[0],fromClick:true};
   if(lastSearchPoint && haversine(lastSearchPoint[1],lastSearchPoint[0],c.lat,c.lng)<150)return {lat:lastSearchPoint[1],lng:lastSearchPoint[0],fromSearch:true};
-  if(lastOfferedPoint){const j=()=>(Math.random()-.5)*.0006;return {lat:lastOfferedPoint.lat+j(),lng:lastOfferedPoint.lng+j()};}
+  if(lastOfferedPoint){const j=()=>still?0:(Math.random()-.5)*.0006;return {lat:lastOfferedPoint.lat+j(),lng:lastOfferedPoint.lng+j()};}
   return null;
 }
+/* ═══ WHAT OTHERS WILL SEE, SAID BEFORE IT IS SENT · Build 298 · 1 January 2027 · the founder with Claude ═══
+   While the sheet is open on a spot, one line says exactly the name a light will carry for everyone else: the feeling, the
+   street and the town, and the day. One touch leaves the street out, or puts it back; another says "not this street", because
+   a phone can be a street out. What the line said when the light was sent is what is kept, and nothing that wasn't shown.
+   It says too when a light will rest exactly here. A public place keeps its spot (Build 191), but a home can stand beside a
+   café, and the map can take one for the other. So the person is told, and one touch shows the light softly instead. */
+const AS_SAY={spot:null,town:null,ways:[],at:0,own:null,tender:false,since:0,name:'',pub:false,soft:false,exact:false,exactSince:0,sig:'',turn:0,out:[]};
+const AS_SAY_OPEN='Others see the sense, your words, the place and the day. Never the time, or who you are.';
+const AS_SAY_KEPT='Others see that a memory rests here, and the day. Never your words, the time, or who you are.';
+function asSayKept(){return selSense==='memory'&&memoryPrivate;}          /* a memory whose words are kept private names no street at all */
+function asSayWay(){const w=AS_SAY.spot&&AS_SAY.town&&!AS_SAY.town.open?AS_SAY.ways[AS_SAY.at]:null;return w&&!asSayKept()?w:null;}
+function asSayPublic(){return !!(AS_SAY.spot&&AS_SAY.pub&&selSense&&!asTender(selSense)&&!asSayKept());}
+function asSayExact(){return asSayPublic()?!AS_SAY.soft:!!(window.AS_PIN_HERE&&AS_SAY.spot&&asJoyful(selSense));}
+function asSayOn(){
+  const w=asSayWay();if(!w||AS_SAY.own===false)return false;
+  const tender=asTender(selSense);
+  if(AS_SAY.own===true&&(AS_SAY.tender||!tender))return true;             /* added by hand; but adding it for joy isn't adding it for loneliness */
+  return !tender&&!w.short;
+}
+/* the town from our own list, then the nearest streets: once for each spot, and only while the sheet is open */
+function asSayLook(){
+  const p=document.getElementById('panel'),open=!!p&&(p.classList.contains('show-mobile')||p.classList.contains('show'))&&!p.classList.contains('locating')&&!p.classList.contains('just-offered');
+  const s=open&&map.getZoom()>=13?resolveSpot(true):null;
+  if(!s){AS_SAY.spot=null;return;}
+  if(AS_SAY.spot&&haversine(AS_SAY.spot.lat,AS_SAY.spot.lng,s.lat,s.lng)<8)return;
+  const turn=++AS_SAY.turn,still=()=>turn===AS_SAY.turn&&!!AS_SAY.spot;
+  Object.assign(AS_SAY,{spot:{lat:s.lat,lng:s.lng},town:null,ways:[],at:0,tender:false,since:0,name:'',pub:false,soft:false,exact:false,exactSince:0,own:AS_SAY.out.some(q=>haversine(q.lat,q.lng,s.lat,s.lng)<80)?false:null});
+  let mine=null;try{mine=mirrorAreaFor(s.lat,s.lng);}catch(e){}            /* where the Mirror left a light, nobody is asked */
+  if(!mine)asLookAt(s.lat,s.lng).then(f=>{if(still()&&asPublicAt(f,s.lat,s.lng)!==null){AS_SAY.pub=true;asSayPaint();}}).catch(()=>{});
+  asOwnTown(s.lat,s.lng).then(t=>{
+    if(!still())return null;
+    AS_SAY.town=t;asSayPaint();
+    return t&&!t.open?asStreetsNear(s.lat,s.lng).then(w=>{if(still()){AS_SAY.ways=w;asSayPaint();}}):null;
+  }).catch(()=>{});
+}
+function asSayPaint(){
+  const p=document.getElementById('seen-by'),box=document.getElementById('say-street');if(!p||!box)return;
+  const s=SENSES.find(x=>x.id===selSense),t=AS_SAY.spot?AS_SAY.town:null,w=asSayWay(),on=asSayOn(),kept=asSayKept();
+  const name=kept||!t||!t.town?'':asSaidName({street:on?w.name:'',near:t.near,town:t.town});
+  const why=w&&!on&&AS_SAY.own!==false?(asTender(selSense)?' The street is left out, because this is a tender feeling.':' The street is left out, because it\u2019s a short one.'):'';
+  if(on){if(AS_SAY.name!==w.name){AS_SAY.name=w.name;AS_SAY.since=Date.now();}}else AS_SAY.name='';
+  const exact=asSayExact(),here=exact?', exactly here, as '+(asSayPublic()?'it\u2019s a public place':'you chose'):'';
+  if(exact!==AS_SAY.exact){AS_SAY.exact=exact;AS_SAY.exactSince=Date.now();}
+  const sig=[kept,name,s?s.label:'',on,w?w.name:'',why,AS_SAY.ways.length,here].join('|');
+  if(sig===AS_SAY.sig)return;AS_SAY.sig=sig;
+  if(!name)p.textContent=kept?AS_SAY_KEPT:exact?AS_SAY_OPEN.replace('the place','this exact place'):AS_SAY_OPEN;
+  else{
+    const b=document.createElement('b');b.textContent=(s?s.label:'your sense')+' \u00b7 '+name+' \u00b7 today';
+    p.replaceChildren('Others will see: ',b,', and your words'+here+'. Never '+(on?'a house number, ':'')+'the time, or who you are.'+why);
+  }
+  const had=box.contains(document.activeElement);box.replaceChildren();box.hidden=!w;if(!w)return;
+  const add=(words,then)=>{const b=document.createElement('button');b.type='button';b.textContent=words;b.addEventListener('click',()=>{then();AS_SAY.tender=asTender(selSense);asSayPaint();AS_SAY.since=1;});box.appendChild(b);};
+  const far=q=>haversine(q.lat,q.lng,AS_SAY.spot.lat,AS_SAY.spot.lng)>=80;
+  if(on){
+    add('Leave the street out',()=>{AS_SAY.own=false;AS_SAY.out=AS_SAY.out.filter(far).concat([AS_SAY.spot]);});      /* remembered for this visit only, in this open page */
+    if(AS_SAY.ways.length>1)add('Not this street?',()=>{AS_SAY.at=(AS_SAY.at+1)%AS_SAY.ways.length;AS_SAY.own=true;});
+  }else add('Add the street: '+w.name,()=>{AS_SAY.own=true;AS_SAY.out=AS_SAY.out.filter(far);});
+  if(had)try{box.firstChild.focus({preventScroll:true});}catch(e){}
+  /* the sheet's own title follows, so that one sheet never names two streets */
+  try{const h=document.getElementById('ptitle'),m=/^Offer a sense (?:at|near) (.+)$/.exec(h.textContent);if(m){const q=m[1].split(',')[0].trim();if(q!==w.name&&asLooksLikeStreet(q))h.textContent='Offer a sense at '+w.name;}}catch(e){}
+}
+/* at the moment of sending: only what the line had been saying for at least half a second */
+function asSayTake(spot){
+  const q=window.AS_SAID={lat:spot.lat,lng:spot.lng,street:'',exact:false,t:Date.now()};
+  try{asSayPaint();if(!AS_SAY.spot||haversine(AS_SAY.spot.lat,AS_SAY.spot.lng,spot.lat,spot.lng)>=80)return;
+    const w=asSayOn()?asSayWay():null;
+    if(w&&AS_SAY.name===w.name&&Date.now()-AS_SAY.since>=500)q.street=w.name;
+    q.exact=asSayExact()&&Date.now()-AS_SAY.exactSince>=500;
+  }catch(e){}
+}
+function asSaidFor(lat,lng){const q=window.AS_SAID;window.AS_SAID=null;return q&&Date.now()-q.t<20000&&haversine(q.lat,q.lng,lat,lng)<80?q:null;}
 const sbtnGo=()=>{
   const _n=Date.now();if(window.__sbT&&_n-window.__sbT<600)return;window.__sbT=_n;
   const inp=document.getElementById('inp');
@@ -5539,6 +5678,7 @@ const sbtnGo=()=>{
   const spot=resolveSpot();
   if(!spot){ const panel=document.getElementById('panel'); if(panel&&panel.classList.contains('show-mobile')){panel.classList.add('locating');} else {openPlacePrompt('Where would you like to place this Aurasense?');} showMsg('Choose where to offer — search a place, or tap the map',6000); try{const _oi=document.getElementById('ol-input');if(_oi){_oi.scrollIntoView({block:'center'});_oi.focus({preventScroll:true});}}catch(e){} return; }
   if(!v && !emptyPrompted){ showMsg('Would you like to say what this felt like? — optional, but it is the part another senser will feel. Press offer again to send it wordlessly.',7000,'witness','#c4b5fd'); inp.focus(); inp.classList.add('inp-glow'); emptyPrompted=true; return; }
+  asSayTake(spot);   /* Build 298 · what goes with the light is what the sheet was saying */
   if(spot.fromClick)lastClickPoint=null;
   materializeAndSubmit(spot.lat,spot.lng,v);
   if(spot.fromSearch && lastSearchLabel){
@@ -9912,7 +10052,7 @@ function lfAction(act,i,ic){
   if(act==='offer'){lfOpenOffer(i);}
   else if(act==='visit'){closeLiveFeed();if(typeof map!=='undefined'&&map.flyTo)map.flyTo({center:[r.lng,r.lat],zoom:14,duration:2600});showMsg('Travelling to this aura…');}
   else if(act==='comment'){myAuraColors.push(r.color);paFeedAt=performance.now();paFeedColor=r.color;showMsg('A question is a reaching \u2014 in the asking, a thread of this light joined your aura. Questions themselves will travel in alphasense, arriving with profiles.',5600,'witness',r.color);}
-  else if(act==='share'){openPostcard({title:r.label,color:r.color,words:r.intent,place:'📍 '+r.street+', '+r.city,symbolSVG:(SENSE_SYMBOLS[r.sid]||'').replace('width="22" height="22"','width="460" height="460"')});}
+  else if(act==='share'){openPostcard({title:r.label,color:r.color,words:r.intent,place:'📍 '+(r.kept||r.street+', '+r.city),symbolSVG:(SENSE_SYMBOLS[r.sid]||'').replace('width="22" height="22"','width="460" height="460"')});}
 }
 let myPostcards=[],pcLast=null,myBonds=[];
 function pcLog(){if(pcLast&&!pcLast._logged){pcLast._logged=true;myPostcards.push({title:pcLast.title,color:pcLast.color,words:pcLast.words,place:pcLast.place,symbolSVG:pcLast.symbolSVG,glyphSVG:pcLast.glyphSVG,t:Date.now()});}}
@@ -10170,11 +10310,12 @@ async function lfLoadTrue(){
     lfRows=r.data.map(row=>{
       const s=SENSES.find(x=>x.id===row.sense);if(!s)return null;
       if(typeof row.lat!=='number'||typeof row.lng!=='number')return null;
-      const kn=asKeptName(row.place),pl=kn?[(kn.near?'near ':'')+kn.town,kn.rest]:String(row.place||'').split(',');   /* Build 272 */
+      row.place=asPlainPlace(row.place);
+      const kn=asKeptName(row.place),pl=kn?[asSaidName(kn),kn.rest===kn.town?'':kn.rest]:String(row.place||'').split(',');   /* Build 272, 298 */
       return {sid:row.sense,label:s.label,color:s.color,
         street:(pl[0]||'').trim()||'a place on the living map',
         city:pl.slice(1).join(',').trim(),
-        lng:row.lng,lat:row.lat,
+        lng:row.lng,lat:row.lat,kept:kn?row.place:'',
         handle:'',                                             // no accounts yet \u2014 so no name is invented
         intent:row.priv?'(a memory, kept private)':(row.text||''),id:row.id,
         t:asDayAt(row),day:1};
@@ -10529,7 +10670,7 @@ function asOfferTap(){
 }
 function raiseOfferPanel(address){
   const pt=document.getElementById('ptitle');
-  if(pt)pt.textContent=address?('Offer a sense at '+address):'Offer a sense to this place';
+  if(pt)pt.textContent=address?('Offer a sense '+(/^(near|in)\s/i.test(address)?'':'at ')+address):'Offer a sense to this place';
   openOfferSheet();
   const sb=document.getElementById('sbtn');if(sb)sb.classList.add('sbtn-glow');
 }
@@ -10681,7 +10822,7 @@ function showOfferConfirm(senseId,text,place,lat,lng){
       const _kb=box.querySelector('.oc-keep');if(_kb)_kb.addEventListener('click',()=>{try{gpModal();}catch(e){}});}}}catch(e){}
   try{const _oa=box.querySelector('.oc-actions');if(_oa)_oa.insertAdjacentHTML('beforeend','<button type="button" class="oc-btn oc-card">\ud83c\udfb4 Make a card of it</button>');
   const _cb=box.querySelector('.oc-card');
-  if(_cb)_cb.addEventListener('click',()=>{const s2=SENSES.find(x=>x.id===senseId);if(typeof openPostcard==='function'&&s2){openPostcard({title:'Aurasense of '+s2.label,color:s2.color,words:(text||'').slice(0,140),place:place||'',exact:!/^near\s/i.test(place||''),symbolSVG:_offSym(senseId,s2.color)});}});}catch(e){}
+  if(_cb)_cb.addEventListener('click',()=>{const s2=SENSES.find(x=>x.id===senseId);if(typeof openPostcard==='function'&&s2){openPostcard({title:'Aurasense of '+s2.label,color:s2.color,words:(text||'').slice(0,140),place:asKeptAt(lat,lng)||place||'',exact:!asKeptAt(lat,lng)&&!/^near\s/i.test(place||''),symbolSVG:_offSym(senseId,s2.color)});}});}catch(e){}
   const again=box.querySelector('.oc-here');
   if(again)again.addEventListener('click',()=>{
     if(panel){panel.classList.remove('just-offered','offer-quiet');panel.style.bottom='';panel.style.maxHeight='';try{panel.scrollTop=0;}catch(e){}}
@@ -10697,7 +10838,7 @@ function showOfferConfirm(senseId,text,place,lat,lng){
     const oi=document.getElementById('ol-input');if(oi){oi.value='';}
   });
   const soc=box.querySelector('.oc-social');
-  if(soc)soc.addEventListener('click',()=>{try{const li=lastOfferInfo,s2=li?SENSES.find(x=>x.id===li.senseId):null;if(s2){openPostcard({title:s2.label,color:s2.color,words:li.text,place:'📍 '+(li.place||'this spot'),symbolSVG:(SENSE_SYMBOLS[s2.id]||'').replace('width="22" height="22"','width="460" height="460"'),photo:(myOfferings[0]&&myOfferings[0].photo)||null});}else if(typeof showMsg==='function')showMsg('Offer an aurasense first ✧');}catch(e){}});
+  if(soc)soc.addEventListener('click',()=>{try{const li=lastOfferInfo,s2=li?SENSES.find(x=>x.id===li.senseId):null;if(s2){openPostcard({title:s2.label,color:s2.color,words:li.text,place:'📍 '+(asKeptAt(li.lat,li.lng)||li.place||'this spot'),symbolSVG:(SENSE_SYMBOLS[s2.id]||'').replace('width="22" height="22"','width="460" height="460"'),photo:(myOfferings[0]&&myOfferings[0].photo)||null});}else if(typeof showMsg==='function')showMsg('Offer an aurasense first ✧');}catch(e){}});
 }
 function reopenLastAura(){const li=lastOfferInfo;if(!li)return;showOfferConfirm(li.senseId,li.text,li.place,li.lat,li.lng);}
 function closeOfferSheet(){
@@ -10892,18 +11033,20 @@ function pa2Draw(){
   const c0=c.createRadialGradient(cx,cy,0,cx,cy,baseR*0.36);c0.addColorStop(0,'rgba(245,242,255,0.45)');c0.addColorStop(1,'rgba(220,210,255,0)');c.fillStyle=c0;c.beginPath();c.arc(cx,cy,baseR*0.36,0,TWO);c.fill();
   c.globalAlpha=1;pa2Raf=requestAnimationFrame(pa2Draw);
 }
-function openPlaceAura(lat,lng,addr){
+function openPlaceAura(lat,lng,addr,own){
   const page=document.getElementById('placeaura-page');if(!page)return;
   if(typeof currentPopup!=='undefined'&&currentPopup){currentPopup.remove();currentPopup=null;}
   pa2Point={lat,lng};
   let here=auraPoints.filter(p=>haversine(p.lat,p.lng,lat,lng)<30);
   if(!here.length)here=auraPoints.filter(p=>haversine(p.lat,p.lng,lat,lng)<150);
+  /* Build 298 · when a light names its street, this is the aura of the whole street: every light that says the same street and town */
+  if(own&&own.street){const same=auraPoints.concat(window.AS_LIGHTS_UNDRAWN||[]).filter(p=>{const k=asKeptName(p.kept);return k&&k.street===own.street&&k.town===own.town&&k.rest===own.rest;});if(same.length)here=same;}
   const counts={},order=[];
   here.forEach(p=>{if(counts[p.sense]==null){counts[p.sense]=0;order.push(p.sense);}counts[p.sense]++;});
   const ranked=order.sort((a,b)=>counts[b]-counts[a]);
   pa2Layers=ranked.map(sid=>{const s=SENSES.find(x=>x.id===sid);return {color:s?s.color:'#a78bfa',label:s?s.label:sid,count:counts[sid]};});
   const shortAddr=addr?addr.split(',')[0]:'this place';
-  const title=document.getElementById('pa2-title');if(title)title.innerHTML='The Aura of <b>'+(addr||'this place')+'</b>';
+  const title=document.getElementById('pa2-title');if(title)title.innerHTML='The Aura of <b>'+escT(addr||'this place')+'</b>';   /* Build 298 · made safe: a name can come from someone else's light */
   const add=document.getElementById('pa2-add');if(add){add.textContent='✦ Can you add to the aura of '+shortAddr+'?';
     let shr=document.getElementById('pa2-share');
     if(!shr){shr=document.createElement('button');shr.id='pa2-share';shr.className=add.className;shr.style.marginTop='8px';if(add.parentNode)add.parentNode.insertBefore(shr,add.nextSibling);shr.addEventListener('click',()=>{if(typeof showMsg==='function')showMsg('Shareable links to a place’s aura arrive with launch');});}
@@ -10956,14 +11099,16 @@ function asJoyful(id){return AS_JOYFUL.indexOf(id)>-1;}
 window.AS_PIN_HERE=false;
 (function(){
   var b=document.getElementById('pin-here'),w=document.getElementById('pin-wrap');if(!b||!w)return;
-  function paint(){var on=!!window.AS_PIN_HERE;b.textContent=on?'\u2726 Pinned to this exact spot, for all to see':'\u25cc Shown softly, as this area';
-    b.classList.toggle('pin-on',on);b.setAttribute('aria-pressed',on?'true':'false');}
+  var note=w.querySelector('.pin-note'),NOTE=note?note.textContent:'',PUB='This is a public place, so a light given here rests exactly where you are. If you are at home beside it, touch the button to show yours softly instead.';
+  function paint(){var p=asSayPublic(),on=p?!AS_SAY.soft:!!window.AS_PIN_HERE;b.textContent=on?'\u2726 Pinned to this exact spot, for all to see':'\u25cc Shown softly, as this area';
+    b.classList.toggle('pin-on',on);b.setAttribute('aria-pressed',on?'true':'false');if(note)note.textContent=p?PUB:NOTE;}
   window.asPinPaint=paint;
-  b.addEventListener('click',function(){window.AS_PIN_HERE=!window.AS_PIN_HERE;paint();});
+  b.addEventListener('click',function(){if(asSayPublic()){AS_SAY.soft=!AS_SAY.soft;window.AS_PIN_HERE=false;}else window.AS_PIN_HERE=!window.AS_PIN_HERE;paint();asSayPaint();AS_SAY.exactSince=1;});
   /* a sense can be chosen from many places, so the choice simply follows whichever sense is held */
-  var last=null,sb=document.getElementById('seen-by'),sOpen=sb?sb.textContent:'',sKept='Others see that a memory rests here, and the day. Never your words, the time, or who you are.';
-  setInterval(function(){try{var j=!!(selSense&&asJoyful(selSense)),t=(selSense==='memory'&&memoryPrivate)?sKept:sOpen;if(sb&&sb.textContent!==t)sb.textContent=t;   /* Build 269 */
-    if(j!==last){last=j;w.classList.toggle('show',j);if(!j&&window.AS_PIN_HERE){window.AS_PIN_HERE=false;paint();}}}catch(e){}},400);
+  var last=null;
+  setInterval(function(){try{asSayLook();}catch(e){}try{asSayPaint();}catch(e){}   /* Build 298 (and 269) · the line that says what others will see */
+    try{var j=!!(selSense&&asJoyful(selSense)),p=asSayPublic(),now=j+'|'+p;
+    if(now!==last){last=now;w.classList.toggle('show',j||p);if(!j)window.AS_PIN_HERE=false;paint();}}catch(e){}},400);
 })();
 // ---- Memory offering button ----
 let memoryPrivate=false;
@@ -12060,7 +12205,7 @@ function asSoftPoint(sense,lat,lng,open){
   return {lat:+gl.toFixed(6),lng:+gn.toFixed(6)};
 }
 function asSoftPlace(sense,place){
-  if(!place)return place;                                     /* Build 191: every light, not only tender ones */
+  if(!place||asKeptName(place))return place;                  /* Build 191: every light, not only tender ones. Build 298: a name of our own holds no door, and "17 Avenue SW" is a street */
   return String(place).replace(/^\s*\d+[A-Za-z]?\s*[-\u2013]?\s*\d*\s+/,'');   /* the street, not the door */
 }
 /* Build 196 · the words a light is named by, for the person who offered it and for its card: the street it is
@@ -12075,8 +12220,8 @@ function asNearLabel(place,exact){
 }
 function asOfferedHead(label){
   if(!label)return '\u2728 Aura just offered here';
-  var m=/^near\s+([\s\S]*)$/i.exec(String(label));
-  return m?('\u2728 Aura just offered near <b>'+escT(m[1])+'</b>'):('\u2728 Aura just offered at <b>'+escT(String(label))+'</b>');
+  var m=/^(near|in)\s+([\s\S]*)$/i.exec(String(label));
+  return m?('\u2728 Aura just offered '+m[1].toLowerCase()+' <b>'+escT(m[2])+'</b>'):('\u2728 Aura just offered at <b>'+escT(String(label))+'</b>');
 }
 /* Build 197 · the founder: "why would someone share their address in a postcard publicly on social media". A card
    travels further than the map, so it names only what is both true and safe: the town, or a public place's own
@@ -12110,7 +12255,8 @@ function asStreetArea(t){
 function asPlaceParts(place,exact){
   var s=String(place||'').replace(/^\s*\u{1F4CD}\s*/u,'').trim();
   if(!s)return {area:'',town:'',full:''};
-  var own=asKeptName(s);if(own)return {area:'',town:own.town,full:own.full,near:own.near};   /* Build 272 · a kept name is a town already */
+  var own=asKeptName(s);
+  if(own){var oa=own.street?asStreetArea(own.street):'';return {area:oa,town:own.town,full:oa?oa+', '+own.town:own.full,near:own.near};}   /* Build 272 · our own name: its town. Build 298 · and its street's area, never the whole street */
   if(exact&&!/^near\s/i.test(s)){
     var ep=s.split(/\s*,\s*/).filter(Boolean);
     if(ep.length&&!asLooksLikeStreet(ep[0]))return {area:ep[0],town:ep[1]||'',full:s,pub:1};   /* a public place keeps its name */
@@ -14707,6 +14853,7 @@ async function gateLoadOfferings(){
     if(r&&r.error)console.warn('[gate] load',r.error.message||r.error);
     const _uns=asUnseen();   /* Build 266 · lights this person chose not to see on this phone */
     const pub=(r&&Array.isArray(r.data))?r.data.filter(row=>!(row&&_uns.indexOf(row.id)>=0)).reverse():[];
+    pub.forEach(row=>{if(row)row.place=asPlainPlace(row.place);});   /* Build 298 */
 
     let own=0,other=0;
     /* Build 201 · the founder: "I can't see the blooms on the map now." The map shows at most sixty other lights, and it was
@@ -14717,7 +14864,7 @@ async function gateLoadOfferings(){
       const s=SENSES.find(x=>x.id===row.sense);if(!s)return;
       if(typeof row.lat!=='number'||typeof row.lng!=='number')return;
       const born=Date.parse(row.created_at)||Date.now();
-      auraPoints.push({lat:row.lat,lng:row.lng,sense:row.sense,text:row.text||'',born:born,intensity:1,phase:Math.random()*Math.PI*2,priv:!!row.priv,photo:null,gateId:row.id,_mine:1});   /* Build 266 · one's own light can always be taken back */
+      auraPoints.push({lat:row.lat,lng:row.lng,sense:row.sense,text:row.text||'',born:born,intensity:1,phase:Math.random()*Math.PI*2,priv:!!row.priv,photo:null,gateId:row.id,_mine:1,kept:row.place||'',spot:row.spot?1:0});   /* Build 266 · one's own light can always be taken back */
       myAuraColors.push(s.color);
       myOfferings.push({photo:null,sense:row.sense,label:s.label,color:s.color,text:row.text||'',time:relTime(born),born:born,place:row.place||null,lat:row.lat,lng:row.lng});
       own++;
@@ -14731,8 +14878,8 @@ async function gateLoadOfferings(){
       const born=asDayAt(row);   /* Build 269 · its day, never its time */
       /* Build 191: another person's light is shown as its whole area, never on a door, unless it was given at a public place */
       if(!window.AS_SHOWN_SET){const _n=_room();window.AS_SHOWN_SET=new Set(_n>0?_fit.slice(-_n):[]);}   /* Build 201 · the newest */
-      if(!window.AS_SHOWN_SET.has(row)){window.AS_LIGHTS_UNDRAWN.push({lat:row.lat,lng:row.lng,sense:row.sense,born:born});other++;return;}
-      auraPoints.push({lat:row.lat,lng:row.lng,sense:row.sense,text:row.text||'',born:born,intensity:1,phase:Math.random()*Math.PI*2,priv:!!row.priv,photo:null,id:row.id,day:1,field:(row.spot?undefined:asAreaField(row.lat,row.lng))});
+      if(!window.AS_SHOWN_SET.has(row)){window.AS_LIGHTS_UNDRAWN.push({lat:row.lat,lng:row.lng,sense:row.sense,born:born,text:row.text||'',priv:!!row.priv,id:row.id,kept:row.place||''});other++;return;}
+      auraPoints.push({lat:row.lat,lng:row.lng,sense:row.sense,text:row.text||'',born:born,intensity:1,phase:Math.random()*Math.PI*2,priv:!!row.priv,photo:null,id:row.id,day:1,kept:row.place||'',spot:row.spot?1:0,field:(row.spot?undefined:asAreaField(row.lat,row.lng))});
       other++;
     });
     window.AS_SHOWN_SET=null;   /* Build 201 · chosen afresh at every load */
@@ -15666,7 +15813,7 @@ function mine(){
 function postcard(){
   if(st!=='end')return;
   var s=SS,sid=SID,txt=WORDS,pl='';
-  try{if(lastOfferInfo&&lastOfferInfo.lat===LAT&&lastOfferInfo.lng===LNG&&lastOfferInfo.place)pl=String(lastOfferInfo.place);}catch(e){}
+  try{if(lastOfferInfo&&lastOfferInfo.lat===LAT&&lastOfferInfo.lng===LNG&&lastOfferInfo.place)pl=asKeptAt(LAT,LNG)||String(lastOfferInfo.place);}catch(e){}
   close(function(){
     try{undoHide();}catch(e){}
     try{openPostcard({title:'Aurasense of '+s.label,color:s.color,words:(txt||'').slice(0,140),place:pl,symbolSVG:_offSym(sid,s.color)});}catch(e){}
@@ -15936,7 +16083,7 @@ body:has(#livefeed-page.show) #as-menu,body:has(#as-pick.lit) #as-menu,body.pane
 @media (prefers-reduced-motion:reduce){#as-menu{transition:none}}
 </style>
 <a id="as-menu" href="/everything" aria-label="Menu: everything in Aurasense">Menu</a>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">31 Dec 2026 · </span>297<span class="bs-l"> · tap to refresh</span></div>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">1 Jan 2027 · </span>298<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no
@@ -18497,7 +18644,7 @@ body.calm .as-smoke{display:none}
 /* ═══ 13 Oct 2026 · build 153 ═══════════════════════════════════════════════════════════════════════════
    The founder: "Sense offering submission button is blank from sense panel." On the lit panel the send button was left
    dark, on a dark band, with dark words. Now it is a warm pill of light on a light band. */
-#panel.as-lit:not(.just-offered) #srow{background:linear-gradient(rgba(255,251,245,0),rgba(255,251,245,.98) 26%)!important}
+#panel.as-lit:not(.just-offered) #srow{background:linear-gradient(rgba(255,251,245,0),rgb(255,251,245) 16px)!important}
 #panel.as-lit #sbtn{background:linear-gradient(180deg,#fff8ee,#fbe6cc)!important;color:#3b2a3a!important;border:1px solid rgba(214,150,70,.75)!important;border-radius:999px!important;box-shadow:0 0 22px rgba(233,181,106,.4);font-family:var(--serif,Georgia,serif);font-size:16px;font-weight:600;min-height:46px;text-shadow:none!important;filter:none}
 #panel.as-lit #sbtn:hover{box-shadow:0 0 30px rgba(233,181,106,.62)}
 #panel.as-lit #sbtn.sbtn-glow{animation:b153glow 1.6s ease-in-out infinite}
