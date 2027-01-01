@@ -55,10 +55,12 @@ function groups(m) {
   put('about', 'About you', A.map(function (x) { return bit('', x[1], Array.isArray(p[x[0]]) ? p[x[0]].join(', ') : p[x[0]]); }), A.length ? 'What you said when you made your aura.' : '');
   var B = m.as_homes || []; put('homes', 'Homes you’re looking at', B.slice().reverse().map(function (x) { return bit(day(x.at), x.n || 'A home without a name', x.r || ''); }), B.length ? many(B.length, 'home', 'homes') + ', from Sense Before You Sign.' : '');
   var N = (m.as_heard || []).length; put('notes', 'Your notes to us', [], N ? many(N, 'note', 'notes') + '. Their answers are at aurasense.app/tell-us.' : '', 'You won’t be able to read their answers here any more.');
+  var Q1 = m.as_usual; put('usual', 'The weekly question', [], Q1 ? (Q1.off ? 'You asked not to be asked “Is it as usual there today?”' : Q1.t ? 'Last asked on ' + day(Q1.t) + '.' : 'Not asked about ' + many(Q1.not.length, 'place', 'places') + ' where you said you aren’t.') : '', 'It may be asked again.');
+  var E = (m.as_seen || []).length; put('seen', 'Lights you’ve been shown', [], E ? many(E, 'light', 'lights') + ' that other people left. Only this ' + PHONE + ' remembers which, so that a light of yours says “before seeing any other light near here” only when that’s true.' : '', 'A light you leave later could say that it came first when it didn’t.');
   var U = (m.as_unseen || []).length; put('unseen', 'Lights you chose not to see', [], U ? many(U, 'light', 'lights') + ' hidden on this ' + PHONE + ' only.' : '', 'You may see them on the map again.');
   return G;
 }
-var OF = { homes: ['as_homes'], path: ['as_living_path'], choices: ['as_tj_mine'], corners: ['as_corners'], shifts: ['AS_SHIFTS'], gifts: ['as_gifts'], vesica: ['as_vesica'], notes: ['as_heard'], unseen: ['as_unseen'], mirror: ['as_gl_kept', 'as_mr_held', 'as_mirror_thread', 'as_reminding'] };
+var OF = { homes: ['as_homes'], path: ['as_living_path'], choices: ['as_tj_mine'], corners: ['as_corners'], shifts: ['AS_SHIFTS'], gifts: ['as_gifts'], vesica: ['as_vesica'], notes: ['as_heard'], usual: ['as_usual'], seen: ['as_seen'], unseen: ['as_unseen'], mirror: ['as_gl_kept', 'as_mr_held', 'as_mirror_thread', 'as_reminding'] };
 var IN = { stories: ['stories'], well: ['well'], mirror: ['mirror'], readings: ['soul', 'soulAt'], weave: ['syncs'], openings: ['ops'], given: ['given'] };
 var OFME = { about: ['handle', 'realname', 'address', 'homeCity', 'mood', 'spiritual', 'personality', 'sensory', 'interests'], readings: ['qzDone', 'qzColors', 'qzMeta', 'questCount'] };
 function forget(id) {

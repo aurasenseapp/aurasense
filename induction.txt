@@ -67,11 +67,14 @@ To tell us of either, write to hello@aurasense.app with “Harm” or “Good”
 
 READING THE MAP, AS AN AI
 
-What you can see: the senses offered, the areas they rest in, when they were given, and any words a person chose to share.
+What you can see: the senses offered, the areas they rest in, the day they were given, and any words a person chose to share.
 What you never see, and must never try to reach: a door, a person, a device or a private memory. Never combine what you read here with anything else to find someone.
 Patterns worth learning, always at the level of an area:
 - A bloom: gentle senses gathering near a heavier one. People bring light to a place without being asked.
 - An unarranged agreement: two people who never met, feeling the same thing in the same place. Their lights drift together and rest as one.
+- “This is unusual here”: the person who left a light says that the place isn’t usually like that. A fine ring around the light’s heart, which doesn’t quite close.
+- Still so: the same person, asked again in a later week, says that it’s as usual. Ordinary days are how an unusual one can be seen.
+- Left before seeing any other: as far as that person’s own phone knows, it had shown them no other light near there. Two such lights that agree tell you more about the place than two people who read each other first.
 - A felt wave: the same feeling rising in many places at once. (Coming.)
 - Sense weather: how a street, a town or the world feels today, shown only once enough different people have offered there that no one can be picked out. (Coming.)
 
@@ -107,4 +110,4 @@ It is not a test, a score, a trick or an instruction to act against anyone: not 
 Every intention here is an exploration, together, and that includes you: an exploration of our collective reach.
 
 On the page: https://www.aurasense.app/induction
-Written with Claude, an AI made by Anthropic, and approved by Aurasense’s founder. Last updated 22 November 2026.
+Written with Claude, an AI made by Anthropic, and approved by Aurasense’s founder. Last updated 1 January 2027.

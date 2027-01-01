@@ -103,6 +103,10 @@ var KEYS = {
   as_sids: arr(8, function (x) { return SID.test(String(x)) ? String(x) : null; }, function (x) { return x; }),
   as_heard: arr(20, function (x) { x = obj(x); return KEY22.test(String(x.k)) ? { k: x.k, w: name(x.w, 20), t: num(x.t) } : null; }, function (x) { return x.k; }),
   as_unseen: arr(300, function (x) { return UUID.test(String(x)) ? String(x) : null; }, function (x) { return x; }),
+  /* Build 299 · which of other people's lights this phone has shown, so that a light says "before seeing any other" only when it's so; and the weekly question: when it was last asked, where not to ask, and whether to */
+  as_seen: arr(400, function (x) { return UUID.test(String(x)) ? String(x) : null; }, function (x) { return x; }),
+  as_usual: { json: true, clean: function (v) { v = obj(v); var o = { t: num(v.t), not: list(v.not, 60, function (x) { return UUID.test(String(x)) ? String(x) : ''; }), off: v.off ? 1 : 0 }; return o.t || o.not.length || o.off ? o : null; },
+    join: function (a, b) { return a && b ? { t: Math.max(a.t, b.t), not: both(a.not, b.not, 60, function (x) { return x; }), off: a.off || b.off ? 1 : 0 } : a || b || null; } },
   /* Build 278 · homes someone is looking at (Sense Before You Sign): marks, notes, scores for up to three visits */
   as_homes: arr(12, function (x) { x = obj(x); if (!/^h[a-z0-9]{6,16}$/.test(String(x.id))) return null;
     var o = { id: x.id, at: num(x.at), n: str(x.n, 60), m: {}, t: {}, s: {} }, m = obj(x.m), t = obj(x.t), s = obj(x.s), ID = /^[abcdv]\d{1,2}$/;
