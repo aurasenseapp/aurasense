@@ -56,6 +56,13 @@ if __name__ == '__main__':
         start(*rows); W = phone('giver'); arrive(W); w0 = waits(W); pick(W, sense); send(W, 'Here.'); t = after(W); ok('said of it: ' + (words if '(' not in words else t), bool(re.fullmatch(words.replace('.', r'\.') if '(' not in words else words, t)) and len(w0) == (2 if rows else 0) and not W.errors, [t, w0, W.errors[:1]]); W.close()
     start(NEAR[0]); W = phone('giver'); arrive(W); ok('one light is spoken of as one', waits(W) == ['Another light near here waits for yours.', 'See it now'], waits(W)); W.close()
 
+    print('A first light, from the opening')
+    keep, S.INIT = S.INIT, "try{localStorage.setItem('as_gl_seen','1');}catch(e){}"; L = start(*NEAR); W = phone('newcomer'); S.INIT = keep
+    W.page.goto('http://www.aurasense.app/index-mapbox.html', wait_until='commit'); W.page.wait_for_function("!!window.__H&&document.body.classList.contains('seeking')", timeout=90000); W.page.wait_for_timeout(4000); ok('nobody’s lights count as seen while the opening covers the map', not any(shown(W, r) for r in L))
+    W.page.evaluate("p=>window.postMessage({aurasense:'seeking-complete',sense:'Sound',senseKey:'sound',where:p[0]+', '+p[1],here:false,words:'',doing:null},'*')", list(HERE)); W.page.wait_for_timeout(9000); w = white(W); landed(W, 3); m = told('mark_light')
+    ok('on the way down, the others near it wait', len(w) == 3 and all(x and v for _, x, v in w), w); ok('the feeling was chosen first, and the keeper is told so', len(m) == 1 and m[0]['p_apart'] is True, m); ok('then they take their colours', all(not x and not v for _, x, v in white(W)), white(W))
+    ok('and someone’s very first light can find another like it', after(W) == 'Someone else sensed Sound near here too. Neither of you had seen the other’s.', W.js("document.getElementById('ash-seen').textContent")); ok('nothing went wrong on the page', not W.errors, W.errors[:2]); W.close()
+
     print('Someone who would rather see them first')
     L = start(*NEAR); W = phone('giver'); J = W.js; arrive(W); W.page.locator('#wait-now').click(); W.page.wait_for_timeout(900)
     ok('one touch, and they shine', all(not w and not v for _, w, v in white(W)) and waits(W) == [], white(W)); ok('on a phone the sheet steps aside, so they can be seen', not J("document.getElementById('panel').classList.contains('show-mobile')")); ok('and they count as seen', all(shown(W, r) for r in L))

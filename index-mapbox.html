@@ -5729,6 +5729,8 @@ function asSaw(list){                                                     /* the
   (list||[]).forEach(p=>{const id=p&&p.id;if(id&&AS_UUID.test(String(id))&&!(window.AS_MINE_IDS||{})[id]&&!set.has(id)){set.add(id);more=true;}});
   if(more&&!AS_OWN.later)AS_OWN.later=setTimeout(()=>{AS_OWN.later=0;try{localStorage.setItem('as_seen',JSON.stringify([...set].slice(-400)));}catch(e){}},800);
 }
+/* A first light, from the opening, was chosen before anyone else's could be seen. So the others near it wait on the way down too, until it has landed. */
+window.asFirstComing=function(lat,lng){AS_OWN.show=false;AS_OWN.spot={lat:lat,lng:lng};AS_OWN.hold=Date.now()+60000;};
 function asOthersNear(lat,lng){return auraPoints.concat(window.AS_LIGHTS_UNDRAWN||[]).filter(p=>p&&p.id&&haversine(lat,lng,p.lat,p.lng)<=AS_NEAR);}
 function asApart(lat,lng){                                                /* true, false, or null when it can't be known: someone who came by a postcard has already read one light */
   try{if(sessionStorage.getItem('as_card_raw'))return null;}catch(e){}
@@ -17146,6 +17148,7 @@ body:has(#myaura-page.show) #build-stamp:hover{opacity:1}
     if(id)selSense=id;
     leave();
     if(!spot||!id){ arrived(); try{showMsg('Your light is here — choose where to place it ✧');}catch(e){} return; }
+    try{window.asFirstComing(spot.lat,spot.lng);}catch(e){}   /* Build 299 */
     descend(spot.lat,spot.lng,function(){
       try{ materializeAndSubmit(spot.lat,spot.lng,''); }catch(e){}
       /* the page returns a breath after the light lands, not before */
