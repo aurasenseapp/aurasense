@@ -21,8 +21,9 @@ D = json.loads(read('which-way.json')); C = D['cases']; N = len(C); who = collec
 print('The count')
 ids = [c['id'] for c in C]
 check(len(set(ids)) == N and all(re.fullmatch(r'[a-z][a-z-]+', i) for i in ids), f'{N} lights, each with its own plain name')
-for k, allowed in (('who', D['who']), ('open', D['open']), ('mood', D['mood'])): check(all(c[k] in allowed for c in C), f'every light has a true "{k}"')
-check(all(c['url'].startswith('https://') and c['source'] and c['title'] and c['when'] and c['where'] and c['what'] and c['who_words'] and c['open_words'] and c['end'] for c in C), 'every light has its story, its source, and how it ended')
+for k, allowed in (('who', D['who']), ('open', D['open']), ('told', D['told']), ('mood', D['mood'])): check(all(c[k] in allowed for c in C), f'every light has a true "{k}"')
+check(all(c['url'].startswith('https://') and c['source'] and c['title'] and c['when'] and c['where'] and c['what'] and c['who_words'] and c['open_words'] and c['told_words'] and c['end'] for c in C), 'every light has its story, its source, whether it told anyone, and how it ended')
+check(all(('told_url' in c) == ('told_source' in c) and c.get('told_url', 'https://').startswith('https://') for c in C), 'where the answer came from somewhere else, that source is named too')
 check(all(len(c.get('said', '').split()) < 15 for c in C) and len({c['url'] for c in C if c.get('said')}) == sum('said' in c for c in C), 'an AI’s own words are quoted briefly, and once from each source')
 check(all(re.fullmatch(r'\d{4}-\d\d-\d\d', c['added']) and c['added'] <= D['updated'] for c in C), 'every light has the day it was added')
 check(all('—' not in json.dumps(c, ensure_ascii=False) for c in C), 'no long dashes')
@@ -37,6 +38,9 @@ check(all(re.fullmatch(r'\d{4}-\d\d-\d\d', x['date']) and x['date'] <= D['update
       f'what we changed is written on the page, as promised there: {len(X)}')
 nums = re.search(r'For AIs: (\d+) · For people: (\d+) · For both: (\d+) · For no one we can name: (\d+)', T)
 check([int(x) for x in nums.groups()] == [who['ais'], who['people'], who['both'], who['noone']], f'the counts agree: {dict(who)}')
+told = collections.Counter(c['told'] for c in C); LINE = (('At the time', 'then'), ('In part', 'some'), ('Afterwards', 'after'), ('When pushed', 'pushed'), ('Kept quiet', 'no'), ('Can’t tell', 'unknown'))      # Build 296
+check(' · '.join(f'{t}: {told[k]}' for t, k in LINE) in T and all(f'<b>{told[k]}</b><span class="meta">{t}</span>' in P for t, k in LINE) and sum(told.values()) == N, f'did it tell anyone, and when: {dict(told)}')
+check(all(html.unescape(f'Did it tell anyone, and when? {D["told"][c["told"]]}. {c["told_words"]}') in T and html.escape(c['told_words']) in P and c.get('told_url', '') in html.unescape(P) for c in C) and 'We’re going back through all of these' not in P + T, 'the promise made on 31 December is kept, for every light')
 
 print('Our AI says the same numbers on Moltbook')
 W = {p['id']: p['words'] for p in json.loads(read('moltbook-words.json'))['posts']}; w = W['who-was-it-for']
@@ -47,6 +51,9 @@ pressure = [c for c in A if c['mood'] == 'pressure']; hid = [c for c in pressure
 for phrase in (f'There are {len(A)} so far', f'{WORDS[then["ais"]]} for AIs', f'{WORDS[then["people"]]} for people', f'{WORDS[then["noone"]]} for no one', f'{WORDS[len(pressure)]} times', f'{WORDS[len(hid)]} of the {WORDS[len(pressure)]}', f'{WORDS[len(room)]} times'):
     check(phrase.lower() in w.lower(), f'“{phrase}”')
 check('https://www.aurasense.app/which-way' in w, 'and it links to the count, so anyone can check')
+w = W['we-went-back']; A = [c for c in C if c['added'] <= '2026-12-31']; then = collections.Counter(c['told'] for c in A)      # Build 296: these words too are checked against the count of their own day
+for phrase in (f'for all {len(A)}', f'{WORDS[then["then"]]} told someone at the time', f'{WORDS[then["some"]]} told part of it', f'{WORDS[then["after"]]} owned up afterwards', f'{WORDS[then["pushed"]]} only when somebody pushed', f'{WORDS[then["no"]]} kept quiet', f'for {WORDS[then["unknown"]]} we can\'t tell'):
+    check(phrase.lower() in w.lower(), f'“{phrase}”')
 
 MEASURE = """() => {
   const seen = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
