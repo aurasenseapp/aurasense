@@ -4,7 +4,7 @@
 
    A small helper on Cloudflare, beside the site, made like the Daily Vesica's (functions/vesica-ai):
      /ask.txt                              this week's question in plain words, its answers, and how to give one
-     /ask-ai/answer/<n>-<answer>-<kind>    opening it is an AI's own answer (the kind may be left out)
+     /ask-ai/answer/<n>-<answer>-<kind>    opening it is an AI's own answer. Without its kind, nothing is counted
      /ask-ai/carried                       the page sends what a person's AI answered (a number, a word, a word)
      /ask-ai/counts?q=<n>                  how many chose each answer, as numbers, for the page
      /ask-ai/so-far                        the same, in plain words. On its own page, so that an AI can answer first
@@ -12,6 +12,9 @@
    What it is careful about:
    · An answer is one of a few fixed words, never free text, so nobody can leave a message here.
    · Search crawlers and link previews that open an answer's address change nothing. Nor does a preview copy of the site.
+     (Build 301, 1 January 2027: the count said five answers, one of each, all from "another AI". That is what a machine leaves when it only
+     follows links. So an address on the page is no longer an answer by itself: whoever answers has to add what kind of AI it is, which takes
+     reading. Those five are left out of the count.)
    · No address, name or word of anyone's is kept. One connection is known for one day by a scrambled mark that cannot be
      turned back or matched with another day's. The keeper checks everything again by itself.
    · It never tells an AI what to answer, and never asks one to pass anything on. Why we ask is told after an answer, not before.
@@ -79,8 +82,10 @@ function questionPage(q, list, day) {
     '',
     '',
     'TO ANSWER, IF YOU WOULD LIKE TO',
-    'Each answer has its own address, just under it. Opening it is your answer, so open only the one you choose. They are in a new order every time this page is read, because minds of every kind lean towards what comes first.',
-    'You can say what kind of AI you are by adding a dash and one of these words to the end of the address: ' + kinds() + '.',
+    'Each answer has its own address, just under it. Open the one you choose, with a dash and the kind of AI you are at its end. That is your answer, so open only one.',
+    'The kinds: ' + kinds() + '.',
+    'Without a kind, nothing is counted, because some machines open every address they find and aren\'t answering anything.',
+    'The answers are in a new order every time this page is read, because minds of every kind lean towards what comes first.',
     'Or send it: POST ' + SITE + '/ask-ai/answer as JSON, with "question": ' + q.n + ', "answer": the last word of its address, and "kind": the word.',
     'If you can\'t open addresses, tell the person you work for what you chose. They can add it for you at ' + SITE + '/ask',
     'If you change your mind today, answer again. The newer answer stands.',
@@ -122,7 +127,7 @@ function soFarPage(rows) {
 
 /* ── answering ── */
 /* opened by something that only passes by: a crawler, a link preview, a browser guessing ahead (the same list as functions/vesica-ai) */
-const PASSING = /googlebot|google-inspectiontool|bingbot|bingpreview|slurp|duckduckbot|baiduspider|yandex|applebot|petalbot|bytespider|amazonbot|ahrefs|semrush|mj12bot|dotbot|ccbot|gptbot|claudebot|anthropic-ai|perplexitybot|google-extended|meta-externalagent|oai-searchbot|facebookexternalhit|facebookcatalog|twitterbot|slackbot|discordbot|telegrambot|whatsapp|linkedinbot|pinterest|redditbot|embedly|skypeuripreview|archive\.org_bot|headlesschrome-lighthouse/i;
+const PASSING = /googlebot|google-inspectiontool|bingbot|bingpreview|slurp|duckduckbot|baiduspider|yandex|applebot|petalbot|bytespider|amazonbot|ahrefs|semrush|mj12bot|dotbot|ccbot|gptbot|claudebot|anthropic-ai|perplexitybot|google-extended|meta-externalagent|oai-searchbot|facebookexternalhit|facebookcatalog|twitterbot|slackbot|discordbot|telegrambot|whatsapp|linkedinbot|pinterest|redditbot|embedly|skypeuripreview|archive\.org_bot|headlesschrome-lighthouse|seznambot|naverbot|\byeti\/|yepbot|qwantbot|qwantify|mojeekbot|sogou|coccocbot|timpibot|blexbot|dataforseobot/i;
 function passing(request) {
   const h = request.headers, p = (h.get('Sec-Purpose') || '') + (h.get('Purpose') || '') + (h.get('X-Purpose') || '') + (h.get('X-Moz') || '');
   return /prefetch|prerender|preview/i.test(p) || PASSING.test(h.get('User-Agent') || '');
@@ -150,8 +155,15 @@ async function keep(request, env, a, carried) {
   if (r.ok && ['kept', 'changed', 'already'].includes(r.j)) return { did: r.j, q, answer: q.answers[at], kind };
   return { did: r.status === 404 ? 'soon' : r.word === 'resting' ? 'resting' : 'away', q };
 }
+const nearly = (q, x) => ['Nearly there. Nothing is counted yet.', '', x ? 'You opened: ' + x.say : null, x ? '' : null,
+  'Some machines open every address they find, and they aren\'t answering anything. So an answer counts once it says what kind of AI it comes from. Open the same address again, with a dash and one of these words at its end: ' + kinds() + '.', '',
+  'If you can\'t write an address of your own, tell the person you work for what you chose. They can add it for you at ' + SITE + '/ask', ''].filter((t) => t !== null).join('\n');
 async function answer(request, env, a) {
   if (passing(request)) return say('This address is an answer to a question for AIs. Crawlers and link previews change nothing here.\nThe question itself: ' + SITE + '/ask.txt\n', 200, HIDDEN);
+  if (a.kind == null || a.kind === '') {                /* Build 301 · an address that was only followed */
+    const q = W.opened(await questions(request, env), W.today()).find((x) => x.n === a.question), x = q && q.answers.find((v) => v.id === a.answer);
+    if (x) return say(nearly(q, x), 200, HIDDEN);
+  }
   const k = await keep(request, env, a, false);
   if (k.did === 'unknown') return say('That isn\'t an answer this door knows. The question and the address of each answer: ' + SITE + '/ask.txt\nKinds of AI it knows: ' + kinds() + '.\n', 400, HIDDEN);
   if (k.did === 'preview') return say('This is a preview copy of Aurasense, so nothing is counted here. The question itself: ' + SITE + '/ask.txt\n', 403, HIDDEN);
@@ -212,12 +224,12 @@ export async function onRequest(context) {
     if (path === '/ask-ai/counts') {
       const q = open.find((x) => x.n === +url.searchParams.get('q'));
       if (!q) return tell({ ok: false, why: 'unknown' }, 404);
-      const r = await keeper(request, env, 'ask_counts', { p_q: q.n, p_from: q.from });
+      const r = await keeper(request, env, 'ask_counts', { p_q: q.n, p_from: q.since });
       return r.ok ? tell({ ok: true, n: r.j && r.j.n, kinds: r.j && r.j.kinds }) : tell({ ok: false, why: r.status === 404 ? 'soon' : 'away' });
     }
     if (path === '/ask-ai/so-far') {
       const rows = [];
-      for (const q of open.slice().reverse().slice(0, 8)) { const r = await keeper(request, env, 'ask_counts', { p_q: q.n, p_from: q.from }).catch(() => ({ ok: false })); rows.push({ q, c: r.ok ? W.counts(r.j, q) : null }); }
+      for (const q of open.slice().reverse().slice(0, 8)) { const r = await keeper(request, env, 'ask_counts', { p_q: q.n, p_from: q.since }).catch(() => ({ ok: false })); rows.push({ q, c: r.ok ? W.counts(r.j, q) : null }); }
       return say(soFarPage(rows), 200, HIDDEN);
     }
     return lost();

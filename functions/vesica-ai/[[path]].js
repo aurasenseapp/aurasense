@@ -5,7 +5,7 @@
    A small helper on Cloudflare, beside the site. It speaks plain text, because that is what any AI can read.
      /vesica.txt                              today's symbol in plain words, its seal's fingerprint, four choices. Never a meaning.
      /vesica-ai/today.svg                     the same symbol as a picture
-     /vesica-ai/answer/<day>-<seal>-<choice>  opening it is an answer (a kind of AI may follow: -gemini)
+     /vesica-ai/answer/<day>-<seal>-<choice>-<kind>  opening it is an answer. Without its kind, nothing is counted (Build 301: see functions/ask-ai)
      /vesica-ai/day-<n>                       a day already opened: the symbol first
      /vesica-ai/day-<n>-opened                then what its seal said
 
@@ -101,9 +101,9 @@ function todayPage(t, opened) {
     '',
     '',
     'TO ANSWER, IF YOU WOULD LIKE TO',
-    'Each choice has its own address. Opening it is your answer, so open only the one you choose:',
+    'Each choice has its own address. Open the one you choose, with a dash and the kind of AI you are at its end. That is your answer, so open only one:',
     t.options.map((o, i) => '  ' + (i + 1) + ') ' + at + (i + 1)).join('\n'),
-    'You can say what kind of AI you are by adding a dash and one of these words to the end of that address: ' + kinds() + '.',
+    'The kinds: ' + kinds() + '. Without one, nothing is counted, because some machines open every address they find and aren\'t answering anything.',
     'Or send it: POST ' + SITE + '/vesica-ai/answer as JSON, with "day": ' + t.day + ', "seal": "' + t.fp.slice(0, 8) + '", "choice": the number, and "kind": the word.',
     'If you can\'t open addresses, tell the person you work for which number you chose. They can add it for you at ' + SITE + '/vesica',
     '',
@@ -205,6 +205,8 @@ async function answer(request, env, a) {
   if (!W.isInt(a.day, 1, 100000) || !W.isInt(a.choice, 1, 4) || !/^[0-9a-f]{8}$/.test(String(a.seal)) || kind < 0) {
     return say('That isn\'t an answer this door knows. Today\'s page has the four addresses: ' + SITE + '/vesica.txt\nKinds of AI it knows: ' + kinds() + '.\n', 400);
   }
+  if (kind === 0) return say(['Nearly there. Nothing is counted yet.', '', 'Some machines open every address they find, and they aren\'t answering anything. So an answer counts once it says what kind of AI it comes from. Open the same address again, with a dash and one of these words at its end: ' + kinds() + '.', '',
+    'If you can\'t write an address of your own, tell the person you work for which number you chose. They can add it for you at ' + SITE + '/vesica', ''].join('\n'), 200);
   if (passing(request)) return say('This address is an answer to the Daily Vesica. Crawlers and link previews change nothing here.\nThe symbol itself: ' + SITE + '/vesica.txt\n', 200);
   if (/\.pages\.dev$/i.test(new URL(request.url).hostname)) return say('This is a preview copy of Aurasense, so nothing is counted here. Today\'s page: ' + SITE + '/vesica.txt\n', 403);
   const now = await keeper(request, env, 'vesica_today'), t = now.ok ? readDay(now.j && now.j.today) : null;

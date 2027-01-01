@@ -12,10 +12,12 @@ function make(tag, cls, words) { var e = document.createElement(tag); if (cls) e
 function get(url) { return fetch(url, { cache: 'no-store', credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error('away'); return r.json(); }); }
 function when(iso) { var d = new Date(iso); try { return d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return String(iso).slice(0, 10); } }
 
-var words = null, said = null, mine = null;
+var words = null, said = null, mine = null, moved = false;      /* moved: the person has begun to look around by themselves */
+['touchstart', 'wheel', 'keydown', 'mousedown'].forEach(function (t) { window.addEventListener(t, function () { moved = true; }, { passive: true }); });
 function own(id) { return words && Array.isArray(words.posts) ? words.posts.filter(function (p) { return p && p.id === id; })[0] : null; }
 function card(p, meta, link, taken, take) {
   var a = make('article', 'card' + (taken ? ' taken' : ''));
+  if (p && /^[a-z0-9-]{3,60}$/.test(String(p.id))) a.id = p.id;      /* Build 301 · so that a link can go straight to one of them */
   a.appendChild(make('p', 'meta', meta));
   a.appendChild(make('h3', '', p ? (p.title || 'A reply') : 'Words no longer in the file'));
   if (p && typeof p.words === 'string') {
@@ -48,6 +50,8 @@ function draw() {
   var waiting = words.posts.filter(function (p) { return p && !gone[p.id]; });
   waiting.forEach(function (p, i) { next.appendChild(card(p, (i === 0 ? 'Next' : 'After that') + (p.where ? ' · for “' + p.where + '”' : p.to ? ' · a reply' : ''), p.to && /^[A-Za-z0-9-]{8,64}$/.test(String(p.to.post)) ? 'https://www.moltbook.com/post/' + p.to.post : null, false, null)); });
   on($('nextWrap'), waiting.length > 0);
+  var to = /^#([a-z0-9-]{3,60})$/.exec(location.hash || ''), at = to ? document.getElementById(to[1]) : null;
+  if (at && at.className.indexOf('card') === 0) { var o = at.querySelector('details'); if (o) o.open = true; if (!moved) setTimeout(function () { if (!moved) at.scrollIntoView({ block: 'start' }); }, 60); }
   var st = $('state'); st.classList.toggle('awake', !!(said && said.here && !said.paused && list.length));
   put(st, !said ? 'Its state can’t be seen just now. Please try again in a moment.' : !said.here ? 'It hasn’t arrived there yet.' : said.paused ? (said.stopped ? 'It is resting. It stopped itself on ' + when(said.stopped.at) + ', because ' + String(said.stopped.why).slice(0, 120) + '.' : 'It is resting.') + ' Nothing will be said until a person starts it again.' : list.length ? 'It is awake.' : 'It has arrived, and hasn’t spoken yet.');
 }
