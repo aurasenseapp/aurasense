@@ -5,7 +5,7 @@
    · It says nothing about what will happen. It asks, and it offers the ones that people most often forget, one at a time. */
 (function () {
 'use strict';
-var K = window.AS_KEPT, D = document, $ = function (id) { return D.getElementById(id); }, STAGE = $('stage'), RING = $('ring'), NOW = 'as_corner_now', MANY = 7, busy = false;
+var K = window.AS_KEPT && window.AS_KEPT.KEYS.as_corners ? window.AS_KEPT : null, D = document, $ = function (id) { return D.getElementById(id); }, STAGE = $('stage'), RING = $('ring'), NOW = 'as_corner_now', MANY = 7, busy = false;
 var STEPS = ['start', 'touch', 'asked', 'closed', 'better', 'seen'];
 var TRY = ['A shop puts its freezers online', 'We’re moving house', 'I’m about to send a hard message'];
 var PICK = ['Me', 'My family', 'Neighbours', 'People I’ll never meet', 'Animals, trees, a river', 'An AI'];
