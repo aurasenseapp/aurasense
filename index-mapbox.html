@@ -5659,7 +5659,7 @@ function asSayPaint(){
   }else add('Add the street: '+w.name,()=>{AS_SAY.own=true;AS_SAY.out=AS_SAY.out.filter(far);});
   if(had)try{box.firstChild.focus({preventScroll:true});}catch(e){}
   /* the sheet's own title follows, so that one sheet never names two streets */
-  try{const h=document.getElementById('ptitle'),m=/^Offer a sense (?:at|near) (.+)$/.exec(h.textContent);if(m&&m[1]!==w.name&&asLooksLikeStreet(m[1]))h.textContent='Offer a sense at '+w.name;}catch(e){}
+  try{const h=document.getElementById('ptitle'),m=/^Offer a sense (?:at|near) (.+)$/.exec(h.textContent);if(m){const q=m[1].split(',')[0].trim();if(q!==w.name&&asLooksLikeStreet(q))h.textContent='Offer a sense at '+w.name;}}catch(e){}
 }
 /* at the moment of sending: only what the line had been saying for at least half a second */
 function asSayTake(spot){
@@ -11106,7 +11106,7 @@ window.AS_PIN_HERE=false;
   b.addEventListener('click',function(){if(asSayPublic()){AS_SAY.soft=!AS_SAY.soft;window.AS_PIN_HERE=false;}else window.AS_PIN_HERE=!window.AS_PIN_HERE;paint();asSayPaint();AS_SAY.exactSince=1;});
   /* a sense can be chosen from many places, so the choice simply follows whichever sense is held */
   var last=null;
-  setInterval(function(){try{asSayLook();asSayPaint();}catch(e){}   /* Build 298 (and 269) · the line that says what others will see */
+  setInterval(function(){try{asSayLook();}catch(e){}try{asSayPaint();}catch(e){}   /* Build 298 (and 269) · the line that says what others will see */
     try{var j=!!(selSense&&asJoyful(selSense)),p=asSayPublic(),now=j+'|'+p;
     if(now!==last){last=now;w.classList.toggle('show',j||p);if(!j)window.AS_PIN_HERE=false;paint();}}catch(e){}},400);
 })();

@@ -17,7 +17,7 @@ STREETS = [road('Main Street', [(-900, -20), (900, -20)], 'secondary'), road('Ma
     road('Pretend Freeway', [(-900, 8), (900, 8)], 'motorway'), road('Hill Farm Drive', [(-40, 5), (40, 5)], 'service'), road('River Path', [(-900, 4), (900, 4)], 'path', 'footway'), road('Old Track', [(-900, 3), (900, 3)], 'track'),
     road('Elm Close', [(-600, -300), (-600, -210)]), road('17 Avenue Southwest', [(-900, 400), (900, 400)], 'tertiary'), road('Market Walk', [(500, -260), (500, 260)], 'path', 'pedestrian'),
     road('Ερμού', [(-900, 900), (900, 900)], latin='Ermou'), road('Bad <b>Street</b> · Nanton', [(-900, 1300), (900, 1300)]), road('www.spam.example Street', [(-900, 1700), (900, 1700)]), road('7', [(-900, 2100), (900, 2100)]),
-    road('Range Road 280', [(8000, -4000), (8000, 9000)])]
+    road('Aoyama dori', [(-900, 2500), (-860, 2500)]), road('Aoyama-dōri', [(-860, 2500), (900, 2500)]), road('Range Road 280', [(8000, -4000), (8000, 9000)])]
 HERE, CLOSE, AVENUE, NOWHERE, COUNTRY = at(0, 0), at(-600, -260), at(0, 405), at(-2500, -1800), at(8010, 6000)
 
 # ── a pretend keeper: one table, kept here, so that one phone can leave a light and another can see it ──
@@ -52,7 +52,10 @@ def phone(who, w=390, h=844, mobile=True, squares=True, named=None, **k):
         u = r.request.url; f = W.named; W.told += [u.split('?')[0].rsplit('/', 1)[-1]] if 'types=address,poi,' in u else []      # the spot only: the map's own key is never kept or printed
         return r.fulfill(json={'features': [] if not f else [dict({'text': f[0], 'place_type': [f[1]], 'place_name': f[0] + ', Nanton', 'context': [{'id': 'place.1', 'text': 'Nanton'}, {'id': 'country.1', 'text': 'Canada'}], 'properties': f[2] if len(f) > 2 else {}}, center=f[3] if len(f) > 3 else [HOME[1], HOME[0]])]})
     W.told = []; W.ctx.route(re.compile(r'https://api\.mapbox\.com/geocoding/.*'), tell); W.open(); return W
-def tap(W, p, zoom=16, wait=1500): W.js("([a,o,z])=>{map.jumpTo({center:[o,a],zoom:z});map.fire('click',{lngLat:{lng:o,lat:a},point:map.project([o,a])});}", [p[0], p[1], zoom]); W.page.wait_for_timeout(wait)
+def tap(W, p, zoom=16, wait=1500):
+    for _ in range(3):                                 # bare ground each time: a touch on a light opens the light, not the sheet
+        W.js("([a,o,z])=>{auraPoints.length=0;map.jumpTo({center:[o,a],zoom:z});map.fire('click',{lngLat:{lng:o,lat:a},point:map.project([o,a])});}", [p[0], p[1], zoom]); W.page.wait_for_timeout(wait)
+        if W.js("()=>{const c=document.getElementById('panel').classList;return c.contains('show-mobile')&&!c.contains('locating')&&!c.contains('just-offered');}"): return
 def pick(W, sense, wait=500):
     W.js("s=>{const x=SENSES.find(q=>q.id===s);const b=s==='memory'?document.getElementById('memory-btn'):[...document.querySelectorAll('.sc')].find(q=>q.textContent.trim().indexOf(x.label)>=0);if(b)b.click();}", sense); assert W.js('selSense') == sense, sense; W.page.wait_for_timeout(wait)
 line = lambda W: ' '.join(W.page.locator('#seen-by').inner_text().split())
@@ -85,6 +88,7 @@ if __name__ == '__main__':
     ok('a short street is known to be short', near(CLOSE) == [['Elm Close', 0, True]], near(CLOSE)); ok('a street for walking is a street', near(at(520, 120))[0][0] == 'Market Walk', near(at(520, 120)))
     ok('where no street is close, none is named', near(NOWHERE) == [], near(NOWHERE)); ok('another alphabet is given in letters the town’s name uses', near(at(-400, 905))[0][0] == 'Ermou')
     ok('a name is only ever plain words', near(at(-400, 1305))[0][0] == 'Bad b Street /b Nanton' and near(at(-400, 1705)) == [] and near(at(-400, 2105)) == [], [near(at(-400, 1305)), near(at(-400, 1705)), near(at(-400, 2105))])
+    ok('a street written two ways is one street', [(x[0], x[2]) for x in near(at(-870, 2502))] == [('Aoyama-dōri', False)], near(at(-870, 2502)))
     ok('only squares of map were asked for, never a place', W.asked and all(re.fullmatch(r'https://tiles\.openfreemap\.org/(planet|planet/20990101_000000_pt/14/\d+/\d+\.pbf)', u) for u in W.asked), W.asked[:3]); ok('and no more than needed', len(W.asked) <= 9, len(W.asked))
     ok('nothing went wrong on the page', not W.errors, W.errors[:2]); W.close()
 
@@ -106,6 +110,7 @@ if __name__ == '__main__':
     clear(); tap(W, (HERE[0] + .0002, HERE[1])); pick(W, 'joy'); ok('beside the same spot, it stays left out for this visit', line(W).startswith('Others will see: Joy · Nanton · today'), line(W))
     press(W, 'Add the street'); ok('until it is put back', 'Main Street, Nanton' in line(W), line(W))
     fresh(HERE, 'wonder'); press(W, 'Not this street?'); ok('“Not this street?” gives the next nearest', 'Wonder · Market Street, Nanton · today' in line(W), line(W)); ok('and the sheet’s own title follows', J("document.getElementById('ptitle').textContent") == 'Offer a sense at Market Street', J("document.getElementById('ptitle').textContent"))
+    J("()=>{document.getElementById('ptitle').textContent='Offer a sense at Main Street, Nanton';AS_SAY.sig='';asSayPaint();}"); ok('even when it came from a light’s own card', J("document.getElementById('ptitle').textContent") == 'Offer a sense at Market Street', J("document.getElementById('ptitle').textContent"))
     r = send(W, 'Round the corner, really.'); ok('and that is the one that is kept', r.get('place') == 'Market Street · ' + TOWN, r)
     fresh(HERE, 'wonder'); press(W, 'Not this street?'); press(W, 'Not this street?'); ok('and round again to the first', 'Main Street, Nanton' in line(W), line(W))
 

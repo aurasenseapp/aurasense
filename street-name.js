@@ -48,6 +48,8 @@ function plain(p) {
   var t = String(p['name:latin'] || p.name || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069<>{}|\\\u00b7]/g, ' ').replace(/\s+/g, ' ').trim();
   return t.length >= 2 && t.length <= 60 && /[^\d\s]/.test(t) && !/https?:|www\.|@/i.test(t) ? t : '';
 }
+/* one street written two ways ("Aoyama-dōri", "Aoyama dori") is one street */
+function same(n) { return n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() || n; }
 function long(f, s) { var sum = 0; f.g.forEach(function (P) { for (var i = 2; i < P.length; i += 2) sum += Math.hypot(P[i] - P[i - 2], P[i + 1] - P[i - 1]); }); return sum * s; }
 
 function near(lat, lng) {
@@ -58,8 +60,8 @@ function near(lat, lng) {
       (S.L.transportation_name || []).forEach(function (f) {
         if (f.t !== 2 || !shared(f.p)) return;
         var n = plain(f.p); if (!n) return;
-        var m = A.toMetres(S.sq, lat, lng, f.e), a = A.nearest(f, m), k = n.toLowerCase(), g = got[k] || (got[k] = { name: n, d: Infinity, len: 0 });
-        g.len += long(f, m.s); if (a.d < g.d) g.d = a.d;
+        var m = A.toMetres(S.sq, lat, lng, f.e), a = A.nearest(f, m), k = same(n), g = got[k] || (got[k] = { name: n, most: 0, d: Infinity, len: 0 }), l = long(f, m.s);
+        g.len += l; if (l > g.most) { g.most = l; g.name = n; } if (a.d < g.d) g.d = a.d;
       });
     });
     return Object.keys(got).map(function (k) { return got[k]; }).filter(function (g) { return g.d <= REACH; }).sort(function (a, b) { return a.d - b.d; })
