@@ -3440,6 +3440,7 @@ let atOn=false, atWatch=null, atPath=[], atDist=0, atStart=0, atMet=0, atSenses=
 const _mapOpened=Date.now();
 /* Build 299 · what the paint loop needs to know about "your own sense first" (the rest is beside the sheet's own code) */
 const AS_NEAR=700;                                                        /* "near here", in metres, wherever it is said */
+const AS_OTHERS_DEMO=/[?&]others=demo\b/.test(location.search);   /* Build 299 · a look at it all, while the map is young: see asOthersDemo */
 const AS_OWN={spot:null,show:false,n:0,see:false,still:false,seen:null,later:0,hold:0,asked:false,demo:false};
 function asWhiten(hex,k){return '#'+mixRGB(hexRGB(hex),[238,232,248],k).map(v=>(v<16?'0':'')+v.toString(16)).join('');}
 /* "This is unusual here": a fine ring around the light's heart that doesn't quite close, turning once in half a minute */
@@ -5684,10 +5685,10 @@ function asSayPaint(){
   if(exact!==AS_SAY.exact){AS_SAY.exact=exact;AS_SAY.exactSince=Date.now();}
   const odd=asOddOn(),sig=[kept,name,s?s.label:'',on,w?w.name:'',why,AS_SAY.ways.length,here,odd].join('|');
   if(sig===AS_SAY.sig)return;AS_SAY.sig=sig;
-  if(!name)p.textContent=kept?AS_SAY_KEPT:(exact?AS_SAY_OPEN.replace('the place','this exact place'):AS_SAY_OPEN).replace('your words,',odd?'your words, that it\u2019s unusual here,':'your words,');
+  if(!name)p.textContent=(AS_OTHERS_DEMO?'Only a look: nothing is kept or sent. ':'')+(kept?AS_SAY_KEPT:(exact?AS_SAY_OPEN.replace('the place','this exact place'):AS_SAY_OPEN).replace('your words,',odd?'your words, that it\u2019s unusual here,':'your words,'));
   else{
     const b=document.createElement('b');b.textContent=((s?s.label:'your sense')+' \u00b7 '+name+' \u00b7 today'+(odd?' \u00b7 unusual here':'')).replace(/ \u00b7/g,'\u00a0\u00b7');   /* the dot stays with the word before it */
-    p.replaceChildren('Others will see: ',b,', and your words'+here+'. Never '+(on?'a house number, ':'')+'the time, or who you are.'+why);
+    p.replaceChildren(AS_OTHERS_DEMO?'Only a look: nothing is kept or sent. Others would see: ':'Others will see: ',b,', and your words'+here+'. Never '+(on?'a house number, ':'')+'the time, or who you are.'+why);
   }
   const had=box.contains(document.activeElement);box.replaceChildren();box.hidden=!w;if(!w)return;
   const add=(words,then)=>{const b=document.createElement('button');b.type='button';b.textContent=words;b.addEventListener('click',()=>{then();AS_SAY.tender=asTender(selSense);asSayPaint();AS_SAY.since=1;});box.appendChild(b);};
@@ -5726,8 +5727,8 @@ function asSeenSet(){
 }
 function asSaw(list){                                                     /* these lights of other people have been seen here */
   const set=asSeenSet();let more=false;
-  (list||[]).forEach(p=>{const id=p&&p.id;if(id&&AS_UUID.test(String(id))&&!(window.AS_MINE_IDS||{})[id]&&!set.has(id)){set.add(id);more=true;}});
-  if(more&&!AS_OWN.later)AS_OWN.later=setTimeout(()=>{AS_OWN.later=0;try{localStorage.setItem('as_seen',JSON.stringify([...set].slice(-400)));}catch(e){}},800);
+  (list||[]).forEach(p=>{const id=p&&p.id;if(id&&(AS_UUID.test(String(id))||AS_OTHERS_DEMO)&&!(window.AS_MINE_IDS||{})[id]&&!set.has(id)){set.add(id);more=true;}});
+  if(more&&!AS_OWN.later&&!AS_OTHERS_DEMO)AS_OWN.later=setTimeout(()=>{AS_OWN.later=0;try{localStorage.setItem('as_seen',JSON.stringify([...set].slice(-400)));}catch(e){}},800);
 }
 /* A first light, from the opening, was chosen before anyone else's could be seen. So the others near it wait on the way down too, until it has landed. */
 window.asFirstComing=function(lat,lng){AS_OWN.show=false;AS_OWN.spot={lat:lat,lng:lng};AS_OWN.hold=Date.now()+60000;};
@@ -5737,8 +5738,8 @@ function asApart(lat,lng){                                                /* tru
   const set=asSeenSet();return !asOthersNear(lat,lng).some(p=>set.has(p.id));
 }
 /* To see it all while the map is young: add ?others=demo to the address. Three pretend lights rest near wherever the sheet opens, and the
-   weekly question is asked about a pretend one. Only on this screen; nothing of it is kept or sent. */
-const AS_OTHERS_DEMO=/[?&]others=demo\b/.test(location.search);
+   weekly question is asked about a pretend one. It is only a look: a light left during it stays on this screen, and nothing is kept or
+   sent. The line above the button says so. */
 function asOthersDemo(s){
   AS_OWN.demo=true;const c=Math.max(0.2,Math.cos(s.lat*Math.PI/180))*111320;
   [['sound','Trucks from seven.',120,90,2],['nature','Two magpies on the fence.',-140,60,3],['smell','Burnt plastic.',60,-160,1]].forEach((q,i)=>{const lat=s.lat+q[3]/111320,lng=s.lng+q[2]/c;
@@ -5774,9 +5775,10 @@ function asOwnLook(){
 /* THE TICK. It goes with the light, for everyone to see, and the line above the button says so before it is sent. No one is alerted:
    it only marks the light. It shows once a sense is chosen, and only when the keeper has somewhere to keep it. */
 let asOdd=false;
-function asOddOn(){return asOdd&&window.AS_MARKS===true&&!!selSense&&selSense!=='memory';}
+const asOddCan=()=>(window.AS_MARKS===true||AS_OTHERS_DEMO)&&!!selSense&&selSense!=='memory';
+function asOddOn(){return asOdd&&asOddCan();}
 function asOddSet(on){if(asOdd===!!on)return;asOdd=!!on;asOddPaint();}
-function asOddPaint(){const b=document.getElementById('odd-btn');if(!b)return;const can=window.AS_MARKS===true&&!!selSense&&selSense!=='memory',v=asOdd?'true':'false';if(b.hidden===can)b.hidden=!can;if(b.getAttribute('aria-checked')!==v)b.setAttribute('aria-checked',v);}
+function asOddPaint(){const b=document.getElementById('odd-btn');if(!b)return;const can=asOddCan(),v=asOdd?'true':'false';if(b.hidden===can)b.hidden=!can;if(b.getAttribute('aria-checked')!==v)b.setAttribute('aria-checked',v);}
 (function(){const b=document.getElementById('odd-btn');if(b)b.addEventListener('click',()=>{asOddSet(!asOdd);asSayPaint();});})();
 /* what the keeper holds beside a light, and what its giver has said of it since, in a few plain words */
 function asTakeMarks(p,m){
@@ -12923,7 +12925,7 @@ gate.user=null;let _gpT=null,_gpQuiet=false;
    so they are never copied into the kept light. One list decides it. */
 const GP_DEVICE_ONLY=['realname','address','mood','spiritual','lifeStory','qzMeta','qzDone','qzColors'];
 function gpBlob(){let prof={};try{prof=JSON.parse(JSON.stringify(myProfile||{}));}catch(e){}GP_DEVICE_ONLY.forEach(function(k){delete prof[k];});return {v:1,profile:prof,colors:(myAuraColors||[]).slice(-400),ops:(typeof opState!=='undefined'?opState:{}),seenAlpha:!!window.AS_SEEN_ALPHA};}
-function gpSave(now){if(!gate.on||!gate.user)return;if(_gpT)clearTimeout(_gpT);const go=async()=>{try{await gate.db.from('profiles').upsert({id:gate.user.id,handle:(myProfile&&myProfile.handle)||null,ground:null,aura:gpBlob()});}catch(e){}};if(now)go();else _gpT=setTimeout(go,2500);}
+function gpSave(now){if(!gate.on||!gate.user||AS_OTHERS_DEMO)return;if(_gpT)clearTimeout(_gpT);const go=async()=>{try{await gate.db.from('profiles').upsert({id:gate.user.id,handle:(myProfile&&myProfile.handle)||null,ground:null,aura:gpBlob()});}catch(e){}};if(now)go();else _gpT=setTimeout(go,2500);}
 function gpRestore(row){try{if(!row)return;if(row.handle&&!(myProfile&&myProfile.handle))myProfile.handle=row.handle;if(row.ground&&!(myProfile&&myProfile.address))myProfile.address=row.ground;const a=row.aura||{};if(a.profile&&typeof a.profile==='object')Object.assign(myProfile,a.profile);if(window.AS_KEPT&&myProfile.quest&&!Object.keys(questState.done||{}).length){questState.done=window.AS_KEPT.PARTS.soul(myProfile.quest);try{questRenderPath();}catch(e){}}if(Array.isArray(a.colors)&&a.colors.length>myAuraColors.length){myAuraColors.length=0;a.colors.forEach(c=>myAuraColors.push(c));}if(a.ops&&typeof opState!=='undefined')Object.assign(opState,a.ops);if(a.seenAlpha){window.AS_SEEN_ALPHA=true;try{localStorage.setItem('aurasense_seen_alpha','1');}catch(e){}}try{menuRefresh();}catch(e){}try{const mp=document.getElementById('myaura-page');if(mp&&mp.classList.contains('show'))maBuildLayers();}catch(e){}if(!_gpQuiet)showMsg('Your kept light has returned to you \u2014 aura, journey, and all \u2727',6200,'witness','#9bd8c0');}catch(e){}}
 async function gpLoadProfile(){if(!gate.on||!gate.user)return;try{const r=await gate.db.from('profiles').select('id,handle,ground,aura,updated_at').eq('id',gate.user.id).maybeSingle();if(r&&!r.error&&r.data){gpRestore(r.data);gpSave();}else gpSave(true);}catch(e){}}   /* the save after restoring rewrites the kept copy without anything device-only */
 function gpDoor(){try{const b=document.getElementById('gp-open');if(!b)return;if(gate.user){const em=(gate.user.email||'').replace(/(.{2}).+(@.*)/,'$1\u2026$2');b.innerHTML='<b>\u25c7 Your light is kept</b><span class="s">'+escT(em)+'</span>';}else b.innerHTML='<b>\u25c7 Keep my light</b><span class="s">Carry this aura beyond today, on any device</span>';}catch(e){}}
@@ -14935,6 +14937,7 @@ async function undoTakeBack(){
 function gateTooFast(e){const m=String((e&&(e.message||e.msg||e))||'');return m.indexOf('Too many')>=0;}
 function gateRest(){try{if(typeof showMsg==='function')showMsg('That is a great many offerings very quickly \u2014 rest a moment, and offer again.');}catch(e){}}
 async function gateSaveOffering(o){
+  if(AS_OTHERS_DEMO)return;   /* Build 299 · only a look */
   if(!gate.on){if(!(o._ap&&o._ap._gone))gateQueue(o);return;}
   try{const r=await gate.db.from('offerings').insert(gateRow(o)).select('id');
     // keep the row's own id so an undo can take it back out of the Gate, not merely off this screen
@@ -15072,9 +15075,9 @@ function asUsualMem(){
   let o=null;try{o=JSON.parse(localStorage.getItem('as_usual')||'{}');}catch(e){}o=o&&typeof o==='object'?o:{};
   return {t:+o.t||0,not:(Array.isArray(o.not)?o.not:[]).filter(x=>AS_UUID.test(String(x))).slice(-60),off:o.off?1:0};
 }
-function asUsualKeep(m){try{localStorage.setItem('as_usual',JSON.stringify(m));}catch(e){}}
+function asUsualKeep(m){if(AS_OTHERS_DEMO)return;try{localStorage.setItem('as_usual',JSON.stringify(m));}catch(e){}}
 function asUsualDue(){
-  const m=asUsualMem(),D=864e5,now=Date.now();if(window.AS_MARKS!==true||m.off||now-m.t<6.5*D)return null;
+  const m=asUsualMem(),D=864e5,now=Date.now();if(AS_OTHERS_DEMO||window.AS_MARKS!==true||m.off||now-m.t<6.5*D)return null;
   const here=asKnownHere();
   return auraPoints.filter(p=>p._mine&&p.gateId&&!p.priv&&!p._gone&&(p.scale||'street')==='street'&&AS_PLACE_SENSES.indexOf(p.sense)>=0&&!asTender(p.sense)&&asKeptName(p.kept)
     &&now-p.born>6.5*D&&now-p.born<120*D&&m.not.indexOf(p.gateId)<0&&!(here&&haversine(here.lat,here.lng,p.lat,p.lng)>4000)).sort((a,b)=>b.born-a.born)[0]||null;
@@ -15091,7 +15094,7 @@ function asUsualWhenQuiet(p){                                             /* not
 }
 function asUsualAsk(p){
   const s=SENSES.find(x=>x.id===p.sense),k=asKeptName(p.kept);if(!s||!k||document.getElementById('as-usual'))return;
-  if(p.gateId!=='demo'){const m=asUsualMem();m.t=Date.now();asUsualKeep(m);}
+  const m=asUsualMem();m.t=Date.now();asUsualKeep(m);
   const n=Math.round((Date.now()-p.born)/864e5),ago=n<11?'A week ago':n<18?'Two weeks ago':n<25?'Three weeks ago':n<46?'About a month ago':n<76?'About two months ago':'A few months ago';
   const at=(k.street?'on ':k.near?'':'in ')+asSaidName(k);let mp=null;try{mp=mirrorParse(p.text);}catch(e){}
   const w=String(mp?mp.text:p.text||'').replace(/\s+/g,' ').trim(),words=w?': \u201c'+(w.length>90?w.slice(0,88).trim()+'\u2026':w)+'\u201d':'.';
