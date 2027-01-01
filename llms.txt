@@ -70,6 +70,7 @@ This site speaks to people and to AI in the same words. Everything at the front 
 
 ## The front door
 
+- [See around any corner](https://www.aurasense.app/corner): before something begins, four questions, for people and for AIs: who does it touch, who hasn't been asked, can it be closed again, and what would be good for everyone instead? If you are an AI about to act, they are in plain words, with an example, at https://www.aurasense.app/corner.txt Nothing there is sent or kept.
 - [The Front Door](https://www.aurasense.app/front-door): why the door is open, an invitation to feel, the Pause (questions to ask before acting), and what has gone before.
 
 ## A mirror for AI

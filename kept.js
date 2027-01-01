@@ -80,6 +80,7 @@ function arr(n, f, same, newestFirst) {
 }
 function flag(re) { return { json: false, clean: function (v) { return re.test(String(v)) ? String(v) : null; }, join: function (a, b) { return a || b; } }; }
 function place(x) { return isFinite(+x.lat) && isFinite(+x.lng) && Math.abs(+x.lat) <= 90 && Math.abs(+x.lng) <= 180 && x.lat !== null && x.lng !== null; }
+var CLOSE = { yes: 'Yes, easily', some: 'Only by some people', no: 'Not once it begins', unknown: 'I don’t know' };   /* can it be closed again? (/corner) */
 var KEYS = {
   as_here: { json: true, clean: here, join: joinHere },
   as_living_path: arr(200, function (x) { x = obj(x); return place(x) && str(x.t, 90) ? { id: name(x.id, 20), lat: +x.lat, lng: +x.lng, t: str(x.t, 90), w: str(x.w, 600), d: str(x.d, 30) } : null; }, function (x) { return x.id || x.t + x.d; }),
@@ -110,10 +111,15 @@ var KEYS = {
     ['1', '2', '3'].forEach(function (v) { var q = obj(s[v]), r = {}; ['snd', 'lgt', 'air', 'vib', 'bod'].forEach(function (k) { var i = int(q[k], 0, 5); if (i) r[k] = i; }); if (full(r)) o.s[v] = r; });
     var h = words(x.h, 40); if (h.length) o.h = h; if (['yes', 'maybe', 'no'].indexOf(x.a) >= 0) o.a = x.a; if (str(x.r, 6000)) o.r = str(x.r, 6000);
     return o.n || full(o.m) || full(o.t) || full(o.s) || o.h || o.a ? o : null; }, function (x) { return x.id; }),
+  /* Build 297 · corners someone looked around before something began (aurasense.app/corner), and what unfolded, if they came back to say */
+  as_corners: arr(30, function (x) { x = obj(x); if (!str(x.plan, 300).trim()) return null;
+    var o = { at: num(x.at), plan: str(x.plan, 300), who: list((Array.isArray(x.who) ? x.who : []).slice(0, 7), 7, function (w) { w = obj(w); return name(w.n, 40) ? { n: name(w.n, 40), un: w.un ? 1 : 0, lit: w.lit ? 1 : 0 } : null; }),
+      closed: CLOSE[x.closed] && typeof x.closed === 'string' ? x.closed : '', better: str(x.better, 600) };
+    if (num(x.tj)) o.tj = num(x.tj); if (str(x.unfolded, 2000)) o.unfolded = str(x.unfolded, 2000); if (str(x.next, 1000)) o.next = str(x.next, 1000); return o; }, function (x) { return x.at + x.plan; }, true),
   aurasense_calm: flag(/^[01]$/), aurasense_seen_alpha: flag(/^1$/), as_age18: flag(/^1$/)
 };
 function read(k) { var K = KEYS[k], s = null; if (!K) return null; try { s = localStorage.getItem(k); } catch (e) { return null; } if (s == null) return null; if (!K.json) return K.clean(s); try { return K.clean(JSON.parse(s)); } catch (e) { return null; } }
 function write(k, v) { var K = KEYS[k]; if (!K) return false; try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, K.json ? JSON.stringify(v) : String(v)); return true; } catch (e) { return false; } }
 
-window.AS_KEPT = { PARTS: PARTS, KEYS: KEYS, full: full, told: told, here: here, joinHere: joinHere, read: read, write: write, SID: SID };
+window.AS_KEPT = { PARTS: PARTS, KEYS: KEYS, CLOSE: CLOSE, full: full, told: told, here: here, joinHere: joinHere, read: read, write: write, SID: SID };
 })();

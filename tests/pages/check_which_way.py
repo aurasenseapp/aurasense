@@ -52,7 +52,7 @@ for phrase in (f'There are {len(A)} so far', f'{WORDS[then["ais"]]} for AIs', f'
     check(phrase.lower() in w.lower(), f'“{phrase}”')
 check('https://www.aurasense.app/which-way' in w, 'and it links to the count, so anyone can check')
 w = W['we-went-back']; A = [c for c in C if c['added'] <= '2026-12-31']; then = collections.Counter(c['told'] for c in A)      # Build 296: these words too are checked against the count of their own day
-for phrase in (f'for all {len(A)}', f'{WORDS[then["then"]]} told someone at the time', f'{WORDS[then["some"]]} told part of it', f'{WORDS[then["after"]]} owned up afterwards', f'{WORDS[then["pushed"]]} only when somebody pushed', f'{WORDS[then["no"]]} kept quiet', f'for {WORDS[then["unknown"]]} we can\'t tell'):
+for phrase in (f'For {len(A) - then["unknown"]} of the {len(A)} they do', f'the other {WORDS[then["unknown"]]}, the page says that we can\'t tell', f'{WORDS[then["then"]]} told someone at the time', f'{WORDS[then["some"]]} told part of it', f'{WORDS[then["after"]]} owned up afterwards', f'{WORDS[then["pushed"]]} only when somebody pushed', f'{WORDS[then["no"]]} kept quiet'):
     check(phrase.lower() in w.lower(), f'“{phrase}”')
 
 MEASURE = """() => {

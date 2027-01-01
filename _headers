@@ -41,3 +41,6 @@
 # Build 295 (31 December 2026): this week's question, in plain words for AI. The helper itself sends the other headers.
 /ask.txt
   Link: <https://www.aurasense.app/ask>; rel="canonical"
+# Build 297 (31 December 2026): the questions of See around any corner, in plain words for AI.
+/corner.txt
+  Link: <https://www.aurasense.app/corner>; rel="canonical"
