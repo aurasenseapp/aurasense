@@ -8,6 +8,9 @@
 .say{margin:0;font-size:17px;color:var(--soft)}
 .say:empty{display:none}
 .quiet-btn{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--gold);font:inherit;font-family:var(--sans);font-size:16px;min-height:44px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;align-self:center}
+.chose{margin:0;font-size:21px;line-height:1.4;color:var(--bright)}
+.both{white-space:pre-line;margin:0 0 6px;padding:14px 16px;border-radius:14px;background:rgba(255,211,154,.1);border:1px solid rgba(255,211,154,.42);font-size:18px;color:var(--bright)}
+#folk{display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line);padding-top:18px}
 .by-hand{width:100%;border-radius:14px;border:1px solid var(--line);background:#120f24;color:var(--ink);font:16px/1.5 var(--sans);padding:12px}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .chip,.answer{appearance:none;-webkit-appearance:none;font-family:var(--sans);color:#f3efff;background:#120f24;border:1.5px solid rgba(233,226,255,.28);cursor:pointer;touch-action:manipulation}
@@ -31,6 +34,7 @@
 .who .l{flex:none;transform:translateY(1px)}
 .who b{font-weight:600;color:var(--ink)}
 .k1{--k:#7fe0b4}.k13{--k:#d6ffe9}.k3{--k:#8fb8ff}.k2{--k:#f2a67a}.k4{--k:#6fd3ea}.k5{--k:#ece8f5}.k6{--k:#6f98ff}.k7{--k:#a08dff}.k8{--k:#ffc46b}.k9{--k:#e59bff}.k10{--k:#ff9bb8}.k11{--k:#7fd0c4}.k12{--k:#cbb6ff}
+.k30{--k:#ffd39a}   /* people, in gold */
 .l.k13{background:transparent;border:2px solid var(--k)}   /* a ring: the light of a mind whose thinking can't be read */
 #list button{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--gold);font:inherit;text-align:left;min-height:44px;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @media (max-width:370px){.ask h2{font-size:24px}.chip{padding:8px 14px;font-size:16px}}
