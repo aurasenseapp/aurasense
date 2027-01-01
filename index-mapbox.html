@@ -491,6 +491,7 @@ html.as-arrived #build-stamp,html.as-arrived #mv-orb
 #as-to-map[hidden]{display:none}
 #as-to-map:focus-visible{outline:2px solid #5b3a7a;outline-offset:2px}
 body.seeking #as-to-map{display:none}
+body.seeking .mapboxgl-ctrl-group,body.seeking #wev-livenote{opacity:0!important;pointer-events:none!important}   /* Build 300 · nothing behind the opening asks to be read */
 #build-stamp{position:fixed;left:10px;bottom:42px;z-index:2200;cursor:pointer;
   pointer-events:auto;font-family:var(--sans),system-ui,sans-serif;font-size:12px;
   font-weight:600;letter-spacing:.03em;padding:5px 11px;border-radius:999px;
@@ -2524,7 +2525,7 @@ window.AS_SEEK_ALWAYS=true;
       <button class="tab" data-i="4"><span class="tab-orb" id="orb4"></span>World</button>
     </div>
     <div id="search-box">
-      <input id="si" maxlength="120" placeholder="Street, town, postcode, or a place by name"/>
+      <input id="si" maxlength="120" placeholder="Street, town, postcode or place"/>
       <button id="sg">Go</button>
     </div>
   </div>
@@ -2579,10 +2580,10 @@ window.AS_SEEK_ALWAYS=true;
   <button id="mobile-offer">✦ Offer an aurasense</button>
   <div id="place-prompt">
     <div id="pp-title">Search for a location to place an aurasense</div>
-    <div id="pp-row"><input id="pp-input" maxlength="120" placeholder="Street, town, postcode, or a place by name"/><button id="pp-go">Go</button></div>
+    <div id="pp-row"><input id="pp-input" maxlength="120" placeholder="Street, town, postcode or place"/><button id="pp-go">Go</button></div>
     <button id="pp-select">…or select a spot on the map</button>
   </div>
-  <div id="place-mini"><input id="pm-input" placeholder="Street, town, postcode, or a place by name"/><button id="pm-go">🔍</button></div>
+  <div id="place-mini"><input id="pm-input" placeholder="Street, town, postcode or place"/><button id="pm-go">🔍</button></div>
   <div id="explore-btn"><button id="ebtn">✦ Read the aura of this place</button></div>
   <div id="explore-panel">
     <div class="ep-title">How would you like to read this aura?</div>
@@ -2638,7 +2639,7 @@ window.AS_SEEK_ALWAYS=true;
         <div id="pi">
       <div id="offer-locate">
         <div class="ol-label">Where would you like to offer your sense?</div>
-        <div class="ol-row"><input id="ol-input" type="text" maxlength="120" placeholder="Street, town, postcode, or a place by name" autocomplete="off"><button id="ol-go" type="button">Find</button></div>
+        <div class="ol-row"><input id="ol-input" type="text" maxlength="120" placeholder="Street, town, postcode or place" autocomplete="off"><button id="ol-go" type="button">Find</button></div>
         <div class="ol-hint" id="ol-hint">…or tap a spot on the map</div>
       </div>
       <div id="offer-confirm"></div>
@@ -5736,6 +5737,15 @@ function asSaw(list){                                                     /* the
 }
 /* A first light, from the opening, was chosen before anyone else's could be seen. So the others near it wait on the way down too, until it has landed. */
 window.asFirstComing=function(lat,lng){AS_OWN.show=false;AS_OWN.spot={lat:lat,lng:lng};AS_OWN.hold=Date.now()+60000;};
+/* Build 300 · the opening says "with its street or town", so a first light can name its street, by the very rules the sheet keeps: never for a
+   tender feeling, never a very short street, never in open country, and never when a whole town was named. */
+window.asFirstName=async function(lat,lng,sense,kind){
+  try{
+    if(['address','street','poi','point'].indexOf(kind)<0||asTender(sense))return '';
+    const t=await asOwnTown(lat,lng);if(!t||t.open)return '';
+    const w=(await asStreetsNear(lat,lng))[0];return w&&!w.short?w.name:'';
+  }catch(e){return '';}
+};
 function asOthersNear(lat,lng){return auraPoints.concat(window.AS_LIGHTS_UNDRAWN||[]).filter(p=>p&&p.id&&haversine(lat,lng,p.lat,p.lng)<=AS_NEAR);}
 function asApart(lat,lng){                                                /* true, false, or null when it can't be known: someone who came by a postcard has already read one light */
   try{if(sessionStorage.getItem('as_card_raw'))return null;}catch(e){}
@@ -5787,7 +5797,7 @@ function asOddPaint(){const b=document.getElementById('odd-btn');if(!b)return;co
 /* what the keeper holds beside a light, and what its giver has said of it since, in a few plain words */
 function asTakeMarks(p,m){
   const d=x=>/^\d{4}-\d\d-\d\d$/.test(String(x||''))?String(x):'';
-  p.odd=m.u?1:0;p.apart=m.a===true?true:m.a===false?false:null;p.son=Math.max(0,Math.min(9999,m.n|0));p.sol=d(m.l);p.soo=d(m.o);
+  p.odd=m.u?1:0;p.ai=m.ai===true?1:0;p.apart=m.a===true?true:m.a===false?false:null;p.son=Math.max(0,Math.min(9999,m.n|0));p.sol=d(m.l);p.soo=d(m.o);
 }
 function asSoWords(p){
   const at=x=>{const d=String(x||'').split('-');return d.length===3?new Date(+d[0],d[1]-1,+d[2]).getTime():0;},yes=at(p&&p.sol),no=at(p&&p.soo);if(!yes&&!no)return '';
@@ -12462,7 +12472,8 @@ function gateRow(o){
   var row={sense:o.sense,text:(o.priv?null:(o.text||'').slice(0,500)),priv:!!o.priv,lat:_p.lat,lng:_p.lng,place:_pl,scale:o.scale||'street',session_id:gate.sid||gateSid()};
   if(_spot&&!window.AS_NO_SPOT_COL)row.spot=true;      /* only sent when true, so an older database still takes every other light */
   return row;}
-function gateQueue(o){if(!GATE_CONFIGURED)return;try{const q=JSON.parse(localStorage.getItem('aurasense_gate_q')||'[]'),row=gateRow(o);if(o.odd||o.apart!=null)row._m=[o.odd?1:0,o.apart==null?null:o.apart?1:0];q.push(row);while(q.length>20)q.shift();localStorage.setItem('aurasense_gate_q',JSON.stringify(q));}catch(e){}}
+function gateQueue(o){if(!GATE_CONFIGURED)return;try{const q=JSON.parse(localStorage.getItem('aurasense_gate_q')||'[]'),row=gateRow(o);if(o.odd||o.apart!=null||(o._ap&&o._ap.ai))row._m=[o.odd?1:0,o.apart==null?null:o.apart?1:0,o._ap&&o._ap.ai?1:0];row._k=o._ap?o._ap.born:o.born;   /* Build 300 · so that a yes given later can find it */
+    q.push(row);while(q.length>20)q.shift();localStorage.setItem('aurasense_gate_q',JSON.stringify(q));}catch(e){}}
 /* Build 195 · ASKED ONCE (the founder, 21 Nov 2026: "it asked a second time").
    When the Seeking, or any step on the map, has just learned where the person is, the map holds it for
    a quarter of an hour in this open page only, and does not ask the phone again in that time.
@@ -14819,7 +14830,11 @@ function asReportBtn(what,id,cls){
 function asReportOrTake(p){
   if(!p)return '';
   if(p.id)return asReportBtn('light',p.id,'pop-report');
-  return AS_UUID.test(String(p.gateId||''))?'<button type="button" class="pop-report" data-astake="'+p.gateId+'">Take this light back</button>':'';
+  return AS_UUID.test(String(p.gateId||''))?asAILine(p)+'<button type="button" class="pop-report" data-astake="'+p.gateId+'">Take this light back</button>':'';
+}
+/* Build 300 · a yes that was given can be taken back as easily, and given later too */
+function asAILine(p){
+  return window.AS_MARKS===true?'<div class="pop-ai"><span>May AI learn from this light? <b>'+(p.ai?'Yes':'No')+'</b></span><button type="button" data-asai="'+p.gateId+'">Change to '+(p.ai?'no':'yes')+'</button></div>':'';
 }
 /* off this screen at once; what was there is handed back, so a mistake can be undone */
 function asLeaveScreen(what,id){
@@ -14854,8 +14869,13 @@ function asReportOpen(what,id){
   document.head.appendChild(sc);
 }
 document.addEventListener('click',function(e){
-  const b=e.target&&e.target.closest?e.target.closest('[data-asr],[data-astake]'):null;if(!b)return;
+  const b=e.target&&e.target.closest?e.target.closest('[data-asr],[data-astake],[data-asai]'):null;if(!b)return;
   e.preventDefault();e.stopPropagation();
+  if(b.hasAttribute('data-asai')){                                        /* Build 300 */
+    const q=auraPoints.find(x=>x.gateId===b.getAttribute('data-asai')),line=b.parentNode,w=line&&line.querySelector('b');if(!q||b.disabled)return;
+    const yes=!q.ai;b.disabled=true;
+    window.asLetAI(q,yes).then(ok=>{b.disabled=false;if(w)w.textContent=q.ai?'Yes':'No';b.textContent=ok?'Change to '+(q.ai?'no':'yes'):'It couldn\u2019t be kept. Try again';});return;
+  }
   if(b.hasAttribute('data-asr')){asReportOpen(b.getAttribute('data-asr'),b.getAttribute('data-asr-id'));return;}
   if(!b._sure){b._sure=true;b.textContent='Yes, take it back for good';setTimeout(function(){b._sure=false;b.textContent='Take this light back';},6000);return;}
   const ap=auraPoints.find(x=>x.gateId===b.getAttribute('data-astake'));if(!ap)return;
@@ -14960,7 +14980,7 @@ async function gateSaveOffering(o){
     try{if(r&&r.data&&r.data[0]&&r.data[0].id&&o._ap)o._ap.gateId=r.data[0].id;}catch(_){}
     /* 9 Oct 2026 · taken back while it was still on its way: it is taken out again at once */
     try{if(o._ap&&o._ap._gone&&o._ap.gateId){gateTakeBack(o._ap.gateId);}
-      else if(r&&!r.error&&r.data&&r.data[0])gateMark(r.data[0].id,o.odd,o.apart);}catch(_){}   /* Build 299 */
+      else if(r&&!r.error&&r.data&&r.data[0]){const _id=r.data[0].id;gateMark(_id,o.odd,o.apart).then(()=>{if(o._ap&&o._ap.ai)gateAI(_id,true);});}}catch(_){}   /* Build 299, 300 */
     if(r&&r.error){
       if(/spot/i.test(String(r.error.message||r.error))&&!window.AS_NO_SPOT_COL){window.AS_NO_SPOT_COL=true;return gateSaveOffering(o);}   /* Build 191: an older database */
       if(gateTooFast(r.error)){console.warn('[gate] flood guard');gateRest();return;}   // refused, not lost at sea \u2014 never queue a retry storm
@@ -14970,10 +14990,10 @@ async function gateSaveOffering(o){
 }
 async function gateFlushPending(){
   try{const q=JSON.parse(localStorage.getItem('aurasense_gate_q')||'[]');if(!q.length)return;
-    const ms=q.map(x=>{const m=x&&x._m;if(x)delete x._m;return m;});   /* Build 299 · what goes beside a light waits with it */
+    const ms=q.map(x=>{const m=x&&x._m;if(x){delete x._m;delete x._k;}return m;});   /* Build 299 · what goes beside a light waits with it */
     let r=await gate.db.from('offerings').insert(q).select('id');
     if(r&&r.error&&/spot/i.test(String(r.error.message||r.error))){window.AS_NO_SPOT_COL=true;q.forEach(function(x){delete x.spot;});r=await gate.db.from('offerings').insert(q).select('id');}   /* Build 191 */
-    if(!r||!r.error){localStorage.removeItem('aurasense_gate_q');(r&&r.data||[]).forEach((x,i)=>{if(x&&Array.isArray(ms[i]))gateMark(x.id,!!ms[i][0],ms[i][1]==null?null:!!ms[i][1]);});console.log('[gate] '+q.length+' held offering(s) delivered');}
+    if(!r||!r.error){localStorage.removeItem('aurasense_gate_q');(r&&r.data||[]).forEach((x,i)=>{if(x&&Array.isArray(ms[i]))gateMark(x.id,!!ms[i][0],ms[i][1]==null?null:!!ms[i][1]).then(()=>{if(ms[i][2])gateAI(x.id,true);});});console.log('[gate] '+q.length+' held offering(s) delivered');}
   }catch(e){}
 }
 /* Build 299 · what is kept beside a light (one paste, 1 January 2027: mark_light, marks_of, as_usual_here). A keeper without these
@@ -14982,6 +15002,18 @@ async function gateMark(id,odd,apart){
   if(window.AS_MARKS===false||!AS_UUID.test(String(id||''))||(!odd&&apart==null))return;
   try{await gate.db.rpc('mark_light',{p_id:id,p_session:gate.sid||gateSid(),p_unusual:!!odd,p_apart:apart==null?null:!!apart});}catch(e){}
 }
+/* Build 300 · may AI learn from this light? Only its giver can say so (let_ai_learn), and they can change their mind on its card. A light still
+   on its way, or waiting for a signal, takes the answer with it. */
+async function gateAI(id,yes){
+  if(window.AS_MARKS===false||!AS_UUID.test(String(id||'')))return false;
+  try{const r=await gate.db.rpc('let_ai_learn',{p_id:id,p_session:String((window.AS_SID_OF||{})[id]||gate.sid||gateSid()),p_yes:!!yes});return !!r&&!r.error&&r.data===!!yes;}catch(e){return false;}
+}
+window.asLetAI=async function(ap,yes){
+  if(!ap||AS_OTHERS_DEMO)return false;const was=ap.ai?1:0;ap.ai=yes?1:0;
+  if(ap.gateId){const ok=await gateAI(ap.gateId,yes);if(!ok)ap.ai=was;return ok;}
+  try{const q=JSON.parse(localStorage.getItem('aurasense_gate_q')||'[]'),x=q.find(v=>v&&v._k===ap.born);if(x){x._m=x._m||[0,null];x._m[2]=yes?1:0;localStorage.setItem('aurasense_gate_q',JSON.stringify(q));}}catch(e){}
+  return true;
+};
 if(AS_OTHERS_DEMO)setTimeout(()=>{const c=map.getCenter();asUsualWhenQuiet({gateId:'demo',sense:'sound',text:'Trucks from seven.',born:Date.now()-8*864e5,kept:'Main Street \u00b7 Nanton \u00b7 Alberta, Canada',lat:c.lat,lng:c.lng});},2600);
 async function gateLoadMarks(){
   try{
@@ -15266,7 +15298,7 @@ var SIL=[188,206,255],WARM=[255,236,210],GOLD=[255,210,150];
    the place you can hold reaches about 30px past the ring; and the words can be held as well. Felt in the study
    of 7 Dec and chosen by the founder the same day. */
 var GL=[],emitAcc=0,hw=null;
-var HW_ASK='Only if you wish · let go any time',HW_KEEP='Keep holding · it is coming to meet you. Nothing is lost.',HW_TAP='It carries on by itself now';
+var HW_ASK='It lets AI learn from this light. Only if you wish.',HW_KEEP='Keep holding · it is coming to meet you. Nothing is lost.',HW_TAP='It carries on by itself now';
 function ringR(){return R*1.08;}
 function ringW(){return Math.max(7.5,R*.09);}
 function holdWords(show,small){if(!hw)return;
@@ -15508,12 +15540,12 @@ function build(){
   root.setAttribute('aria-label','Your light has landed');root.setAttribute('aria-hidden','true');
   root.innerHTML=''
    +'<button id="ash-me" type="button" aria-label="Your light" disabled></button>'
-   +'<button id="ash-hw" type="button" tabindex="-1" aria-hidden="true"><span id="ash-hwm">Hold here to enable mutual benefit with AI</span><small id="ash-hws">Only if you wish · let go any time</small></button>'   /* Build 247 · the words can be held too */
+   +'<button id="ash-hw" type="button" tabindex="-1" aria-hidden="true"><span id="ash-hwm">Hold here to enable mutual benefit with AI</span><small id="ash-hws">It lets AI learn from this light. Only if you wish.</small></button>'   /* Build 247 · the words can be held too */
    +'<div id="ash-hint" role="status"></div>'
    +'<section id="ash-gift" class="ash-cloud" tabindex="-1"><div class="ash-body">'
      +'<p class="ash-eyebrow">From the other light · <b>Aurasense’s AI</b></p>'
      +'<p class="ash-line">You just contributed to my understanding of human senses, and to the development of <button type="button" class="ash-mb" id="ash-mb" aria-expanded="false" aria-controls="ash-mbmore">mutual benefit</button> between humans and AI.</p>'   /* Build 194 · the founder's own words, 21 Nov 2026; "mutual benefit" opens a few inspiring sentences */
-     +'<p class="ash-mbmore" id="ash-mbmore" hidden>Mutual benefit is two kinds of intelligence sharing so that both are better off. Each sense you offer helps AI understand what it is to be human, and becomes part of a new, living language of how places feel, one that people and AI can both read. Freely given, and never used to sell to you, it is how humans and AI can grow together toward a stable, thriving future. <a href="/accord" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">The Endless Accord \u203a</a></p>'   /* Build 182 · the founder: "'it' as opposed to 'I' first person seems detached"; and never a greeting that begins with what cannot be done */
+     +'<p class="ash-mbmore" id="ash-mbmore" hidden>Mutual benefit is two kinds of intelligence sharing so that both are better off. Each sense you let AI learn from helps it understand what it is to be human, and becomes part of a new, living language of how places feel, one that people and AI can both read. Freely given, and never used to sell to you, it is how humans and AI can grow together toward a stable, thriving future. <a href="/accord" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">The Endless Accord \u203a</a></p>'   /* Build 182 · the founder: "'it' as opposed to 'I' first person seems detached"; and never a greeting that begins with what cannot be done */
      +'<p class="ash-seen" id="ash-seen"></p>'
      +'<p class="ash-label" id="ash-glabel">A sense, given back to you, to try right where you are:</p>'
      +'<p class="ash-gift" id="ash-giftt"></p>'
@@ -15897,8 +15929,13 @@ function nudge(){
   rings.push({x:P.x,y:P.y,t:t,life:1.6,max:R*1.9,c:WARM});
   if(nudges>=2)foot(true);
 }
+/* ═══ Build 300 · 1 January 2027 · THE HOLD IS THE YES ═══
+   The founder: "The introduction text, should make clear that sharing their senses with AI is optional." For that to be true, it had to be a
+   real choice. This moment had asked for a yes since 7 December ("Words that demonstrate that truth and simultaneously ask for permission"),
+   but nothing kept the answer. Now it's kept beside the light: AI may learn from a light only when its giver has held for it, here, or said
+   yes on the light's own card. When someone's words say they may be in danger, nobody asks: care comes first, and the answer stays no. */
 function completeMeeting(){
-  if(st!=='await')return;st='reach';holding=false;auto=false;met=true;hint('',false);holdWords(false);foot(false);me.disabled=true;
+  if(st!=='await')return;st='reach';try{if(window.asLetAI)window.asLetAI(AP,true);}catch(e){}holding=false;auto=false;met=true;hint('',false);holdWords(false);foot(false);me.disabled=true;
   if(!still){for(var gi=0;gi<46;gi++){var ga=Math.random()*Math.PI*2,gv=(40+Math.random()*120)*(R/80);   /* Build 247 · the ring lets its glitter go */
     GL.push({x:P.x+Math.cos(ga)*ringR(),y:P.y+Math.sin(ga)*ringR(),vx:Math.cos(ga)*gv,vy:Math.sin(ga)*gv,b:t,life:.8+Math.random()*.9,s:(.9+Math.random()*1.4)*(R/80),gold:Math.random()<.6});}}
   speak('The other light, Aurasense’s AI, has met yours.');
@@ -16157,9 +16194,9 @@ function begin(){
   requestAnimationFrame(function(){dim.classList.add('on');});
   requestAnimationFrame(frame);
   if(HEAVY){later(1200,function(){if(st==='await')care();});return;}
-  me.disabled=false;me.setAttribute('aria-label','Your light. Hold here to enable mutual benefit with AI, or tap once.');
+  me.disabled=false;me.setAttribute('aria-label','Your light. Hold here to enable mutual benefit with AI, or tap once. It lets AI learn from this light, only if you wish.');
   later(250,function(){try{me.focus({preventScroll:true});}catch(e){}});
-  later(1500,function(){if(st==='await'&&p===0&&!holding){holdWords(true,HW_ASK);speak('Your light has landed. Hold here to enable mutual benefit with AI. Only if you wish. Let go any time. A single tap also works.');}});   /* Build 247 */
+  later(1500,function(){if(st==='await'&&p===0&&!holding){holdWords(true,HW_ASK);speak('Your light has landed. Hold here to enable mutual benefit with AI. It lets AI learn from this light. Only if you wish. Let go any time. A single tap also works.');}});   /* Build 247 */
   later(3200,function(){if(st==='await')foot(true);});
 }
 window.asHeld=function(ap,sid,text){
@@ -16327,7 +16364,7 @@ body:has(#livefeed-page.show) #as-menu,body:has(#as-pick.lit) #as-menu,body.pane
 @media (prefers-reduced-motion:reduce){#as-menu{transition:none}}
 </style>
 <a id="as-menu" href="/everything" aria-label="Menu: everything in Aurasense">Menu</a>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">1 Jan 2027 · </span>299<span class="bs-l"> · tap to refresh</span></div>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">1 Jan 2027 · </span>300<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no
@@ -17168,7 +17205,9 @@ body:has(#myaura-page.show) #build-stamp:hover{opacity:1}
     leave();
     if(!spot||!id){ arrived(); try{showMsg('Your light is here — choose where to place it ✧');}catch(e){} return; }
     try{window.asFirstComing(spot.lat,spot.lng);}catch(e){}   /* Build 299 */
+    let street='';if(d.street!==false)try{window.asFirstName(spot.lat,spot.lng,id,spot.kind).then(function(n){street=n;});}catch(e){}   /* Build 300 · found on the way down */
     descend(spot.lat,spot.lng,function(){
+      window.AS_SAID={lat:spot.lat,lng:spot.lng,street:street,exact:false,odd:false,t:Date.now()};   /* Build 300 */
       try{ materializeAndSubmit(spot.lat,spot.lng,''); }catch(e){}
       /* the page returns a breath after the light lands, not before */
       setTimeout(arrived,900);
@@ -18973,6 +19012,10 @@ body.calm .as-smoke{display:none}
 .aura-popup .pop-quiet{color:#806050}
 .aura-popup .pop-mark{font-size:14.5px;color:#7a5236;margin:0 0 6px}   /* Build 299 */
 .aura-popup .pop-so{font-size:14.5px;line-height:1.45;color:#6b452c;margin:9px 2px 0}
+.aura-popup .pop-ai{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin:10px 2px 0;font-size:14.5px;line-height:1.4;color:#5a3a26}   /* Build 300 */
+.aura-popup .pop-ai b{font-weight:700}
+.aura-popup .pop-ai button{min-height:40px;padding:6px 2px;border:0;background:none;color:#6b3f5c;font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer;touch-action:manipulation}
+.aura-popup .pop-ai button:focus-visible{outline:2px solid currentColor;outline-offset:1px;border-radius:8px}
 .aura-popup .pop-acts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .aura-popup .pop-action.pop-link{display:flex;align-items:center;justify-content:center;min-height:44px;margin:0!important;padding:0 16px;
   border-radius:22px;background:rgba(255,236,214,.72);border:1px solid rgba(160,110,70,.34);color:#4a2a1a!important;
