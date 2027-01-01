@@ -13,6 +13,8 @@
      functions/vesica-ai and the keeper's paste: a number, a day and a scrambled mark; no name, no address, no words.
      31 Dec 2026 · Build 294: street names. The founder's decision: they stay, house numbers never. Checked against every
      light on the map that day: none gave a house number; those from before Build 272 named a street.
+     1 Jan 2027 · Build 298: new lights carry their street again, as promised here first. Checked against index-mapbox.html
+     (the line on the sheet, and what goes with a light), street-name.js and tests/map/check_street_names.py.
      Each promise below was checked against the code that keeps it: mirror-living.html (nothing leaves before
      the choice; heavy words never leave) and functions/api/mirror.js (nothing stored, nothing logged). -->
 <html lang="en">
@@ -55,7 +57,7 @@ footer{margin-top:44px;font-size:12px;color:var(--dim);font-style:italic;line-he
 <body><!--email_off-->
 <main>
 <h1>Aurasense — Privacy Policy</h1>
-<div class="sub">Plain language on purpose. Last updated: 31 December 2026.</div>
+<div class="sub">Plain language on purpose. Last updated: 1 January 2027.</div>
 
 <div class="card">
 <h2>THE SHORT, HONEST VERSION</h2>
@@ -64,7 +66,7 @@ footer{margin-top:44px;font-size:12px;color:var(--dim);font-style:italic;line-he
 <li>We <strong>never sell</strong> your information, and we <strong>never show ads</strong>.</li>
 <li>The most personal things stay <strong>on your own device</strong> and never reach us: your well-being notes, your life story, your inner readings, what you write about homes in <a href="/sense-before-you-sign">Sense Before You Sign</a>, and your real name and street if you give them.</li>
 <li><strong>In the Mirror, Claude, an AI, listens only if you choose to begin.</strong> Your words go to it only to shape each reply: <strong>Aurasense keeps nothing</strong>, and your words are not used to train AI.</li>
-<li>When you leave a light on the map, other people see <strong>its day, never its time</strong>; its town, and sometimes its street, but <strong>never a house number</strong>; and never who left it.</li>
+<li>When you leave a light on the map, other people see <strong>its day, never its time</strong>; its town, and its street unless you leave that out, but <strong>never a house number</strong>; and never who left it. The page shows you exactly what they will see before you send it.</li>
 <li>Photos you attach to offerings are visible <strong>only to you</strong>.</li>
 <li>An <strong>Aura Gift</strong> is locked on your own device before it leaves. We keep only the locked gift, so its link can be short, and <strong>we can never open it</strong>: not the words, not the photo.</li>
 <li>We never analyse faces or attempt to read emotion from images.</li>
@@ -91,11 +93,13 @@ footer{margin-top:44px;font-size:12px;color:var(--dim);font-style:italic;line-he
 <h3>b) What you offer to the map</h3>
 <ul>
 <li>The senses and words you choose to place, and the location you attach to them. This is stored so the shared map can exist. Offerings on the shared map are <strong>public</strong> — please don't include private identifying details.</li>
-<li>Every offering is <strong>softened before it leaves your device</strong>: to an area about 200 metres across in a town, and about three kilometres across in open country, where a home may stand alone. So the exact spot is never saved or sent. Two things keep their spot: a public place, such as a park or a café, and a joyful sense, if you choose to pin it. Tender feelings, such as stress, loneliness or heaviness, are always softened, wherever they are.</li>
+<li>Every offering is <strong>softened before it leaves your device</strong>: to an area about 200 metres across in a town, and about three kilometres across in open country, where a home may stand alone. So the exact spot is never saved or sent. Two things keep their spot: a public place, such as a park or a café, and a joyful sense, if you choose to pin it. The page tells you before you send a light when it will rest exactly where you are, and one touch shows it softly instead. Tender feelings, such as stress, loneliness or heaviness, are always softened, wherever they are.</li>
 <li><strong>Other people see the day of an offering, never the time.</strong> A place and an exact time together can tell a stranger where someone was. The time is kept so that your own lights can tell you when you left them, and no one else is given it.</li>
-<li><strong>An offering never shows a house number.</strong> It is kept with the name of its town. Those left before 24 December 2026 also carry the name of their street. We’ve decided that street names belong on the map, because what a street feels like, its noise above all, can’t be told by the name of a town. Before new offerings carry their street again, this page will say so.</li>
+<li><strong>A light given in a town carries the name of its street and its town, and never a house number.</strong> What a street feels like, its noise above all, can’t be told by the name of a town. Before you send a light, the page shows you exactly what others will see, and one touch leaves the street out. A tender feeling begins without it, and so does a light on a very short street, whose name could point at a few homes: you can add it. In open country, a light says only which town it is near.</li>
+<li>Lights left in the last week of December 2026 carry only their town. Those left before then carry their street, as they did when they were given.</li>
 <li>Your own device works the town out from Aurasense’s own list. To do that, it asks us for the towns in a square about 500 kilometres wide, and never says where in it you are. No town in that list is smaller than about a thousand people, so a name can’t point at one home. (Town names: <a href="https://www.geonames.org">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.)</li>
-<li>While you look at the map, <strong>Mapbox</strong>, our map provider, draws it, and can tell you the street you are near. That is shown to you, and we don’t keep it.</li>
+<li>It works the street out from the open map. When you open the page to leave a light in a town, your device asks <strong>OpenFreeMap</strong> for the square of map around that spot, about a kilometre and a half wide, as any map does. So OpenFreeMap could tell which neighbourhood it was, but not where in it. (Street names: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, by way of <a href="https://openfreemap.org">OpenFreeMap</a> and <a href="https://www.openmaptiles.org/">OpenMapTiles</a>.)</li>
+<li>While you look at the map, <strong>Mapbox</strong>, our map provider, draws it. When you touch a spot, Mapbox is given that spot, and says what is there: a street, or a public place such as a park or a café. That is shown to you, and we don’t keep it.</li>
 <li><strong>When you search for a place on the map, what you type goes to Mapbox,</strong> so that it can find the place. So does the home you set in My Aura, if you ask the map to take you there. We don’t keep what you search for. If you’d rather not send an address to anyone, <a href="/look-around">Look around a home</a> finds it on your own device.</li>
 <li>A random session number (never your name or email) is kept with what you offer, so you can see your own offerings and take them back.</li>
 <li><strong>A photo attached to an offering is different: it stays private to you.</strong> It exists for your own reflection — so your feeling has something to stand next to — and is never displayed publicly.</li>
@@ -192,11 +196,11 @@ footer{margin-top:44px;font-size:12px;color:var(--dim);font-style:italic;line-he
 <ul>
 <li><strong>Supabase</strong> — secure storage for kept lights, shared offerings, ideas sent to us, locked Aura Gifts (which we cannot open), Daily Vesica choices, what AIs answered to our weekly question, what people tell us through “Report this”, and sign-in. Stored <strong>in Canada</strong> (its Canada Central region).</li>
 <li><strong>Resend</strong> — sends the sign-in code on our behalf, from mail.aurasense.app, so it receives your email address and the code. United States.</li>
-<li><strong>Mapbox</strong> — the map, finding the places you search for on it, and telling you the street you are near while you look at it. United States.</li>
+<li><strong>Mapbox</strong> — the map, finding the places you search for on it, and saying what is at a spot you touch. United States.</li>
 <li><strong>Cloudflare</strong> — routing the site's address, security, hosting the site (Cloudflare Pages), and the small helper that passes your Mirror words to Claude if you choose it. A worldwide network, run from the United States.</li>
 <li><strong>Anthropic</strong> — Claude, the AI that listens in the Mirror, only if you choose it, and that puts together the book of your home, only if you ask for one, and may help the founder answer you if you write to us about your house. United States.</li>
 <li><strong>Stripe</strong> — only if you choose to pay for the listening you've had. Stripe handles the payment under its own terms, and we never see your card. We see only what Stripe shows us about a payment, such as the amount, the date, and the name and email address you give it. The United States and the other countries where Stripe operates.</li>
-<li><strong>OpenFreeMap</strong> — squares of map for Look around a home, only when you use it. Its website says it keeps no accounts and uses no cookies.</li>
+<li><strong>OpenFreeMap</strong> — squares of map, only when you use Look around a home, or leave a light in a town. Its website says it keeps no accounts and uses no cookies.</li>
 <li><strong>jsDelivr</strong> — delivers one piece of code the site uses to talk to its database. A worldwide network.</li>
 </ul>
 <p><strong>Outside Canada:</strong> the providers above may process technical information (such as your IP address), your email address (for the sign-in code), for Mapbox the part of the map you are looking at and the places you search for on it, for Anthropic your Mirror words if you choose Claude and what you tell us about your home if you ask for its book, and for Stripe your payment if you choose to make one, in the <strong>United States</strong> and the other countries where they operate, for the purposes named above. While it is there, it is subject to the laws of those countries. To learn more about our policies and practices for service providers outside Canada, or to ask a question about them, write to <strong>the founder (privacy lead) at hello@aurasense.app</strong>.</p>
