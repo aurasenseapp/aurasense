@@ -44,3 +44,6 @@
 # Build 297 (31 December 2026): the questions of See around any corner, in plain words for AI.
 /corner.txt
   Link: <https://www.aurasense.app/corner>; rel="canonical"
+# Build 302 (1 January 2027): true stories of an AI doing something good, in plain words for AI.
+/thanks.txt
+  Link: <https://www.aurasense.app/thanks>; rel="canonical"
