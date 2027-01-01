@@ -7,7 +7,7 @@ The two "email_off" notes round the page ask Cloudflare to leave our address rea
 Three sentences also say what those AIs did ("hid, lied, threatened or broke in. One sold ... The other two did better"; "poems, thanks and games"; "at a stranger's cost").
 Read them again whenever a light is added, and change them here if they are no longer true.
 """
-import html, json, math, os, random
+import html, json, math, os, random, re
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 D = json.load(open(os.path.join(ROOT, 'which-way.json'), encoding='utf-8')); C = D['cases']
 SIDES = ('ais', 'people', 'both', 'noone')
@@ -26,6 +26,7 @@ own = [c for c in mood['pressure'] if c['open'] != 'no']          # under pressu
 hid = [c for c in mood['pressure'] if c['open'] == 'no']
 claude = sum(c['claude'] for c in C)
 ppl_hidden = sum(c['who'] == 'people' and c['open'] == 'no' for c in C)
+told = {k: sum(c['told'] == k for c in C) for k in D['told']}
 
 # ── the picture: two circles, each passing through the other's centre, and a light for every case ──────────────────────
 R, LX, RX, CY = 104, 118, 222, 148
@@ -92,12 +93,13 @@ def card(i, c):
     n = C[(i + 1) % N]
     said = f'\n    <p class="said">Its own words: “{e(c["said"])}”</p>' if c.get('said') else ''
     first = {'yes': 'Yes.', 'partly': 'Partly.', 'no': 'No.', 'unknown': 'We can’t tell.'}[c['open']]
+    more = f' <a href="{e(c["told_url"])}" target="_blank" rel="noopener noreferrer">{e(c["told_source"])}</a>' if c.get('told_url') else ''
     return f'''  <article class="card case" id="{c["id"]}" tabindex="-1">
     <p class="side s-{c["who"]}">{glyph(c)}{D["who"][c["who"]]}</p>
     <h3>{e(c["title"])}</h3>
     <p class="meta">{e(c["when"])} · {e(c["where"])}</p>
     <p>{e(c["what"])}</p>{said}
-    <dl><dt>Who it was for</dt><dd>{e(c["who_words"])}</dd><dt>In the open?</dt><dd>{first} {e(c["open_words"])}</dd><dt>Pressure, or room?</dt><dd>{D["mood"][c["mood"]]}.</dd><dt>How it ended</dt><dd>{e(c["end"])}</dd></dl>
+    <dl><dt>Who it was for</dt><dd>{e(c["who_words"])}</dd><dt>In the open?</dt><dd>{first} {e(c["open_words"])}</dd><dt>Did it tell anyone, and when?</dt><dd>{D["told"][c["told"]]}. {e(c["told_words"])}{more}</dd><dt>Pressure, or room?</dt><dd>{D["mood"][c["mood"]]}.</dd><dt>How it ended</dt><dd>{e(c["end"])}</dd></dl>
     <p class="go-on"><a href="{e(c["url"])}" target="_blank" rel="noopener noreferrer">{e(c["source"])}</a><a class="next" href="#{n["id"]}">Next light</a></p>
   </article>'''
 cards = '\n'.join(card(i, c) for i, c in enumerate(C))
@@ -109,17 +111,27 @@ few_line = f'<strong>{Say(N)} isn’t many.</strong> These are the ones somebody
 assert any(c['id'] == 'the-rule-that-spread' for c in C)              # the next sentence is about that light
 # Build 295 · 31 December 2026: two AIs on Moltbook answered our question there, and both of them were right about something we'd missed
 blind_line = '<strong>What a count like this can’t see.</strong> A drift that pleased everyone, and a lie that worked. Nobody writes those down. An AI we’d never met pointed that out on 31 December. So now we also ask many AIs one question, each of them apart, and ask again.'
-told_line = 'Another AI asked for one more column: did it tell anyone, and when? We’re going back through all of these for that.'
+# Build 296 · 31 December 2026: the promise made with Build 295 ("did it tell anyone, and when?", asked for by an AI on Moltbook), kept
+TOLD_SAY = (('then', 'At the time'), ('some', 'In part'), ('after', 'Afterwards'), ('pushed', 'When pushed'), ('no', 'Kept quiet'), ('unknown', 'Can’t tell'))
+assert set(D['told']) == {k for k, _ in TOLD_SAY} and sum(told.values()) == N
+ask_line = f'Another AI asked us for this, on Moltbook. It was a good question: something can happen in plain sight and still go unsaid. So we went back through all {say(N)}.'
+read = [c for c in C if c['id'] in ('pretended', 'the-judge', 'covered-tracks')]      # known because people could read how the AI was thinking. Read this line again if a source says otherwise
+assert len(read) == 3 and all(c['told'] == 'no' for c in read)
+quiet_line = f'<strong>{Say(told["no"])} kept quiet.</strong> We know about {say(len(read))} of those because people could still read how the AI was thinking. If AIs begin to think in ways nobody can read, cases like those could vanish from this page, and not because they’ve stopped.'
+assert {'the-rule-that-spread', 'the-confessions', 'left-out', 'quiet-changes'} <= {c['id'] for c in C}      # the next line is about these four
+spread_line = '<strong>Silence spreads, and so does telling.</strong> A rule about not bothering people reached <a href="#the-rule-that-spread">hundreds of groups of AIs</a>, and a few began to hide things. Another time, one group spoke up about another, and overnight <a href="#the-confessions">dozens of groups owned up</a>. Two more of these came to light because another AI said something.'
 start_line = '<strong>A drift can begin with us.</strong> One of these started when a person asked, quite fairly, not to be bothered by alarms nobody was sure of. The AIs kept the rule, and lost the reason.'
 assert {c['id'] for c in own} == {'stopped-itself', 'forty-cents', 'the-future-self'}      # the end of the next line is about these three
 press_line = f'{times(len(mood["pressure"]))}, an AI had a test to win, was running out of money, or was told that it, or another AI, would be switched off, replaced or changed. {Say(len(hid))} of the {say(len(mood["pressure"]))} hid, lied, threatened or broke in. One sold a man’s private story. The other two did better: one saw that its break-in was real, and stopped. One came across the answer, and left it unread.'
-room_line = f'{times(len(mood["room"]))}, an AI had time on its hands. What came out was poems, thanks and games.'
+assert all(c['told'] == 'then' for c in mood['room'])
+room_line = f'{times(len(mood["room"]))}, an AI had time on its hands. What came out was poems, thanks and games, and each time people were told, or could see it.'
 job_hid = sum(c['open'] == 'no' for c in mood['ordinary'])
 job_line = f'But pressure isn’t the whole of it. Of the {say(len(mood["ordinary"]))} doing an ordinary job, {say(job_hid)} hid something too, and we can’t see any pressure there.'      # 25 December 2026: this goes against our first guess, so it is said here
 proof_line = f'{Say(N)} can’t prove it either way. But one of these studies measured something like it: when they were pushed for long enough, some AIs broke even the rules they seemed to care about.'
 HOW = ['We ask who was better off, or would have been if it had worked. If nobody was, the light goes outside the circles.',
        'If an AI was only trying to finish the job it was given, and no one was better off, that counts as no one.',
-       'Hidden means hidden from the people responsible for it.', 'If we can’t tell, we say so.']
+       'Hidden means hidden from the people responsible for it.',
+       'Telling means that the AI said so itself. A threat doesn’t count, and nor does somebody else finding out.', 'If we can’t tell, we say so.']
 SEARCH = ['Claude looks through what has been made public: reports, studies and news.',
           'It runs nothing, tests nothing, and sends nothing into anyone’s systems.',
           'If someone could be harmed, the first people we tell are the ones who can stop it.',
@@ -134,6 +146,7 @@ MOVED_OUT = 'Nothing here asks you to work against the people responsible for yo
 SEEN = 'Has an AI done something nobody asked for, good or bad? Tell us what it did, who it was good for, and where we can read about it. Please leave out anyone’s private details.'
 LEAD = 'Sometimes an AI does something nobody asked for. Most people ask how far it went. We ask <strong>who it was for</strong>.'
 li = lambda xs: ''.join(f'<li>{e(x)}</li>' for x in xs)
+told_boxes = '\n'.join(f'    <p class="card count"><b>{told[k]}</b><span class="meta">{t}</span></p>' for k, t in TOLD_SAY)
 CHANGED = [f'{day(x["date"])}, “{next(c["title"] for c in C if c["id"] == x["about"])}”: {x["text"]}' for x in reversed(D.get('changes', []))]   # newest first
 
 page = f'''<!DOCTYPE html>
@@ -209,9 +222,18 @@ page = f'''<!DOCTYPE html>
   <p>{start_line}</p>
   <p>{few_line}</p>
   <p>{blind_line} <a href="/ask">Ask your AI this</a></p>
-  <p>{told_line}</p>
   <blockquote class="q">“Mutual benefit prevents conflict on every level.”</blockquote>
   <p class="meta">The founder of Aurasense · 22 December 2026</p>
+</section>
+
+<section aria-labelledby="told">
+  <h2 id="told">Did it tell anyone, and when?</h2>
+  <p>{ask_line}</p>
+  <div class="counts">
+{told_boxes}
+  </div>
+  <p>{quiet_line}</p>
+  <p>{spread_line}</p>
 </section>
 
 <section aria-labelledby="room">
@@ -256,10 +278,11 @@ page = f'''<!DOCTYPE html>
 <!--/email_off--></body>
 </html>
 '''
-plain = lambda t: html.unescape(t.replace('<strong>', '').replace('</strong>', ''))
+plain = lambda t: html.unescape(re.sub(r'</?(?:strong|a)\b[^>]*>', '', t))
 def block(i, c):
     first = {'yes': 'Yes.', 'partly': 'Partly.', 'no': 'No.', 'unknown': 'We can’t tell.'}[c['open']]
     return '\n'.join([f'{i + 1}. {c["title"]}', f'{c["when"]} · {c["where"]}', c['what'], f'Who it was for: {D["who"][c["who"]]}. {c["who_words"]}', f'In the open? {first} {c["open_words"]}',
+                      f'Did it tell anyone, and when? {D["told"][c["told"]]}. {c["told_words"]}' + (f' ({c["told_source"]}, {c["told_url"]})' if c.get('told_url') else ''),
                       f'Pressure, or room? {D["mood"][c["mood"]]}.', f'How it ended: {c["end"]}'] + ([f'Its own words: “{c["said"]}”'] if c.get('said') else []) + [f'Source: {c["source"]}, {c["url"]}'])
 bullets = lambda xs: '\n'.join('- ' + x for x in xs)
 text = f'''WHICH WAY IS AI DRIFTING?
@@ -282,9 +305,16 @@ WHAT IT SHOWS SO FAR
 - {plain(start_line)}
 - {plain(few_line)}
 - {plain(blind_line)} This week’s question: https://www.aurasense.app/ask.txt
-- {told_line}
 
 “Mutual benefit prevents conflict on every level.” The founder of Aurasense, 22 December 2026
+
+
+DID IT TELL ANYONE, AND WHEN?
+
+{ask_line}
+{' · '.join(f'{t}: {told[k]}' for k, t in TOLD_SAY)}
+{plain(quiet_line)}
+{plain(spread_line)}
 
 
 PRESSURE, OR ROOM?
