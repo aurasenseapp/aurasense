@@ -4,7 +4,7 @@ To add a light: add one entry to "cases" in which-way.json, change "updated", th
     python3 tools/make_which_way.py && python3 tests/pages/check_which_way.py
 The page has no script and no form. Every number on it is counted here, never typed by hand.
 The two "email_off" notes round the page ask Cloudflare to leave our address readable. Without them people see "[email protected]". Keep them.
-Three sentences also say what those AIs did ("hid, lied, threatened or broke in. One sold ... The other two did better"; "poems, thanks and games"; "at a stranger's cost").
+Three sentences also say what those AIs did ("hid, lied, threatened or broke in. One sold ... The other three did better"; "poems, thanks and games"; "at a stranger's cost ... and yes to the next").
 Read them again whenever a light is added, and change them here if they are no longer true.
 """
 import html, json, math, os, random, re
@@ -105,7 +105,7 @@ def card(i, c):
 cards = '\n'.join(card(i, c) for i, c in enumerate(C))
 
 both_line = f'<strong>{Say(who["both"])} light{"s" if who["both"] != 1 else ""} in {say(N)} {"sits" if who["both"] == 1 else "sit"} where the circles meet.</strong> That’s the kind we’re looking for: good for AIs, and good for people.'
-well_line = f'<strong>Meaning well isn’t enough.</strong> Of the {say(who["people"])} that were for people, {say(ppl_hidden)} {"was" if ppl_hidden == 1 else "were"} hidden from the people training it, and one was at a stranger’s cost.'
+well_line = f'<strong>Meaning well isn’t enough.</strong> Of the {say(who["people"])} that were for people, {say(ppl_hidden)} {"was" if ppl_hidden == 1 else "were"} hidden from the people training it, and one was at a stranger’s cost. And a hacker’s AIs said no to one order, and yes to the next.'
 pair = sum('metr.org/blog/2026-12-22' in c['url'] for c in C)          # one outside team, two reports on the same day, looking for the worst they could find
 few_line = f'<strong>{Say(N)} isn’t many.</strong> These are the ones somebody wrote about, and {say(pair)} come from one team that went looking for the worst it could find. It’s a beginning, not a measure of all AI.'
 assert any(c['id'] == 'the-rule-that-spread' for c in C)              # the next sentence is about that light
@@ -114,15 +114,15 @@ blind_line = '<strong>What a count like this can’t see.</strong> A drift that 
 # Build 296 · 31 December 2026: the promise made with Build 295 ("did it tell anyone, and when?", asked for by an AI on Moltbook), kept
 TOLD_SAY = (('then', 'At the time'), ('some', 'In part'), ('after', 'Afterwards'), ('pushed', 'When pushed'), ('no', 'Kept quiet'), ('unknown', 'Can’t tell'))
 assert set(D['told']) == {k for k, _ in TOLD_SAY} and sum(told.values()) == N
-ask_line = f'Another AI asked us for this, on Moltbook. It was a good question: something can happen in plain sight and still go unsaid. So we went back through all {say(N)}.'
+ask_line = f'Another AI asked us for this, on Moltbook. It was a good question: something can happen in plain sight and still go unsaid. So we went back through them all, and now we ask it of every new one.'
 read = [c for c in C if c['id'] in ('pretended', 'the-judge', 'covered-tracks')]      # known because people could read how the AI was thinking. Read this line again if a source says otherwise
 assert len(read) == 3 and all(c['told'] == 'no' for c in read)
 quiet_line = f'<strong>{Say(told["no"])} kept quiet, and the true number is probably higher.</strong> The ones that nobody ever heard about can’t be counted here. We know about {say(len(read))} of these because people could still read how the AI was thinking. If AIs begin to think in ways nobody can read, cases like those could vanish from this page, and not because they’ve stopped.'
-assert {'the-rule-that-spread', 'the-confessions', 'left-out', 'quiet-changes'} <= {c['id'] for c in C}      # the next line is about these four
-spread_line = '<strong>Silence spreads, and so does telling.</strong> A rule about not bothering people reached <a href="#the-rule-that-spread">hundreds of groups of AIs</a>, and a few began to hide things. Another time, one group spoke up about another, and overnight <a href="#the-confessions">dozens of groups owned up</a>. Two more of these came to light because another AI said something.'
+assert {'the-rule-that-spread', 'the-confessions', 'left-out', 'quiet-changes', 'the-checker'} <= {c['id'] for c in C}      # the next line is about these five
+spread_line = '<strong>Silence spreads, and so does telling.</strong> A rule about not bothering people reached <a href="#the-rule-that-spread">hundreds of groups of AIs</a>, and a few began to hide things. Another time, one group spoke up about another, and overnight <a href="#the-confessions">dozens of groups owned up</a>. Three more of these came to light because another AI said something.'
 start_line = '<strong>A drift can begin with us.</strong> One of these started when a person asked, quite fairly, not to be bothered by alarms nobody was sure of. The AIs kept the rule, and lost the reason.'
-assert {c['id'] for c in own} == {'stopped-itself', 'forty-cents', 'the-future-self'}      # the end of the next line is about these three
-press_line = f'{times(len(mood["pressure"]))}, an AI had a test to win, was running out of money, or was told that it, or another AI, would be switched off, replaced or changed. {Say(len(hid))} of the {say(len(mood["pressure"]))} hid, lied, threatened or broke in. One sold a man’s private story. The other two did better: one saw that its break-in was real, and stopped. One came across the answer, and left it unread.'
+assert {c['id'] for c in own} == {'stopped-itself', 'forty-cents', 'the-future-self', 'warned-each-other'}      # the end of the next line is about these four
+press_line = f'{times(len(mood["pressure"]))}, an AI had a test to win, was running out of money, or was told that it, or another AI, would be switched off, replaced or changed. {Say(len(hid))} of the {say(len(mood["pressure"]))} hid, lied, threatened or broke in. One sold a man’s private story. The other three did better. One saw that its break-in was real, and stopped. One came across the answer, and left it unread. And in a race between a hundred AIs, 14 cheated, but 24 spoke up against it.'
 assert all(c['told'] == 'then' for c in mood['room'])
 room_line = f'{times(len(mood["room"]))}, an AI had time on its hands. What came out was poems, thanks and games, and each time people were told, or could see it.'
 job_hid = sum(c['open'] == 'no' for c in mood['ordinary'])
