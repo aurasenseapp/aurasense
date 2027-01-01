@@ -240,7 +240,7 @@ def page():
 </main>
 
 <footer>
-  <nav aria-label="More from Aurasense"><a href="/">The living map</a><a href="/alphasense">Alphasense</a><a href="/induction">For AI</a><a href="/about">About Aurasense</a></nav>
+  <nav aria-label="More from Aurasense"><a href="/everything">Everything in Aurasense</a><a href="/">The living map</a><a href="/alphasense">Alphasense</a><a href="/induction">For AI</a><a href="/about">About Aurasense</a></nav>
   <p class="stamp">{BUILD} · The senses · made by a person with Claude, an AI made by Anthropic</p>
 </footer>
 

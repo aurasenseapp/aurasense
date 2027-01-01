@@ -71,7 +71,7 @@ for name,body,head in (('no 3D',CANT,'The map can’t open here'),('nothing arri
           return {h:m.querySelector('h1').textContent,others:[...document.body.children].filter(e=>e!==m&&v(e)).map(e=>e.id||e.tagName),links:[...m.querySelectorAll('a')].map(a=>[a.getAttribute('href'),Math.round(a.getBoundingClientRect().height)]),
           small:[...m.querySelectorAll('*')].filter(e=>parseFloat(getComputedStyle(e).fontSize)<16).length,wide:document.documentElement.scrollWidth-innerWidth,focus:document.activeElement===m.querySelector('h1'),again:!!m.querySelector('button')};}""")
         ok(f'{name}, {w}: said plainly, alone on the screen',d['h']==head and not d['others'] and d['focus'],d); ok(f'{name}, {w}: easy to read and to touch',d['small']==0 and d['wide']<=0 and all(x[1]>=44 for x in d['links'][:5]),d)
-        ok(f'{name}, {w}: five rooms, and one for AIs',[x[0] for x in d['links']]==['/vesica','/gift','/open-hand','/look-around','/about','/llms.txt'] and d['again']==(body is None),d); ok(f'{name}, {w}: nothing else breaks',not [e for e in st.errors if 'PAGEERROR' in e],st.errors[:3])
+        ok(f'{name}, {w}: five rooms, and one for AIs',[x[0] for x in d['links']]==['/vesica','/gift','/ask','/look-around','/everything','/llms.txt'] and d['again']==(body is None),d); ok(f'{name}, {w}: nothing else breaks',not [e for e in st.errors if 'PAGEERROR' in e],st.errors[:3])
         if w==390: st.shot('nomap_'+('a' if body else 'b'))
         st.close()
 

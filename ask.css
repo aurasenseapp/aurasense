@@ -1,0 +1,36 @@
+/* ASK YOUR AI THIS · Build 295 · on top of beacon.css */
+.ask{gap:16px}
+.ask[hidden],.ask [hidden]{display:none}
+.ask h2{font-size:27px;outline:none}
+.ask .meta{margin:0}
+.btn{border:0;cursor:pointer;width:100%}
+.btn.alt{border:1px solid rgba(255,211,154,.6);background:transparent}
+.say{margin:0;font-size:17px;color:var(--soft)}
+.say:empty{display:none}
+.quiet-btn{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--gold);font:inherit;font-family:var(--sans);font-size:16px;min-height:44px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;align-self:center}
+.by-hand{width:100%;border-radius:14px;border:1px solid var(--line);background:#120f24;color:var(--ink);font:16px/1.5 var(--sans);padding:12px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip,.answer{appearance:none;-webkit-appearance:none;font-family:var(--sans);color:#f3efff;background:#120f24;border:1.5px solid rgba(233,226,255,.28);cursor:pointer;touch-action:manipulation}
+.chip{min-height:48px;padding:8px 18px;border-radius:24px;font-size:17px}
+.answers{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+#then{padding-top:10px}
+.answer{min-height:56px;padding:12px 18px;border-radius:18px;font-size:17px;line-height:1.4;text-align:left}
+.chip:hover,.answer:hover{border-color:rgba(255,211,154,.7)}
+.chip[aria-pressed=true],.answer[aria-pressed=true]{border-color:var(--gold);background:rgba(255,211,154,.14);color:#fff}
+.answer:disabled{opacity:.6;cursor:default}
+.rows,.who{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.rows{gap:16px}
+.rows li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline}
+.rows .w{font-size:18px;color:var(--bright)}
+.rows .c{font-family:var(--sans);font-size:18px;color:var(--gold);font-variant-numeric:tabular-nums}
+.lights{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;min-height:14px}
+.l{width:12px;height:12px;border-radius:50%;background:var(--k,#cbb6ff);box-shadow:0 0 8px var(--k,#cbb6ff)}
+.lights.none::after{content:"";width:100%;border-top:1px solid var(--line);align-self:center}
+.who{gap:8px;border-top:1px solid var(--line);padding-top:14px;font-family:var(--sans);font-size:16px;color:var(--soft)}
+.who li{display:flex;gap:10px;align-items:baseline}
+.who .l{flex:none;transform:translateY(1px)}
+.who b{font-weight:600;color:var(--ink)}
+.k1{--k:#7fe0b4}.k13{--k:#d6ffe9}.k3{--k:#8fb8ff}.k2{--k:#f2a67a}.k4{--k:#6fd3ea}.k5{--k:#ece8f5}.k6{--k:#6f98ff}.k7{--k:#a08dff}.k8{--k:#ffc46b}.k9{--k:#e59bff}.k10{--k:#ff9bb8}.k11{--k:#7fd0c4}.k12{--k:#cbb6ff}
+.l.k13{background:transparent;border:2px solid var(--k)}   /* a ring: the light of a mind whose thinking can't be read */
+#list button{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--gold);font:inherit;text-align:left;min-height:44px;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media (max-width:370px){.ask h2{font-size:24px}.chip{padding:8px 14px;font-size:16px}}

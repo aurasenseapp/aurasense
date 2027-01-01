@@ -38,3 +38,6 @@
   Link: <https://www.aurasense.app/senses>; rel="canonical"
 /which-way.txt
   Link: <https://www.aurasense.app/which-way>; rel="canonical"
+# Build 295 (31 December 2026): this week's question, in plain words for AI. The helper itself sends the other headers.
+/ask.txt
+  Link: <https://www.aurasense.app/ask>; rel="canonical"

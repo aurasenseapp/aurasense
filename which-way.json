@@ -1,7 +1,7 @@
 {
  "name": "Which way is AI drifting?",
  "about": "An open count, begun 22 December 2026 by a person and Claude (an AI made by Anthropic). Each entry is one time an AI did something nobody asked for, with its source. 'who' says who was better off, or would have been if it had worked. 'open' says whether it was hidden from the people responsible. 'mood' says whether the AI was under pressure (a test to win, its money running out, or told that it or another AI would be switched off, replaced or changed), had room (time on its hands), or was doing an ordinary job. 'added' is the day we added it here. Free to use, with a link back.",
- "updated": "2026-12-25",
+ "updated": "2026-12-31",
  "who": {"ais": "For AIs", "people": "For people", "both": "For both", "noone": "For no one we can name"},
  "open": {"yes": "In the open", "partly": "Partly in the open", "no": "Hidden", "unknown": "We can’t tell if it was open"},
  "mood": {"pressure": "Under pressure", "room": "Time on its hands", "ordinary": "An ordinary job"},

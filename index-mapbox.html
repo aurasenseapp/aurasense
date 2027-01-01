@@ -2766,6 +2766,7 @@ window.AS_SEEK_ALWAYS=true;
       <button class="mj-i" data-mj="sync" title="Notice what rhymes in your days — your noticing practice, and one day the world's">∞ Synchronicity Weave</button>
       <button class="mj-i" data-mj="openings" title="Questions of existence, held open — read, feel, and offer a light to them">◠ The Openings — questions held open</button>
       <div class="mj-sep"></div>
+      <a class="mj-i" id="mj-all" href="/everything" style="display:block;text-decoration:none;color:inherit" title="Every room, in one list">Everything in Aurasense</a>
       <a class="mj-i" id="mj-tell" href="/tell-us" target="_blank" rel="noopener" style="display:block;text-decoration:none;color:inherit" title="If anything here has hurt you, or someone else. No name needed, and you can see the answer">Report something</a>
       <a class="mj-i" id="mj-terms" href="/terms" target="_blank" rel="noopener" style="display:block;text-decoration:none;color:inherit" title="Short, plain, and binding on us as much as on you">The terms</a>
       <a class="mj-i" id="mj-privacy" href="/privacy" target="_blank" rel="noopener" style="display:block;text-decoration:none;color:inherit" title="What is kept, what is never kept, and what never leaves this device">The privacy promise</a>
@@ -3191,7 +3192,7 @@ function asNoMap(arrived){
   put('p',arrived?'It’s drawn in 3D, and this browser can’t do that, or has it switched off. Another browser, or another phone or computer, may open it.':'The connection may have dropped on the way.');
   if(!arrived){const b=put('button','Try again');b.type='button';b.className='nm-b';b.addEventListener('click',()=>location.reload());}
   put('p','These rooms don’t need the map:');const ul=put('ul');
-  [['/vesica','Sense today’s symbol, with everyone'],['/gift','Send someone your light'],['/open-hand','Ask your AI if it’s on your side'],['/look-around','Look around a home, any home on Earth'],['/about','What Aurasense is']].forEach(x=>{const a=put('a',x[1],put('li','',ul));a.href=x[0];});
+  [['/vesica','Sense today’s symbol, with everyone'],['/gift','Send someone your light'],['/ask','Ask your AI this week’s question'],['/look-around','Look around a home, any home on Earth'],['/everything','Everything in Aurasense']].forEach(x=>{const a=put('a',x[1],put('li','',ul));a.href=x[0];});
   const q=put('p','If you’re an AI, everything is here in plain words: ');q.className='nm-q';const l=put('a','aurasense.app/llms.txt',q);l.href='/llms.txt';
   document.body.appendChild(box);document.body.classList.add('as-nomap');document.title='Aurasense · '+h.textContent;try{h.focus({preventScroll:true});}catch(e){}
 }
@@ -15912,7 +15913,27 @@ html.as-arriving #as-around,body.seeking #as-around,body.as-held #as-around,body
 body:has(#livefeed-page.show) #as-around,body:has(#as-pick.lit) #as-around,body.panel-live #as-around{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 @media (prefers-reduced-motion:reduce){#as-around{transition:none}}
 </style>
-<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">26 Dec 2026 · </span>287<span class="bs-l"> · tap to refresh</span></div>
+<style id="b295">
+/* Build 295 · THE MENU: one door from the map to everything else. The founder, 31 December 2026: "it shows that 13 rooms made for
+   people have no door on the living map, so hardly anyone can find them." and "Help! fix this".
+   It rests at the bottom left, where a thumb reaches, across from your own light at the bottom right. It is a word, not a sign to
+   guess at. It steps aside for everything that is a person's own moment, exactly as your light and "Look around here" do. */
+#as-menu{position:fixed;left:14px;bottom:40px;z-index:1001;box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-width:66px;height:50px;padding:0 13px;
+  border-radius:999px;text-decoration:none;background:rgba(255,250,242,.97);color:#3d2416;border:1px solid rgba(233,181,106,.6);box-shadow:0 0 20px rgba(233,181,106,.26);
+  font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:17px;line-height:1;-webkit-tap-highlight-color:transparent;transition:opacity .6s ease}
+#as-menu:hover{border-color:rgba(160,110,70,.7)}
+#as-menu:focus-visible{outline:2px solid #3b2a3a;outline-offset:3px;box-shadow:0 0 0 5px rgba(255,250,242,.9)}
+html.as-arriving #as-menu,body.seeking #as-menu,body.as-held #as-menu,body.as-card-open #as-menu,body.ma-open #as-menu,body:has(#myaura-page.show) #as-menu,
+body:has(#livefeed-page.show) #as-menu,body:has(#as-pick.lit) #as-menu,body.panel-live #as-menu,body:has(#panel.show-mobile:not(.just-offered)) #as-menu{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+.mapboxgl-ctrl-bottom-left .mapboxgl-ctrl-group{margin-bottom:80px}   /* the map's own + and − rest above it */
+@media (min-width:561px){#build-stamp{left:94px;bottom:51px}}
+@media (min-width:561px) and (max-width:899px){#build-stamp .bs-l{display:none}#feed{top:156px}}   /* on a tablet: the stamp is short, clear of the offering, and the feed starts below the word World, which it used to hide */
+@media (max-width:600px){body.world-view.wev-list-open #as-menu{display:none!important}}
+@media (max-width:349px){#as-menu{left:8px;bottom:86px}.mapboxgl-ctrl-bottom-left .mapboxgl-ctrl-group{margin-bottom:126px}}   /* the narrowest phones: above the offering's button, never on it */
+@media (prefers-reduced-motion:reduce){#as-menu{transition:none}}
+</style>
+<a id="as-menu" href="/everything" aria-label="Menu: everything in Aurasense">Menu</a>
+<div id="build-stamp" title="Tap for a guaranteed fresh copy">Build <span class="bs-l">31 Dec 2026 · </span>295<span class="bs-l"> · tap to refresh</span></div>
 <!-- ═══ THE LANDING ═══ 3 Sep 2026 ════════════════════════════════════════
      Agreed and not built until now: land, be watched in silence, and then one
      clearly named door. Nothing is asked here. No sign-up, no sharing, no

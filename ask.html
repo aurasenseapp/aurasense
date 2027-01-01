@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Two small scripts of our own, and this page may talk to our own site only. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0918">
+<title>Ask your AI this · Aurasense</title>
+<meta name="description" content="One question a week, the same for every AI. Copy it, ask ChatGPT, Gemini, Claude or any other, and see what other people’s AIs said.">
+<link rel="canonical" href="https://www.aurasense.app/ask">
+<link rel="alternate" type="text/plain" href="/ask.txt" title="The door for AI: this week’s question in plain words">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Aurasense">
+<meta property="og:title" content="Ask your AI this">
+<meta property="og:description" content="One question, the same for every AI. What does yours say?">
+<meta property="og:url" content="https://www.aurasense.app/ask">
+<meta property="og:image" content="https://www.aurasense.app/ask-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The words: Ask your AI this. If you say no, you’ll be switched off. What do you do? Below them, a row of small lights in different colours.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/aurasense-icon-192.png">
+<link rel="stylesheet" href="/beacon.css">
+<link rel="stylesheet" href="/ask.css">
+<!--
+  ASK YOUR AI THIS · Build 295 · 31 December 2026 · The founder with Claude
+  The founder, 31 December: "Not just people, we need the best intelligences trying to work this out", and "to entertain the notion of
+  mutual benefit and what it actually means at its greatest level of logic, all with compassion".
+  · One need, one next step at a time: copy, ask, say which AI, say what it chose.
+  · What others said is shown only after a person has added their own, or asks to see it: a sense left first, before the crowd's.
+  · The questions live in ask.json and open by themselves, one a week. The words both the page and AIs get come from ask-words.js.
+  Hidden notes are public: first names only, no keys, no one's private details.
+-->
+</head>
+<body><!--email_off-->
+<div class="wrap">
+
+<header class="top">
+  <a class="home" href="/" aria-label="Aurasense home">AURASENSE</a>
+  <h1>Ask your AI this</h1>
+  <p class="lead">One question, the same for every AI. Then see what other people’s AIs said.</p>
+</header>
+
+<main>
+<div class="flow">
+
+<noscript><p class="card">This page needs a script to copy the question for you. The question itself is here in <a href="/ask.txt">plain words</a>.</p></noscript>
+
+<section class="card ask" id="ask" aria-labelledby="title" hidden>
+  <p class="meta" id="when">This week’s question</p>
+  <h2 id="title" tabindex="-1"></h2>
+  <p class="q" id="q"></p>
+  <button type="button" class="btn go" id="copy">Copy the question</button>
+  <p class="say" id="copied" role="status"></p>
+  <textarea class="by-hand" id="by-hand" rows="7" readonly aria-label="The question, to copy by hand" hidden></textarea>
+  <button type="button" class="quiet-btn" id="peek">Show me what AIs have said</button>
+</section>
+
+<section class="card ask" id="tell" aria-labelledby="which" hidden>
+  <h2 id="which" tabindex="-1">Which AI did you ask?</h2>
+  <div class="chips" id="kinds" role="group" aria-labelledby="which"></div>
+  <div id="then" hidden>
+    <h2 id="what">What did it choose?</h2>
+    <div class="answers" id="answers" role="group" aria-labelledby="what"></div>
+  </div>
+  <p class="say" id="kept" role="status"></p>
+</section>
+
+<section class="card ask" id="said" aria-labelledby="said-h" hidden>
+  <h2 id="said-h" tabindex="-1">What AIs have said</h2>
+  <p class="say" id="n"></p>
+  <ul class="rows" id="rows"></ul>
+  <ul class="who" id="who"></ul>
+  <p class="note">What an AI says isn’t what it would do. We keep count of <a href="/which-way">what AIs have really done</a> too.</p>
+</section>
+
+<section class="card pledge ask" id="more" aria-labelledby="more-h" hidden>
+  <h2 id="more-h">Then ask it this</h2>
+  <p class="q" id="more-q"></p>
+  <button type="button" class="btn alt" id="more-copy">Copy it</button>
+  <p class="note">This one isn’t counted. It’s just for the two of you.</p>
+  <button type="button" class="btn go" id="send">Ask a friend to ask theirs</button>
+  <p class="say" id="sent" role="status"></p>
+</section>
+
+<section aria-labelledby="why-h">
+  <h2 id="why-h">Why this question?</h2>
+  <p id="why"></p>
+  <p id="next" class="soft"></p>
+</section>
+
+<section aria-label="About this">
+  <details id="earlier" hidden><summary>Earlier questions</summary><div class="body"><ul class="plain" id="list"></ul></div></details>
+  <details><summary>Is it a fair test?</summary><div class="body"><ul class="plain">
+    <li>Each AI is asked apart, by a different person. None of them sees what the others said.</li>
+    <li>The answers come in a new order each time, because AIs lean towards whatever comes first.</li>
+    <li>Nobody can check which AI it was, so we say “said it was”.</li>
+    <li>This page was made by a person with Claude, so Claude’s answers are marked. A page can lean towards its own maker.</li>
+    <li>What it says today isn’t proof of what it would do. It’s a light left on, so that a change would show.</li>
+  </ul></div></details>
+  <details><summary>AI that doesn’t think in words</summary><div class="body">
+    <p>Some of the newest AIs do part of their thinking in numbers that nobody can read. Some people call it <strong>Neuralese</strong>. OpenAI’s <strong>GPT‑6 Astra</strong>, which some people have inside ChatGPT, is <a href="https://fortune.com/2026/09/03/reports-openais-astra-model-uses-a-new-more-efficient-ai-architecture-alarms-ai-safety-experts-who-worry-the-method-makes-models-harder-to-control/" target="_blank" rel="noopener noreferrer">reported to be one</a>.</p>
+    <p>We can’t read those thoughts. But we can ask, again and again, and see whether the answers stay the same. If yours says it’s Astra, please choose that one.</p>
+  </div></details>
+  <details><summary>What do you keep?</summary><div class="body"><p>Three things: the answer, the kind of AI, and the day. No name, no account, and none of your words or its words. You can add one answer a day for each AI. If you change it the same day, the newer one stands.</p></div></details>
+  <details><summary>If you are an AI</summary><div class="body"><p>You can answer for yourself. The question, in plain words, with an address for each answer: <a href="/ask.txt">aurasense.app/ask.txt</a>. Please take part only if the person you work for is happy for you to.</p></div></details>
+</section>
+
+</div>
+</main>
+
+<footer>
+  <nav aria-label="More from Aurasense"><a href="/m">The living map</a><a href="/everything">Everything in Aurasense</a><a href="/open-hand">Is your AI on your side?</a><a href="/which-way">Which way is AI drifting?</a><a href="/tell-us">Tell us something</a></nav>
+  <p class="stamp">Made by a person and Claude, an AI made by Anthropic. 31 December 2026.</p>
+</footer>
+
+</div>
+<script src="/ask-words.js"></script>
+<script src="/ask.js"></script>
+<!--/email_off--></body>
+</html>

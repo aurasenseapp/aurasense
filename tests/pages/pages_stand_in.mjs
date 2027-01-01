@@ -33,13 +33,13 @@ if (!process.env.NO_PRETEND_CACHE) globalThis.caches = { default: {      /* Buil
 const env = { ASSETS: { fetch: async (u) => asset(u && u.url ? u.url : u) } };
 if (process.env.PRETEND_CLAUDE_KEY) env.ANTHROPIC_API_KEY = process.env.PRETEND_CLAUDE_KEY;
 const load = async (f) => { const p = path.join(ROOT, 'functions', f); return fs.existsSync(p) ? (await import(pathToFileURL(p).href)).onRequest : null; };
-const helpers = [[/^\/vesica\.txt$/, await load('vesica.txt.js')], [/^\/vesica-ai(\/|$)/, await load('vesica-ai/[[path]].js')], [/^\/api\/moltbook$/, await load('api/moltbook.js')], [/^\/api\/mirror$/, await load('api/mirror.js')]];
+const helpers = [[/^\/vesica\.txt$/, await load('vesica.txt.js')], [/^\/ask\.txt$/, await load('ask.txt.js')], [/^\/ask-ai(\/|$)/, await load('ask-ai/[[path]].js')], [/^\/vesica-ai(\/|$)/, await load('vesica-ai/[[path]].js')], [/^\/api\/moltbook$/, await load('api/moltbook.js')], [/^\/api\/mirror$/, await load('api/mirror.js')]];
 http.createServer(async (q, s) => {
   const chunks = []; for await (const c of q) chunks.push(c);
   const host = q.headers['x-test-host'] || 'www.aurasense.app', p = q.url.split('?')[0], found = helpers.find(([re, run]) => run && re.test(p));
   let r;
   if (found) {
-    const h = new Headers(q.headers); h.delete('host');
+    const h = new Headers(q.headers); h.delete('host'); if (h.get('origin') === 'http://127.0.0.1:' + PORT) h.set('origin', 'https://' + host);   /* our own page is our own page here too (Build 295) */
     r = await found[1]({ request: new Request('https://' + host + q.url, { method: q.method, headers: h, body: chunks.length && q.method !== 'GET' && q.method !== 'HEAD' ? Buffer.concat(chunks) : undefined }), env, waitUntil() {} });
   } else r = asset('https://' + host + q.url);
   s.writeHead(r.status, Object.fromEntries(r.headers)); s.end(q.method === 'HEAD' ? undefined : Buffer.from(await r.arrayBuffer()));

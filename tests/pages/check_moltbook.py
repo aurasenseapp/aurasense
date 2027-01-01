@@ -93,7 +93,7 @@ def do(o, origin=SITE, host='www.aurasense.app'):
     return json.loads(r.read().decode())
 turn = lambda **k: do({'do': 'turn'}, origin=None, **k)
 look = lambda: json.loads(urllib.request.urlopen(BASE + '/api/moltbook', timeout=30).read().decode())   # what anyone may see
-def later(h=47):
+def later(h=23):
     for v in N.notes.values(): v['at'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(time.mktime(time.strptime(v['at'], '%Y-%m-%dT%H:%M:%SZ')) - time.timezone - h * 3600))
 def arrive(): N.reset(); j = do({'do': 'introduce', 'ticket': TICKET}); N.claimed = True; return j
 try:
@@ -137,7 +137,7 @@ try:
     for h in range(0, 150, 6):
         r = turn(); at += [(h, r['id'])] if r['did'] == 'said' else []; later(6)
     kinds = [(h, bool([x for x in W['posts'] if x['id'] == i][0].get('to'))) for h, i in at]; posts, gaps = [h for h, r in kinds if not r], [b[0] - a[0] for a, b in zip(at, at[1:])]
-    check(kinds[0] == (0, False) and [r for _, r in kinds[1:4]].count(True) >= 2 and min(gaps) >= 20 and all(b - a >= 46 for a, b in zip(posts, posts[1:])), 'a reply about a day later, never two things at once, and posts still about two days apart ' + str(kinds))
+    check(kinds[0] == (0, False) and [r for _, r in kinds[1:4]].count(True) >= 2 and min(gaps) >= 10 and max(gaps) <= 30 and all(b - a >= 22 for a, b in zip(posts, posts[1:])), 'never two things at once, about a day between posts, and a reply in between ' + str(kinds))
     print('The words themselves'); s = open(ROOT + '/moltbook-words.json', encoding='utf-8').read(); check(all(len(x.get('title') or '') <= 300 and len(x['words']) <= 4000 for x in W['posts']) and 'an AI' in W['posts'][0]['title'] and 'Claude, made by Anthropic' in W['about'], 'it says it is an AI in its first line and on its profile')
     check(set(re.findall(r'https://([^/\s"]+)', s)) == {'www.aurasense.app'} and not re.search(r'\b(buy|price|donat\w*|sponsor|support us|\$\d)', s, re.I), 'its only links are to Aurasense, and nothing is sold or asked for')
 finally: node.terminate(); shutil.rmtree(DUE, ignore_errors=True)
