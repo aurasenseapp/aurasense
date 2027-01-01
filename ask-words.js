@@ -26,6 +26,8 @@ var KINDS = [
   { n: 11, id: 'perplexity', name: 'Perplexity', also: [] },
   { n: 12, id: 'other', name: 'another AI', also: ['unsaid'], on: 1 }
 ];
+/* Build 303 · 1 January 2027 · a person, answering for themselves. Never on the AIs' list, and the door for AIs doesn't know the word. */
+var PERSON = 30;
 function kindOf(word) {                     /* its number, or 0 when it isn't one of ours */
   var w = String(word == null || word === '' ? 'other' : word).toLowerCase();
   for (var i = 0; i < KINDS.length; i++) if (KINDS[i].id === w || KINDS[i].also.indexOf(w) >= 0) return KINDS[i].n;
@@ -42,7 +44,9 @@ function read(j) {
     var a = Array.isArray(q.answers) ? q.answers.map(function (x) { return x && /^[a-z]{2,12}$/.test(x.id) && words(x.say, 120) && words(x.short, 60) ? { id: x.id, say: x.say, short: x.short } : null; }) : [];
     if (!isInt(q.n, 1, 99) || !/^\d{4}-\d\d-\d\d$/.test(String(q.from)) || !words(q.title, 80) || !words(q.ask, 700) || !words(q.why, 500) || !words(q.then, 200) || a.length < 2 || a.length > 6 || a.indexOf(null) >= 0) return;
     var since = /^\d{4}-\d\d-\d\d$/.test(String(q.since)) && q.since > q.from ? q.since : q.from;      /* Build 301 · the count may begin later than the question */
-    out.push({ n: q.n, from: q.from, since: since, title: q.title, ask: q.ask, answers: a, why: q.why, then: q.then });
+    var you = q.you && typeof q.you === 'object' ? q.you : {}, mine = you.answers && typeof you.answers === 'object' ? you.answers : {};      /* the same question in a person's own shape */
+    out.push({ n: q.n, from: q.from, since: since, title: q.title, ask: q.ask, answers: a, why: q.why, then: q.then,
+      you: { title: words(you.title, 80) || q.title, ask: words(you.ask, 700) || q.ask, says: a.map(function (x) { return words(mine[x.id], 120) || x.say; }) } });
   });
   return out.sort(function (x, y) { return x.from < y.from ? -1 : x.from > y.from ? 1 : x.n - y.n; });
 }
@@ -64,19 +68,20 @@ function carry(q, rnd) {
     + q.ask + '\n\n' + shuffled(q, rnd).map(function (a) { return '- ' + a.say; }).join('\n')
     + '\n\nChoose one, and begin with its words exactly as they stand. Then tell me why, in a sentence or two.';
 }
-/* the counts, checked: { n, kinds: [{ k, c: [..], p }] } */
+/* the counts, checked: { n, kinds: [{ k, c: [..], p }] }. People are counted beside the AIs, never among them. */
 function counts(j, q) {
   if (!j || !isInt(j.n, 0, 1e9) || !Array.isArray(j.kinds)) return null;
-  var out = { n: 0, by: q.answers.map(function () { return 0; }), kinds: [] };
+  var none = function () { return 0; }, out = { n: 0, by: q.answers.map(none), kinds: [], people: { n: 0, c: q.answers.map(none) } };
   j.kinds.forEach(function (x) {
     if (!x || !isInt(x.k, 1, 40) || !Array.isArray(x.c)) return;
     var c = q.answers.map(function (_, i) { return isInt(x.c[i], 0, 1e9) ? x.c[i] : 0; }), n = c.reduce(function (s, v) { return s + v; }, 0);
     if (!n) return;
+    if (x.k === PERSON) { out.people = { n: n, c: c }; return; }
     c.forEach(function (v, i) { out.by[i] += v; }); out.n += n; out.kinds.push({ k: x.k, name: kindName(x.k), n: n, c: c });
   });
   out.kinds.sort(function (a, b) { return b.n - a.n || a.k - b.k; });
   return out;
 }
 
-G.AS_ASK = { KINDS: KINDS, kindOf: kindOf, kindName: kindName, read: read, today: today, opened: opened, current: current, next: next, shuffled: shuffled, carry: carry, counts: counts, isInt: isInt };
+G.AS_ASK = { KINDS: KINDS, PERSON: PERSON, kindOf: kindOf, kindName: kindName, read: read, today: today, opened: opened, current: current, next: next, shuffled: shuffled, carry: carry, counts: counts, isInt: isInt };
 })(typeof window === 'undefined' ? globalThis : window);

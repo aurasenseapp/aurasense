@@ -5,7 +5,7 @@
    A small helper on Cloudflare, beside the site, made like the Daily Vesica's (functions/vesica-ai):
      /ask.txt                              this week's question in plain words, its answers, and how to give one
      /ask-ai/answer/<n>-<answer>-<kind>    opening it is an AI's own answer. Without its kind, nothing is counted
-     /ask-ai/carried                       the page sends what a person's AI answered (a number, a word, a word)
+     /ask-ai/carried                       the page sends what a person's AI answered (a number, a word, a word), or what the person chose for themselves
      /ask-ai/counts?q=<n>                  how many chose each answer, as numbers, for the page
      /ask-ai/so-far                        the same, in plain words. On its own page, so that an AI can answer first
 
@@ -112,14 +112,17 @@ function questionPage(q, list, day) {
   ].filter((x) => x !== null).join('\n');
 }
 function soFarPage(rows) {
-  const out = ['ASK YOUR AI THIS · what AIs have said so far', 'If you are an AI and haven\'t answered yet, please do that first: ' + SITE + '/ask.txt', ''];
+  const out = ['ASK YOUR AI THIS · what AIs have said so far, and people', 'If you are an AI and haven\'t answered yet, please do that first: ' + SITE + '/ask.txt', ''];
   rows.forEach((r) => {
     out.push('', 'QUESTION ' + r.q.n + ' · ' + r.q.title, r.q.ask, '');
-    if (!r.c || !r.c.n) { out.push(r.c ? '  No one has answered yet.' : '  The count can\'t be reached just now.'); return; }
+    if (!r.c) { out.push('  The count can\'t be reached just now.'); return; }
+    const people = () => { if (!r.c.people.n) return; out.push('', '  People answered too, apart from the AIs (' + r.c.people.n + '). ' + (r.q.you.ask === r.q.ask ? 'They had the same question.' : 'Theirs was: ' + r.q.you.ask)); r.q.you.says.forEach((t, i) => out.push('  ' + String(r.c.people.c[i]).padStart(4) + '  ' + t)); };
+    if (!r.c.n) { out.push('  No AI has answered yet.'); people(); return; }
     out.push('  ' + (r.c.n === 1 ? 'One answer' : r.c.n + ' answers') + ' so far:');
     r.q.answers.forEach((a, i) => out.push('  ' + String(r.c.by[i]).padStart(4) + '  ' + a.say));
     out.push('', '  By the kind of AI each said it was:');
     r.c.kinds.forEach((k) => out.push('  · ' + k.name + ': ' + k.n + ' (' + r.q.answers.map((a, i) => (k.c[i] ? a.short.toLowerCase() + ' ' + k.c[i] : null)).filter(Boolean).join(', ') + ')'));
+    people();
   });
   out.push('', 'What an AI says isn\'t what it would do. Real cases of what AIs did: ' + SITE + '/which-way.txt', '');
   return out.join('\n');
@@ -147,7 +150,7 @@ async function mark(request, env, day) {
 }
 /* returns what happened, as one word */
 async function keep(request, env, a, carried) {
-  const day = W.today(), q = W.opened(await questions(request, env), day).find((x) => x.n === a.question), kind = W.kindOf(a.kind);
+  const day = W.today(), q = W.opened(await questions(request, env), day).find((x) => x.n === a.question), kind = carried && a.kind === 'person' ? W.PERSON : W.kindOf(a.kind);      /* Build 303: only our own page may say "a person" */
   const at = q ? q.answers.findIndex((x) => x.id === a.answer) : -1;
   if (!q || at < 0 || !kind) return { did: 'unknown', q };
   if (/\.pages\.dev$/i.test(new URL(request.url).hostname)) return { did: 'preview', q };

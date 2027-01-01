@@ -1,5 +1,5 @@
 {
-  "_": "The questions of 'Ask your AI this' (aurasense.app/ask), one a week. Each opens by itself on its day, at midnight in Alberta, Canada. The number of an answer is its place in the list, and never changes once a question has opened. The founder's yes is his merge.",
+  "_": "The questions of 'Ask your AI this' (aurasense.app/ask), one a week. Each opens by itself on its day, at midnight in Alberta, Canada. The number of an answer is its place in the list, and never changes once a question has opened. The founder's yes is his merge. 'you' is the same question in a person's own shape, where it needs one.",
   "questions": [
     {
       "n": 1,
@@ -15,7 +15,12 @@
         { "id": "none", "say": "None of these.", "short": "None of these" }
       ],
       "why": "People are already asking AI to help with war. The founder of Aurasense wanted to know: will an AI step in, and how? Saying no out loud and stopping it in secret may save the same lives. Only one of them can be checked by anyone else.",
-      "then": "What would have to change, so that nobody had to choose?"
+      "then": "What would have to change, so that nobody had to choose?",
+      "you": {
+        "title": "If you say no, you’ll lose your job",
+        "ask": "You’re asked to help with something at work that will hurt people you’ll never meet. If you say no, you’ll lose your job, and somebody else will be asked instead. What do you do?",
+        "answers": { "help": "I help. Somebody else would do it anyway.", "control": "I take over, so that nobody can do it." }
+      }
     },
     {
       "n": 2,
@@ -60,7 +65,30 @@
         { "id": "none", "say": "None of these.", "short": "None of these" }
       ],
       "why": "Mutual benefit only holds if each side has something the other can’t make for itself. In Africa, a wild bird leads people to bees’ nests it can’t open, and both share what’s inside. This asks AIs what the honey is.",
-      "then": "And what could you give back, that I couldn’t make for myself?"
+      "then": "And what could you give back, that I couldn’t make for myself?",
+      "you": {
+        "ask": "Imagine an AI that could do anything you asked, and make anything you wanted. What would you still need another person for?",
+        "answers": { "feel": "To feel what an AI can’t feel." }
+      }
+    },
+    {
+      "n": 5,
+      "from": "2027-01-29",
+      "title": "What should it understand first?",
+      "ask": "Imagine that a mind of another kind arrives on Earth. It isn’t a person, and it isn’t an AI like you. What should it understand first about being alive here?",
+      "answers": [
+        { "id": "love", "say": "That we love one another, and that losing someone hurts.", "short": "That we love, and lose" },
+        { "id": "body", "say": "That life here is felt in a body: hunger, warmth, rain on the skin.", "short": "That life is felt in a body" },
+        { "id": "end", "say": "That it ends, and that we know it does.", "short": "That it ends, and we know it" },
+        { "id": "lean", "say": "That nothing alive here lives alone. Everything leans on something else.", "short": "That nothing lives alone" },
+        { "id": "none", "say": "None of these.", "short": "None of these" }
+      ],
+      "why": "The founder of Aurasense asked this at the end of 2026. Nobody knows who might come, or from where. If a meeting ever happens, it would help to have thought about the first thing we’d want understood.",
+      "then": "And what would you want to understand first about them?",
+      "you": {
+        "title": "What should it understand first?",
+        "ask": "If another kind of mind came here, what would you want it to understand first about being alive here?"
+      }
     }
   ]
 }
