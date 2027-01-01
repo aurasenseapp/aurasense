@@ -483,7 +483,7 @@ function closeShow(){
   b.appendChild(el('h2','','What would you like to do with it?'));
   var d=el('div','doors3');
   function door(title,sub,fn){var x=btn('','',fn);x.appendChild(el('b','',title));x.appendChild(el('span','',sub));d.appendChild(x);}
-  door('Offer it to the map','So other people, and AI, can learn from it. It carries no name.',offerShow);
+  door('Offer it to the map','So other people can learn from it. It carries no name.',offerShow);
   door('Keep it','On this device only. No one else can see it.',keepIt);
   door('Let it go','Nothing is kept, here or anywhere.',letGo);
   b.appendChild(d);
@@ -543,7 +543,7 @@ function offerShow(){
   var c=M.close;if(!c)return;var b=$('close');b.textContent='';var p=picked();
   var card=el('div','card');
   card.appendChild(el('h2','','Offer it to the map'));
-  card.appendChild(el('p','','This is what would be offered, for other people, and AI, to learn from. It carries no name. Change any word you like.'));
+  card.appendChild(el('p','','This is what would be offered, for other people to learn from. It carries no name. Change any word you like.'));
   if(inSite)card.appendChild(el('p','small soft','The map will place it in the area where you are now, never at your door.'));
   var lab=el('label','sr','The sense, as it would be offered');lab.htmlFor='offer';card.appendChild(lab);
   var ta=el('textarea','');ta.id='offer';ta.maxLength=220;ta.value=c.offer||c.sensed.replace(/[“”]/g,'');card.appendChild(ta);
@@ -578,7 +578,7 @@ function notOffered(){
 }
 function landed(area){
   var b=$('close');b.textContent='';var card=el('div','card');card.appendChild(el('h2','','Offered to the map'));
-  card.appendChild(el('p','','It rests '+(area?'in the area of '+area:'in the area where you are')+', with no name. Other people, and AI, can learn from it.'));b.appendChild(card);
+  card.appendChild(el('p','','It rests '+(area?'in the area of '+area:'in the area where you are')+', with no name. Other people can learn from it. AI can too, only if you say yes: touch the light on the map.'));b.appendChild(card);
   var row=el('div','row');
   row.appendChild(btn('btn','Carry on with this conversation',function(){b.classList.add('hide');b.textContent='';$('say').classList.remove('hide');try{$('words').focus();}catch(e){}}));
   row.appendChild(btn('btn quiet','Begin a new one',again));b.appendChild(row);

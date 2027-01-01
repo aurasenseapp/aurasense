@@ -418,15 +418,17 @@ body.night #map .ghost{font-size:16px;color:#d8cffa}
 #typed .panel{position:relative}
 #typed .panel::before{
   content:'';position:absolute;left:50%;top:50%;z-index:-1;pointer-events:none;
-  transform:translate(-50%,-50%);width:168%;height:150%;
+  /* Build 300 · the founder copied these words from a picture of his screen, and his iPhone read "ormalia": our "or", and the end of Somalia,
+     a name on the globe behind, showing through. The clearing is nearly solid now wherever there are words, and lets go softly beyond them. */
+  transform:translate(-50%,-50%);width:200%;height:172%;
   background:radial-gradient(closest-side,
-    rgba(255,251,246,.90) 0%,rgba(255,251,246,.74) 40%,
-    rgba(255,251,246,.34) 72%,rgba(255,251,246,0) 100%);
+    rgba(255,251,246,.97) 0%,rgba(255,251,246,.96) 56%,
+    rgba(255,251,246,.62) 80%,rgba(255,251,246,0) 100%);
   transition:background 3s ease}
 body.night #typed .panel::before{
   background:radial-gradient(closest-side,
-    rgba(12,8,14,.86) 0%,rgba(12,8,14,.68) 40%,
-    rgba(12,8,14,.30) 72%,rgba(12,8,14,0) 100%)}
+    rgba(12,8,14,.96) 0%,rgba(12,8,14,.95) 56%,
+    rgba(12,8,14,.58) 80%,rgba(12,8,14,0) 100%)}
 
 /* the two the founder named, given weight as well as ground */
 #typed #orName,#typed .tiny{color:#6a5f7e;
@@ -462,8 +464,10 @@ body.night #typed .pHead{text-shadow:0 1px 11px rgba(10,7,13,.92)}
 #lookBtn:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:8px}
 #typed #honest{font-size:15px;line-height:1.6;font-style:normal;color:#463b60;max-width:340px}
 body.night #typed #honest{color:#d6ccf2}
-#typed #honest a{color:inherit;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
-#typed #honest a:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
+#typed #honest p{margin:0;text-wrap:pretty}
+#typed #honest a,#typed #honest button{display:inline-block;min-height:44px;margin:2px 11px 0;padding:10px 2px;box-sizing:border-box;background:none;border:0;cursor:pointer;
+  font:inherit;text-shadow:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}   /* Build 300 */
+#typed #honest a:focus-visible,#typed #honest button:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
 
 /* what is typed needs a ground too, and so does the grey prompt inside it */
 #typed input[type=text]{background:rgba(255,252,248,.46);
@@ -792,7 +796,8 @@ body{position:fixed!important;top:0!important;left:0!important;right:0!important
   </div>
 </div>
 
-<div id="skBuild" style="position:fixed;left:0;right:0;bottom:6px;text-align:center;font-size:8.5px;color:#b9b0d6;letter-spacing:.04em;z-index:9;pointer-events:none">Build 22 Dec 2026 &middot; 258</div>
+<div id="skBuild" style="position:fixed;left:0;right:0;bottom:6px;text-align:center;font-size:8.5px;color:#b9b0d6;letter-spacing:.04em;z-index:9;pointer-events:none">Build 1 Jan 2027 &middot; 300</div>
+<script>try{if(window.parent&&window.parent!==window)document.getElementById('skBuild').style.display='none';}catch(e){}</script>   <!-- Build 300 · inside the map, the map's own number is enough -->
 <section class="scene on" id="intro">
   <div class="orb" id="orbL"></div><div class="orb" id="orbR"></div>
   <div id="seam"></div>
@@ -833,7 +838,7 @@ body{position:fixed!important;top:0!important;left:0!important;right:0!important
     <button id="orName" type="button">or name the place instead</button>
     <input type="text" id="whereBox" placeholder="12 Oak Ave, or Bow Riverfront Park" autocomplete="off">
     <button class="btn" id="typedGo" type="button" disabled>let it land</button>
-    <div class="tiny" id="honest">Others will see this feeling on the map, with the name of its town and the day. Never an address, or who left it. People and AI both learn from it, for mutual benefit. <a href="/about" target="_blank" rel="noopener">About</a></div>
+    <div class="tiny" id="honest"><p>Others will see this feeling on the map, with its <span id="hWhere">street or town</span>, and the day. Never a house number, or who left it. People can learn from it, as you may learn from others, in mutual benefit. So can AI, but only if you say yes, once it has landed.</p><button type="button" id="hStreet">Leave the street out</button><a href="/about" target="_blank" rel="noopener">About</a></div>
   </div>
 </section>
 
@@ -2461,6 +2466,13 @@ function toTyped(after){
   $('tHead').innerHTML='Where should this light land?';
   setTimeout(function(){$('typed').classList.add('on');},after||1400);
 }
+/* Build 300 · 1 January 2027 · the founder asked that these words make clear that sharing with AI is optional, and that a feeling appears "on a street
+   and town". A street's name can be left out here with one touch, in the same words as on the map, and the sentence above changes with it. */
+$('hStreet').addEventListener('click',function(){
+  state.noStreet=!state.noStreet;
+  $('hWhere').textContent=state.noStreet?'town':'street or town';
+  this.textContent=state.noStreet?'Add the street':'Leave the street out';
+});
 $('whereBox').addEventListener('input',function(){
   $('typedGo').disabled=!$('whereBox').value.trim();
 });
@@ -2504,7 +2516,7 @@ function land(){
         strength:state.strength, strengthValue:(function(){
           for(var i=0;i<STRENGTHS.length;i++) if(STRENGTHS[i].w===state.strength) return STRENGTHS[i].s;
           return null; })(),
-        where:state.where, here:!!state.here, words:'', doing:null},'*');
+        where:state.where, here:!!state.here, street:!state.noStreet, words:'', doing:null},'*');
     }catch(e){}
     return;
   }
@@ -2585,7 +2597,7 @@ $('doneBtn').addEventListener('click',function(){
           strength:state.strength, strengthValue:(function(){
             for(var i=0;i<STRENGTHS.length;i++) if(STRENGTHS[i].w===state.strength) return STRENGTHS[i].s;
             return null; })(),
-          where:state.where, here:!!state.here, words:state.words, doing:state.doing},'*');
+          where:state.where, here:!!state.here, street:!state.noStreet, words:state.words, doing:state.doing},'*');
       }catch(e){}
     },2600);
     return;
