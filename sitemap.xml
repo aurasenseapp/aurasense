@@ -42,7 +42,7 @@
   <!-- Build 295 · everything, on one page -->
   <url><loc>https://www.aurasense.app/everything</loc><lastmod>2026-12-31</lastmod></url>
   <!-- Build 295 · one question a week for every AI, and the door where AIs answer for themselves -->
-  <url><loc>https://www.aurasense.app/ask</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq></url>
+  <url><loc>https://www.aurasense.app/ask</loc><lastmod>2027-01-01</lastmod><changefreq>weekly</changefreq></url>
   <url><loc>https://www.aurasense.app/ask.txt</loc><changefreq>weekly</changefreq></url>
   <!-- Build 263 · the Daily Vesica's door for AI, new every day -->
   <url><loc>https://www.aurasense.app/vesica.txt</loc><changefreq>daily</changefreq></url>

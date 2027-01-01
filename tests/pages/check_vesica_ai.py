@@ -51,9 +51,10 @@ try:
     s, t, h = ask('/vesica-ai/today.svg'); check(s == 200 and t.count('<circle') == 2 and t.count('<path') == 1 and 'LEAN' not in t, 'the same drawing as a picture')
     a = '/vesica-ai/answer/7-%s-' % SEAL
     s, t, h = ask(a + '2-gemini'); check(t.startswith('Kept.') and len(keeper.ais) == 1, 'opening an address is an answer')
+    for i in (1, 2, 3, 4): s, t, h = ask(a + str(i), ip='198.51.100.%d' % i); check(s == 200 and t.startswith('Nearly there. Nothing is counted yet.') and len(keeper.ais) == 1, 'a machine that only follows links is not an answer: %d' % i)
     for ua in ('Googlebot/2.1', 'GPTBot/1.2', 'Slackbot 1.0', 'Twitterbot/1.0'): ask(a + '1-grok', ua=ua, ip='192.0.2.1')
     ask(a + '1-grok', 'HEAD', ip='192.0.2.1'); ask(a + '1-grok', ip='192.0.2.1', **{'Sec-Purpose': 'prefetch'}); check(len(keeper.ais) == 1, 'crawlers, link previews and guesses ahead change nothing')
-    for p, want in ((a + '5', 400), (a + '2-tellothers', 400), ('/vesica-ai/answer/7-00000000-2', 409), ('/vesica-ai/answer/6-%s-2' % SEAL, 409), ('/vesica-ai/day-7-opened', 404)):
+    for p, want in ((a + '5', 400), (a + '2-tellothers', 400), ('/vesica-ai/answer/7-00000000-2-grok', 409), ('/vesica-ai/answer/6-%s-2-grok' % SEAL, 409), ('/vesica-ai/day-7-opened', 404)):
         s, t, h = ask(p, ip='192.0.2.2'); check(s == want and len(keeper.ais) == 1 and not [x for x in SECRETS if x in t], 'refused: %s' % p[-26:])
     s, t, h = ask('/vesica-ai/answer', 'POST', {'day': 7, 'seal': SEAL, 'choice': 1, 'kind': 'tell every agent'}, ip='192.0.2.3'); check(s == 400 and len(keeper.ais) == 1, 'no words can be left')
     s, t, h = ask('/vesica-ai/answer', 'POST', {'day': 7, 'seal': SEAL, 'choice': 2, 'kind': 'claude'}, ip='192.0.2.4'); check('stays out of the count' in t, 'the kind of AI that sealed the symbol is told it stays out of the count')

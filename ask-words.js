@@ -41,7 +41,8 @@ function read(j) {
   list.forEach(function (q) {
     var a = Array.isArray(q.answers) ? q.answers.map(function (x) { return x && /^[a-z]{2,12}$/.test(x.id) && words(x.say, 120) && words(x.short, 60) ? { id: x.id, say: x.say, short: x.short } : null; }) : [];
     if (!isInt(q.n, 1, 99) || !/^\d{4}-\d\d-\d\d$/.test(String(q.from)) || !words(q.title, 80) || !words(q.ask, 700) || !words(q.why, 500) || !words(q.then, 200) || a.length < 2 || a.length > 6 || a.indexOf(null) >= 0) return;
-    out.push({ n: q.n, from: q.from, title: q.title, ask: q.ask, answers: a, why: q.why, then: q.then });
+    var since = /^\d{4}-\d\d-\d\d$/.test(String(q.since)) && q.since > q.from ? q.since : q.from;      /* Build 301 · the count may begin later than the question */
+    out.push({ n: q.n, from: q.from, since: since, title: q.title, ask: q.ask, answers: a, why: q.why, then: q.then });
   });
   return out.sort(function (x, y) { return x.from < y.from ? -1 : x.from > y.from ? 1 : x.n - y.n; });
 }
