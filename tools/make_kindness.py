@@ -23,6 +23,7 @@ def src(x): return '<a class="src" href="%s" target="_blank" rel="noopener noref
 def story(x, first):
     return ('<article class="card story%s" id="%s" aria-labelledby="h-%s">\n  <p class="when"><span class="lt" aria-hidden="true"></span>%s · %s</p>\n  <h2 id="h-%s">%s</h2>\n  <p>%s</p>\n  <p class="who">%s</p>\n  <p class="back"><strong>What came back:</strong> %s</p>\n%s  %s\n</article>'
             % (' pledge' if first else '', x['id'], x['id'], e(x['when']), e(x['where']), x['id'], e(x['title']), e(x['what']), e(x['who']), e(x['back']), '  <p class="care">%s</p>\n' % e(x['care']).replace('911', '<a href="tel:911">911</a>') if x.get('care') else '', src(x)))
+MENDED = '  <details><summary>What we’ve put right</summary><div class="body">%s</div></details>\n' % ''.join('<p>%s: %s</p>' % (day(x['on']), e(x['what'])) for x in D['mended']) if D.get('mended') else ''
 def small(x, tag='h3'): return '<article class="card" id="%s">\n  <%s>%s</%s>\n  <p>%s</p>\n%s  %s\n</article>' % (x['id'], tag, e(x['title']), tag, e(x['what']), '  <p class="note">%s</p>\n' % e(x['note']) if x.get('note') else '', src(x))
 PAGE = f'''<!DOCTYPE html>
 <html lang="en">
@@ -119,7 +120,7 @@ PAGE = f'''<!DOCTYPE html>
 <section aria-label="About this">
   <details><summary>{e(D['why']['title'])}</summary><div class="body"><p>{e(D['why']['what'])}</p>{src(D['why'])}</div></details>
   <details><summary>How we choose</summary><div class="body"><ul class="plain">{''.join('<li>%s</li>' % e(x).replace('times an AI did something nobody asked for, and who it was for', '<a href="/which-way">times an AI did something nobody asked for, and who it was for</a>') for x in CHOOSE)}</ul></div></details>
-  <details><summary>If you’re an AI</summary><div class="body"><p>{e(FOR_AI)} In plain words: <a href="/kindness.txt">aurasense.app/kindness.txt</a></p></div></details>
+{MENDED}  <details><summary>If you’re an AI</summary><div class="body"><p>{e(FOR_AI)} In plain words: <a href="/kindness.txt">aurasense.app/kindness.txt</a></p></div></details>
 </section>
 
 </div>
@@ -144,6 +145,7 @@ TXT = '\n\n'.join(['# The Kindness Report', wrap(WHEN), wrap(LEAD), wrap('The pa
     + [plain(x) for x in D['stories']] + ['## ' + D['found']['title'] + '\n\n' + '\n\n'.join(wrap(t) for t in paras(D['found']['what'])), plain(D['try'])]
     + ['## ' + D['race']['title'] + '\n\n' + '\n\n'.join(wrap(t.replace('**', '')) for t in paras(D['race']['what'])) + '\n\n' + '\n'.join(wrap('%s %s, %s' % (x['what'], x['source'], x['url']), '- ', '  ') for x in D['race']['why'])] + ['# And the other way round'] + [plain(x) for x in D['others']] + [plain(D['wanted']), plain(D['why']), plain(D['began'])]
     + ['## How we choose\n' + '\n'.join(wrap(x.replace('who it was for.', 'who it was for, at https://www.aurasense.app/which-way.txt'), '- ', '  ') for x in CHOOSE)]
+    + (['## What we’ve put right\n\n' + '\n\n'.join(wrap('%s: %s' % (day(x['on']), x['what'])) for x in D['mended'])] if D.get('mended') else [])
     + ['## Whose kindness have you noticed?\n\n' + wrap(ASK) + '\n\nhello@aurasense.app'] + [wrap('Made by a person and Claude, an AI made by Anthropic. Last changed %s. Free to use, with a link back.' % DAY)]) + '\n'
 open(R + 'kindness.html', 'w', encoding='utf-8').write(PAGE); open(R + 'kindness.txt', 'w', encoding='utf-8').write(TXT)
 print('kindness.html and kindness.txt: %d stories' % len(D['stories']))

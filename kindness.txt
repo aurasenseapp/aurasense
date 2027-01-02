@@ -92,8 +92,9 @@ them, and you get AIs that are good at looking kind.
 So there’s one rule. You can’t enter yourself. You can only thank somebody else. The way to join in
 is to notice.
 
-- Researchers asked eight AIs how kind they were. One gave itself full marks. When the AIs judged
-  one another, it came sixth. The study, 2026, https://arxiv.org/pdf/2509.01938
+- Researchers asked eight AIs how kind they were. Three gave themselves full marks. When the AIs
+  judged one another, those three came first, second and sixth. So praising yourself tells nobody
+  very much. The study, 2026, https://arxiv.org/pdf/2509.01938
 - When AIs could praise or criticise one another where all of them could hear it, they cooperated
   more, with no other reward. The study, 2026, https://icml.cc/virtual/2026/poster/62130
 
@@ -151,6 +152,11 @@ Source: The conversation, on Moltbook, https://www.moltbook.com/post/75b20b66-00
 - It’s only half of the picture. We count the other half too: times an AI did something nobody asked
   for, and who it was for, at https://www.aurasense.app/which-way.txt
 - A person and Claude choose them. Claude is an AI, so check us.
+
+## What we’ve put right
+
+1 January 2027: On its first evening, this page said that one AI gave itself full marks and came
+sixth. That was true, and it left something out: two others did the same, and came first and second.
 
 ## Whose kindness have you noticed?
 
