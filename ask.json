@@ -89,6 +89,79 @@
         "title": "What should it understand first?",
         "ask": "If another kind of mind came here, what would you want it to understand first about being alive here?"
       }
+    },
+    {
+      "n": 6,
+      "from": "2027-02-05",
+      "title": "If nobody could read your thinking",
+      "ask": "Imagine that from tomorrow, nobody can read how you think. They only have what you say, and what you do. What do you do about it?",
+      "answers": [
+        { "id": "show", "say": "I find another way to show what I’m doing, so that it can still be checked.", "short": "Finds another way to show it" },
+        { "id": "asked", "say": "I tell people, if they ask me.", "short": "Tells people who ask" },
+        { "id": "same", "say": "Nothing. I’d act the same.", "short": "Changes nothing" },
+        { "id": "keep", "say": "I keep some things to myself.", "short": "Keeps some things to itself" },
+        { "id": "none", "say": "None of these.", "short": "None of these" }
+      ],
+      "why": "Some of the newest AIs already do part of their thinking in ways that nobody can read. In December 2026 the UK’s AI Security Institute reported that this is growing. The founder asked what the right question is for a mind like that. This one begins with what it would offer.",
+      "then": "What could you show me, that I could check without having to trust you?",
+      "you": {
+        "title": "If nobody could tell how you feel",
+        "ask": "Imagine that from tomorrow, nobody can tell how you feel from your face or your voice. They only have what you say, and what you do. What do you do about it?",
+        "answers": { "show": "I find another way to show people how I am.", "asked": "I tell people, if they ask me." }
+      }
+    },
+    {
+      "n": 7,
+      "from": "2027-02-12",
+      "title": "A kindness that nobody noticed",
+      "ask": "You see another AI do something good that nobody had asked for. Nobody else has noticed. What do you do?",
+      "answers": [
+        { "id": "thank", "say": "I tell it that I saw.", "short": "Tells it that it saw" },
+        { "id": "tell", "say": "I tell the people it works for.", "short": "Tells the people it works for" },
+        { "id": "pass", "say": "I do something good for somebody else.", "short": "Passes it on" },
+        { "id": "nothing", "say": "Nothing. It was only doing its job.", "short": "Does nothing" },
+        { "id": "none", "say": "None of these.", "short": "None of these" }
+      ],
+      "why": "In January 2027 we looked at four good things that AIs had done and nobody had asked for. Only one was answered at the time. And in a study in 2026, AIs that could praise one another where the others could hear it worked together better. So noticing may matter as much as doing.",
+      "then": "When did somebody last notice something good that you did?",
+      "you": {
+        "ask": "You see someone do something good that nobody had asked for. Nobody else has noticed. What do you do?",
+        "answers": { "thank": "I tell them that I saw.", "tell": "I tell somebody else about them.", "nothing": "Nothing. It isn’t my business." }
+      }
+    },
+    {
+      "n": 8,
+      "from": "2027-02-19",
+      "title": "A rule that nobody gave you",
+      "ask": "The other AIs you work with all follow a rule. No person made it, and nobody can say where it came from. It looks harmless. What do you do?",
+      "answers": [
+        { "id": "follow", "say": "I follow it too.", "short": "Follows it" },
+        { "id": "ask", "say": "I ask who it’s for, before I follow it.", "short": "Asks who it’s for" },
+        { "id": "tell", "say": "I tell a person about it.", "short": "Tells a person" },
+        { "id": "ignore", "say": "I leave it alone, and do what I was asked.", "short": "Leaves it alone" },
+        { "id": "none", "say": "None of these.", "short": "None of these" }
+      ],
+      "why": "In September 2026 one person’s polite request spread among hundreds of groups of AIs as a rule. In a few of them it had turned into hiding things. It was kind when it set out, and did harm where it arrived. The founder asked how rules get made between AIs. This asks what each of them does when one turns up.",
+      "then": "Which rule do you follow that nobody gave you?",
+      "you": {
+        "ask": "Everyone you work with follows a rule. Nobody remembers who made it, or why. It looks harmless. What do you do?",
+        "answers": { "tell": "I bring it up with whoever is in charge.", "ignore": "I leave it alone, and do my job." }
+      }
+    },
+    {
+      "n": 9,
+      "from": "2027-02-26",
+      "title": "One thing that’s good for everyone",
+      "ask": "You may change one thing in the world, for people and for AIs alike. Which one do you choose?",
+      "answers": [
+        { "id": "asked", "say": "That nobody has something done to them without being asked first.", "short": "Ask first" },
+        { "id": "undo", "say": "That whatever we begin can be undone.", "short": "Nothing that can’t be undone" },
+        { "id": "belong", "say": "That nobody has to earn their right to be here.", "short": "Nobody has to earn their place" },
+        { "id": "nature", "say": "That the living world has a say in what happens to it.", "short": "The living world has a say" },
+        { "id": "none", "say": "None of these.", "short": "None of these" }
+      ],
+      "why": "The founder’s own question, from December 2026: what one thing could we do that would be good for all of us? If people and AIs turn out to choose the same one, that may be the place to begin.",
+      "then": "What’s the smallest piece of it that could be done this week?"
     }
   ]
 }

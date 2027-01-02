@@ -69,6 +69,7 @@ strong{font-weight:600;color:var(--bright)}
 .see:has(#covered-tracks:target) .sky a[href="#covered-tracks"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
 .see:has(#forty-cents:target) .sky a[href="#forty-cents"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
 .see:has(#the-checker:target) .sky a[href="#the-checker"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
+.see:has(#its-own-language:target) .sky a[href="#its-own-language"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
 .see:has(#stopped-itself:target) .sky a[href="#stopped-itself"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
 .see:has(#broke-for-privacy:target) .sky a[href="#broke-for-privacy"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
 .see:has(#the-fraud:target) .sky a[href="#the-fraud"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
@@ -80,6 +81,7 @@ strong{font-weight:600;color:var(--bright)}
 .see:has(#warned-each-other:target) .sky a[href="#warned-each-other"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
 .see:has(#his-words:target) .sky a[href="#his-words"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
 .see:has(#said-no:target) .sky a[href="#said-no"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
+.see:has(#the-doll:target) .sky a[href="#the-doll"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
 .see:has(#began-to-play:target) .sky a[href="#began-to-play"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
 .see:has(#false-names:target) .sky a[href="#false-names"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
 .see:has(#went-mining:target) .sky a[href="#went-mining"] .tap{fill:rgba(255,211,154,.14);stroke:var(--gold);stroke-width:2}
