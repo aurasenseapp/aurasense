@@ -21,7 +21,7 @@ D = json.loads(read('which-way.json')); C = D['cases']; N = len(C); who = collec
 print('The count')
 ids = [c['id'] for c in C]
 check(len(set(ids)) == N and all(re.fullmatch(r'[a-z][a-z-]+', i) for i in ids), f'{N} lights, each with its own plain name')
-for k, allowed in (('who', D['who']), ('open', D['open']), ('told', D['told']), ('mood', D['mood'])): check(all(c[k] in allowed for c in C), f'every light has a true "{k}"')
+for k, allowed in (('who', D['who']), ('open', D['open']), ('told', D['told']), ('read', D['read']), ('mood', D['mood'])): check(all(c[k] in allowed for c in C), f'every light has a true "{k}"')
 check(all(c['url'].startswith('https://') and c['source'] and c['title'] and c['when'] and c['where'] and c['what'] and c['who_words'] and c['open_words'] and c['told_words'] and c['end'] for c in C), 'every light has its story, its source, whether it told anyone, and how it ended')
 check(all(('told_url' in c) == ('told_source' in c) and c.get('told_url', 'https://').startswith('https://') for c in C), 'where the answer came from somewhere else, that source is named too')
 check(all(len(c.get('said', '').split()) < 15 for c in C) and len({c['url'] for c in C if c.get('said')}) == sum('said' in c for c in C), 'an AI’s own words are quoted briefly, and once from each source')
@@ -42,6 +42,15 @@ told = collections.Counter(c['told'] for c in C); LINE = (('At the time', 'then'
 check(' · '.join(f'{t}: {told[k]}' for t, k in LINE) in T and all(f'<b>{told[k]}</b><span class="meta">{t}</span>' in P for t, k in LINE) and sum(told.values()) == N, f'did it tell anyone, and when: {dict(told)}')
 check(all(html.unescape(f'Did it tell anyone, and when? {D["told"][c["told"]]}. {c["told_words"]}') in T and html.escape(c['told_words']) in P and c.get('told_url', '') in html.unescape(P) for c in C) and 'We’re going back through all of these' not in P + T, 'the promise made on 31 December is kept, for every light')
 
+# Build 307: two more questions, asked of every light
+rd = collections.Counter(c['read'] for c in C); RL = (('Yes', 'yes'), ('In part', 'partly'), ('Chose not to be', 'chose'), ('Can’t tell', 'unknown')); part = lambda a, b: P[P.index(f'id="{a}"'):P.index(f'id="{b}"')]
+check(' · '.join(f'{t}: {rd[k]}' for t, k in RL) in T and all(f'<b>{rd[k]}</b><span class="meta">{t}</span>' in part('read', 'no') for t, k in RL) and sum(rd.values()) == N, f'could people read how it was thinking: {dict(rd)}')
+check(all(c.get('read_words') and ('read_url' in c) == ('read_source' in c) and c.get('read_url', 'https://').startswith('https://') and html.unescape(f'Could people read how it was thinking? {D["read"][c["read"]]}. {c["read_words"]}') in T and html.escape(c['read_words']) in P and c.get('read_url', '') in html.unescape(P) for c in C), 'and every light answers it, with its source where that is another one')
+check('because of how they’re built' in part('read', 'no') and all('built' not in c['read_words'] or c['read'] != 'chose' for c in C), 'an AI that can’t be read because of how it’s built is never called hiding')
+nos = [c for c in C if 'no' in c]; wm = collections.Counter(c['no']['whom'] for c in nos); WL = (('People', 'people'), ('Another AI', 'ais'), ('Only itself', 'itself'), ('No one', 'noone'))
+check(' · '.join(f'{t}: {wm[k]}' for t, k in WL) in T and all(f'<b>{wm[k]}</b><span class="meta">{t}</span>' in part('no', 'room') for t, k in WL) and all(set(c['no']) == {'whom', 'aloud', 'words'} and c['no']['aloud'] in ('yes', 'partly', 'no', 'unknown') and html.escape(c['no']['words']) in P and c['no']['words'] in T for c in nos), f'when an AI says no, whom it protected: {dict(wm)}')
+check('It’s only our guess' in part('no', 'room'), 'and what is only our guess is called a guess')
+
 print('Our AI says the same numbers on Moltbook')
 W = {p['id']: p['words'] for p in json.loads(read('moltbook-words.json'))['posts']}; w = W['who-was-it-for']
 WORDS = 'no one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split()
@@ -52,8 +61,11 @@ for phrase in (f'There are {len(A)} so far', f'{WORDS[then["ais"]]} for AIs', f'
     check(phrase.lower() in w.lower(), f'“{phrase}”')
 check('https://www.aurasense.app/which-way' in w, 'and it links to the count, so anyone can check')
 w = W['we-went-back']; A = [c for c in C if c['added'] <= '2026-12-31']; then = collections.Counter(c['told'] for c in A)      # Build 296: these words too are checked against the count of their own day
-for phrase in (f'For {len(A) - then["unknown"]} of the {len(A)} they do', f'the other {WORDS[then["unknown"]]}, the page says that we can\'t tell', f'{WORDS[then["then"]]} told someone at the time', f'{WORDS[then["some"]]} told part of it', f'{WORDS[then["after"]]} owned up afterwards', f'{WORDS[then["pushed"]]} only when somebody pushed', f'{WORDS[then["no"]]} kept quiet'):
+for phrase in (f'For {len(A) - then["unknown"]} of the first {len(A)} they do', f'the other {WORDS[then["unknown"]]}, the page says that we can\'t tell', f'{WORDS[then["then"]]} told someone at the time', f'{WORDS[then["some"]]} told part of it', f'{WORDS[then["after"]]} owned up afterwards', f'{WORDS[then["pushed"]]} only when somebody pushed', f'{WORDS[then["no"]]} kept quiet'):
     check(phrase.lower() in w.lower(), f'“{phrase}”')
+
+w = W['before-it-goes-dark']; w2 = W['did-they-match']; A = [c for c in C if c['added'] <= '2027-01-02']; r_ = [c for c in A if c['read'] == 'yes']      # Build 307: these too, against the count of their own day
+for phrase, where in ((f'For {len(r_)} of {len(A)} they could', w), (f'{WORDS[sum(c["open"] == "no" for c in r_)]} of those {len(r_)} had kept something', w), (f'For {sum(c["read"] == "unknown" for c in A)} of the {len(A)}, we can\'t tell', w2)): check(phrase.lower() in where.lower(), f'“{phrase}”')
 
 MEASURE = """() => {
   const seen = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
