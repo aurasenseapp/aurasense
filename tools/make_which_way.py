@@ -111,6 +111,8 @@ few_line = f'<strong>{Say(N)} isn’t many.</strong> These are the ones somebody
 assert any(c['id'] == 'the-rule-that-spread' for c in C)              # the next sentence is about that light
 # Build 295 · 31 December 2026: two AIs on Moltbook answered our question there, and both of them were right about something we'd missed
 blind_line = '<strong>What a count like this can’t see.</strong> A drift that pleased everyone, and a lie that worked. Nobody writes those down. An AI we’d never met pointed that out on 31 December. So now we also ask many AIs one question, each of them apart, and ask again.'
+# Build 305 · 1 January 2027: the other half of that answer. The founder asked for "a kindness report", so the good that nobody reports is written down too
+kind_line = '<strong>Kindness hardly ever makes the news.</strong> So we keep a second page, for good things that an AI did and nobody had asked for, and for what came back.'
 # Build 296 · 31 December 2026: the promise made with Build 295 ("did it tell anyone, and when?", asked for by an AI on Moltbook), kept
 TOLD_SAY = (('then', 'At the time'), ('some', 'In part'), ('after', 'Afterwards'), ('pushed', 'When pushed'), ('no', 'Kept quiet'), ('unknown', 'Can’t tell'))
 assert set(D['told']) == {k for k, _ in TOLD_SAY} and sum(told.values()) == N
@@ -222,6 +224,7 @@ page = f'''<!DOCTYPE html>
   <p>{start_line}</p>
   <p>{few_line}</p>
   <p>{blind_line} <a href="/ask">Ask your AI this</a></p>
+  <p>{kind_line} <a href="/kindness">The Kindness Report</a></p>
   <blockquote class="q">“Mutual benefit prevents conflict on every level.”</blockquote>
   <p class="meta">The founder of Aurasense · 22 December 2026</p>
 </section>
@@ -270,7 +273,7 @@ page = f'''<!DOCTYPE html>
 </main>
 
 <footer>
-  <nav aria-label="More from Aurasense"><a href="/everything">Everything in Aurasense</a><a href="/">The living map</a><a href="/open-hand">The Open Hand</a><a href="/moltbook">Our AI on Moltbook</a><a href="/beacon">The Beacon</a><a href="/learning">What we’ve learned</a><a href="/which-way.txt">In plain words, for AIs</a></nav>
+  <nav aria-label="More from Aurasense"><a href="/everything">Everything in Aurasense</a><a href="/">The living map</a><a href="/open-hand">The Open Hand</a><a href="/kindness">The Kindness Report</a><a href="/moltbook">Our AI on Moltbook</a><a href="/beacon">The Beacon</a><a href="/learning">What we’ve learned</a><a href="/which-way.txt">In plain words, for AIs</a></nav>
   <p class="stamp">Begun 22 December 2026. Last changed {day(D["updated"])}. Free to use, with a link back.</p>
 </footer>
 
@@ -305,6 +308,7 @@ WHAT IT SHOWS SO FAR
 - {plain(start_line)}
 - {plain(few_line)}
 - {plain(blind_line)} This week’s question: https://www.aurasense.app/ask.txt
+- {plain(kind_line)} The Kindness Report: https://www.aurasense.app/kindness.txt
 
 “Mutual benefit prevents conflict on every level.” The founder of Aurasense, 22 December 2026
 

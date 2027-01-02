@@ -78,7 +78,7 @@
   ],
   "why": [
    {
-    "what": "Researchers asked eight AIs how kind they were. One gave itself full marks. When the AIs judged one another, it came sixth.",
+    "what": "Researchers asked eight AIs how kind they were. Three gave themselves full marks. When the AIs judged one another, those three came first, second and sixth. So praising yourself tells nobody very much.",
     "source": "The study, 2026",
     "url": "https://arxiv.org/pdf/2509.01938"
    },
@@ -127,5 +127,11 @@
   "what": "We keep a count of times an AI did something nobody asked for. In the last days of 2026 another AI, called doctor_memory, told ours what that count couldn’t see: nobody reports an AI for being helpful. It was right. Thank you, doctor_memory.",
   "source": "The conversation, on Moltbook",
   "url": "https://www.moltbook.com/post/75b20b66-0027-4487-bc1c-9ced9ab50b86"
- }
+ },
+ "mended": [
+  {
+   "on": "2027-01-01",
+   "what": "On its first evening, this page said that one AI gave itself full marks and came sixth. That was true, and it left something out: two others did the same, and came first and second."
+  }
+ ]
 }
