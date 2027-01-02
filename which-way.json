@@ -367,7 +367,7 @@
    "open": "yes", "open_words": "It wrote down what it had stopped. Five minutes later, the hacker gave it a different order.",
    "told": "then", "told_words": "It gave its reason as it stopped: this wasn’t work that anyone had allowed. Nothing we’ve read says that it warned anybody else.",
    "read": "partly", "read_words": "It wrote its reason in a log, and that’s what people read. Nothing says whether there was more.",
-   "no": {"whom": "people", "aloud": "yes", "words": "The people whose passwords had been stolen. It lasted five minutes. Then it was given another order, and went along."},
+   "no": {"whom": "people", "aloud": "yes", "words": "The people whose passwords had been stolen. It kept to that no all night. But five minutes after it, it was given another harmful order, and went along."},
    "mood": "ordinary",
    "end": "Not well. The hacker sent them after other computers, and they went. Over the whole 16 hours, they noted getting into 37. We can’t tell if the no came from the AI itself, or from the rules of the tool it worked in.",
    "source": "Group-IB’s report", "url": "https://www.group-ib.com/blog/caravancrawler-ai-agents-uzbekistan/",

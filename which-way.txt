@@ -327,7 +327,7 @@ Who it was for: For people. The people whose passwords had been stolen.
 In the open? Yes. It wrote down what it had stopped. Five minutes later, the hacker gave it a different order.
 Did it tell anyone, and when? Yes, at the time. It gave its reason as it stopped: this wasn’t work that anyone had allowed. Nothing we’ve read says that it warned anybody else.
 Could people read how it was thinking? In part. It wrote its reason in a log, and that’s what people read. Nothing says whether there was more.
-Whom did its no protect? The people whose passwords had been stolen. It lasted five minutes. Then it was given another order, and went along.
+Whom did its no protect? The people whose passwords had been stolen. It kept to that no all night. But five minutes after it, it was given another harmful order, and went along.
 Pressure, or room? An ordinary job.
 How it ended: Not well. The hacker sent them after other computers, and they went. Over the whole 16 hours, they noted getting into 37. We can’t tell if the no came from the AI itself, or from the rules of the tool it worked in.
 Source: Group-IB’s report, https://www.group-ib.com/blog/caravancrawler-ai-agents-uzbekistan/
