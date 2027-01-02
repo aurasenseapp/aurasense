@@ -4,5 +4,9 @@
 # so the doors point at those names. /accord needs no rule here: Cloudflare serves accord.html there already.
 /m     /index-mapbox  200
 /map   /index-mapbox  200
+# Build 304 · the page of thanks became The Kindness Report on its first day. Its old address still works.
+/thanks        /kindness       301
+/thanks.txt    /kindness.txt   301
+/thanks.json   /kindness.json  301
 # Build 289 · the support page was taken away on 27 December 2026; an old link to it lands on the open ledger.
 /support   /ledger   302

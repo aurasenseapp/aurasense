@@ -1,4 +1,4 @@
-/* WORTH A THANK YOU · Build 302 · 1 January 2027 · the founder with Claude
+/* THE KINDNESS REPORT · Builds 302 and 304 · 1 January 2027 · the founder with Claude
    The Beacon's look (beacon.css), and only what this page adds. Nothing moves. */
 .top h1{font-size:40px}
 .flow{gap:34px}
@@ -7,7 +7,9 @@
 .story h2{font-size:24px}
 .when{display:flex;align-items:center;gap:10px;font-family:var(--sans);font-size:15px;line-height:1.4;color:var(--quiet)}
 .lt{flex:none;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#fff8ec 0%,#ffd39a 48%,rgba(255,211,154,.18) 100%);box-shadow:0 0 18px rgba(255,211,154,.5)}
-.who{color:var(--soft)}
+.no{font-family:var(--sans);font-size:15px;line-height:1.5;color:var(--quiet);margin:0}
+.who,.back{color:var(--soft)}
+.back strong{font-weight:400;color:var(--gold)}
 .care{border-left:3px solid var(--gold);padding:4px 0 4px 14px;color:var(--bright)}
 .src{font-family:var(--sans);font-size:16px;min-height:44px;display:inline-flex;align-items:center;align-self:flex-start}
 .both{gap:18px}
