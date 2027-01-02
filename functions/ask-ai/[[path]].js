@@ -238,3 +238,6 @@ export async function onRequest(context) {
     return lost();
   } catch (e) { return away(); }
 }
+
+/* Build 306 · the same careful hands, for "I'm glad you did" (functions/glad) */
+export { own, keeper, passing, mark };

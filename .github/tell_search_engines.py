@@ -6,6 +6,8 @@ PART = {'gift.js': 'gift', 'vesica.js': 'vesica', 'vesica.css': 'vesica', 'beaco
         'open-hand.js': 'open-hand', 'open-hand.css': 'open-hand'}
 
 PART.update({'vesica-words.js': 'vesica', 'functions/vesica.txt.js': 'vesica.txt', 'functions/vesica-ai/[[path]].js': 'vesica.txt'})   # Build 263
+PART.update({'ask.js': 'ask', 'ask.css': 'ask', 'ask.json': 'ask', 'ask-words.js': 'ask', 'kindness.js': 'kindness', 'kindness.css': 'kindness', 'kindness.json': 'kindness',
+             'glad-words.js': 'kindness', 'functions/glad/[[path]].js': 'kindness.txt', 'which-way.css': 'which-way', 'which-way.json': 'which-way'})   # Build 306
 
 def pages(changed, listed, everything=False):
     """The addresses to send: only ones the sitemap already lists."""
