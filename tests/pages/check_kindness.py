@@ -1,7 +1,7 @@
-"""The Kindness Report: self-check · Builds 302 and 304 · 1 January 2027.
+"""The Kindness Report: self-check · Builds 302, 304 and 306 · January 2027.
 Run from the repository folder:  python3 tests/pages/check_kindness.py   (needs playwright and a Chrome or Chromium)
-The promises of aurasense.app/kindness: every story has a source, nobody is named, nothing is sent to anyone, a story is written in one place only,
-the words are large and clear on any phone, and the one that is about an illness says what to do."""
+The promises of aurasense.app/kindness: every story has a source, nobody is named, a story is written in one place only, the page may talk to nobody but Aurasense
+(the tap under each story has a check of its own, check_glad.py), the words are large and clear on any phone, and the one that is about an illness says what to do."""
 import datetime, functools, http.server, json, os, re, subprocess, sys, threading
 from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); bad = []; n = 0
@@ -11,8 +11,9 @@ def check(ok, what, more=''):
 R = lambda f: open(os.path.join(ROOT, f), encoding='utf-8').read()
 P, T, D = R('kindness.html'), R('kindness.txt'), json.loads(R('kindness.json')); flat = lambda s: re.sub(r'\s+', ' ', s); plain = flat(T); every = D['stories'] + D['others'] + [D['try'], D['wanted'], D['why'], D['began']]
 print('What it is made of')
-check("default-src 'none'" in P and '<script' not in P and ' style=' not in P and not re.search(r'<[^>]*\son[a-z]+\s*=', P) and '<form' not in P, 'no scripts, no forms, and it may talk to nobody')
+check("default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'" in P and re.findall(r'<script[^>]*>', P) == ['<script src="/glad-words.js" defer>', '<script src="/kindness.js" defer>'] and ' style=' not in P and not re.search(r'<[^>]*\son[a-z]+\s*=', P) and '<form' not in P, 'two small scripts of our own, no forms, and it may talk to nobody but Aurasense')
 check(all('—' not in x for x in (P, T, R('kindness.json'), R('kindness.css'))), 'no long dashes')
+check(all(P.count('data-story="%s"' % x['id']) == 1 and ('glad/%s\n' % x['id']) in T for x in D['stories']) and not any('data-story="%s"' % x['id'] in P for x in D['others']), 'each story can be answered, by a person here and by an AI in the plain twin')
 page = flat(re.sub(r'<[^>]+>', '', P).replace('&#x27;', "'").replace('&amp;', '&'))
 for x in every: check(all(flat(x[k]) in page and flat(x[k]) in plain for k in ('title', 'what') ) and x['url'] in P and x['url'] in T and x['url'].startswith('https://'), 'told the same way to people and to AIs, with its source: ' + x['title'])
 check(all(x.get('who') and x.get('when') and x.get('where') and x.get('back') and flat(x['back']) in page and flat(x['back']) in plain for x in D['stories']) and len({x['id'] for x in every}) == len(every), 'each story says who it was for, when and where, and what came back')
@@ -29,6 +30,9 @@ check(os.path.isfile(os.path.join(ROOT, 'kindness-share.jpg')) and os.path.getsi
 class S(http.server.SimpleHTTPRequestHandler):
     def translate_path(self, p): q = super().translate_path(p); return q + '.html' if not os.path.exists(q) and os.path.exists(q + '.html') else q
     def log_message(self, *a): pass
+    def do_GET(self):
+        if self.path != '/glad': return super().do_GET()
+        b = json.dumps({'ok': True, 'glad': {x['id']: [3 * i, i] for i, x in enumerate(D['stories'])}}).encode(); self.send_response(200); self.send_header('Content-Type', 'application/json'); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(S, directory=ROOT)); threading.Thread(target=srv.serve_forever, daemon=True).start(); B = 'http://127.0.0.1:%d' % srv.server_address[1]
 SEE = """()=>{const small=[],low=[],pale=[];const lum=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
  document.querySelectorAll('body *').forEach(e=>{if(!e.offsetParent||!e.getBoundingClientRect().width)return;const s=getComputedStyle(e);

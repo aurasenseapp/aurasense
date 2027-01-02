@@ -28,12 +28,13 @@ function asset(u) {
 const kept = new Map(); let ahead = 0;
 if (!process.env.NO_PRETEND_CACHE) globalThis.caches = { default: {      /* Build 276: the Moltbook test turns its clock by hand, so it asks for none */
   match: async (r) => { const k = kept.get(r.url); return k && k.until > Date.now() + ahead ? new Response(k.body) : undefined; },
-  put: async (r, v) => { const m = /max-age=(\d+)/.exec(v.headers.get('Cache-Control') || ''); kept.set(r.url, { body: await v.text(), until: Date.now() + ahead + (m ? +m[1] : 0) * 1000 }); }
+  put: async (r, v) => { const m = /max-age=(\d+)/.exec(v.headers.get('Cache-Control') || ''); kept.set(r.url, { body: await v.text(), until: Date.now() + ahead + (m ? +m[1] : 0) * 1000 }); },
+  delete: async (r) => kept.delete(r.url)
 } };
 const env = { ASSETS: { fetch: async (u) => asset(u && u.url ? u.url : u) } };
 if (process.env.PRETEND_CLAUDE_KEY) env.ANTHROPIC_API_KEY = process.env.PRETEND_CLAUDE_KEY;
 const load = async (f) => { const p = path.join(ROOT, 'functions', f); return fs.existsSync(p) ? (await import(pathToFileURL(p).href)).onRequest : null; };
-const helpers = [[/^\/vesica\.txt$/, await load('vesica.txt.js')], [/^\/ask\.txt$/, await load('ask.txt.js')], [/^\/ask-ai(\/|$)/, await load('ask-ai/[[path]].js')], [/^\/vesica-ai(\/|$)/, await load('vesica-ai/[[path]].js')], [/^\/api\/moltbook$/, await load('api/moltbook.js')], [/^\/api\/mirror$/, await load('api/mirror.js')]];
+const helpers = [[/^\/vesica\.txt$/, await load('vesica.txt.js')], [/^\/ask\.txt$/, await load('ask.txt.js')], [/^\/ask-ai(\/|$)/, await load('ask-ai/[[path]].js')], [/^\/kindness\.txt$/, await load('kindness.txt.js')], [/^\/glad(\/|$)/, await load('glad/[[path]].js')], [/^\/vesica-ai(\/|$)/, await load('vesica-ai/[[path]].js')], [/^\/api\/moltbook$/, await load('api/moltbook.js')], [/^\/api\/mirror$/, await load('api/mirror.js')]];
 http.createServer(async (q, s) => {
   const chunks = []; for await (const c of q) chunks.push(c);
   const host = q.headers['x-test-host'] || 'www.aurasense.app', p = q.url.split('?')[0], found = helpers.find(([re, run]) => run && re.test(p));
